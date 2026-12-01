@@ -44,6 +44,51 @@
   const sesionCta = { usuario: null, nombre: "", estado: "" }; // estado: "", "sync", "ok", "offline"
   let subidaTimer = null;
 
+  /* ---------- Catálogo desde Supabase (con copia local para usar sin conexión) ---------- */
+  const mapObra = (o) => ({
+    id: o.id, categoria: o.categoria, titulo: o.titulo || {}, autor: o.autor || {}, idiomaOriginal: o.idioma_original, ejemplo: o.ejemplo,
+    secciones: (o.secciones || []).filter((x) => x.estado === "publicado").sort((a, b) => a.orden - b.orden).map((x) => ({ id: x.id, titulo: x.titulo || {} }))
+  });
+  function aplicarCatalogo(c) {
+    if (!c) return;
+    if (c.categorias && c.categorias.length) window.CATEGORIAS = c.categorias;
+    window.OBRAS = c.obras || [];
+    indice = null;
+  }
+  async function recargarCatalogo() {
+    if (!sb) return false;
+    try {
+      const [r1, r2] = await Promise.all([
+        sb.from("categorias").select("id, heb, lomo, nombre, orden").order("orden"),
+        sb.from("obras").select("*, secciones(id, titulo, orden, estado)").eq("estado", "publicado").order("orden")
+      ]);
+      if (r1.error || r2.error) return false;
+      const c = { categorias: r1.data, obras: r2.data.map(mapObra) };
+      const antes = JSON.stringify(alm.get("catalogo", null));
+      alm.set("catalogo", c); aplicarCatalogo(c);
+      return antes !== JSON.stringify(c);
+    } catch (e) { return false; }
+  }
+  const cargarSeccionEstatica = window.cargarSeccion;
+  window.cargarSeccion = async function (obraId, secId) {
+    const clave = "sec:" + obraId + "/" + secId;
+    if (sb) {
+      try {
+        const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion")
+          .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
+        if (!error && data && data.length) {
+          const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
+          const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
+          alm.set(clave, r);
+          return r;
+        }
+      } catch (e) { /* sin conexión */ }
+    }
+    const guardada = alm.get(clave, null);
+    if (guardada) return guardada;
+    return cargarSeccionEstatica(obraId, secId);
+  };
+
   function programarSubida() {
     if (!sb || !sesionCta.usuario) return;
     clearTimeout(subidaTimer);
@@ -106,7 +151,7 @@
   }
   async function salir() {
     if (sb) await sb.auth.signOut();
-    sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = "";
+    sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = ""; sesionCta.rol = "";
     // En un dispositivo compartido no deben quedar los datos de la cuenta
     datos.fav = []; datos.notas = {}; datos.cols = []; datos.hist = []; datos.dias = [];
     ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : []));
@@ -185,6 +230,7 @@
     basura: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
     rombo: svg('<path d="M12 3 21 12 12 21 3 12z" fill="currentColor" stroke="none"/>'),
     cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    panel: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/>'),
     salir: svg('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>')
   };
   const flechaAtras = () => `<span class="espejo">${I.atras}</span>`;
@@ -221,6 +267,7 @@
   const marcaHTML = `<span class="marca-sello" lang="he" aria-hidden="true">ח</span><span class="marca-txt"><b>Jabruta</b><small lang="he">חברותא</small></span>`;
   function pintarNav(actual) {
     const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
+    if (sesionCta.rol === "admin") items.push(["#/panel", "panel", I.panel]);
     $nav.innerHTML = `<div class="nav-marca marca">${marcaHTML}</div>` +
       items.map(([h, k, ic]) => `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
   }
@@ -972,6 +1019,7 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
+      case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : null;
       default: return pantallaInicio();
     }
   }
@@ -983,8 +1031,13 @@
   });
 
   aplicarPrefs();
+  aplicarCatalogo(alm.get("catalogo", null));
   window.addEventListener("hashchange", rutear);
+
+  // Lo que el panel de administración necesita de la app
+  window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo, rutear, $ };
   rutear();
+  recargarCatalogo().then((cambio) => { if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) rutear(); });
 
   if (sb) {
     sb.auth.onAuthStateChange((evento, sesion) => {
@@ -992,7 +1045,7 @@
       if (evento === "PASSWORD_RECOVERY") { setTimeout(() => hojaLogin("nueva"), 300); }
       if (u && (!sesionCta.usuario || sesionCta.usuario.id !== u.id)) {
         // Fuera del callback para no bloquear a Supabase
-        setTimeout(() => alEntrar(u).then(() => { if (location.hash.startsWith("#/mi-estudio") || !location.hash || location.hash === "#/") rutear(); }), 0);
+        setTimeout(() => alEntrar(u).then(() => { if (!location.hash.startsWith("#/leer/")) rutear(); }), 0);
       } else if (!u && evento === "SIGNED_OUT") { sesionCta.usuario = null; }
     });
   }
