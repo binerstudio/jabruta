@@ -64,7 +64,7 @@
         sb.from("obras").select("*, secciones(id, titulo, orden, estado)").eq("estado", "publicado").order("orden")
       ]);
       if (r1.error || r2.error) return false;
-      const c = { categorias: r1.data, obras: r2.data.map(mapObra) };
+      const c = { categorias: r1.data, obras: r2.data.map(mapObra).filter((o) => o.secciones.length) };
       const antes = JSON.stringify(alm.get("catalogo", null));
       alm.set("catalogo", c); aplicarCatalogo(c);
       return antes !== JSON.stringify(c);
@@ -341,9 +341,10 @@
   /* =========================================================
      Pantallas
      ========================================================= */
+  let repintadoSilencioso = false; // al actualizar datos en segundo plano no se repiten las entradas
   function pintar(html, ancho) {
     $app.classList.toggle("ancho", !!ancho);
-    $app.innerHTML = `<div class="vista">${html}</div>`;
+    $app.innerHTML = `<div class="vista ${repintadoSilencioso ? "sin-anim" : ""}">${html}</div>`;
   }
 
   // ---------- Inicio ----------
@@ -409,7 +410,7 @@
 
       <section class="sec">
         <div class="sec-cab"><h2>${esc(t("estanteria"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
-        <div class="estante"><div class="estante-fila">${lomos}</div></div>
+        <div class="estante ${primeraVezSesion("estante") ? "entra" : ""}"><div class="estante-fila">${lomos}</div></div>
       </section>
 
       ${recientes.length ? `<section class="sec">
@@ -425,6 +426,10 @@
     $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
   }
 
+  function primeraVezSesion(clave) {
+    try { if (sessionStorage.getItem("jabruta.visto." + clave)) return false; sessionStorage.setItem("jabruta.visto." + clave, "1"); } catch (e) { return false; }
+    return true;
+  }
   function tarjetaObra(o) {
     const n = (o.secciones || []).length;
     return `<a class="obra" href="#/obra/${esc(o.id)}" style="--c:${colorDe(o)}">
@@ -953,13 +958,22 @@
 
   /* ---------- Reproductor flotante ---------- */
   const $repro = document.createElement("div");
-  $repro.className = "reproductor"; $repro.id = "reproductor"; $repro.hidden = true;
+  $repro.className = "reproductor fuera"; $repro.id = "reproductor"; $repro.hidden = true;
+  let reproTimer = null;
   document.body.appendChild($repro);
   function pintarReproductor() {
     document.body.classList.toggle("con-audio", voz.activa);
-    $repro.hidden = !voz.activa;
-    $repro.style.display = voz.activa ? "" : "none";
-    if (!voz.activa) { $repro.innerHTML = ""; return; }
+    clearTimeout(reproTimer);
+    if (!voz.activa) {
+      $repro.classList.add("fuera");
+      reproTimer = setTimeout(() => { if (!voz.activa) { $repro.hidden = true; $repro.style.display = "none"; $repro.innerHTML = ""; } }, 420);
+      return;
+    }
+    if ($repro.hidden) {
+      $repro.hidden = false; $repro.style.display = "";
+      $repro.classList.add("fuera"); void $repro.offsetWidth;
+    }
+    $repro.classList.remove("fuera");
     const g = (lec.d.segmentos || []).find((x) => x.ref === voz.ref);
     const vel = prefs.velocidad || 1;
     $repro.innerHTML = `
@@ -1068,24 +1082,61 @@
   const extracto = (g) => sinNikud(g.nikud || g.original || "").slice(0, 90);
 
   /* ---------- Hoja inferior ---------- */
-  let focoPrevio = null;
+  let focoPrevio = null, cierreHoja = null;
   function abrirHoja(html, alAbrir) {
-    focoPrevio = document.activeElement;
+    const yaAbierta = !$hoja.hidden && !$hoja.classList.contains("fuera");
+    if (!yaAbierta) focoPrevio = document.activeElement;
     $hoja.innerHTML = `<div class="asa" aria-hidden="true"></div><button class="hoja-cerrar btn-ic" type="button" aria-label="${esc(t("cerrar"))}">${I.cerrar}</button>${html}`;
     $hoja.querySelector(".hoja-cerrar").onclick = cerrarHoja;
-    $hoja.hidden = $hojaFondo.hidden = false;
-    $hoja.style.animation = "none"; void $hoja.offsetWidth; $hoja.style.animation = "";
+    clearTimeout(cierreHoja);
+    $hoja.style.transitionDuration = ""; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
+    if (!yaAbierta) {
+      $hoja.hidden = $hojaFondo.hidden = false;
+      $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
+      void $hoja.offsetWidth; // fija el punto de partida antes de animar
+      $hoja.classList.remove("fuera"); $hojaFondo.classList.remove("oculta");
+    }
     if (alAbrir) alAbrir();
     const f = $hoja.querySelector("textarea, input, button");
     if (f) f.focus({ preventScroll: true });
   }
   function cerrarHoja() {
-    if ($hoja.hidden) return;
-    $hoja.hidden = $hojaFondo.hidden = true;
+    if ($hoja.hidden || $hoja.classList.contains("fuera")) return;
+    // Sale por el mismo borde por el que entró
+    $hoja.style.transitionDuration = "300ms"; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
+    $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
+    clearTimeout(cierreHoja);
+    cierreHoja = setTimeout(() => { if ($hoja.classList.contains("fuera")) $hoja.hidden = $hojaFondo.hidden = true; }, 320);
     $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
     if (focoPrevio && focoPrevio.focus) focoPrevio.focus({ preventScroll: true });
   }
   $hojaFondo.onclick = cerrarHoja;
+  // Arrastrar la hoja hacia abajo para cerrarla (sigue al dedo 1:1; al soltar decide por distancia o velocidad)
+  let arrastre = null;
+  $hoja.addEventListener("pointerdown", (e) => {
+    if (arrastre || innerWidth >= 700 || !e.target.closest(".asa")) return;
+    arrastre = { y0: e.clientY, t0: performance.now(), dy: 0, id: e.pointerId, alto: $hoja.offsetHeight };
+    try { $hoja.setPointerCapture(e.pointerId); } catch (x) { /* nada */ }
+    $hoja.classList.add("arrastrando");
+  });
+  $hoja.addEventListener("pointermove", (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    let dy = e.clientY - arrastre.y0;
+    if (dy < 0) dy = -Math.pow(-dy, 0.6); // hacia arriba ofrece resistencia
+    arrastre.dy = dy;
+    $hoja.style.transform = `translateY(${dy}px)`;
+    $hojaFondo.style.opacity = String(Math.max(0, 1 - Math.max(dy, 0) / arrastre.alto));
+  });
+  const soltarHoja = (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return;
+    const { dy, t0, alto } = arrastre, vel = dy / Math.max(1, performance.now() - t0);
+    arrastre = null;
+    $hoja.classList.remove("arrastrando");
+    if (dy > alto * 0.3 || (vel > 0.11 && dy > 12)) cerrarHoja();
+    else { $hoja.style.transform = ""; $hojaFondo.style.opacity = ""; } // vuelve rápido a su lugar
+  };
+  $hoja.addEventListener("pointerup", soltarHoja);
+  $hoja.addEventListener("pointercancel", soltarHoja);
 
   function abrirAcciones(ref) {
     const g = segPorRef(ref); if (!g) return;
@@ -1514,7 +1565,11 @@
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo, rutear, $ };
   rutear();
-  recargarCatalogo().then((cambio) => { if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) rutear(); });
+  recargarCatalogo().then((cambio) => {
+    if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
+      const y = scrollY; repintadoSilencioso = true; rutearAhora(); repintadoSilencioso = false; scrollTo(0, y);
+    }
+  });
 
   if (sb) {
     sb.auth.onAuthStateChange((evento, sesion) => {
