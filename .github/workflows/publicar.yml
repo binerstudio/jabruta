@@ -1,0 +1,42 @@
+# Publica JABRUTA en Cloudflare Pages (proyecto jabruta).
+# - Push a main      -> producción (jabruta.pages.dev)
+# - Push a otra rama -> vista previa (<rama>.jabruta.pages.dev)
+# Secretos necesarios en GitHub: CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID
+name: Publicar en Cloudflare Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar carpeta del sitio
+        run: |
+          mkdir _sitio
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_sitio' --exclude '*.md' --exclude 'LEEME.txt' ./ _sitio/
+
+      - name: Crear proyecto en Cloudflare si no existe
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create jabruta --production-branch=main
+
+      - name: Publicar
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _sitio --project-name=jabruta --branch=${{ github.ref_name }} --commit-dirty=true

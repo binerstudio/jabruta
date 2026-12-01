@@ -1,0 +1,11 @@
+{
+  "name": "Jabruta",
+  "short_name": "Jabruta",
+  "description": "Biblioteca y estudio de Torá",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFAF7",
+  "theme_color": "#FAFAF7",
+  "icons": [{ "src": "assets/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

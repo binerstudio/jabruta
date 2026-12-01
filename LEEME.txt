@@ -1,0 +1,7 @@
+JABRUTA 0.1.0 · DISEÑO BASE
+===========================
+- Web app (PWA) mobile-first, en español, inglés e ivrit (RTL).
+- Pantallas: Inicio, Biblioteca, Lector, Buscar, Mis cosas y Premium (próximamente).
+- Lector por capas: original, nikud, traducción y explicación, con idioma ES / EN / עב.
+- Ajustes: idioma de la app, tema (claro, oscuro, sepia) y tamaño de letra.
+- Todavía sin textos: se agregan según data/FORMATO.md.
