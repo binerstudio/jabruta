@@ -30,7 +30,89 @@
     busq: alm.get("busquedas", []),         // ["texto", ...]
     reportes: alm.get("reportes", [])       // pendientes de envío
   };
-  const persistir = (k) => alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias", busq: "busquedas", reportes: "reportes" }[k], datos[k]);
+  const persistir = (k) => {
+    alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias", busq: "busquedas", reportes: "reportes" }[k], datos[k]);
+    if (["fav", "notas", "cols", "hist", "dias"].includes(k)) programarSubida();
+  };
+
+  /* =========================================================
+     Cuenta (Supabase): login y sincronización
+     ========================================================= */
+  const SB_URL = "https://duqpkochtwukcktfbadv.supabase.co";
+  const SB_KEY = "sb_publishable_zbBbEDx3RUFBwWFHXMRf6w_hB-mG0KI"; // clave pública (segura en el navegador; la protección está en RLS)
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+  const sesionCta = { usuario: null, nombre: "", estado: "" }; // estado: "", "sync", "ok", "offline"
+  let subidaTimer = null;
+
+  function programarSubida() {
+    if (!sb || !sesionCta.usuario) return;
+    clearTimeout(subidaTimer);
+    subidaTimer = setTimeout(subir, 1200);
+  }
+  async function subir() {
+    if (!sb || !sesionCta.usuario) return;
+    marcarEstado("sync");
+    const { error } = await sb.from("datos_usuario").upsert({
+      user_id: sesionCta.usuario.id, favoritos: datos.fav, notas: datos.notas, colecciones: datos.cols,
+      historial: datos.hist, dias: datos.dias, actualizado: new Date().toISOString()
+    });
+    marcarEstado(error ? "offline" : "ok");
+  }
+  function marcarEstado(e) {
+    sesionCta.estado = e;
+    const el = document.getElementById("estado-sync");
+    if (el) el.textContent = textoEstado();
+  }
+  const textoEstado = () => ({ sync: t("sincronizando"), ok: t("sincronizado"), offline: t("sinConexion") }[sesionCta.estado] || t("sincronizado"));
+
+  // Une lo que hay en este dispositivo con lo que está en la nube (no se pierde nada)
+  function unir(local, nube) {
+    const porClave = (a, b, clave, gana) => {
+      const m = new Map();
+      [...(b || []), ...(a || [])].forEach((x) => { const k = clave(x), prev = m.get(k); m.set(k, prev ? gana(prev, x) : x); });
+      return [...m.values()];
+    };
+    const masNuevo = (a, b) => ((b.at || 0) > (a.at || 0) ? b : a);
+    const fav = porClave(local.fav, nube.favoritos, (x) => x.ref, masNuevo).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const notas = Object.assign({}, nube.notas || {});
+    Object.entries(local.notas || {}).forEach(([k, v]) => { if (!notas[k] || (v.at || 0) > (notas[k].at || 0)) notas[k] = v; });
+    const cols = porClave(local.cols, nube.colecciones, (x) => x.id, (a, b) => Object.assign({}, a, {
+      items: porClave(a.items, b.items, (y) => y.ref, (y) => y)
+    }));
+    const hist = porClave(local.hist, nube.historial, (x) => x.obra + "|" + x.seccion, (a, b) => {
+      const n = masNuevo(a, b); return Object.assign({}, n, { pct: Math.max(a.pct || 0, b.pct || 0) });
+    }).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 60);
+    const dias = [...new Set([...(nube.dias || []), ...(local.dias || [])])].sort().slice(-120);
+    return { fav, notas, cols, hist, dias };
+  }
+  async function alEntrar(usuario) {
+    sesionCta.usuario = usuario;
+    marcarEstado("sync");
+    const [{ data: fila }, { data: perfil }] = await Promise.all([
+      sb.from("datos_usuario").select("*").eq("user_id", usuario.id).maybeSingle(),
+      sb.from("perfiles").select("nombre, rol").eq("id", usuario.id).maybeSingle()
+    ]);
+    sesionCta.nombre = (perfil && perfil.nombre) || (usuario.user_metadata && usuario.user_metadata.nombre) || "";
+    sesionCta.rol = (perfil && perfil.rol) || "usuario";
+    const u = unir(datos, fila || {});
+    Object.assign(datos, u);
+    ["fav", "notas", "cols", "hist", "dias"].forEach((k) => alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias" }[k], datos[k]));
+    await subir();
+    // Reportes que quedaron guardados sin conexión
+    if (datos.reportes.length) {
+      const { error } = await sb.from("reportes").insert(datos.reportes.map((r) => ({ ref: r.ref, obra: r.obra, seccion: r.seccion, texto: r.texto })));
+      if (!error) { datos.reportes = []; persistir("reportes"); }
+    }
+  }
+  async function salir() {
+    if (sb) await sb.auth.signOut();
+    sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = "";
+    // En un dispositivo compartido no deben quedar los datos de la cuenta
+    datos.fav = []; datos.notas = {}; datos.cols = []; datos.hist = []; datos.dias = [];
+    ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : []));
+    aviso(t("sesionCerrada"));
+    rutear();
+  }
 
   /* =========================================================
      Utilidades
@@ -102,7 +184,8 @@
     mas: svg('<path d="M12 5v14M5 12h14"/>'),
     basura: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
     rombo: svg('<path d="M12 3 21 12 12 21 3 12z" fill="currentColor" stroke="none"/>'),
-    cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>')
+    cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    salir: svg('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>')
   };
   const flechaAtras = () => `<span class="espejo">${I.atras}</span>`;
   const flechaAdelante = () => `<span class="espejo">${I.flecha}</span>`;
@@ -590,9 +673,70 @@
       $("#rep-no").onclick = cerrarHoja;
       $("#rep-ok").onclick = () => {
         const v = $("#rep-txt").value.trim(); if (!v) { $("#rep-txt").focus(); return; }
-        // Queda en cola local hasta que exista el sistema administrativo (Supabase)
-        datos.reportes.push({ ref: g.ref, obra: lec.obra.id, seccion: lec.seccion.id, texto: v, at: Date.now() });
-        persistir("reportes"); cerrarHoja(); aviso(t("reporteGuardado"));
+        const rep = { ref: g.ref, obra: lec.obra.id, seccion: lec.seccion.id, texto: v.slice(0, 2000) };
+        cerrarHoja();
+        if (sb && sesionCta.usuario) {
+          sb.from("reportes").insert(rep).then(({ error }) => {
+            if (error) { datos.reportes.push(Object.assign(rep, { at: Date.now() })); persistir("reportes"); }
+            aviso(t("reporteEnviado"));
+          });
+        } else {
+          // Sin sesión queda guardado y se envía al iniciar sesión
+          datos.reportes.push(Object.assign(rep, { at: Date.now() })); persistir("reportes"); aviso(t("reporteGuardado"));
+        }
+      };
+    });
+  }
+
+  /* ---------- Login ---------- */
+  function traducirError(e) {
+    const m = String((e && e.message) || "").toLowerCase();
+    if (m.includes("invalid login")) return t("errCred");
+    if (m.includes("not confirmed")) return t("errConfirmar");
+    if (m.includes("already registered") || m.includes("already been registered")) return t("errExiste");
+    if (m.includes("password")) return t("errCorto");
+    if (m.includes("email")) return t("errCorreo");
+    return t("errGeneral");
+  }
+  function hojaLogin(modo) {
+    if (!sb) { aviso(t("errGeneral")); return; }
+    const titulos = { entrar: t("entrar"), crear: t("crearCuenta"), olvide: t("olvide"), nueva: t("nuevaContrasena") };
+    const campo = (id, tipo, etq, extra = "") => `<label class="campo"><span>${esc(etq)}</span><input class="entrada" id="${id}" type="${tipo}" ${extra}></label>`;
+    abrirHoja(`<h2>${esc(titulos[modo])}</h2>
+      <form id="f-login" class="form-login" novalidate>
+        ${modo === "crear" ? campo("l-nombre", "text", t("nombre"), 'autocomplete="name" maxlength="80"') : ""}
+        ${modo !== "nueva" ? campo("l-correo", "email", t("correo"), 'autocomplete="email" inputmode="email" required') : ""}
+        ${modo !== "olvide" ? campo("l-pass", "password", modo === "entrar" ? t("contrasena") : t("contrasenaMin"), `autocomplete="${modo === "entrar" ? "current-password" : "new-password"}" minlength="8" required`) : ""}
+        <p class="error-login" id="l-error" role="alert"></p>
+        <button class="btn pri" type="submit" id="l-ok" style="width:100%">${esc({ entrar: t("entrarCorto"), crear: t("crearCuenta"), olvide: t("enviarEnlace"), nueva: t("cambiar") }[modo])}</button>
+      </form>
+      <div class="login-links">
+        ${modo === "entrar" ? `<button data-modo="crear">${esc(t("noTengo"))}</button><button data-modo="olvide">${esc(t("olvide"))}</button>` : ""}
+        ${modo === "crear" || modo === "olvide" ? `<button data-modo="entrar">${esc(t("tengoCuenta"))}</button>` : ""}
+      </div>`, () => {
+      $hoja.querySelectorAll("[data-modo]").forEach((b) => b.onclick = () => hojaLogin(b.dataset.modo));
+      const $err = $("#l-error"), $ok = $("#l-ok");
+      $("#f-login").onsubmit = async (e) => {
+        e.preventDefault();
+        $err.textContent = "";
+        const correo = ($("#l-correo") || {}).value, pass = ($("#l-pass") || {}).value;
+        if (modo !== "nueva" && !/^\S+@\S+\.\S+$/.test((correo || "").trim())) { $err.textContent = t("errCorreo"); return; }
+        if (modo !== "olvide" && (pass || "").length < 8) { $err.textContent = t("errCorto"); return; }
+        $ok.disabled = true;
+        const volver = location.origin + location.pathname;
+        let r;
+        try {
+          if (modo === "entrar") r = await sb.auth.signInWithPassword({ email: correo.trim(), password: pass });
+          else if (modo === "crear") r = await sb.auth.signUp({ email: correo.trim(), password: pass, options: { data: { nombre: ($("#l-nombre").value || "").trim() }, emailRedirectTo: volver } });
+          else if (modo === "olvide") r = await sb.auth.resetPasswordForEmail(correo.trim(), { redirectTo: volver });
+          else r = await sb.auth.updateUser({ password: pass });
+        } catch (x) { r = { error: x }; }
+        $ok.disabled = false;
+        if (r.error) { $err.textContent = traducirError(r.error); return; }
+        if (modo === "olvide") { cerrarHoja(); aviso(t("enlaceEnviado")); return; }
+        if (modo === "nueva") { cerrarHoja(); aviso(t("contrasenaCambiada")); return; }
+        if (modo === "crear" && !r.data.session) { cerrarHoja(); aviso(t("revisaCorreo")); return; }
+        cerrarHoja(); aviso(t("bienvenido"));
       };
     });
   }
@@ -732,7 +876,12 @@
     const nNotas = Object.keys(datos.notas).length;
     const tabs = [["fav", t("favoritos"), datos.fav.length], ["notas", t("notas"), nNotas], ["cols", t("colecciones"), datos.cols.length], ["hist", t("historial"), datos.hist.length]];
     pintar(`
-      <div class="perfil"><span class="avatar" lang="he">ח</span><div style="flex:1"><b>${esc(t("entrar"))}</b><p>${esc(t("entrarSub"))}</p></div></div>
+      ${sesionCta.usuario
+        ? `<div class="perfil"><span class="avatar">${esc((sesionCta.nombre || sesionCta.usuario.email || "?").trim().charAt(0).toUpperCase())}</span>
+            <div style="flex:1;min-width:0"><b>${esc(sesionCta.nombre || sesionCta.usuario.email)}</b><p id="estado-sync">${esc(textoEstado())}</p></div>
+            <button class="btn-ic" id="b-salir" aria-label="${esc(t("salir"))}" style="color:inherit">${I.salir}</button></div>`
+        : `<div class="perfil"><span class="avatar" lang="he">ח</span><div style="flex:1"><b>${esc(t("cuenta"))}</b><p>${esc(t("entrarSub2"))}</p></div>
+            <button class="btn" id="b-entrar" style="background:var(--laton-claro);color:#1B1A12;box-shadow:none;position:relative;z-index:1">${esc(t("entrarCorto"))}</button></div>`}
       <div class="numeros">
         <div class="numero"><b>${datos.fav.length}</b><small>${esc(t("favoritos"))}</small></div>
         <div class="numero"><b>${nNotas}</b><small>${esc(t("notas"))}</small></div>
@@ -740,6 +889,8 @@
       </div>
       <div class="pestanas" role="tablist">${tabs.map(([id, txt, n]) => `<button role="tab" data-tab="${id}" aria-selected="${pestana === id}">${esc(txt)}<span>${n}</span></button>`).join("")}</div>
       <div id="tab-cont" role="tabpanel"></div>`);
+    const be = $("#b-entrar"); if (be) be.onclick = () => hojaLogin("entrar");
+    const bs = $("#b-salir"); if (bs) bs.onclick = salir;
     $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
       pestana = b.dataset.tab;
       $app.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
@@ -834,6 +985,17 @@
   aplicarPrefs();
   window.addEventListener("hashchange", rutear);
   rutear();
+
+  if (sb) {
+    sb.auth.onAuthStateChange((evento, sesion) => {
+      const u = sesion ? sesion.user : null;
+      if (evento === "PASSWORD_RECOVERY") { setTimeout(() => hojaLogin("nueva"), 300); }
+      if (u && (!sesionCta.usuario || sesionCta.usuario.id !== u.id)) {
+        // Fuera del callback para no bloquear a Supabase
+        setTimeout(() => alEntrar(u).then(() => { if (location.hash.startsWith("#/mi-estudio") || !location.hash || location.hash === "#/") rutear(); }), 0);
+      } else if (!u && evento === "SIGNED_OUT") { sesionCta.usuario = null; }
+    });
+  }
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

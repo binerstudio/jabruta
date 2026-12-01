@@ -507,6 +507,16 @@ textarea:focus, .entrada:focus { box-shadow: inset 0 0 0 2px var(--verde-vivo); 
 .hoja-botones { display: flex; gap: 10px; margin-block-start: 16px; }
 .hoja-botones .btn { flex: 1; }
 
+.form-login { display: grid; gap: 12px; margin-block-start: 10px; }
+.campo { display: grid; gap: 6px; }
+.campo span { font-size: 13px; font-weight: 600; color: var(--tinta-2); }
+.error-login { margin: 0; min-height: 1em; font-size: 14px; color: var(--rojo); font-weight: 500; }
+.error-login:empty { display: none; }
+.login-links { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-block-start: 12px; }
+.login-links button { font-size: 14px; font-weight: 600; color: var(--verde-vivo); padding: 10px; }
+.perfil p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perfil b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- Aviso ---------- */
 .aviso {
   position: fixed; z-index: 60; inset-inline: 0; margin-inline: auto; width: max-content; max-width: calc(100% - 32px);
