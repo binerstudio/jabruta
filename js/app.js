@@ -927,7 +927,7 @@
         ? `<div class="perfil"><span class="avatar">${esc((sesionCta.nombre || sesionCta.usuario.email || "?").trim().charAt(0).toUpperCase())}</span>
             <div style="flex:1;min-width:0"><b>${esc(sesionCta.nombre || sesionCta.usuario.email)}</b><p id="estado-sync">${esc(textoEstado())}</p></div>
             <button class="btn-ic" id="b-salir" aria-label="${esc(t("salir"))}" style="color:inherit">${I.salir}</button></div>`
-        : `<div class="perfil"><span class="avatar" lang="he">ח</span><div style="flex:1"><b>${esc(t("cuenta"))}</b><p>${esc(t("entrarSub2"))}</p></div>
+        : `<div class="perfil"><span class="avatar" lang="he">ח</span><div style="flex:1;min-width:0"><b>${esc(t("cuenta"))}</b><p class="perfil-sub">${esc(t("entrarSub2"))}</p></div>
             <button class="btn" id="b-entrar" style="background:var(--laton-claro);color:#1B1A12;box-shadow:none;position:relative;z-index:1">${esc(t("entrarCorto"))}</button></div>`}
       <div class="numeros">
         <div class="numero"><b>${datos.fav.length}</b><small>${esc(t("favoritos"))}</small></div>

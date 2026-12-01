@@ -515,6 +515,8 @@ textarea:focus, .entrada:focus { box-shadow: inset 0 0 0 2px var(--verde-vivo); 
 .login-links { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-block-start: 12px; }
 .login-links button { font-size: 14px; font-weight: 600; color: var(--verde-vivo); padding: 10px; }
 .perfil p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perfil p.perfil-sub { white-space: normal; }
+.perfil .btn { flex: none; }
 .perfil b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Panel de administración ---------- */
