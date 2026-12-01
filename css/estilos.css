@@ -543,6 +543,8 @@ body.con-audio .capas-flotante { transform: translateY(150%); opacity: 0; pointe
 }
 @keyframes subir { from { transform: translateY(105%); } }
 @media (min-width: 700px) { .hoja { bottom: 50%; transform: translateY(50%); animation: fundido .25s both; } }
+.hoja-cerrar { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 2; background: var(--hoja-2); border-radius: 50%; }
+.hoja > h2 { padding-inline-end: 52px; }
 .asa { width: 38px; height: 5px; border-radius: 5px; background: var(--hilo-2); margin: 0 auto 16px; }
 @media (min-width: 700px) { .asa { display: none; } }
 .hoja h2 { font-size: 22px; font-weight: 600; letter-spacing: -.02em; margin: 4px 0 6px; }

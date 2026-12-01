@@ -65,8 +65,8 @@ window.I18N = {
     sinVoz: "Tu navegador no puede leer en voz alta.", sinVozHe: "Este dispositivo no tiene voz en hebreo: se lee solo la traducción y la explicación.",
     modoLectura: "Modo de lectura", fraseAFrase: "Frase por frase", porBloques: "Por bloques", pausar: "Pausar", reanudar: "Seguir", enPausa: "En pausa", leyendo: "Leyendo",
     seifAnterior: "Seif anterior", seifSiguiente: "Seif siguiente", vozAudio: "Voz y audio", elegirVoz: "Elegir voz", vozHe: "Voz en hebreo", vozEs: "Voz en español", vozEn: "Voz en inglés",
-    probar: "Probar", sinVocesIdioma: "Este dispositivo no tiene voces para este idioma.", tono: "Tono", grave: "Grave", agudo: "Agudo", seguirTexto: "Seguir el texto mientras lee",
-    consejoVoces: "¿Querés más voces o acentos (España, México, Argentina…)? En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces. En Android: Ajustes → Accesibilidad → Texto a voz. Las voces de hombre se marcan con ♂.",
+    listo: "Listo", hombre: "hombre", probar: "Probar", sinVocesIdioma: "Este dispositivo no tiene voces para este idioma.", tono: "Tono", grave: "Grave", agudo: "Agudo", seguirTexto: "Seguir el texto mientras lee",
+    consejoVoces: "¿Querés más voces o acentos (España, México, Argentina…)? En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces. En Android: Ajustes → Accesibilidad → Texto a voz. Las voces de hombre dicen «hombre».",
     acciones: "Opciones del texto",
     atajo: "Atajo: /"
   },
@@ -135,8 +135,8 @@ window.I18N = {
     sinVoz: "Your browser can't read aloud.", sinVozHe: "This device has no Hebrew voice: only the translation and explanation will be read.",
     modoLectura: "Reading mode", fraseAFrase: "Phrase by phrase", porBloques: "By blocks", pausar: "Pause", reanudar: "Resume", enPausa: "Paused", leyendo: "Reading",
     seifAnterior: "Previous passage", seifSiguiente: "Next passage", vozAudio: "Voice & audio", elegirVoz: "Choose voice", vozHe: "Hebrew voice", vozEs: "Spanish voice", vozEn: "English voice",
-    probar: "Try", sinVocesIdioma: "This device has no voices for this language.", tono: "Pitch", grave: "Low", agudo: "High", seguirTexto: "Follow the text while reading",
-    consejoVoces: "Want more voices or accents? On iPhone: Settings → Accessibility → Spoken Content → Voices. On Android: Settings → Accessibility → Text-to-speech. Male voices are marked ♂.",
+    listo: "Done", hombre: "male", probar: "Try", sinVocesIdioma: "This device has no voices for this language.", tono: "Pitch", grave: "Low", agudo: "High", seguirTexto: "Follow the text while reading",
+    consejoVoces: "Want more voices or accents? On iPhone: Settings → Accessibility → Spoken Content → Voices. On Android: Settings → Accessibility → Text-to-speech. Male voices say “male”.",
     acciones: "Text options",
     atajo: "Shortcut: /"
   },
@@ -205,8 +205,8 @@ window.I18N = {
     sinVoz: "הדפדפן לא יכול להקריא.", sinVozHe: "אין במכשיר קול בעברית: יוקראו רק התרגום והביאור.",
     modoLectura: "מצב קריאה", fraseAFrase: "משפט אחר משפט", porBloques: "בקטעים", pausar: "השהה", reanudar: "המשך", enPausa: "מושהה", leyendo: "מקריא",
     seifAnterior: "הסעיף הקודם", seifSiguiente: "הסעיף הבא", vozAudio: "קול ושמע", elegirVoz: "בחירת קול", vozHe: "קול בעברית", vozEs: "קול בספרדית", vozEn: "קול באנגלית",
-    probar: "נסה", sinVocesIdioma: "אין במכשיר קולות לשפה זו.", tono: "גובה הקול", grave: "נמוך", agudo: "גבוה", seguirTexto: "לעקוב אחרי הטקסט בזמן ההקראה",
-    consejoVoces: "רוצים עוד קולות? באייפון: הגדרות ← נגישות ← תוכן מוקרא ← קולות. באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור. קולות גבריים מסומנים ב־♂.",
+    listo: "סיום", hombre: "גבר", probar: "נסה", sinVocesIdioma: "אין במכשיר קולות לשפה זו.", tono: "גובה הקול", grave: "נמוך", agudo: "גבוה", seguirTexto: "לעקוב אחרי הטקסט בזמן ההקראה",
+    consejoVoces: "רוצים עוד קולות? באייפון: הגדרות ← נגישות ← תוכן מוקרא ← קולות. באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור. קולות גבריים מסומנים „גבר”.",
     acciones: "אפשרויות",
     atajo: "קיצור: /"
   }

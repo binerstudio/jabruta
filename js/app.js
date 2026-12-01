@@ -856,7 +856,8 @@
   function pintarReproductor() {
     document.body.classList.toggle("con-audio", voz.activa);
     $repro.hidden = !voz.activa;
-    if (!voz.activa) return;
+    $repro.style.display = voz.activa ? "" : "none";
+    if (!voz.activa) { $repro.innerHTML = ""; return; }
     const g = (lec.d.segmentos || []).find((x) => x.ref === voz.ref);
     const vel = prefs.velocidad || 1;
     $repro.innerHTML = `
@@ -873,7 +874,7 @@
     $repro.querySelector("#r-play").onclick = () => (voz.pausado ? reanudarVoz() : pausarVoz());
     $repro.querySelector("#r-ant").onclick = () => saltarSeif(-1);
     $repro.querySelector("#r-sig").onclick = () => saltarSeif(1);
-    $repro.querySelector("#r-cerrar").onclick = detenerVoz;
+    $repro.querySelector("#r-cerrar").onclick = (e) => { e.preventDefault(); e.stopPropagation(); detenerVoz(); };
     $repro.querySelector("#r-voz").onclick = abrirAjustesVoz;
     $repro.querySelector("#r-vel").onclick = () => {
       const i = VELOCIDADES.findIndex((v) => v >= vel);
@@ -891,7 +892,7 @@
       const lista = vocesDe(l), actual = vozPara(l);
       return `<div class="ajuste voz-ajuste"><span>${esc(nombreIdioma[l])}</span>
         ${lista.length ? `<div class="voz-fila"><select class="entrada" data-vozl="${l}">
-          ${lista.map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, " ").trim())} · ${esc(v.lang)}${esc(esHombre(v) ? " · ♂" : "")}</option>`).join("")}
+          ${lista.map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, " ").trim())} · ${esc(v.lang)}${esc(esHombre(v) ? " · " + t("hombre") : "")}</option>`).join("")}
         </select><button class="btn" data-probar="${l}">${I.play}${esc(t("probar"))}</button></div>`
         : `<p class="nota-voz">${esc(t("sinVocesIdioma"))}</p>`}</div>`;
     };
@@ -903,7 +904,9 @@
       <div class="ajuste"><span>${esc(t("tono"))}</span>
         <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1.5" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("agudo"))}</small></div></div>
       <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
-      <p class="nota-voz">${esc(t("consejoVoces"))}</p>`, () => {
+      <p class="nota-voz">${esc(t("consejoVoces"))}</p>
+      <div class="hoja-botones"><button class="btn pri" id="voz-listo">${esc(t("listo"))}</button></div>`, () => {
+      $("#voz-listo").onclick = cerrarHoja;
       $hoja.querySelectorAll("[data-vozl]").forEach((s) => s.onchange = () => {
         prefs.voces = Object.assign({}, prefs.voces, { [s.dataset.vozl]: s.value }); guardarPrefs(); reconstruirVoz();
       });
@@ -932,7 +935,8 @@
   let focoPrevio = null;
   function abrirHoja(html, alAbrir) {
     focoPrevio = document.activeElement;
-    $hoja.innerHTML = `<div class="asa" aria-hidden="true"></div>${html}`;
+    $hoja.innerHTML = `<div class="asa" aria-hidden="true"></div><button class="hoja-cerrar btn-ic" type="button" aria-label="${esc(t("cerrar"))}">${I.cerrar}</button>${html}`;
+    $hoja.querySelector(".hoja-cerrar").onclick = cerrarHoja;
     $hoja.hidden = $hojaFondo.hidden = false;
     $hoja.style.animation = "none"; void $hoja.offsetWidth; $hoja.style.animation = "";
     if (alAbrir) alAbrir();
