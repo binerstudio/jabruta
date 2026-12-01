@@ -2,262 +2,811 @@
 (function () {
   "use strict";
 
-  // ---------- Preferencias ----------
-  const PREF_DEF = {
-    idiomaApp: "es", idiomaCapas: "es", tema: "claro", tam: 22,
-    capas: { nikud: false, traduccion: true, explicacion: false }
+  /* =========================================================
+     Almacenamiento local (después se sincroniza con Supabase)
+     ========================================================= */
+  const alm = {
+    get(k, def) { try { const v = localStorage.getItem("jabruta." + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+    set(k, v) { try { localStorage.setItem("jabruta." + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } }
   };
-  function leerPrefs() {
-    try { return Object.assign({}, PREF_DEF, JSON.parse(localStorage.getItem("jabruta.prefs") || "{}")); }
-    catch (e) { return Object.assign({}, PREF_DEF); }
+  const idiomaNavegador = () => {
+    const l = (navigator.language || "es").slice(0, 2);
+    return l === "he" || l === "iw" ? "he" : l === "en" ? "en" : "es";
+  };
+  const PREF_DEF = {
+    idiomaApp: idiomaNavegador(), idiomaCapas: null, tema: "claro", tam: 23, interlinea: 1.9, letra: "frank",
+    capas: { nikud: true, traduccion: true, explicacion: false }
+  };
+  let prefs = Object.assign({}, PREF_DEF, alm.get("prefs", {}));
+  if (!prefs.idiomaCapas) prefs.idiomaCapas = prefs.idiomaApp;
+  const guardarPrefs = () => { alm.set("prefs", prefs); aplicarPrefs(); };
+
+  const datos = {
+    fav: alm.get("favoritos", []),          // [{ref, obra, seccion, extracto, at}]
+    notas: alm.get("notas", {}),            // {ref: {texto, obra, seccion, extracto, at}}
+    cols: alm.get("colecciones", []),       // [{id, nombre, items: [{ref, obra, seccion, extracto}]}]
+    hist: alm.get("historial", []),         // [{obra, seccion, pct, ref, at}]
+    dias: alm.get("dias", []),              // ["2026-12-01", ...]
+    busq: alm.get("busquedas", []),         // ["texto", ...]
+    reportes: alm.get("reportes", [])       // pendientes de envío
+  };
+  const persistir = (k) => alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias", busq: "busquedas", reportes: "reportes" }[k], datos[k]);
+
+  /* =========================================================
+     Utilidades
+     ========================================================= */
+  const L = () => I18N[prefs.idiomaApp] || I18N.es;
+  const t = (k, n) => {
+    const v = k.split(".").reduce((o, p) => (o ? o[p] : undefined), L());
+    const s = v ?? k;
+    return typeof s === "string" && n != null ? s.replace("{n}", n) : s;
+  };
+  const cuenta = (n, uno, varios) => (n === 1 ? t(uno) : t(varios, n));
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const nom = (o) => (o && (o[prefs.idiomaApp] || o.es || o.en || o.he)) || "";
+  const sinNikud = (s) => String(s || "").replace(/[֑-ׇ]/g, "");
+  const normal = (s) => sinNikud(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[״׳"'.,;:!?()\-–—]/g, " ").replace(/\s+/g, " ").trim();
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const obraPorId = (id) => OBRAS.find((o) => o.id === id);
+  const catPorId = (id) => CATEGORIAS.find((c) => c.id === id);
+  const colorDe = (o) => (catPorId(o.categoria) || {}).lomo || "#2F4A3B";
+  const esRtl = () => prefs.idiomaApp === "he";
+
+  // Números hebreos (gematria) para fechas y numeración
+  function gem(n) {
+    const u = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"], d = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"],
+      c = ["", "ק", "ר", "ש", "ת", "תק", "תר", "תש", "תת", "תתק"];
+    n = n % 1000;
+    let s = c[Math.floor(n / 100)];
+    const r = n % 100;
+    s += r === 15 ? "טו" : r === 16 ? "טז" : d[Math.floor(r / 10)] + u[r % 10];
+    return s.length > 1 ? s.slice(0, -1) + "״" + s.slice(-1) : s + "׳";
   }
-  let prefs = leerPrefs();
-  function guardar() {
-    try { localStorage.setItem("jabruta.prefs", JSON.stringify(prefs)); } catch (e) { /* sin almacenamiento */ }
-    aplicarPrefs();
+  function partesHebreas(d) {
+    try {
+      const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", year: "numeric" }).formatToParts(d);
+      const dia = +f.find((p) => p.type === "day").value, anio = +f.find((p) => p.type === "year").value;
+      const mes = new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long" }).format(d);
+      return { dia, mes, anio };
+    } catch (e) { return null; }
   }
+  function fechaHebrea(d) {
+    const p = partesHebreas(d);
+    return p ? `${gem(p.dia)} ${p.mes} ${gem(p.anio)}` : "";
+  }
+
+  /* =========================================================
+     Íconos (trazo fino, hechos a mano)
+     ========================================================= */
+  const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+  const I = {
+    inicio: svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>'),
+    biblioteca: svg('<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>'),
+    buscar: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>'),
+    estudio: svg('<path d="M12 6.5C10 5 7 4.3 4 4.8v13.6c3-.5 6 .2 8 1.6 2-1.4 5-2.1 8-1.6V4.8c-3-.5-6 .2-8 1.7z"/><path d="M12 6.5V20"/>'),
+    ajustes: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+    aa: svg('<path d="M3 19 8 6l5 13M4.7 15h6.6"/><path d="M15 19v-5.5a2.5 2.5 0 0 1 5 0V19M15 16h5"/>'),
+    atras: svg('<path d="M15 5l-7 7 7 7"/>'),
+    flecha: svg('<path d="m9 5 7 7-7 7"/>'),
+    check: svg('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 'stroke-width="3"'),
+    copiar: svg('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+    compartir: svg('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/>'),
+    marcador: svg('<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>'),
+    marcadorLleno: svg('<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z" fill="currentColor"/>'),
+    nota: svg('<path d="M14.5 4.5 19.5 9.5 9 20H4v-5z"/><path d="m12.5 6.5 5 5"/>'),
+    coleccion: svg('<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M12 11v5M9.5 13.5h5"/>'),
+    reportar: svg('<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>'),
+    historial: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/>'),
+    sello: svg('<path d="M12 3.5 14.4 8.6l5.6.6-4.2 3.8 1.2 5.5L12 15.7l-5 2.8 1.2-5.5L4 9.2l5.6-.6z"/>'),
+    info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>'),
+    mas: svg('<path d="M12 5v14M5 12h14"/>'),
+    basura: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
+    rombo: svg('<path d="M12 3 21 12 12 21 3 12z" fill="currentColor" stroke="none"/>'),
+    cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>')
+  };
+  const flechaAtras = () => `<span class="espejo">${I.atras}</span>`;
+  const flechaAdelante = () => `<span class="espejo">${I.flecha}</span>`;
+
+  /* =========================================================
+     Elementos y preferencias visuales
+     ========================================================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $app = $("#app"), $barra = $("#barra"), $nav = $("#nav"), $hoja = $("#hoja"), $hojaFondo = $("#hoja-fondo"), $aviso = $("#aviso");
+
   function aplicarPrefs() {
     const h = document.documentElement;
     h.lang = prefs.idiomaApp;
-    h.dir = prefs.idiomaApp === "he" ? "rtl" : "ltr";
+    h.dir = esRtl() ? "rtl" : "ltr";
     h.dataset.tema = prefs.tema;
-    h.style.setProperty("--tam-texto", prefs.tam + "px");
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = getComputedStyle(document.body).getPropertyValue("--fondo").trim() || "#FAFAF7";
+    h.dataset.letra = prefs.letra;
+    h.style.setProperty("--tam", prefs.tam + "px");
+    h.style.setProperty("--interlinea", prefs.interlinea);
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = { claro: "#F4F0E6", oscuro: "#111412", pergamino: "#EADDBF" }[prefs.tema];
+    $(".saltar").textContent = { es: "Saltar al contenido", en: "Skip to content", he: "דלג לתוכן" }[prefs.idiomaApp];
   }
-  const t = (k) => {
-    const d = I18N[prefs.idiomaApp] || I18N.es;
-    return k.split(".").reduce((o, p) => (o ? o[p] : undefined), d) ?? k;
-  };
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const nom = (obj) => (obj && (obj[prefs.idiomaApp] || obj.es || obj.he)) || "";
 
-  // ---------- Íconos (trazo) ----------
-  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const I = {
-    inicio: svg('<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>'),
-    biblioteca: svg('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Z"/><path d="M8 7h7"/>'),
-    buscar: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
-    mis: svg('<path d="M6 3h12v18l-6-4-6 4Z"/>'),
-    ajustes: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
-    flecha: svg('<path d="m9 6 6 6-6 6"/>'),
-    volver: svg('<path d="m15 6-6 6 6 6"/>'),
-    libro: svg('<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6Z"/><path d="M12 6v14.5"/>'),
-    estrella: svg('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>'),
-    nota: svg('<path d="M5 4h14v12l-4 4H5Z"/><path d="M15 20v-4h4"/>'),
-    marcador: svg('<path d="M6 3h12v18l-6-4-6 4Z"/>'),
-    coleccion: svg('<rect x="3" y="4" width="18" height="6" rx="1.5"/><path d="M5 10v9h14v-9"/><path d="M10 14h4"/>'),
-    progreso: svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-    calendario: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
-    usuario: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
-    corona: svg('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5Z"/>')
-  };
+  let avisoTimer;
+  function aviso(txt) {
+    $aviso.innerHTML = I.check + `<span>${esc(txt)}</span>`;
+    $aviso.classList.add("ver");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => $aviso.classList.remove("ver"), 2200);
+  }
 
-  // ---------- Elementos ----------
-  const $app = document.getElementById("app");
-  const $sup = document.getElementById("barra-sup");
-  const $nav = document.getElementById("nav-inf");
-  const $panel = document.getElementById("panel");
-  const $fondo = document.getElementById("panel-fondo");
-
+  /* ---------- Navegación y barra ---------- */
   function pintarNav(actual) {
-    const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mis-cosas", "misCosas", I.mis]];
-    $nav.innerHTML = items.map(([h, k, ic]) =>
-      `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
+    const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
+    $nav.innerHTML = `<div class="nav-marca"><span class="marca-heb">חברותא</span><br><span class="marca-lat">Jabruta</span></div>` +
+      items.map(([h, k, ic]) => `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
   }
-  function barra({ titulo, atras, ajustes }) {
-    $sup.innerHTML =
-      (atras ? `<a class="btn-icono" href="${atras}" aria-label="${esc(t("volver"))}">${prefs.idiomaApp === "he" ? I.flecha : I.volver}</a>` : "") +
-      (titulo ? `<h1>${esc(titulo)}</h1>` : `<div class="marca"><strong>Jabruta</strong><span class="heb" lang="he">חברותא</span></div>`) +
-      `<button class="btn-icono" id="abrir-ajustes" aria-label="${esc(t("ajustes"))}">${I.ajustes}</button>`;
-    document.getElementById("abrir-ajustes").onclick = () => abrirAjustes(!!ajustes);
+  function barra(op = {}) {
+    let html = "";
+    if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
+    html += op.titulo
+      ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
+      : `<a class="marca" href="#/"><span class="marca-heb">חברותא</span><span class="marca-lat">Jabruta</span></a>`;
+    html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
+    if (op.lector) html += `<div class="progreso-lectura"><i id="prog"></i></div>`;
+    $barra.innerHTML = html;
+    $("#b-ajustes").onclick = abrirAjustes;
+    alScroll();
   }
-  const vacio = (icono, titulo, sub) =>
-    `<div class="vacio"><span class="icono">${icono}</span><p><strong>${esc(titulo)}</strong></p>${sub ? `<p>${esc(sub)}</p>` : ""}</div>`;
+  function alScroll() {
+    $barra.classList.toggle("solida", window.scrollY > 6);
+    const p = $("#prog");
+    if (p) {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      p.style.width = (max > 0 ? Math.min(100, (scrollY / max) * 100) : 100) + "%";
+    }
+  }
+  window.addEventListener("scroll", alScroll, { passive: true });
 
-  // ---------- Pantallas ----------
+  const vacio = (ic, titulo, sub, extra = "") =>
+    `<div class="vacio"><div class="vacio-ic">${ic}</div><b>${esc(titulo)}</b>${sub ? `<p>${esc(sub)}</p>` : ""}${extra}</div>`;
+
+  /* =========================================================
+     Registro de estudio (días, historial)
+     ========================================================= */
+  function marcarDia() {
+    const hoy = iso(new Date());
+    if (!datos.dias.includes(hoy)) { datos.dias.push(hoy); datos.dias = datos.dias.slice(-120); persistir("dias"); }
+  }
+  function registrarLectura(obra, seccion, pct, ref) {
+    const prev = datos.hist.find((h) => h.obra === obra && h.seccion === seccion);
+    const nuevo = { obra, seccion, pct: Math.max(pct, prev ? prev.pct : 0), ref: ref || (prev && prev.ref), at: Date.now() };
+    datos.hist = [nuevo, ...datos.hist.filter((h) => h !== prev)].slice(0, 60);
+    persistir("hist");
+  }
+  const progresoDe = (obra, seccion) => (datos.hist.find((h) => h.obra === obra && h.seccion === seccion) || {}).pct || 0;
+  function semanaActual() {
+    const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+    const inicio = new Date(hoy); inicio.setDate(hoy.getDate() - hoy.getDay());
+    return Array.from({ length: 7 }, (_, i) => { const d = new Date(inicio); d.setDate(inicio.getDate() + i); return d; });
+  }
+  const diasEstudiadosSemana = () => semanaActual().filter((d) => datos.dias.includes(iso(d))).length;
+  function cuando(ts) {
+    const d = new Date(ts), hoy = new Date();
+    if (iso(d) === iso(hoy)) return t("hoy");
+    const ayer = new Date(); ayer.setDate(hoy.getDate() - 1);
+    if (iso(d) === iso(ayer)) return t("ayer");
+    return d.toLocaleDateString(prefs.idiomaApp, { day: "numeric", month: "short" });
+  }
+
+  /* =========================================================
+     Pantallas
+     ========================================================= */
+  function pintar(html, ancho) {
+    $app.classList.toggle("ancho", !!ancho);
+    $app.innerHTML = `<div class="vista">${html}</div>`;
+  }
+
+  // ---------- Inicio ----------
   function pantallaInicio() {
-    barra({});
+    barra();
     pintarNav("inicio");
-    const ultimo = leerUltimo();
-    $app.innerHTML = `
-      <form class="buscador" role="search" action="#/buscar" onsubmit="location.hash='#/buscar?q='+encodeURIComponent(this.q.value);return false">
-        ${I.buscar}<label class="oculto" for="q-inicio">${esc(t("buscar"))}</label>
-        <input id="q-inicio" name="q" type="search" placeholder="${esc(t("buscarPlaceholder"))}" autocomplete="off">
-      </form>
-      <section class="seccion"><h2>${esc(t("continuar"))}</h2>
-        ${ultimo ? `<a class="tarjeta fila" href="${esc(ultimo.href)}"><span class="icono">${I.libro}</span><span class="txt">${esc(ultimo.titulo)}<small>${esc(ultimo.sub || "")}</small></span><span class="flecha">${I.flecha}</span></a>`
-                 : `<div class="tarjeta">${vacio(I.libro, t("nadaLeido"), t("nadaLeidoSub"))}</div>`}
+    const ahora = new Date(), hora = ahora.getHours();
+    const saludo = hora < 5 ? t("noche") : hora < 12 ? t("manana") : hora < 19 ? t("tarde") : t("noche");
+    const civil = ahora.toLocaleDateString(prefs.idiomaApp, { weekday: "long", day: "numeric", month: "long" });
+    const ultimo = datos.hist.find((h) => obraPorId(h.obra));
+    const n = diasEstudiadosSemana();
+
+    const dias = semanaActual().map((d, i) => {
+      const p = partesHebreas(d);
+      const cl = ["dia", iso(d) === iso(ahora) ? "hoy" : "", datos.dias.includes(iso(d)) ? "estudiado" : "", i === 6 ? "shabat" : ""].join(" ");
+      return `<div class="${cl}"><small>${esc(t("diasSemana")[i])}</small><b lang="he">${p ? gem(p.dia) : d.getDate()}</b><i></i></div>`;
+    }).join("");
+
+    let continuar;
+    if (ultimo) {
+      const o = obraPorId(ultimo.obra), s = (o.secciones || []).find((x) => x.id === ultimo.seccion) || {};
+      const pct = Math.round(ultimo.pct || 0), C = 2 * Math.PI * 22;
+      continuar = `<a class="continuar" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
+        <div class="anillo"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="3"/><circle cx="26" cy="26" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg><span>${pct}%</span></div>
+        <div class="continuar-txt"><small>${esc(t("continuar"))}</small><b>${esc(nom(o.titulo))}</b><span>${esc(nom(s.titulo))} · ${esc(cuando(ultimo.at))}</span></div>
+        <span class="flecha">${flechaAdelante()}</span></a>`;
+    } else {
+      continuar = `<div class="vacio-mesa"><b>${esc(t("empezar"))}</b><p>${esc(t("empezarSub"))}</p><a class="btn pri" href="#/biblioteca">${esc(t("explorar"))}</a></div>`;
+    }
+
+    const lomos = CATEGORIAS.map((c, i) => {
+      const k = OBRAS.filter((o) => o.categoria === c.id).length;
+      const alto = [214, 236, 200, 226, 208, 222][i % 6];
+      return `<a class="lomo" href="#/biblioteca/${c.id}" style="--c:${c.lomo};height:${alto}px" aria-label="${esc(nom(c.nombre))}">
+        <span class="lomo-sello" aria-hidden="true">${gem(i + 1).replace(/[׳״]/g, "")}</span>
+        <span class="lomo-titulo" lang="he">${esc(c.heb)}</span>
+        <span class="lomo-n">${k || "—"}</span></a>`;
+    }).join("");
+
+    const recientes = OBRAS.slice(-4).reverse();
+
+    pintar(`
+      <section class="portada">
+        <div class="daf" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="portada-fecha"><span class="fecha-heb" lang="he">${esc(fechaHebrea(ahora))}</span><span class="fecha-civil">${esc(civil)}</span></div>
+        <h1>${esc(saludo)}<em>.</em></h1>
+        <button class="buscador-btn" id="ir-buscar">${I.buscar}<span>${esc(t("buscarPlaceholder"))}</span><kbd>/</kbd></button>
       </section>
-      <section class="seccion"><h2>${esc(t("categorias"))}</h2>${grillaCategorias()}</section>
-      <section class="seccion">
-        <a class="premium" href="#/premium"><span class="icono">${I.corona}</span><span><strong>${esc(t("premium"))}</strong><small>${esc(t("premiumSub"))}</small></span></a>
-      </section>`;
-  }
-  function grillaCategorias() {
-    return `<div class="grilla">${CATEGORIAS.map((c) => {
-      const n = OBRAS.filter((o) => o.categoria === c.id).length;
-      return `<a class="cat" href="#/biblioteca/${c.id}"><span class="heb" lang="he">${esc(c.heb)}</span><span>${esc(nom(c.nombre))}</span><span>${n ? n + " " + esc(t("obras")) : esc(t("sinObras"))}</span></a>`;
-    }).join("")}</div>`;
+
+      <section class="sec">${continuar}</section>
+
+      <section class="sec">
+        <div class="semana">
+          <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
+          <div class="dias">${dias}</div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-cab"><h2>${esc(t("estanteria"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}</a></div>
+        <div class="estante"><div class="estante-fila">${lomos}</div></div>
+      </section>
+
+      ${recientes.length ? `<section class="sec">
+        <div class="sec-cab"><h2>${esc(t("recientes"))}</h2></div>
+        <div class="obras">${recientes.map(tarjetaObra).join("")}</div>
+      </section>` : ""}
+
+      <section class="sec">
+        <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span></a>
+      </section>
+
+      <p class="pie"><span class="heb" lang="he">חברותא</span><br>Jabruta · 0.2</p>`);
+    $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
   }
 
+  function tarjetaObra(o) {
+    const n = (o.secciones || []).length;
+    return `<a class="obra" href="#/obra/${esc(o.id)}" style="--c:${colorDe(o)}">
+      <div class="obra-tapa"><b lang="he">${esc(o.titulo.he || nom(o.titulo))}</b></div>
+      <div class="obra-cuerpo"><b>${esc(nom(o.titulo))}</b><small>${esc(cuenta(n, "seccion1", "secciones"))}</small>${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}</div></a>`;
+  }
+
+  // ---------- Biblioteca ----------
   function pantallaBiblioteca(catId) {
-    const cat = CATEGORIAS.find((c) => c.id === catId);
-    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), atras: cat ? "#/biblioteca" : null });
+    const cat = catPorId(catId);
+    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(OBRAS.filter((o) => !cat || o.categoria === cat.id).length, "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
     pintarNav("biblioteca");
-    if (!cat) { $app.innerHTML = grillaCategorias(); return; }
-    const obras = OBRAS.filter((o) => o.categoria === cat.id);
-    $app.innerHTML = obras.length
-      ? `<ul class="lista">${obras.map((o) => `<li><a class="fila" href="#/obra/${esc(o.id)}"><span class="icono">${I.libro}</span><span class="txt">${esc(nom(o.titulo))}<small lang="he">${esc(o.titulo.he || "")}</small></span><span class="flecha">${I.flecha}</span></a></li>`).join("")}</ul>`
-      : `<div class="tarjeta">${vacio(I.biblioteca, t("bibliotecaVacia"), t("bibliotecaVaciaSub"))}</div>`;
+    const obras = OBRAS.filter((o) => !cat || o.categoria === cat.id);
+    const chips = `<div class="chips" role="group">
+      <a class="chip" href="#/biblioteca" aria-pressed="${!cat}">${esc(t("todo"))}</a>
+      ${CATEGORIAS.map((c) => `<a class="chip" href="#/biblioteca/${c.id}" aria-pressed="${cat === c}" style="--c:${c.lomo}"><span class="punto"></span>${esc(nom(c.nombre))}</a>`).join("")}
+    </div>`;
+    pintar(`${chips}<div class="sec" style="margin-block-start:20px">
+      ${obras.length ? `<div class="obras">${obras.map(tarjetaObra).join("")}</div>` : vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}
+    </div>`);
   }
 
+  // ---------- Obra ----------
   function pantallaObra(obraId) {
-    const o = OBRAS.find((x) => x.id === obraId);
-    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), atras: o ? "#/biblioteca/" + o.categoria : "#/biblioteca" });
+    const o = obraPorId(obraId);
     pintarNav("biblioteca");
-    if (!o) { $app.innerHTML = `<div class="tarjeta">${vacio(I.libro, t("textoNoDisponible"))}</div>`; return; }
-    $app.innerHTML = `<ul class="lista">${(o.secciones || []).map((s) =>
-      `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(s.id)}"><span class="txt">${esc(nom(s.titulo))}<small lang="he">${esc(s.titulo.he || "")}</small></span><span class="flecha">${I.flecha}</span></a></li>`).join("")}</ul>`;
-  }
-
-  // Lector con capas: original / nikud / traducción / explicación
-  let lectorDatos = null;
-  async function pantallaLector(obraId, seccionId) {
-    const o = OBRAS.find((x) => x.id === obraId);
-    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), atras: o ? "#/obra/" + o.id : "#/biblioteca", ajustes: true });
-    pintarNav("biblioteca");
-    $app.innerHTML = "";
-    try { lectorDatos = await cargarSeccion(obraId, seccionId); }
-    catch (e) { lectorDatos = null; }
-    if (!lectorDatos) { $app.innerHTML = `<div class="tarjeta">${vacio(I.libro, t("textoNoDisponible"))}</div>`; return; }
-    guardarUltimo({ href: location.hash, titulo: o ? nom(o.titulo) : "", sub: nom(lectorDatos.titulo) });
-    pintarLector();
-  }
-  function pintarLector() {
-    const d = lectorDatos, c = prefs.capas, L = prefs.idiomaCapas, rtl = L === "he";
-    const chip = (k) => `<button class="chip" data-capa="${k}" aria-pressed="${!!c[k]}">${esc(t(k))}</button>`;
-    // En ivrit, el Shulján Aruj (ya en hebreo) no tiene traducción, solo ביאור.
-    $app.innerHTML = `
-      <div class="lector-capas" role="toolbar" aria-label="${esc(t("ajustes"))}">
-        ${chip("nikud")}${chip("traduccion")}${chip("explicacion")}
-        <div class="segmentado" role="group" aria-label="${esc(t("idiomaCapas"))}">
-          ${["es", "en", "he"].map((l) => `<button data-lc="${l}" aria-pressed="${L === l}">${l === "he" ? "עב" : l.toUpperCase()}</button>`).join("")}
+    if (!o) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
+    const cat = catPorId(o.categoria);
+    barra({ titulo: nom(o.titulo), atras: "#/biblioteca/" + o.categoria });
+    const ult = datos.hist.find((h) => h.obra === o.id);
+    pintar(`
+      <div class="obra-cab">
+        <div class="obra-tapa" style="--c:${colorDe(o)}"><b lang="he">${esc(o.titulo.he || "")}</b></div>
+        <div>
+          ${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}
+          <h1>${esc(nom(o.titulo))}</h1>
+          ${prefs.idiomaApp !== "he" ? `<div class="heb-titulo" lang="he">${esc(o.titulo.he || "")}</div>` : ""}
         </div>
       </div>
-      <h2 class="oculto">${esc(nom(d.titulo))}</h2>
-      ${(d.segmentos || []).map((s) => {
-        const orig = c.nikud && s.nikud ? s.nikud : s.original;
-        const tr = s.traduccion && s.traduccion[L];
-        const ex = s.explicacion && s.explicacion[L];
-        return `<article class="seif" id="s-${esc(s.ref)}">
-          <span class="seif-num" lang="he">${esc(s.num || "")}</span>
-          <p class="original" lang="he" dir="rtl">${esc(orig || "")}</p>
-          ${c.traduccion && (tr || L !== "he") ? `<div class="capa traduccion" lang="${L}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(t("traduccion"))}</span>${tr ? esc(tr) : `<em>${esc(t("capaNoDisponible"))}</em>`}</div>` : ""}
-          ${c.explicacion ? `<div class="capa explicacion" lang="${L}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(t("explicacion"))}</span>${ex ? esc(ex) : `<em>${esc(t("capaNoDisponible"))}</em>`}</div>` : ""}
+      <div class="metas">
+        ${o.autor ? `<span class="meta">${esc(t("autor"))}: <b>${esc(nom(o.autor))}</b></span>` : ""}
+        ${cat ? `<span class="meta">${esc(t("categoria"))}: <b>${esc(nom(cat.nombre))}</b></span>` : ""}
+        ${o.idiomaOriginal ? `<span class="meta">${esc(t("idiomaOriginal"))}: <b>${esc(t("idiomas." + o.idiomaOriginal))}</b></span>` : ""}
+      </div>
+      ${ult ? `<div style="margin-block-start:20px"><a class="btn pri" href="#/leer/${esc(o.id)}/${esc(ult.seccion)}${ult.ref ? "?s=" + encodeURIComponent(ult.ref) : ""}">${esc(t("seguirLeyendo"))} ${flechaAdelante()}</a></div>` : ""}
+      <section class="sec">
+        <div class="sec-cab"><h2>${esc(t("contenido"))}</h2></div>
+        <ul class="lista">${(o.secciones || []).map((s, i) => {
+          const pct = Math.round(progresoDe(o.id, s.id));
+          return `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(s.id)}">
+            <span class="fila-ic heb" lang="he">${gem(i + 1).replace(/[׳״]/g, "")}</span>
+            <span class="fila-txt"><b>${esc(nom(s.titulo))}</b>${prefs.idiomaApp !== "he" ? `<small lang="he">${esc(s.titulo.he || "")}</small>` : ""}
+            ${pct ? `<div class="barrita"><i style="width:${pct}%"></i></div>` : ""}</span>${flechaAdelante()}</a></li>`;
+        }).join("")}</ul>
+      </section>`);
+  }
+
+  // ---------- Lector ----------
+  const lec = { obra: null, seccion: null, d: null, q: "", obs: null };
+
+  async function pantallaLector(obraId, seccionId, params) {
+    const o = obraPorId(obraId);
+    pintarNav("biblioteca");
+    const s = o && (o.secciones || []).find((x) => x.id === seccionId);
+    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), sub: s ? nom(s.titulo) : "", atras: o ? "#/obra/" + o.id : "#/biblioteca", lector: true });
+    let d = null;
+    try { d = await cargarSeccion(obraId, seccionId); } catch (e) { d = null; }
+    if (!d) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "" });
+    marcarDia();
+    if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
+    pintarLector();
+    const destino = params.get("s");
+    if (destino) {
+      const el = document.getElementById("s-" + destino);
+      if (el) { setTimeout(() => { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("destello"); }, 120); }
+    }
+  }
+
+  function resaltar(textoEsc, q, hebreo) {
+    if (!q) return textoEsc;
+    const nq = sinNikud(q).trim();
+    if (!nq) return textoEsc;
+    const patron = nq.split("").map((c) => (/\s/.test(c) ? "\\s+" : c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (hebreo ? "[\\u0591-\\u05C7]*" : ""))).join("");
+    try { return textoEsc.replace(new RegExp(`(${patron})`, hebreo ? "g" : "gi"), '<mark class="marcado">$1</mark>'); }
+    catch (e) { return textoEsc; }
+  }
+
+  function pintarLector() {
+    const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas, rtl = LC === "he";
+    const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind">${I.check}</span>${esc(t(k))}</button>`;
+    const segs = d.segmentos || [];
+    const idx = o ? (o.secciones || []).findIndex((x) => x.id === s.id) : -1;
+    const prev = idx > 0 ? o.secciones[idx - 1] : null, next = o && idx >= 0 && idx < o.secciones.length - 1 ? o.secciones[idx + 1] : null;
+    const favSet = new Set(datos.fav.map((f) => f.ref));
+
+    pintar(`
+      <div class="lector-barra" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
+        ${capaBtn("nikud")}${capaBtn("traduccion")}${capaBtn("explicacion")}
+        <span class="sep" aria-hidden="true"></span>
+        <div class="seg" role="group" aria-label="${esc(t("idiomaCapas"))}">
+          ${["es", "en", "he"].map((l) => `<button data-lc="${l}" aria-pressed="${LC === l}" ${l === "he" ? 'lang="he"' : ""}>${l === "he" ? "עב" : l.toUpperCase()}</button>`).join("")}
+        </div>
+      </div>
+      <header class="lector-cab">
+        <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}${s.titulo && s.titulo.he ? ` · ${esc(s.titulo.he)}` : ""}</div>
+        ${prefs.idiomaApp !== "he" ? `<small>${esc(o ? nom(o.titulo) : "")} · ${esc(nom(s.titulo))}</small>` : ""}
+        <div class="ornamento" aria-hidden="true">${I.rombo}</div>
+        ${o && o.ejemplo ? `<div class="aviso-ejemplo">${I.info}<span>${esc(t("ejemploAviso"))}</span></div>` : ""}
+      </header>
+      <div class="lector ${c.traduccion || c.explicacion ? "doble" : ""}">
+      ${segs.map((g) => {
+        const orig = c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud));
+        const tr = g.traduccion && g.traduccion[LC];
+        const ex = g.explicacion && g.explicacion[LC];
+        const nota = datos.notas[g.ref];
+        const mostrarTr = c.traduccion && !(rtl && !tr); // en ivrit, si no hay תרגום (texto ya en hebreo) no se muestra
+        return `<article class="seif" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
+          <div class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</div>
+          <div class="original-caja">
+            ${g.num ? `<span class="seif-num" lang="he">${esc(g.num)}</span>` : ""}
+            <p class="original" lang="he" dir="rtl">${resaltar(esc(orig || ""), lec.q, true)}</p>
+          </div>
+          ${mostrarTr ? `<div class="capa traduccion" lang="${LC}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(I18N[LC].traduccion)}</span>${tr ? resaltar(esc(tr), lec.q, false) : `<em>${esc(t("capaNoDisp"))}</em>`}</div>` : ""}
+          ${c.explicacion ? `<div class="capa explicacion" lang="${LC}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(I18N[LC].explicacion)}</span>${ex ? resaltar(esc(ex), lec.q, rtl) : `<em>${esc(t("capaNoDisp"))}</em>`}</div>` : ""}
+          ${nota ? `<div class="nota-pegada"><small>${esc(t("notas"))}</small>${esc(nota.texto)}</div>` : ""}
         </article>`;
       }).join("")}
-      <div class="lector-pie">
-        <a class="btn" ${d.anterior ? `href="${esc(d.anterior)}"` : 'aria-disabled="true"'}>${esc(t("anterior"))}</a>
-        <a class="btn primario" ${d.siguiente ? `href="${esc(d.siguiente)}"` : 'aria-disabled="true"'}>${esc(t("siguiente"))}</a>
-      </div>`;
+      </div>
+      <nav class="lector-pie" aria-label="${esc(t("contenido"))}">
+        <a ${prev ? `href="#/leer/${esc(o.id)}/${esc(prev.id)}"` : 'aria-disabled="true"'}><small>${esc(t("anterior"))}</small><b>${prev ? esc(nom(prev.titulo)) : "—"}</b></a>
+        <a ${next ? `href="#/leer/${esc(o.id)}/${esc(next.id)}"` : 'aria-disabled="true"'}><small>${esc(t("siguiente"))}</small><b>${next ? esc(nom(next.titulo)) : "—"}</b></a>
+      </nav>
+      <p class="fin">${esc(t("finSeccion"))}</p>`, c.traduccion || c.explicacion);
+
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
-      prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] }); guardar(); pintarLector();
+      prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
+      guardarPrefs(); repintarConservandoScroll();
     });
-    $app.querySelectorAll("[data-lc]").forEach((b) => b.onclick = () => { prefs.idiomaCapas = b.dataset.lc; guardar(); pintarLector(); });
+    $app.querySelectorAll("[data-lc]").forEach((b) => b.onclick = () => { prefs.idiomaCapas = b.dataset.lc; guardarPrefs(); repintarConservandoScroll(); });
+    $app.querySelectorAll(".seif").forEach((el) => {
+      el.onclick = () => abrirAcciones(el.dataset.ref);
+      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
+    });
+    observarLectura();
+    alScroll();
+  }
+  function repintarConservandoScroll() {
+    // Mantiene a la vista el mismo seif después de cambiar capas
+    const visibles = [...$app.querySelectorAll(".seif")].find((el) => el.getBoundingClientRect().bottom > 140);
+    const ref = visibles && visibles.dataset.ref, off = visibles ? visibles.getBoundingClientRect().top : 0;
+    pintarLector();
+    $app.firstElementChild.style.animation = "none";
+    if (ref) { const el = document.getElementById("s-" + ref); if (el) window.scrollBy(0, el.getBoundingClientRect().top - off); }
+  }
+  function observarLectura() {
+    if (lec.obs) lec.obs.disconnect();
+    if (!lec.obra || !("IntersectionObserver" in window)) return;
+    const segs = [...$app.querySelectorAll(".seif")];
+    let max = -1;
+    lec.obs = new IntersectionObserver((ents) => {
+      ents.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const i = segs.indexOf(e.target);
+        if (i > max) { max = i; registrarLectura(lec.obra.id, lec.seccion.id, ((i + 1) / segs.length) * 100, e.target.dataset.ref); }
+      });
+    }, { threshold: .6 });
+    segs.forEach((s) => lec.obs.observe(s));
   }
 
-  function pantallaBuscar(q) {
+  const segPorRef = (ref) => (lec.d && (lec.d.segmentos || []).find((g) => g.ref === ref)) || null;
+  const extracto = (g) => sinNikud(g.nikud || g.original || "").slice(0, 90);
+
+  /* ---------- Hoja inferior ---------- */
+  let focoPrevio = null;
+  function abrirHoja(html, alAbrir) {
+    focoPrevio = document.activeElement;
+    $hoja.innerHTML = `<div class="asa" aria-hidden="true"></div>${html}`;
+    $hoja.hidden = $hojaFondo.hidden = false;
+    $hoja.style.animation = "none"; void $hoja.offsetWidth; $hoja.style.animation = "";
+    if (alAbrir) alAbrir();
+    const f = $hoja.querySelector("textarea, input, button");
+    if (f) f.focus({ preventScroll: true });
+  }
+  function cerrarHoja() {
+    if ($hoja.hidden) return;
+    $hoja.hidden = $hojaFondo.hidden = true;
+    $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
+    if (focoPrevio && focoPrevio.focus) focoPrevio.focus({ preventScroll: true });
+  }
+  $hojaFondo.onclick = cerrarHoja;
+
+  function abrirAcciones(ref) {
+    const g = segPorRef(ref); if (!g) return;
+    $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
+    const el = document.getElementById("s-" + ref); if (el) el.classList.add("activo");
+    const esFav = datos.fav.some((f) => f.ref === ref), tieneNota = !!datos.notas[ref];
+    const acc = (id, ic, txt, cl = "") => `<button class="accion ${cl}" data-a="${id}"><span>${ic}</span>${esc(txt)}</button>`;
+    abrirHoja(`
+      <div class="cita" lang="he">${esc(extracto(g))}…</div>
+      <div class="acciones">
+        ${acc("copiar", I.copiar, t("copiar"))}
+        ${acc("compartir", I.compartir, t("compartir"))}
+        ${acc("fav", esFav ? I.marcadorLleno : I.marcador, esFav ? t("quitarFav") : t("guardarFav"), esFav ? "on" : "")}
+        ${acc("nota", I.nota, tieneNota ? t("editarNota") : t("agregarNota"), tieneNota ? "on" : "")}
+        ${acc("col", I.coleccion, t("agregarCol"))}
+        ${acc("reportar", I.reportar, t("reportar"), "peligro")}
+      </div>`, () => {
+      $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g));
+    });
+  }
+  function enlaceDe(g) {
+    return `${location.origin}${location.pathname}#/leer/${lec.obra ? lec.obra.id : ""}/${lec.seccion.id}?s=${encodeURIComponent(g.ref)}`;
+  }
+  function textoParaCopiar(g) {
+    const LC = prefs.idiomaCapas, partes = [prefs.capas.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud))];
+    if (g.traduccion && g.traduccion[LC]) partes.push(g.traduccion[LC]);
+    partes.push(`— ${lec.obra ? (lec.obra.titulo.he || nom(lec.obra.titulo)) : ""} ${lec.seccion.titulo.he || ""}${g.num ? ", " + g.num : ""}`);
+    return partes.join("\n\n");
+  }
+  async function copiarTexto(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove(); return ok;
+    }
+  }
+  async function accion(a, g) {
+    if (a === "copiar") { if (await copiarTexto(textoParaCopiar(g))) aviso(t("copiado")); cerrarHoja(); }
+    else if (a === "compartir") {
+      const url = enlaceDe(g);
+      if (navigator.share) { try { await navigator.share({ title: "Jabruta", text: textoParaCopiar(g), url }); } catch (e) { /* cancelado */ } }
+      else if (await copiarTexto(url)) aviso(t("copiado"));
+      cerrarHoja();
+    }
+    else if (a === "fav") {
+      const i = datos.fav.findIndex((f) => f.ref === g.ref);
+      if (i >= 0) { datos.fav.splice(i, 1); aviso(t("quitado")); }
+      else { datos.fav.unshift({ ref: g.ref, obra: lec.obra.id, seccion: lec.seccion.id, extracto: extracto(g), at: Date.now() }); aviso(t("guardado")); }
+      persistir("fav"); cerrarHoja(); repintarConservandoScroll();
+    }
+    else if (a === "nota") hojaNota(g);
+    else if (a === "col") hojaColeccion(g);
+    else if (a === "reportar") hojaReporte(g);
+  }
+  function hojaNota(g) {
+    const n = datos.notas[g.ref];
+    abrirHoja(`<h2>${esc(n ? t("editarNota") : t("agregarNota"))}</h2>
+      <div class="cita" lang="he">${esc(extracto(g))}…</div>
+      <label class="oculto" for="nota-txt">${esc(t("notas"))}</label>
+      <textarea id="nota-txt" placeholder="${esc(t("notaPlaceholder"))}">${esc(n ? n.texto : "")}</textarea>
+      <div class="hoja-botones">
+        ${n ? `<button class="btn" id="nota-borrar">${I.basura}${esc(t("eliminar"))}</button>` : `<button class="btn" id="nota-cancelar">${esc(t("cancelar"))}</button>`}
+        <button class="btn pri" id="nota-ok">${esc(t("guardar"))}</button>
+      </div>`, () => {
+      $("#nota-ok").onclick = () => {
+        const v = $("#nota-txt").value.trim();
+        if (v) datos.notas[g.ref] = { texto: v, obra: lec.obra.id, seccion: lec.seccion.id, extracto: extracto(g), at: Date.now() };
+        else delete datos.notas[g.ref];
+        persistir("notas"); cerrarHoja(); aviso(t("notaGuardada")); repintarConservandoScroll();
+      };
+      const b = $("#nota-borrar"); if (b) b.onclick = () => { delete datos.notas[g.ref]; persistir("notas"); cerrarHoja(); aviso(t("quitado")); repintarConservandoScroll(); };
+      const c = $("#nota-cancelar"); if (c) c.onclick = cerrarHoja;
+    });
+  }
+  function hojaColeccion(g) {
+    const filas = datos.cols.map((c) => {
+      const dentro = c.items.some((x) => x.ref === g.ref);
+      return `<li><button class="fila" data-col="${esc(c.id)}"><span class="fila-ic">${I.coleccion}</span><span class="fila-txt"><b>${esc(c.nombre)}</b><small>${c.items.length} ${esc(t("fuentes"))}</small></span>${dentro ? `<span style="color:var(--verde)">${I.check}</span>` : ""}</button></li>`;
+    }).join("");
+    abrirHoja(`<h2>${esc(t("agregarCol"))}</h2>
+      ${filas ? `<ul class="lista" style="margin-block-end:14px">${filas}</ul>` : ""}
+      <label class="oculto" for="col-nombre">${esc(t("nombreColeccion"))}</label>
+      <div style="display:flex;gap:10px"><input class="entrada" id="col-nombre" placeholder="${esc(t("nuevaColeccion"))}" maxlength="60"><button class="btn pri" id="col-crear">${esc(t("crear"))}</button></div>`, () => {
+      const item = { ref: g.ref, obra: lec.obra.id, seccion: lec.seccion.id, extracto: extracto(g) };
+      $hoja.querySelectorAll("[data-col]").forEach((b) => b.onclick = () => {
+        const c = datos.cols.find((x) => x.id === b.dataset.col);
+        if (!c.items.some((x) => x.ref === g.ref)) c.items.push(item);
+        persistir("cols"); cerrarHoja(); aviso(t("agregadoCol"));
+      });
+      const crear = () => {
+        const v = $("#col-nombre").value.trim(); if (!v) return;
+        datos.cols.push({ id: "c" + Date.now().toString(36), nombre: v, items: [item] });
+        persistir("cols"); cerrarHoja(); aviso(t("agregadoCol"));
+      };
+      $("#col-crear").onclick = crear;
+      $("#col-nombre").onkeydown = (e) => { if (e.key === "Enter") crear(); };
+    });
+  }
+  function hojaReporte(g) {
+    abrirHoja(`<h2>${esc(t("reportar"))}</h2><p>${esc(t("reportarSub"))}</p>
+      <div class="cita" lang="he">${esc(extracto(g))}…</div>
+      <label class="oculto" for="rep-txt">${esc(t("reportar"))}</label>
+      <textarea id="rep-txt" placeholder="${esc(t("reportarPlaceholder"))}"></textarea>
+      <div class="hoja-botones"><button class="btn" id="rep-no">${esc(t("cancelar"))}</button><button class="btn pri" id="rep-ok">${esc(t("enviar"))}</button></div>`, () => {
+      $("#rep-no").onclick = cerrarHoja;
+      $("#rep-ok").onclick = () => {
+        const v = $("#rep-txt").value.trim(); if (!v) { $("#rep-txt").focus(); return; }
+        // Queda en cola local hasta que exista el sistema administrativo (Supabase)
+        datos.reportes.push({ ref: g.ref, obra: lec.obra.id, seccion: lec.seccion.id, texto: v, at: Date.now() });
+        persistir("reportes"); cerrarHoja(); aviso(t("reporteGuardado"));
+      };
+    });
+  }
+
+  /* ---------- Ajustes ---------- */
+  function abrirAjustes() {
+    const seg = (nombre, ops, actual) => `<div class="seg" role="group">${ops.map(([v, txt, extra]) =>
+      `<button data-${nombre}="${v}" aria-pressed="${String(actual) === String(v)}" ${extra || ""}>${txt}</button>`).join("")}</div>`;
+    abrirHoja(`<h2>${esc(t("ajustes"))}</h2>
+      <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
+      <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema)}</div>
+      <div class="ajuste"><span>${esc(t("letraHeb"))}</span>${seg("letra", [["frank", '<span style="font-family:Frank Ruhl Libre">אבג</span>'], ["david", '<span style="font-family:David Libre">אבג</span>'], ["noto", '<span style="font-family:Noto Serif Hebrew">אבג</span>']], prefs.letra)}</div>
+      <div class="ajuste"><span>${esc(t("tamano"))}</span>
+        <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
+        <div class="muestra" lang="he">בְּרֵאשִׁית</div>
+      </div>
+      <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>`, () => {
+      const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
+      $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
+      $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
+      $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
+      $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
+      $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); };
+    });
+  }
+
+  /* ---------- Búsqueda ---------- */
+  let indice = null;
+  async function construirIndice() {
+    if (indice) return indice;
+    const lista = [];
+    await Promise.all(OBRAS.flatMap((o) => (o.secciones || []).map(async (s) => {
+      try {
+        const d = await cargarSeccion(o.id, s.id);
+        (d.segmentos || []).forEach((g) => lista.push({
+          o, s, g,
+          orig: normal(g.nikud || g.original),
+          otros: normal([...Object.values(g.traduccion || {}), ...Object.values(g.explicacion || {})].join(" "))
+        }));
+      } catch (e) { /* sección sin cargar */ }
+    })));
+    indice = lista;
+    return lista;
+  }
+  function buscarReferencia(q) {
+    const m = q.match(/^(.+?)\s+(\d+)\s*[:.,\s]\s*(\d+)$/) || q.match(/^(.+?)\s+(\d+)$/);
+    if (!m) return null;
+    const nombre = normal(m[1]);
+    const o = OBRAS.find((x) => Object.values(x.titulo).some((v) => normal(v).includes(nombre) || nombre.includes(normal(v))));
+    if (!o) return null;
+    const s = (o.secciones || [])[+m[2] - 1];
+    if (!s) return null;
+    return { o, s, ref: m[3] ? `${o.id}.${s.id}.${m[3]}` : null };
+  }
+
+  function pantallaBuscar(q0, cat0) {
     barra({ titulo: t("buscar") });
     pintarNav("buscar");
-    $app.innerHTML = `
-      <form class="buscador" role="search" id="f-buscar">
+    let cat = cat0 || "";
+    const catsConObras = CATEGORIAS.filter((c) => OBRAS.some((o) => o.categoria === c.id));
+    pintar(`
+      <form class="campo-busqueda" role="search" id="f-busq">
         ${I.buscar}<label class="oculto" for="q">${esc(t("buscar"))}</label>
-        <input id="q" name="q" type="search" value="${esc(q)}" placeholder="${esc(t("buscarPlaceholder"))}" autocomplete="off">
+        <input id="q" type="search" value="${esc(q0)}" placeholder="${esc(t("buscarPlaceholder"))}" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="btn-ic" id="q-limpiar" aria-label="${esc(t("borrar"))}" ${q0 ? "" : "hidden"}>${I.cerrar}</button>
       </form>
-      <div class="chips" style="margin-block:14px">
-        ${["todo", "obra", "categoria", "idioma"].map((f, i) => `<button class="chip" aria-pressed="${i === 0}">${esc(t("filtros." + f))}</button>`).join("")}
+      <div class="chips" style="margin-block-start:14px" role="group" id="filtros">
+        <button class="chip" data-cat="" aria-pressed="${!cat}">${esc(t("todo"))}</button>
+        ${catsConObras.map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${cat === c.id}" style="--c:${c.lomo}"><span class="punto"></span>${esc(nom(c.nombre))}</button>`).join("")}
       </div>
-      <div id="resultados"></div>`;
-    const $q = document.getElementById("q");
-    const buscar = () => {
-      const v = $q.value.trim().toLowerCase();
-      const $r = document.getElementById("resultados");
-      if (!v) { $r.innerHTML = `<div class="tarjeta">${vacio(I.buscar, t("sinResultados"), t("sinResultadosSub"))}</div>`; return; }
-      const res = OBRAS.filter((o) => Object.values(o.titulo).some((x) => String(x).toLowerCase().includes(v)));
-      $r.innerHTML = res.length
-        ? `<ul class="lista">${res.map((o) => `<li><a class="fila" href="#/obra/${esc(o.id)}"><span class="icono">${I.libro}</span><span class="txt">${esc(nom(o.titulo))}</span></a></li>`).join("")}</ul>`
-        : `<div class="tarjeta">${vacio(I.buscar, t("noEncontrado"))}</div>`;
+      <div id="res"></div>`);
+    const $q = $("#q"), $res = $("#res"), $limpiar = $("#q-limpiar");
+    let timer, ultimaGuardada = "";
+
+    const guardarBusqueda = (v) => {
+      if (!v || v === ultimaGuardada) return;
+      ultimaGuardada = v;
+      datos.busq = [v, ...datos.busq.filter((x) => x !== v)].slice(0, 8); persistir("busq");
     };
-    document.getElementById("f-buscar").onsubmit = (e) => { e.preventDefault(); buscar(); };
-    $q.oninput = buscar;
+    async function buscar() {
+      const v = $q.value.trim();
+      $limpiar.hidden = !v;
+      history.replaceState(null, "", "#/buscar" + (v ? "?q=" + encodeURIComponent(v) : ""));
+      if (!v) {
+        $res.innerHTML = datos.busq.length
+          ? `<div class="sec-cab" style="margin-block:24px 10px"><h2 style="font-size:18px">${esc(t("recientesBusq"))}</h2><button class="chip" id="b-borrar">${esc(t("borrar"))}</button></div>
+             <div class="chips" style="flex-wrap:wrap">${datos.busq.map((b) => `<button class="chip" data-rec="${esc(b)}">${I.historial}${esc(b)}</button>`).join("")}</div>`
+          : vacio(I.buscar, t("buscarVacio"), t("buscarVacioSub"));
+        $res.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => { $q.value = b.dataset.rec; buscar(); });
+        const bb = $("#b-borrar"); if (bb) bb.onclick = () => { datos.busq = []; persistir("busq"); buscar(); };
+        return;
+      }
+      $res.innerHTML = `<p class="contador">${esc(t("buscando"))}</p>`;
+      const idx = await construirIndice();
+      if ($q.value.trim() !== v) return;
+      const nq = normal(v);
+      const ref = buscarReferencia(v);
+      const hits = idx.filter((x) => (!cat || x.o.categoria === cat) && (x.orig.includes(nq) || x.otros.includes(nq)));
+      let html = "";
+      if (ref) {
+        html += `<ul class="lista" style="margin-block-start:18px"><li><a class="fila" href="#/leer/${esc(ref.o.id)}/${esc(ref.s.id)}${ref.ref ? "?s=" + encodeURIComponent(ref.ref) : ""}">
+          <span class="fila-ic">${flechaAdelante()}</span><span class="fila-txt"><b>${esc(nom(ref.o.titulo))} · ${esc(nom(ref.s.titulo))}</b><small lang="he">${esc(ref.o.titulo.he || "")} ${esc(ref.s.titulo.he || "")}</small></span></a></li></ul>`;
+      }
+      if (!hits.length && !ref) { $res.innerHTML = vacio(I.buscar, t("sinResultados"), t("sinResultadosSub")); return; }
+      if (hits.length) {
+        html += `<p class="contador">${esc(cuenta(hits.length, "resultado1", "resultados"))}</p><div class="lista">` + hits.slice(0, 80).map((x) => {
+          const g = x.g, LC = prefs.idiomaCapas;
+          const enOtros = !x.orig.includes(nq);
+          const tr = enOtros ? (Object.entries(g.traduccion || {}).concat(Object.entries(g.explicacion || {})).find(([, val]) => normal(val).includes(nq)) || [])[1] : (g.traduccion || {})[LC];
+          return `<a class="resultado" href="#/leer/${esc(x.o.id)}/${esc(x.s.id)}?s=${encodeURIComponent(g.ref)}&q=${encodeURIComponent(v)}">
+            <div class="resultado-ref"><b>${esc(nom(x.o.titulo))}</b><span>${esc(nom(x.s.titulo))}${g.num ? " · " + esc(g.num) : ""}</span></div>
+            <p class="original" lang="he" dir="rtl">${resaltar(esc(g.nikud || g.original || ""), v, true)}</p>
+            ${tr ? `<p>${resaltar(esc(tr), v, /[א-ת]/.test(v))}</p>` : ""}
+          </a>`;
+        }).join("") + `</div>`;
+      }
+      $res.innerHTML = html;
+      clearTimeout(timer); timer = setTimeout(() => guardarBusqueda(v), 1200);
+    }
+    $q.oninput = () => { clearTimeout(timer); timer = setTimeout(buscar, 180); };
+    $("#f-busq").onsubmit = (e) => { e.preventDefault(); buscar().then(() => guardarBusqueda($q.value.trim())); $q.blur(); };
+    $limpiar.onclick = () => { $q.value = ""; buscar(); $q.focus(); };
+    $("#filtros").querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => {
+      cat = b.dataset.cat;
+      $("#filtros").querySelectorAll("[data-cat]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      buscar();
+    });
     buscar();
-    if (!q) $q.focus();
+    if (!q0) setTimeout(() => $q.focus(), 60);
   }
 
-  function pantallaMisCosas() {
+  /* ---------- Mi estudio ---------- */
+  let pestana = "fav";
+  function pantallaMiEstudio() {
     barra({ titulo: t("misCosas") });
     pintarNav("misCosas");
-    const fila = (ic, k) => `<li><button class="fila" disabled><span class="icono">${ic}</span><span class="txt">${esc(t(k))}<small>${esc(t("proximamente"))}</small></span><span class="flecha">${I.flecha}</span></button></li>`;
-    $app.innerHTML = `
-      <div class="tarjeta" style="display:flex;gap:14px;align-items:center">
-        <span class="icono" style="color:var(--acento);display:grid">${I.usuario}</span>
-        <div style="flex:1"><strong>${esc(t("entrar"))}</strong><br><small style="color:var(--suave)">${esc(t("entrarSub"))}</small></div>
-        <button class="btn primario" disabled>${esc(t("entrar"))}</button>
+    const nNotas = Object.keys(datos.notas).length;
+    const tabs = [["fav", t("favoritos"), datos.fav.length], ["notas", t("notas"), nNotas], ["cols", t("colecciones"), datos.cols.length], ["hist", t("historial"), datos.hist.length]];
+    pintar(`
+      <div class="perfil"><span class="avatar" lang="he">ח</span><div style="flex:1"><b>${esc(t("entrar"))}</b><p>${esc(t("entrarSub"))}</p></div></div>
+      <div class="numeros">
+        <div class="numero"><b>${datos.fav.length}</b><small>${esc(t("favoritos"))}</small></div>
+        <div class="numero"><b>${nNotas}</b><small>${esc(t("notas"))}</small></div>
+        <div class="numero"><b>${diasEstudiadosSemana()}</b><small>${esc(t("diasEstudio"))}</small></div>
       </div>
-      <section class="seccion"><ul class="lista">
-        ${fila(I.estrella, "favoritos")}${fila(I.nota, "notas")}${fila(I.marcador, "marcadores")}${fila(I.coleccion, "colecciones")}
-      </ul></section>
-      <section class="seccion"><ul class="lista">
-        ${fila(I.progreso, "progreso")}${fila(I.calendario, "planes")}
-      </ul></section>`;
+      <div class="pestanas" role="tablist">${tabs.map(([id, txt, n]) => `<button role="tab" data-tab="${id}" aria-selected="${pestana === id}">${esc(txt)}<span>${n}</span></button>`).join("")}</div>
+      <div id="tab-cont" role="tabpanel"></div>`);
+    $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+      pestana = b.dataset.tab;
+      $app.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
+      pintarPestana();
+    });
+    pintarPestana();
+  }
+  const filaFuente = (x, ic, sub) => {
+    const o = obraPorId(x.obra), s = o && (o.secciones || []).find((y) => y.id === x.seccion);
+    if (!o) return "";
+    return `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(x.seccion)}${x.ref ? "?s=" + encodeURIComponent(x.ref) : ""}">
+      <span class="fila-ic">${ic}</span>
+      <span class="fila-txt"><b>${esc(nom(o.titulo))}${s ? " · " + esc(nom(s.titulo)) : ""}</b>${x.extracto ? `<div class="heb-linea" lang="he">${esc(x.extracto)}</div>` : ""}${sub ? `<small>${esc(sub)}</small>` : ""}</span>${flechaAdelante()}</a></li>`;
+  };
+  function pintarPestana() {
+    const $c = $("#tab-cont");
+    if (pestana === "fav") {
+      $c.innerHTML = datos.fav.length ? `<ul class="lista">${datos.fav.map((f) => filaFuente(f, I.marcadorLleno, cuando(f.at))).join("")}</ul>` : vacio(I.marcador, t("nadaFav"), t("nadaFavSub"));
+    } else if (pestana === "notas") {
+      const ns = Object.entries(datos.notas).sort((a, b) => b[1].at - a[1].at);
+      $c.innerHTML = ns.length ? `<ul class="lista">${ns.map(([ref, n]) => filaFuente(Object.assign({ ref }, n), I.nota, n.texto)).join("")}</ul>` : vacio(I.nota, t("nadaNotas"), t("nadaNotasSub"));
+    } else if (pestana === "cols") {
+      $c.innerHTML = `<button class="btn" id="col-nueva" style="margin-block-end:14px">${I.mas}${esc(t("nuevaColeccion"))}</button>` +
+        (datos.cols.length ? `<ul class="lista">${datos.cols.map((c) => `<li><button class="fila" data-vercol="${esc(c.id)}"><span class="fila-ic">${I.coleccion}</span><span class="fila-txt"><b>${esc(c.nombre)}</b><small>${c.items.length} ${esc(t("fuentes"))}</small></span>${flechaAdelante()}</button></li>`).join("")}</ul>`
+          : vacio(I.coleccion, t("nadaCol"), t("nadaColSub")));
+      $("#col-nueva").onclick = () => abrirHoja(`<h2>${esc(t("nuevaColeccion"))}</h2>
+        <label class="oculto" for="nc">${esc(t("nombreColeccion"))}</label><input class="entrada" id="nc" placeholder="${esc(t("nombreColeccion"))}" maxlength="60">
+        <div class="hoja-botones"><button class="btn" id="nc-no">${esc(t("cancelar"))}</button><button class="btn pri" id="nc-ok">${esc(t("crear"))}</button></div>`, () => {
+        const ok = () => { const v = $("#nc").value.trim(); if (!v) return; datos.cols.push({ id: "c" + Date.now().toString(36), nombre: v, items: [] }); persistir("cols"); cerrarHoja(); pantallaMiEstudio(); };
+        $("#nc-ok").onclick = ok; $("#nc").onkeydown = (e) => { if (e.key === "Enter") ok(); }; $("#nc-no").onclick = cerrarHoja;
+      });
+      $c.querySelectorAll("[data-vercol]").forEach((b) => b.onclick = () => {
+        const c = datos.cols.find((x) => x.id === b.dataset.vercol);
+        abrirHoja(`<h2>${esc(c.nombre)}</h2>${c.items.length ? `<ul class="lista">${c.items.map((x) => filaFuente(x, I.coleccion)).join("")}</ul>` : `<p>${esc(t("nadaColSub"))}</p>`}
+          <div class="hoja-botones"><button class="btn" id="col-borrar">${I.basura}${esc(t("eliminar"))}</button><button class="btn pri" id="col-cerrar">${esc(t("cerrar"))}</button></div>`, () => {
+          $hoja.querySelectorAll("a.fila").forEach((a) => a.addEventListener("click", cerrarHoja));
+          $("#col-cerrar").onclick = cerrarHoja;
+          $("#col-borrar").onclick = () => { datos.cols = datos.cols.filter((x) => x !== c); persistir("cols"); cerrarHoja(); pantallaMiEstudio(); };
+        });
+      });
+    } else {
+      $c.innerHTML = datos.hist.length ? `<ul class="lista">${datos.hist.map((h) => filaFuente(h, I.historial, `${cuando(h.at)} · ${Math.round(h.pct || 0)}% ${t("leido")}`)).join("")}</ul>` : vacio(I.historial, t("nadaHist"), t("nadaHistSub"));
+    }
   }
 
+  /* ---------- Premium ---------- */
   function pantallaPremium() {
     barra({ titulo: t("premium"), atras: "#/" });
     pintarNav("inicio");
-    $app.innerHTML = `<div class="tarjeta">${vacio(I.corona, t("premium"), t("premiumSub"))}</div>`;
+    pintar(`
+      <div class="premium" style="padding:24px"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("proximamente"))}</small></span></div>
+      <p style="color:var(--tinta-2);margin-block:20px 0">${esc(t("premiumDesc"))}</p>
+      <ul class="premium-lista">${t("premiumItems").map((x) => `<li>${I.rombo}<span>${esc(x)}</span></li>`).join("")}</ul>`);
   }
 
-  // ---------- Ajustes ----------
-  function abrirAjustes(enLector) {
-    const seg = (nombre, opciones, actual) => `<div class="segmentado" role="group">${opciones.map(([v, txt]) =>
-      `<button data-${nombre}="${v}" aria-pressed="${String(actual) === String(v)}">${esc(txt)}</button>`).join("")}</div>`;
-    $panel.innerHTML = `<div class="asa"></div><h2>${esc(t("ajustes"))}</h2>
-      <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב"]], prefs.idiomaApp)}</div>
-      <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", t("claro")], ["oscuro", t("oscuro")], ["sepia", t("sepia")]], prefs.tema)}</div>
-      <div class="ajuste"><span>${esc(t("tamano"))}</span>${seg("tam", [[18, "A−"], [22, "A"], [26, "A+"], [30, "A++"]], prefs.tam)}</div>`;
-    $panel.hidden = $fondo.hidden = false;
-    $panel.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardar(); cerrarAjustes(); rutear(); });
-    $panel.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardar(); abrirAjustes(enLector); });
-    $panel.querySelectorAll("[data-tam]").forEach((b) => b.onclick = () => { prefs.tam = +b.dataset.tam; guardar(); abrirAjustes(enLector); });
-  }
-  function cerrarAjustes() { $panel.hidden = $fondo.hidden = true; }
-  $fondo.onclick = cerrarAjustes;
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$panel.hidden) cerrarAjustes(); });
-
-  // ---------- Último leído ----------
-  function leerUltimo() { try { return JSON.parse(localStorage.getItem("jabruta.ultimo") || "null"); } catch (e) { return null; } }
-  function guardarUltimo(v) { try { localStorage.setItem("jabruta.ultimo", JSON.stringify(v)); } catch (e) { /* nada */ } }
-
-  // ---------- Router ----------
+  /* =========================================================
+     Router
+     ========================================================= */
+  let rutaAnterior = "";
   function rutear() {
-    cerrarAjustes();
+    cerrarHoja();
+    if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
-    const q = new URLSearchParams(qs || "").get("q") || "";
-    window.scrollTo(0, 0);
-    if (!p.length) return pantallaInicio();
+    const params = new URLSearchParams(qs || "");
+    if (ruta !== rutaAnterior) window.scrollTo(0, 0);
+    rutaAnterior = ruta;
     switch (p[0]) {
       case "biblioteca": return pantallaBiblioteca(p[1]);
       case "obra": return pantallaObra(p[1]);
-      case "leer": return pantallaLector(p[1], p[2]);
-      case "buscar": return pantallaBuscar(q);
-      case "mis-cosas": return pantallaMisCosas();
+      case "leer": return pantallaLector(p[1], p[2], params);
+      case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
+      case "mi-estudio": return pantallaMiEstudio();
       case "premium": return pantallaPremium();
       default: return pantallaInicio();
     }
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { cerrarHoja(); return; }
+    const escribiendo = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "");
+    if (e.key === "/" && !escribiendo && $hoja.hidden && !e.metaKey && !e.ctrlKey) { e.preventDefault(); location.hash = "#/buscar"; }
+  });
 
   aplicarPrefs();
   window.addEventListener("hashchange", rutear);

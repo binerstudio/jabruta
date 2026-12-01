@@ -1,0 +1,35 @@
+{
+  "titulo": { "es": "Capítulo 1", "en": "Chapter 1", "he": "פרק א" },
+  "anterior": null,
+  "siguiente": null,
+  "segmentos": [
+    {
+      "ref": "avot-ejemplo.1.1",
+      "num": "א",
+      "nikud": "מֹשֶׁה קִבֵּל תּוֹרָה מִסִּינַי, וּמְסָרָהּ לִיהוֹשֻׁעַ, וִיהוֹשֻׁעַ לִזְקֵנִים, וּזְקֵנִים לִנְבִיאִים, וּנְבִיאִים מְסָרוּהָ לְאַנְשֵׁי כְנֶסֶת הַגְּדוֹלָה. הֵם אָמְרוּ שְׁלֹשָׁה דְבָרִים: הֱווּ מְתוּנִים בַּדִּין, וְהַעֲמִידוּ תַלְמִידִים הַרְבֵּה, וַעֲשׂוּ סְיָג לַתּוֹרָה.",
+      "traduccion": {
+        "es": "Moshé recibió la Torá en Sinaí y la transmitió a Iehoshúa; Iehoshúa, a los ancianos; los ancianos, a los profetas; y los profetas la transmitieron a los hombres de la Gran Asamblea. Ellos dijeron tres cosas: sean pausados al juzgar, formen muchos alumnos y hagan un cerco alrededor de la Torá.",
+        "en": "Moses received the Torah at Sinai and passed it on to Joshua; Joshua to the Elders; the Elders to the Prophets; and the Prophets passed it on to the Men of the Great Assembly. They said three things: be deliberate in judgment, raise up many students, and make a fence around the Torah."
+      },
+      "explicacion": {
+        "es": "El tratado abre con la cadena de transmisión de la Torá, desde Sinaí hasta la Gran Asamblea, para enseñar que los consejos que siguen también son parte de esa tradición. Los tres consejos apuntan a los jueces (no apurarse), a los maestros (enseñar a muchos) y a todos (agregar resguardos que protejan las mitzvot).",
+        "en": "The tractate opens with the chain of transmission of the Torah, from Sinai to the Great Assembly, to teach that the advice that follows is also part of that tradition. The three teachings address judges (don't rush), teachers (teach many) and everyone (add safeguards that protect the mitzvot).",
+        "he": "המשנה פותחת בשלשלת מסירת התורה מסיני ועד אנשי כנסת הגדולה, כדי ללמד שגם הדברים שבמסכת הם חלק מהמסורה. שלושת הדברים מכוונים לדיינים – לא למהר בדין, למלמדים – ללמד תלמידים רבים, ולכולם – להוסיף גדרים השומרים על המצוות."
+      }
+    },
+    {
+      "ref": "avot-ejemplo.1.2",
+      "num": "ב",
+      "nikud": "שִׁמְעוֹן הַצַּדִּיק הָיָה מִשְּׁיָרֵי כְנֶסֶת הַגְּדוֹלָה. הוּא הָיָה אוֹמֵר: עַל שְׁלֹשָׁה דְבָרִים הָעוֹלָם עוֹמֵד: עַל הַתּוֹרָה, וְעַל הָעֲבוֹדָה, וְעַל גְּמִילוּת חֲסָדִים.",
+      "traduccion": {
+        "es": "Shimón el Justo fue uno de los últimos de la Gran Asamblea. Él solía decir: el mundo se sostiene sobre tres cosas: sobre la Torá, sobre el servicio y sobre los actos de bondad.",
+        "en": "Shimon the Righteous was one of the last of the Great Assembly. He used to say: the world stands on three things: on Torah, on divine service, and on acts of kindness."
+      },
+      "explicacion": {
+        "es": "«El servicio» es el servicio del Templo y, en nuestros días, la plegaria. Los tres pilares abarcan la relación con la Torá, con D-s y con el prójimo.",
+        "en": "“Service” is the service in the Temple and, nowadays, prayer. The three pillars cover one's relationship with the Torah, with G-d and with other people.",
+        "he": "„העבודה” היא עבודת בית המקדש, ובזמן הזה – התפילה. שלושת העמודים כוללים את הקשר לתורה, לקב״ה ולזולת."
+      }
+    }
+  ]
+}

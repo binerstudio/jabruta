@@ -1,4 +1,4 @@
-JABRUTA 0.1.0 · DISEÑO BASE
+JABRUTA 0.2.0 · REDISEÑO
 ===========================
 - Web app (PWA) mobile-first, en español, inglés e ivrit (RTL).
 - Pantallas: Inicio, Biblioteca, Lector, Buscar, Mis cosas y Premium (próximamente).
