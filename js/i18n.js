@@ -61,6 +61,8 @@ window.I18N = {
     errConfirmar: "Primero confirmá tu correo.", errExiste: "Ya hay una cuenta con ese correo.", errGeneral: "Algo salió mal. Probá de nuevo.",
     errCorto: "La contraseña tiene que tener al menos 8 caracteres.", errCorreo: "Revisá el correo.", sesionCerrada: "Sesión cerrada",
     entrarSub2: "Guardá tus notas, guardados y progreso en todos tus dispositivos.", reporteEnviado: "Gracias, recibimos el reporte", entrarCorto: "Entrar",
+    escuchar: "Escuchar", escucharTodo: "Escuchar el capítulo", detener: "Detener", velocidad: "Velocidad de la voz", lento: "Lenta", rapido: "Rápida",
+    sinVoz: "Tu navegador no puede leer en voz alta.", sinVozHe: "Este dispositivo no tiene voz en hebreo: se lee solo la traducción y la explicación.",
     acciones: "Opciones del texto",
     atajo: "Atajo: /"
   },
@@ -125,6 +127,8 @@ window.I18N = {
     errConfirmar: "Please confirm your email first.", errExiste: "An account with that email already exists.", errGeneral: "Something went wrong. Try again.",
     errCorto: "Password must be at least 8 characters.", errCorreo: "Check the email address.", sesionCerrada: "Signed out",
     entrarSub2: "Keep your notes, saved passages and progress on all your devices.", reporteEnviado: "Thanks, we received the report", entrarCorto: "Sign in",
+    escuchar: "Listen", escucharTodo: "Listen to the chapter", detener: "Stop", velocidad: "Voice speed", lento: "Slow", rapido: "Fast",
+    sinVoz: "Your browser can't read aloud.", sinVozHe: "This device has no Hebrew voice: only the translation and explanation will be read.",
     acciones: "Text options",
     atajo: "Shortcut: /"
   },
@@ -189,6 +193,8 @@ window.I18N = {
     errConfirmar: "קודם אשר את המייל.", errExiste: "כבר קיים חשבון עם המייל הזה.", errGeneral: "משהו השתבש. נסה שוב.",
     errCorto: "הסיסמה צריכה להיות לפחות 8 תווים.", errCorreo: "בדוק את כתובת המייל.", sesionCerrada: "התנתקת",
     entrarSub2: "שמור הערות, קטעים שמורים והתקדמות בכל המכשירים.", reporteEnviado: "תודה, קיבלנו את הדיווח", entrarCorto: "כניסה",
+    escuchar: "השמע", escucharTodo: "השמע את הפרק", detener: "עצור", velocidad: "מהירות הקול", lento: "איטי", rapido: "מהיר",
+    sinVoz: "הדפדפן לא יכול להקריא.", sinVozHe: "אין במכשיר קול בעברית: יוקראו רק התרגום והביאור.",
     acciones: "אפשרויות",
     atajo: "קיצור: /"
   }

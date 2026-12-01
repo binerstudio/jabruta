@@ -396,13 +396,25 @@ body.inmersivo.ocultar .capas-flotante { transform: translateY(150%); opacity: 0
 .seif.activo { box-shadow: 0 0 0 2px var(--laton-claro), var(--sombra-alta); }
 .seif.destello { animation: destello 2.2s ease-out; }
 @keyframes destello { 0%, 40% { box-shadow: 0 0 0 3px var(--laton-claro), var(--sombra); } 100% { box-shadow: var(--sombra); } }
+.seif-cab { display: flex; align-items: center; gap: 8px; margin-block-end: 10px; min-height: 36px; }
+.seif-cab .seif-num { margin-left: auto; }
+.voz-btn { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--hoja-2); color: var(--verde-vivo); box-shadow: inset 0 0 0 1px var(--hilo); transition: all .25s var(--curva); flex: none; }
+.voz-btn svg { width: 19px; height: 19px; }
+.voz-btn:active { transform: scale(.9); }
+.voz-btn[aria-pressed="true"] { background: var(--laton-claro); color: #1B1A12; box-shadow: none; animation: latido 1.4s ease-in-out infinite; }
+@keyframes latido { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--laton-claro) 25%, transparent); } }
+.seif.leyendo { box-shadow: 0 0 0 2px var(--verde-vivo), var(--sombra-alta); }
+.voz-todo { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding-inline: 16px 18px; margin-block-start: 16px; border-radius: 99px; background: var(--verde); color: var(--sobre-verde); font-size: 14px; font-weight: 600; transition: transform .2s var(--curva); }
+[data-tema="oscuro"] .voz-todo { background: var(--verde-vivo); color: #0E110F; }
+.voz-todo:active { transform: scale(.95); }
+.voz-todo svg { width: 15px; height: 15px; }
 .seif-num {
-  float: right; margin-left: 12px; margin-block-start: 4px;
+  flex: none;
   font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 15px; color: var(--sobre-verde);
   width: 32px; height: 32px; border-radius: 11px; background: var(--verde); display: grid; place-items: center; padding-block-start: 1px;
 }
 [data-tema="oscuro"] .seif-num { background: var(--laton-claro); color: #1B1A12; }
-.seif-marcas { position: absolute; top: 12px; inset-inline-start: 14px; display: flex; gap: 6px; color: var(--laton-claro); }
+.seif-marcas { display: flex; gap: 6px; color: var(--laton-claro); }
 .seif-marcas svg { width: 16px; height: 16px; }
 .original { font-family: var(--f-heb); font-size: var(--tam); line-height: var(--interlinea); direction: rtl; text-align: right; margin: 0; }
 @media (min-width: 700px) { .lector .original { text-align: justify; text-align-last: right; } }
@@ -422,7 +434,8 @@ body.inmersivo.ocultar .capas-flotante { transform: translateY(150%); opacity: 0
 
 @media (min-width: 1100px) {
   .lector.doble .seif { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 40px; align-items: start; padding: 28px; }
-  .lector.doble .seif > .original-caja { grid-column: 2; grid-row: 1 / span 3; }
+  .lector.doble .seif > .seif-cab { grid-column: 1 / -1; }
+  .lector.doble .seif > .original-caja { grid-column: 2; grid-row: 2 / span 3; }
   .lector.doble .seif > .capa, .lector.doble .seif > .nota-pegada { grid-column: 1; margin-block: 0 14px; }
   .lector.doble .capa.traduccion { border: 0; padding: 0; }
   [dir="rtl"] .lector.doble .seif { grid-template-columns: 1.15fr 1fr; }

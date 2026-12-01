@@ -230,6 +230,9 @@
     basura: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
     rombo: svg('<path d="M12 3 21 12 12 21 3 12z" fill="currentColor" stroke="none"/>'),
     cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    parlante: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+    stop: svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'),
+    play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
     panel: svg('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/>'),
     salir: svg('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>')
   };
@@ -525,6 +528,7 @@
         <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
         <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
+        ${hayVoz ? `<div><button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button></div>` : ""}
         ${o && o.ejemplo ? `<div class="aviso-ejemplo">${I.info}<span>${esc(t("ejemploAviso"))}</span></div>` : ""}
       </header>
       <div class="lector ${c.traduccion || c.explicacion ? "doble" : ""}">
@@ -535,9 +539,12 @@
         const nota = datos.notas[g.ref];
         const mostrarTr = c.traduccion && !(rtl && !tr); // en ivrit, si no hay תרגום (texto ya en hebreo) no se muestra
         return `<article class="seif" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
-          <div class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</div>
-          <div class="original-caja">
+          <div class="seif-cab" dir="ltr">
+            ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
+            <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
             ${g.num ? `<span class="seif-num" lang="he">${esc(g.num)}</span>` : ""}
+          </div>
+          <div class="original-caja">
             <p class="original" lang="he" dir="rtl">${resaltar(esc(orig || ""), lec.q, true)}</p>
           </div>
           ${mostrarTr ? `<div class="capa traduccion" lang="${LC}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(I18N[LC].traduccion)}</span>${tr ? resaltar(esc(tr), lec.q, false) : `<em>${esc(t("capaNoDisp"))}</em>`}</div>` : ""}
@@ -561,6 +568,19 @@
       prefs.idiomaCapas = orden[(orden.indexOf(prefs.idiomaCapas) + 1) % 3];
       guardarPrefs(); repintarConservandoScroll(); aviso(t("idiomaCapas") + ": " + { es: "Español", en: "English", he: "עברית" }[prefs.idiomaCapas]);
     };
+    $app.querySelectorAll("[data-voz]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      if (voz.activa && voz.ref === b.dataset.voz && !voz.todo) detenerVoz();
+      else hablar([b.dataset.voz], false);
+    });
+    const vt = $("#voz-todo");
+    if (vt) vt.onclick = () => {
+      if (voz.activa && voz.todo) return detenerVoz();
+      const refs = segs.map((g) => g.ref);
+      const desde = voz.activa && voz.ref && refs.includes(voz.ref) ? refs.indexOf(voz.ref) : 0;
+      hablar(refs.slice(desde), true);
+    };
+    marcarLeyendo(voz.activa ? voz.ref : null);
     $app.querySelectorAll(".seif").forEach((el) => {
       el.onclick = () => abrirAcciones(el.dataset.ref);
       el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
@@ -590,6 +610,80 @@
     }, { threshold: .6 });
     segs.forEach((s) => lec.obs.observe(s));
   }
+
+  /* ---------- Lectura en voz alta (voces del dispositivo, gratis) ---------- */
+  const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const voz = { activa: false, todo: false, ref: null, cola: [], turno: 0 };
+  if (hayVoz) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices()); }
+  function vozPara(l) {
+    const pref = l === "he" ? ["he", "iw"] : [l];
+    const cand = speechSynthesis.getVoices().filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)));
+    const puntos = (v) => (/natural|neural|premium|enhanced|mejorada|google|siri/i.test(v.name) ? 2 : 0) + (v.default ? 1 : 0);
+    return cand.sort((a, b) => puntos(b) - puntos(a))[0] || null;
+  }
+  function trozos(txt) {
+    // Frases cortas: algunos navegadores cortan la voz con textos largos
+    return String(txt || "").replace(/\s+/g, " ").split(/(?<=[.;!?׃])\s+/)
+      .flatMap((f) => (f.length > 220 ? f.match(/.{1,200}(\s|$)/g) || [f] : [f])).map((f) => f.trim()).filter(Boolean);
+  }
+  function partesSeif(g) {
+    const LC = prefs.idiomaCapas, c = prefs.capas, out = [{ l: "he", txt: g.nikud || g.original }];
+    if (c.traduccion && LC !== "he" && g.traduccion && g.traduccion[LC]) out.push({ l: LC, txt: g.traduccion[LC] });
+    if (c.explicacion && g.explicacion && g.explicacion[LC]) out.push({ l: LC, txt: g.explicacion[LC] });
+    return out;
+  }
+  function hablar(refs, todo) {
+    if (!hayVoz) { aviso(t("sinVoz")); return; }
+    detenerVoz();
+    const items = []; let sinHebreo = false;
+    refs.forEach((ref) => {
+      const g = segPorRef(ref); if (!g) return;
+      partesSeif(g).forEach((p) => {
+        const v = vozPara(p.l);
+        if (!v && p.l === "he") { sinHebreo = true; return; }
+        trozos(p.txt).forEach((tx) => items.push({ ref, l: p.l, v, tx }));
+      });
+    });
+    if (sinHebreo) aviso(t("sinVozHe"));
+    if (!items.length) return;
+    Object.assign(voz, { activa: true, todo, cola: items, turno: voz.turno + 1 });
+    siguienteVoz(voz.turno);
+  }
+  function siguienteVoz(turno) {
+    if (!voz.activa || turno !== voz.turno) return;
+    const it = voz.cola.shift();
+    if (!it) { detenerVoz(); return; }
+    if (it.ref !== voz.ref) marcarLeyendo(it.ref, voz.todo);
+    const u = new SpeechSynthesisUtterance(it.tx);
+    if (it.v) u.voice = it.v;
+    u.lang = it.v ? it.v.lang : (it.l === "he" ? "he-IL" : it.l === "en" ? "en-US" : "es-ES");
+    u.rate = prefs.velocidad || 1;
+    u.onend = u.onerror = () => siguienteVoz(turno);
+    speechSynthesis.speak(u);
+  }
+  function detenerVoz() {
+    voz.activa = false; voz.cola = []; voz.turno++;
+    if (hayVoz) speechSynthesis.cancel();
+    marcarLeyendo(null);
+  }
+  function marcarLeyendo(ref, desplazar) {
+    voz.ref = ref || voz.ref;
+    document.querySelectorAll(".seif.leyendo").forEach((x) => x.classList.remove("leyendo"));
+    document.querySelectorAll("[data-voz]").forEach((b) => {
+      const on = !!ref && b.dataset.voz === ref;
+      b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? I.stop : I.parlante;
+    });
+    const vt = document.getElementById("voz-todo");
+    if (vt) vt.innerHTML = voz.activa && voz.todo ? `${I.stop}<span>${esc(t("detener"))}</span>` : `${I.play}<span>${esc(t("escucharTodo"))}</span>`;
+    if (!ref) return;
+    const el = document.getElementById("s-" + ref);
+    if (el) {
+      el.classList.add("leyendo");
+      const r = el.getBoundingClientRect();
+      if (desplazar && (r.top < 80 || r.top > innerHeight * .6)) el.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }
+  window.addEventListener("pagehide", () => { if (hayVoz) speechSynthesis.cancel(); });
 
   const segPorRef = (ref) => (lec.d && (lec.d.segmentos || []).find((g) => g.ref === ref)) || null;
   const extracto = (g) => sinNikud(g.nikud || g.original || "").slice(0, 90);
@@ -800,12 +894,14 @@
         <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
         <div class="muestra" lang="he">בְּרֵאשִׁית</div>
       </div>
-      <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>`, () => {
+      <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
+      ${hayVoz ? `<div class="ajuste"><span>${esc(t("velocidad"))}</span>${seg("vel", [[0.8, esc(t("lento"))], [1, esc(t("normal"))], [1.25, esc(t("rapido"))]], prefs.velocidad || 1)}</div>` : ""}`, () => {
       const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
       $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
+      $hoja.querySelectorAll("[data-vel]").forEach((b) => b.onclick = () => { prefs.velocidad = +b.dataset.vel; guardarPrefs(); re(); });
       $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); };
     });
   }
@@ -1004,6 +1100,7 @@
   }
   function rutearAhora() {
     cerrarHoja();
+    if (voz.activa) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
