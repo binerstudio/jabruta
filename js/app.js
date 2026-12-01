@@ -668,7 +668,9 @@
      - Reproductor: pausa, seif anterior/siguiente, velocidad
      ========================================================= */
   const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false };
+  const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
+    motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1 };
+  const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !voz.iaFalla;
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   const HOMBRES = /\b(jorge|juan|diego|carlos|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])\b/i;
   const esHombre = (v) => HOMBRES.test(v.name);
@@ -701,6 +703,7 @@
     return res;
   }
   function itemsDesde(refInicio, todo) {
+    if (voz.motor === "ia") return itemsIA(refInicio, todo);
     const segs = (lec.d && lec.d.segmentos) || [];
     let k0 = Math.max(0, segs.findIndex((g) => g.ref === refInicio));
     const lista = todo ? segs.slice(k0) : segs.slice(k0, k0 + 1);
@@ -718,9 +721,11 @@
     return items;
   }
   function empezarVoz(ref, todo) {
-    if (!hayVoz) { aviso(t("sinVoz")); return; }
     if (!ref) return;
+    voz.motor = usarIA() ? "ia" : "dispositivo";
+    if (voz.motor === "dispositivo" && !hayVoz) { aviso(t("sinVoz")); return; }
     pararAudio();
+    if (voz.motor === "ia") desbloquearAudio();
     const items = itemsDesde(ref, todo);
     if (!items.length) return;
     Object.assign(voz, { activa: true, pausado: false, todo, items, i: 0, pos: 0, ref: items[0].ref });
@@ -728,6 +733,7 @@
     hablarActual();
   }
   function hablarActual() {
+    if (voz.motor === "ia") return hablarActualIA();
     const turno = ++voz.turno;
     clearInterval(voz.timer);
     const it = voz.items[voz.i];
@@ -790,7 +796,8 @@
   function pausarVoz() {
     if (!voz.activa) return;
     voz.pausado = true; voz.turno++; clearInterval(voz.timer);
-    speechSynthesis.cancel();
+    if (voz.motor === "ia") { if (audioEl) { audioEl.pause(); voz.tiempo = audioEl.currentTime; } cancelAnimationFrame(voz.raf); }
+    else speechSynthesis.cancel();
     pintarReproductor(); marcarVoz();
   }
   function reanudarVoz() {
@@ -807,6 +814,7 @@
   }
   function cambiarVelocidad(v) {
     prefs.velocidad = v; guardarPrefs(); pintarReproductor();
+    if (voz.motor === "ia") { if (audioEl) audioEl.playbackRate = v; return; }
     if (voz.activa && !voz.pausado) hablarActual(); // sigue desde la misma palabra
   }
   // Si cambian las capas o el modo, se rearma la lista desde el seif actual
@@ -816,11 +824,105 @@
     pararAudio();
     const items = itemsDesde(ref, todo);
     if (!items.length) { detenerVoz(); return; }
-    Object.assign(voz, { activa: true, pausado, todo, items, i: 0, pos: 0, ref });
+    Object.assign(voz, { activa: true, pausado, todo, items, i: 0, pos: 0, ref, tiempo: 0 });
     pintarReproductor();
     pausado ? marcarVoz() : hablarActual();
   }
-  function pararAudio() { voz.turno++; clearInterval(voz.timer); if (hayVoz) speechSynthesis.cancel(); }
+  function pararAudio() {
+    voz.turno++; clearInterval(voz.timer); cancelAnimationFrame(voz.raf);
+    if (hayVoz) speechSynthesis.cancel();
+    if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
+    voz.tiempo = 0; voz.cargando = false; voz.ultimoIdx = -1;
+  }
+
+  /* ---------- Motor de voces IA (ElevenLabs, vía función de Supabase) ---------- */
+  let audioEl = null;
+  const audioCache = new Map();
+  function silencioWav() {
+    const n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, "data"); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    let bin = ""; new Uint8Array(buf).forEach((b) => (bin += String.fromCharCode(b)));
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+  // iPhone solo deja reproducir si se empieza con un toque: se "desbloquea" el reproductor en ese momento
+  function desbloquearAudio() {
+    if (!audioEl) { audioEl = new Audio(); audioEl.preload = "auto"; audioEl.setAttribute("playsinline", ""); }
+    try { audioEl.src = silencioWav(); const pr = audioEl.play(); if (pr) pr.catch(() => {}); } catch (e) { /* nada */ }
+  }
+  function itemsIA(refInicio, todo) {
+    const segs = (lec.d && lec.d.segmentos) || [];
+    const k0 = Math.max(0, segs.findIndex((g) => g.ref === refInicio));
+    const items = [];
+    (todo ? segs.slice(k0) : segs.slice(k0, k0 + 1)).forEach((g) => {
+      bloquesSeif(g, segs.indexOf(g)).forEach((b) => {
+        if (b.falta || !b.txt || !b.txt.trim()) return;
+        items.push({ ref: g.ref, el: b.id, lang: b.lang, txt: b.txt, base: 0, parte: b.id.split("-")[1] });
+      });
+    });
+    return items;
+  }
+  function pedirAudio(it) {
+    const clave = [it.ref, it.parte, it.lang, prefs.capas.nikud ? 1 : 0, prefs.vozIA || ""].join("|");
+    if (audioCache.has(clave)) return audioCache.get(clave);
+    const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte: it.parte, lang: it.lang, nikud: !!prefs.capas.nikud, voz: prefs.vozIA || undefined } })
+      .then(({ data, error }) => { if (error || !data || data.error || !data.url) throw error || new Error((data && data.error) || "voz"); return data; });
+    audioCache.set(clave, pr);
+    pr.catch(() => audioCache.delete(clave));
+    return pr;
+  }
+  async function hablarActualIA() {
+    const turno = ++voz.turno;
+    cancelAnimationFrame(voz.raf);
+    const it = voz.items[voz.i];
+    if (!it) { detenerVoz(); return; }
+    voz.ref = it.ref;
+    marcarVoz(true);
+    voz.cargando = true; pintarReproductor();
+    let d;
+    try { d = await pedirAudio(it); } catch (e) { if (turno === voz.turno) pasarADispositivo(); return; }
+    if (turno !== voz.turno || voz.pausado) return;
+    voz.cargando = false; pintarReproductor();
+    const sig = voz.items[voz.i + 1]; if (sig) pedirAudio(sig).catch(() => {});
+    voz.inicios = d.inicios || []; voz.ultimoIdx = -1;
+    audioEl.onended = () => { if (turno !== voz.turno) return; voz.i++; voz.tiempo = 0; hablarActualIA(); };
+    audioEl.onerror = () => { if (turno === voz.turno && audioEl.src.startsWith("http")) pasarADispositivo(); };
+    audioEl.src = d.url;
+    audioEl.playbackRate = prefs.velocidad || 1;
+    audioEl.preservesPitch = true; audioEl.webkitPreservesPitch = true;
+    const desde = voz.tiempo || 0;
+    if (desde) audioEl.addEventListener("loadedmetadata", () => { try { audioEl.currentTime = desde; } catch (e) { /* nada */ } }, { once: true });
+    try { await audioEl.play(); }
+    catch (e) { if (turno === voz.turno) { voz.pausado = true; pintarReproductor(); marcarVoz(); } return; }
+    seguirAudio(it, turno);
+  }
+  function seguirAudio(it, turno) {
+    const paso = () => {
+      if (turno !== voz.turno || voz.pausado) return;
+      const tt = audioEl.currentTime, ini = voz.inicios;
+      let idx = 0;
+      if (ini.length) { let lo = 0, hi = ini.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ini[m] <= tt) lo = m; else hi = m - 1; } idx = lo; }
+      else if (audioEl.duration) idx = Math.floor(it.txt.length * tt / audioEl.duration);
+      if (idx !== voz.ultimoIdx) { voz.ultimoIdx = idx; iluminar(it, idx); }
+      voz.raf = requestAnimationFrame(paso);
+    };
+    voz.raf = requestAnimationFrame(paso);
+  }
+  // Si ElevenLabs no responde (sin clave, sin créditos, sin conexión), se usan las voces del dispositivo
+  function pasarADispositivo() {
+    voz.iaFalla = true;
+    aviso(t("iaNoDisp"));
+    if (!hayVoz) { detenerVoz(); return; }
+    const ref = voz.ref, todo = voz.todo;
+    pararAudio();
+    voz.motor = "dispositivo";
+    const items = itemsDesde(ref, todo);
+    if (!items.length) { detenerVoz(); return; }
+    Object.assign(voz, { activa: true, pausado: false, items, i: 0, pos: 0, ref });
+    pintarReproductor(); hablarActual();
+  }
   function detenerVoz() {
     pararAudio();
     Object.assign(voz, { activa: false, pausado: false, items: [], i: 0, pos: 0 });
@@ -861,8 +963,8 @@
     const g = (lec.d.segmentos || []).find((x) => x.ref === voz.ref);
     const vel = prefs.velocidad || 1;
     $repro.innerHTML = `
-      <div class="repro-info"><span class="ondas ${voz.pausado ? "quietas" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span><small>${esc(voz.pausado ? t("enPausa") : t("leyendo"))}</small><b lang="he">${esc(g && g.num ? g.num : "")}</b></span></div>
+      <div class="repro-info"><span class="ondas ${voz.pausado || voz.cargando ? "quietas" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><small>${esc(voz.cargando ? t("cargandoVoz") : voz.pausado ? t("enPausa") : t("leyendo"))}</small><b lang="he">${esc(g && g.num ? g.num : "")}</b>${voz.motor === "ia" ? `<em class="atrib">ElevenLabs</em>` : ""}</span></div>
       <div class="repro-botones">
         <button class="r-btn" id="r-ant" aria-label="${esc(t("seifAnterior"))}">${I.anterior}</button>
         <button class="r-btn r-play" id="r-play" aria-label="${esc(voz.pausado ? t("reanudar") : t("pausar"))}">${voz.pausado ? I.play : I.pausa}</button>
@@ -883,9 +985,18 @@
   }
 
   /* ---------- Ajustes de voz ---------- */
+  let vocesIA = null;
+  async function cargarVocesIA() {
+    if (vocesIA) return vocesIA;
+    try {
+      const { data, error } = await sb.functions.invoke("voz", { body: { accion: "voces" } });
+      if (error || !data || data.error) throw error || new Error("voces");
+      vocesIA = data; return data;
+    } catch (e) { return null; }
+  }
   function abrirAjustesVoz() {
-    if (!hayVoz) { aviso(t("sinVoz")); return; }
     cargarVoces();
+    const ia = !!sb && prefs.motor !== "dispositivo";
     const nombreIdioma = { he: t("vozHe"), es: t("vozEs"), en: t("vozEn") };
     const muestra = { he: "שָׁלוֹם, כָּךְ נִשְׁמַע הַקּוֹל הַזֶּה.", es: "Hola, así suena esta voz.", en: "Hello, this is how this voice sounds." };
     const bloque = (l) => {
@@ -898,16 +1009,41 @@
     };
     const vel = prefs.velocidad || 1, tono = prefs.tono || 1;
     abrirHoja(`<h2>${esc(t("vozAudio"))}</h2>
-      ${["he", "es", "en"].map(bloque).join("")}
+      ${sb ? `<div class="ajuste"><span>${esc(t("tipoVoz"))}</span><div class="seg" role="group">
+        <button data-motor="ia" aria-pressed="${ia}">${esc(t("vocesIA"))}</button>
+        <button data-motor="dispositivo" aria-pressed="${!ia}">${esc(t("vocesDispositivo"))}</button></div></div>` : ""}
+      ${ia ? `<div class="ajuste voz-ajuste"><span>${esc(t("vozIA"))}</span><div id="voces-ia"><p class="nota-voz">${esc(t("cargandoVoz"))}</p></div>
+        <p class="nota-voz">${esc(t("notaIA"))}</p></div>` : (hayVoz ? ["he", "es", "en"].map(bloque).join("") : `<p class="nota-voz">${esc(t("sinVoz"))}</p>`)}
       <div class="ajuste"><span>${esc(t("velocidad"))} <b id="v-vel">${vel.toFixed(2).replace(".", ",")}×</b></span>
         <div class="rango"><small>0,5×</small><input type="range" id="r-velocidad" min="0.5" max="2" step="0.05" value="${vel}" aria-label="${esc(t("velocidad"))}"><small>2×</small></div></div>
-      <div class="ajuste"><span>${esc(t("tono"))}</span>
-        <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1.5" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("agudo"))}</small></div></div>
+      ${ia ? "" : `<div class="ajuste"><span>${esc(t("tono"))}</span>
+        <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1.5" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("agudo"))}</small></div></div>`}
       <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
-      <p class="nota-voz">${esc(t("consejoVoces"))}</p>
+      ${ia ? "" : `<p class="nota-voz">${esc(t("consejoVoces"))}</p>`}
       <div class="hoja-botones"><button class="btn pri" id="voz-listo">${esc(t("listo"))}</button></div>`, () => {
       $("#voz-listo").onclick = cerrarHoja;
+      $hoja.querySelectorAll("[data-motor]").forEach((b) => b.onclick = () => {
+        prefs.motor = b.dataset.motor; voz.iaFalla = false; guardarPrefs();
+        const y = $hoja.scrollTop; abrirAjustesVoz(); $hoja.scrollTop = y;
+        if (voz.activa) { const r = voz.ref, td = voz.todo; detenerVoz(); aviso(t("tocaEscuchar")); voz.ref = r; voz.todo = td; }
+      });
+      if (ia) cargarVocesIA().then((d) => {
+        const $v = document.getElementById("voces-ia"); if (!$v) return;
+        if (!d || !d.voces || !d.voces.length) { $v.innerHTML = `<p class="nota-voz">${esc(t("iaNoDisp"))}</p>`; return; }
+        const actual = prefs.vozIA || d.defecto;
+        const orden = d.voces.slice().sort((a, b) => (b.genero === "male") - (a.genero === "male") || a.nombre.localeCompare(b.nombre));
+        $v.innerHTML = `<div class="voz-fila"><select class="entrada" id="sel-vozia">${orden.map((v) => `<option value="${esc(v.id)}" ${v.id === actual ? "selected" : ""}>${esc(v.nombre)}${v.genero === "male" ? " · " + esc(t("hombre")) : v.genero === "female" ? " · " + esc(t("mujer")) : ""}${v.acento ? " · " + esc(v.acento) : ""}</option>`).join("")}</select>
+          <button class="btn" id="probar-ia">${I.play}${esc(t("probar"))}</button></div>`;
+        $("#sel-vozia").onchange = (e) => { prefs.vozIA = e.target.value; guardarPrefs(); audioCache.clear(); reconstruirVoz(); };
+        $("#probar-ia").onclick = () => {
+          const v = d.voces.find((x) => x.id === $("#sel-vozia").value);
+          if (!v || !v.muestra) return;
+          if (voz.activa && !voz.pausado) pausarVoz();
+          const a = new Audio(v.muestra); a.play().catch(() => {});
+        };
+      });
       $hoja.querySelectorAll("[data-vozl]").forEach((s) => s.onchange = () => {
+        voz.motor = "dispositivo";
         prefs.voces = Object.assign({}, prefs.voces, { [s.dataset.vozl]: s.value }); guardarPrefs(); reconstruirVoz();
       });
       $hoja.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => {
@@ -921,7 +1057,7 @@
       });
       $("#r-velocidad").oninput = (e) => { $("#v-vel").textContent = (+e.target.value).toFixed(2).replace(".", ",") + "×"; };
       $("#r-velocidad").onchange = (e) => cambiarVelocidad(+e.target.value);
-      $("#r-tono").onchange = (e) => { prefs.tono = +e.target.value; guardarPrefs(); if (voz.activa && !voz.pausado) hablarActual(); };
+      if ($("#r-tono")) $("#r-tono").onchange = (e) => { prefs.tono = +e.target.value; guardarPrefs(); if (voz.activa && !voz.pausado) hablarActual(); };
       $("#c-seguir").onchange = (e) => { prefs.seguirTexto = e.target.checked; guardarPrefs(); };
     });
   }

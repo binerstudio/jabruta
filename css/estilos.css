@@ -481,6 +481,7 @@ body.con-audio .capas-flotante { transform: translateY(150%); opacity: 0; pointe
 @media (min-width: 1024px) { .reproductor { inset-inline-start: 250px; } }
 .repro-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .repro-info small { display: block; font-size: 11px; opacity: .7; font-weight: 600; letter-spacing: .04em; }
+.atrib { display: block; font-style: normal; font-size: 10px; opacity: .55; letter-spacing: .04em; }
 .repro-info b { font-family: "Frank Ruhl Libre", serif; font-size: 18px; line-height: 1; }
 .ondas { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
 .ondas i { width: 3px; border-radius: 3px; background: var(--laton-claro); animation: onda 1s ease-in-out infinite; }

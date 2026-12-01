@@ -1,5 +1,5 @@
 // Service worker: la app funciona offline; los textos ya leídos quedan guardados.
-const VERSION = "jabruta-v10";
+const VERSION = "jabruta-v11";
 const BASE = ["./", "index.html", "css/estilos.css", "js/i18n.js", "js/datos.js", "js/app.js", "js/panel.js", "manifest.webmanifest", "assets/icono.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(BASE))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
