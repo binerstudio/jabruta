@@ -271,7 +271,7 @@
   }
 
   /* ---------- Navegación y barra ---------- */
-  const marcaHTML = `<span class="marca-sello" lang="he" aria-hidden="true">ח</span><span class="marca-txt"><b>Jabruta</b><small lang="he">חברותא</small></span>`;
+  const marcaHTML = `<img class="logo logo-claro" src="assets/logo-h.png" alt="Jabruta" width="168" height="36"><img class="logo logo-oscuro" src="assets/logo-h-oscuro.png" alt="Jabruta" width="168" height="36">`;
   function pintarNav(actual) {
     const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
     if (sesionCta.rol === "admin") items.push(["#/panel", "panel", I.panel]);
@@ -421,7 +421,7 @@
         <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span>${flechaAdelante()}</a>
       </section>
 
-      <p class="pie"><span class="heb" lang="he">חברותא</span><br>Jabruta · 0.3</p>`);
+      <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.8</p>`);
     $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
   }
 
