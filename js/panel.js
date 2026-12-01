@@ -211,8 +211,10 @@
     pintarSeccion();
   }
 
-  function pintarSeccion() {
+  function pintarSeccion(abrir) {
     const j = J(), s = ctx.s;
+    const abiertos = new Set([...document.querySelectorAll("#segs details.seg-ed[open]")].map((d) => +d.dataset.i));
+    if (abrir != null) abiertos.add(abrir);
     j.pintar(`
       <form class="tile panel-form" id="f-sec">
         ${triple("sec-titulo", "Título de la sección", s.titulo)}
@@ -234,6 +236,22 @@
       const r = await j.sb.from("secciones").delete().eq("obra_id", ctx.obraId).eq("id", ctx.secId);
       if (r.error) return error(r.error);
       j.aviso("Sección borrada"); j.recargarCatalogo(); location.hash = "#/panel/obra/" + ctx.obraId;
+    });
+    document.querySelectorAll("#segs details.seg-ed").forEach((d) => { if (abiertos.has(+d.dataset.i)) d.open = true; });
+    document.querySelectorAll("[data-agregar-frase]").forEach((b) => b.onclick = () => {
+      leerSegs(); const i = +b.dataset.agregarFrase;
+      (segs[i].frases = segs[i].frases || []).push({ he: "", tr: {} }); pintarSeccion(i);
+    });
+    document.querySelectorAll("[data-quitar-frase]").forEach((b) => b.onclick = () => {
+      leerSegs(); const [i, k] = b.dataset.quitarFrase.split(":").map(Number);
+      segs[i].frases.splice(k, 1); pintarSeccion(i);
+    });
+    document.querySelectorAll("[data-dividir]").forEach((b) => b.onclick = () => {
+      leerSegs(); const i = +b.dataset.dividir, g = segs[i];
+      const partes = (g.nikud || g.original || "").split(/(?<=[,.:;׃])\s+/).map((x) => x.trim()).filter(Boolean);
+      if (!partes.length) { j.aviso("Primero escribí el texto en hebreo"); return; }
+      g.frases = partes.map((he, k) => ({ he, tr: (g.frases && g.frases[k] && g.frases[k].tr) || {} }));
+      pintarSeccion(i); j.aviso(`${partes.length} frases: completá las traducciones`);
     });
     document.querySelectorAll("[data-mover]").forEach((b) => b.onclick = (e) => {
       e.preventDefault(); leerSegs();
@@ -266,6 +284,22 @@
         ${area("original", "Texto sin nikud (opcional: si queda vacío se genera solo)", g.original, true, 3)}
         ${IDIOMAS.map(([l, n]) => area("tr-" + l, `Traducción ${n}${l === "he" ? " (solo si el original no es hebreo, ej. Guemará)" : ""}`, (g.traduccion || {})[l], l === "he")).join("")}
         ${IDIOMAS.map(([l, n]) => area("ex-" + l, `Explicación ${n}`, (g.explicacion || {})[l], l === "he", 4)).join("")}
+        <div class="campo frases-ed">
+          <span>Frase por frase (opcional): cada frase en hebreo con su traducción. La explicación de una frase aparece después de ella.</span>
+          ${(g.frases || []).map((f, k) => `<div class="frase-row" data-f="${k}">
+            <div class="frase-cab"><b>Frase ${k + 1}</b><button type="button" class="btn-ic" data-quitar-frase="${i}:${k}" aria-label="Quitar frase" style="color:var(--rojo)">${j.I.basura}</button></div>
+            <textarea class="entrada" data-fk="he" rows="2" dir="rtl" lang="he" placeholder="Frase en hebreo">${e(f.he || "")}</textarea>
+            <input class="entrada" data-fk="es" placeholder="Traducción ES" value="${e((f.tr || {}).es || "")}">
+            <input class="entrada" data-fk="en" placeholder="Traducción EN" value="${e((f.tr || {}).en || "")}">
+            <details ${f.ex ? "open" : ""}><summary>Explicación después de esta frase</summary>
+              <div class="tri" style="margin-top:8px">${IDIOMAS.map(([l, n]) => `<label class="tri-item"><small>${n}</small><textarea class="entrada" data-fk="ex-${l}" rows="2" ${l === "he" ? 'dir="rtl"' : ""}>${e((f.ex || {})[l] || "")}</textarea></label>`).join("")}</div>
+            </details>
+          </div>`).join("")}
+          <div class="fila-form">
+            <button type="button" class="btn" data-agregar-frase="${i}" style="height:40px">${j.I.mas}Frase</button>
+            <button type="button" class="btn" data-dividir="${i}" style="height:40px">Dividir el texto en frases</button>
+          </div>
+        </div>
       </div>
     </details>`;
   }
@@ -277,6 +311,14 @@
       g.num = q("num"); g.nikud = q("nikud"); g.original = q("original");
       g.traduccion = {}; g.explicacion = {};
       IDIOMAS.forEach(([l]) => { const a = q("tr-" + l), b = q("ex-" + l); if (a) g.traduccion[l] = a; if (b) g.explicacion[l] = b; });
+      g.frases = [...d.querySelectorAll(".frase-row")].map((row) => {
+        const v = (k) => { const el = row.querySelector(`[data-fk="${k}"]`); return el ? el.value.trim() : ""; };
+        const f = { he: v("he"), tr: {} };
+        if (v("es")) f.tr.es = v("es"); if (v("en")) f.tr.en = v("en");
+        const ex = {}; IDIOMAS.forEach(([l]) => { if (v("ex-" + l)) ex[l] = v("ex-" + l); });
+        if (Object.keys(ex).length) f.ex = ex;
+        return f;
+      }).filter((f) => f.he || Object.keys(f.tr).length);
     });
   }
 
@@ -293,7 +335,7 @@
       const nuevos = [];
       for (let i = 0; i < segs.length; i++) {
         const g = segs[i];
-        const fila = { num: g.num, orden: i + 1, nikud: g.nikud, original: g.original, traduccion: g.traduccion, explicacion: g.explicacion };
+        const fila = { num: g.num, orden: i + 1, nikud: g.nikud, original: g.original, traduccion: g.traduccion, explicacion: g.explicacion, frases: g.frases || [] };
         if (g.id) {
           const r = await j.sb.from("segmentos").update(fila).eq("id", g.id);
           if (r.error) throw r.error;
@@ -334,7 +376,13 @@
         leerSegs();
         const conv = lista.map((g) => ({
           num: String(g.num || ""), nikud: String(g.nikud || g.texto || ""), original: String(g.original || ""),
-          traduccion: g.traduccion || {}, explicacion: g.explicacion || {}
+          traduccion: g.traduccion || {}, explicacion: g.explicacion || {},
+          frases: (Array.isArray(g.frases) ? g.frases : []).map((f) => {
+            const tr = f.tr || {}; if (f.es) tr.es = f.es; if (f.en) tr.en = f.en;
+            const r = { he: String(f.he || ""), tr };
+            const ex = f.ex || f.explicacion; if (ex && typeof ex === "object") r.ex = ex;
+            return r;
+          })
         }));
         if (reemplazar) { segs.forEach((g) => { if (g.id) borrados.push(g.id); }); segs = conv; }
         else segs = segs.concat(conv);

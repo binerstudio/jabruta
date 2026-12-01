@@ -15,7 +15,8 @@
   };
   const PREF_DEF = {
     idiomaApp: idiomaNavegador(), idiomaCapas: null, tema: "claro", tam: 23, interlinea: 1.9, letra: "frank",
-    capas: { nikud: true, traduccion: true, explicacion: false }
+    capas: { nikud: true, traduccion: true, explicacion: false },
+    modoLectura: "frases", velocidad: 1, tono: 1, voces: {}, seguirTexto: true
   };
   let prefs = Object.assign({}, PREF_DEF, alm.get("prefs", {}));
   if (!prefs.idiomaCapas) prefs.idiomaCapas = prefs.idiomaApp;
@@ -74,7 +75,7 @@
     const clave = "sec:" + obraId + "/" + secId;
     if (sb) {
       try {
-        const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion")
+        const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
         if (!error && data && data.length) {
           const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
@@ -230,6 +231,9 @@
     basura: svg('<path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/>'),
     rombo: svg('<path d="M12 3 21 12 12 21 3 12z" fill="currentColor" stroke="none"/>'),
     cerrar: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    pausa: svg('<rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/>'),
+    anterior: svg('<path d="M6 5v14" /><path d="M18 5.5v13L9 12z" fill="currentColor"/>'),
+    siguienteIc: svg('<path d="M18 5v14" /><path d="M6 5.5v13L15 12z" fill="currentColor"/>'),
     parlante: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
     stop: svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'),
     play: svg('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
@@ -510,12 +514,15 @@
   }
 
   function pintarLector() {
-    const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas, rtl = LC === "he";
+    const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas;
     const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
     const segs = d.segmentos || [];
     const idx = o ? (o.secciones || []).findIndex((x) => x.id === s.id) : -1;
     const prev = idx > 0 ? o.secciones[idx - 1] : null, next = o && idx >= 0 && idx < o.secciones.length - 1 ? o.secciones[idx + 1] : null;
     const favSet = new Set(datos.fav.map((f) => f.ref));
+    const hayFrases = segs.some((g) => Array.isArray(g.frases) && g.frases.length);
+    const modoFrases = hayFrases && prefs.modoLectura !== "bloques";
+    const doble = !modoFrases && (c.traduccion || c.explicacion);
 
     pintar(`
       <div class="capas-flotante" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
@@ -528,27 +535,24 @@
         <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
         <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
-        ${hayVoz ? `<div><button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button></div>` : ""}
+        <div class="lector-acciones">
+          ${hayVoz ? `<button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button>` : ""}
+          ${hayFrases ? `<div class="seg" role="group" aria-label="${esc(t("modoLectura"))}">
+            <button data-modo="frases" aria-pressed="${modoFrases}">${esc(t("fraseAFrase"))}</button>
+            <button data-modo="bloques" aria-pressed="${!modoFrases}">${esc(t("porBloques"))}</button></div>` : ""}
+        </div>
         ${o && o.ejemplo ? `<div class="aviso-ejemplo">${I.info}<span>${esc(t("ejemploAviso"))}</span></div>` : ""}
       </header>
-      <div class="lector ${c.traduccion || c.explicacion ? "doble" : ""}">
-      ${segs.map((g) => {
-        const orig = c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud));
-        const tr = g.traduccion && g.traduccion[LC];
-        const ex = g.explicacion && g.explicacion[LC];
+      <div class="lector ${doble ? "doble" : ""} ${modoFrases ? "frases" : ""}">
+      ${segs.map((g, k) => {
         const nota = datos.notas[g.ref];
-        const mostrarTr = c.traduccion && !(rtl && !tr); // en ivrit, si no hay תרגום (texto ya en hebreo) no se muestra
         return `<article class="seif" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
           <div class="seif-cab" dir="ltr">
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
             ${g.num ? `<span class="seif-num" lang="he">${esc(g.num)}</span>` : ""}
           </div>
-          <div class="original-caja">
-            <p class="original" lang="he" dir="rtl">${resaltar(esc(orig || ""), lec.q, true)}</p>
-          </div>
-          ${mostrarTr ? `<div class="capa traduccion" lang="${LC}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(I18N[LC].traduccion)}</span>${tr ? resaltar(esc(tr), lec.q, false) : `<em>${esc(t("capaNoDisp"))}</em>`}</div>` : ""}
-          ${c.explicacion ? `<div class="capa explicacion" lang="${LC}" dir="${rtl ? "rtl" : "ltr"}"><span class="capa-etq">${esc(I18N[LC].explicacion)}</span>${ex ? resaltar(esc(ex), lec.q, rtl) : `<em>${esc(t("capaNoDisp"))}</em>`}</div>` : ""}
+          ${bloquesSeif(g, k).map(htmlBloque).join("")}
           ${nota ? `<div class="nota-pegada"><small>${esc(t("notas"))}</small>${esc(nota.texto)}</div>` : ""}
         </article>`;
       }).join("")}
@@ -557,36 +561,81 @@
         <a ${prev ? `href="#/leer/${esc(o.id)}/${esc(prev.id)}"` : 'aria-disabled="true"'}><small>${esc(t("anterior"))}</small><b>${prev ? esc(nom(prev.titulo)) : "—"}</b></a>
         <a ${next ? `href="#/leer/${esc(o.id)}/${esc(next.id)}"` : 'aria-disabled="true"'}><small>${esc(t("siguiente"))}</small><b>${next ? esc(nom(next.titulo)) : "—"}</b></a>
       </nav>
-      <p class="fin">${esc(t("finSeccion"))}</p>`, c.traduccion || c.explicacion);
+      <p class="fin">${esc(t("finSeccion"))}</p>`, doble);
 
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
       prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
-      guardarPrefs(); repintarConservandoScroll();
+      guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
     });
     $("#lc-ciclo").onclick = () => {
       const orden = ["es", "en", "he"];
       prefs.idiomaCapas = orden[(orden.indexOf(prefs.idiomaCapas) + 1) % 3];
-      guardarPrefs(); repintarConservandoScroll(); aviso(t("idiomaCapas") + ": " + { es: "Español", en: "English", he: "עברית" }[prefs.idiomaCapas]);
+      guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
+      aviso(t("idiomaCapas") + ": " + { es: "Español", en: "English", he: "עברית" }[prefs.idiomaCapas]);
     };
+    $app.querySelectorAll("[data-modo]").forEach((b) => b.onclick = () => { prefs.modoLectura = b.dataset.modo; guardarPrefs(); repintarConservandoScroll(); reconstruirVoz(); });
     $app.querySelectorAll("[data-voz]").forEach((b) => b.onclick = (e) => {
       e.stopPropagation();
-      if (voz.activa && voz.ref === b.dataset.voz && !voz.todo) detenerVoz();
-      else hablar([b.dataset.voz], false);
+      if (voz.activa && voz.ref === b.dataset.voz && !voz.todo) { voz.pausado ? reanudarVoz() : pausarVoz(); }
+      else empezarVoz(b.dataset.voz, false);
     });
     const vt = $("#voz-todo");
     if (vt) vt.onclick = () => {
-      if (voz.activa && voz.todo) return detenerVoz();
-      const refs = segs.map((g) => g.ref);
-      const desde = voz.activa && voz.ref && refs.includes(voz.ref) ? refs.indexOf(voz.ref) : 0;
-      hablar(refs.slice(desde), true);
+      if (voz.activa && voz.todo) { voz.pausado ? reanudarVoz() : pausarVoz(); return; }
+      empezarVoz(segs[0] && segs[0].ref, true);
     };
-    marcarLeyendo(voz.activa ? voz.ref : null);
+    marcarVoz();
     $app.querySelectorAll(".seif").forEach((el) => {
-      el.onclick = () => abrirAcciones(el.dataset.ref);
-      el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
+      el.onclick = (e) => { if (e.target.closest("button, a")) return; abrirAcciones(el.dataset.ref); };
+      el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
     });
     observarLectura();
     alScroll();
+  }
+
+  /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
+  function bloquesSeif(g, k) {
+    const c = prefs.capas, LC = prefs.idiomaCapas, en = (obj) => obj && obj[LC];
+    const heb = (x) => (c.nikud ? x : sinNikud(x));
+    const frases = Array.isArray(g.frases) && g.frases.length && prefs.modoLectura !== "bloques";
+    const B = [];
+    if (frases) {
+      g.frases.forEach((f, i) => {
+        B.push({ id: `b${k}-f${i}`, tipo: "frase-he", lang: "he", txt: heb(f.he || "") });
+        if (c.traduccion && LC !== "he" && en(f.tr)) B.push({ id: `b${k}-f${i}t`, tipo: "frase-tr", lang: LC, txt: f.tr[LC] });
+        if (c.explicacion && en(f.ex)) B.push({ id: `b${k}-f${i}e`, tipo: "ex", lang: LC, txt: f.ex[LC] });
+      });
+      if (c.explicacion && en(g.explicacion)) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: g.explicacion[LC] });
+    } else {
+      B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
+      // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
+      if (c.traduccion && !(LC === "he" && !en(g.traduccion))) B.push({ id: `b${k}-t`, tipo: "tr", lang: LC, txt: en(g.traduccion) || "", falta: !en(g.traduccion) });
+      if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: en(g.explicacion) || "", falta: !en(g.explicacion) });
+    }
+    return B;
+  }
+  // Cada palabra en su <span> con su posición: así la voz puede ir marcándolas
+  function palabras(txt, q) {
+    const nq = q ? normal(q) : "", partes = nq.split(" ").filter((x) => x.length > 1);
+    let o = 0, html = "";
+    String(txt || "").split(/(\s+)/).forEach((tok) => {
+      if (!tok) return;
+      if (/^\s+$/.test(tok)) { html += tok; o += tok.length; return; }
+      const nt = normal(tok);
+      const m = nq && (nt.includes(nq) || (partes.length > 1 && partes.includes(nt))) ? " marcado" : "";
+      html += `<span class="w${m}" data-o="${o}">${esc(tok)}</span>`;
+      o += tok.length;
+    });
+    return html;
+  }
+  function htmlBloque(b) {
+    const dir = b.lang === "he" ? "rtl" : "ltr";
+    const cuerpo = b.falta ? `<em>${esc(t("capaNoDisp"))}</em>` : palabras(b.txt, lec.q);
+    if (b.tipo === "orig") return `<div class="original-caja"><p class="original" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p></div>`;
+    if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
+    if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
+    const cls = b.tipo === "tr" ? "traduccion" : "explicacion";
+    return `<div class="capa ${cls}" lang="${b.lang}" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas][cls])}</span><span id="${b.id}">${cuerpo}</span></div>`;
   }
   function repintarConservandoScroll() {
     // Mantiene a la vista el mismo seif después de cambiar capas
@@ -594,6 +643,7 @@
     const ref = visibles && visibles.dataset.ref, off = visibles ? visibles.getBoundingClientRect().top : 0;
     pintarLector();
     $app.firstElementChild.classList.add("sin-anim");
+    marcarVoz();
     if (ref) { const el = document.getElementById("s-" + ref); if (el) window.scrollBy(0, el.getBoundingClientRect().top - off); }
   }
   function observarLectura() {
@@ -611,79 +661,269 @@
     segs.forEach((s) => lec.obs.observe(s));
   }
 
-  /* ---------- Lectura en voz alta (voces del dispositivo, gratis) ---------- */
+  /* =========================================================
+     Lectura en voz alta (voces del dispositivo, gratis)
+     - Elegir voz por idioma (prefiere voz de hombre), tono y velocidad
+     - Marca palabra por palabra mientras lee
+     - Reproductor: pausa, seif anterior/siguiente, velocidad
+     ========================================================= */
   const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  const voz = { activa: false, todo: false, ref: null, cola: [], turno: 0 };
-  if (hayVoz) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices()); }
-  function vozPara(l) {
+  const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false };
+  const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+  const HOMBRES = /\b(jorge|juan|diego|carlos|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])\b/i;
+  const esHombre = (v) => HOMBRES.test(v.name);
+  let vocesCache = [];
+  const cargarVoces = () => { if (hayVoz) vocesCache = speechSynthesis.getVoices(); return vocesCache; };
+  if (hayVoz) { cargarVoces(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", cargarVoces); }
+  function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
-    const cand = speechSynthesis.getVoices().filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)));
-    const puntos = (v) => (/natural|neural|premium|enhanced|mejorada|google|siri/i.test(v.name) ? 2 : 0) + (v.default ? 1 : 0);
-    return cand.sort((a, b) => puntos(b) - puntos(a))[0] || null;
+    const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0);
+    return (vocesCache.length ? vocesCache : cargarVoces())
+      .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)))
+      .sort((a, b) => (esHombre(b) - esHombre(a)) * 10 + calidad(b) - calidad(a));
   }
+  function vozPara(l) {
+    const lista = vocesDe(l), elegida = (prefs.voces || {})[l];
+    return (elegida && lista.find((v) => v.name === elegida)) || lista[0] || null;
+  }
+  // Partes de ~200 letras, cortando en signos de puntuación; cada una sabe dónde empieza
   function trozos(txt) {
-    // Frases cortas: algunos navegadores cortan la voz con textos largos
-    return String(txt || "").replace(/\s+/g, " ").split(/(?<=[.;!?׃])\s+/)
-      .flatMap((f) => (f.length > 220 ? f.match(/.{1,200}(\s|$)/g) || [f] : [f])).map((f) => f.trim()).filter(Boolean);
+    const res = [], re = /[^.;!?׃]+[.;!?׃]*\s*/g;
+    let m;
+    while ((m = re.exec(txt))) {
+      let f = m[0], base = m.index;
+      while (f.length > 220) {
+        let corte = f.lastIndexOf(" ", 200); if (corte < 60) corte = 200;
+        res.push({ txt: f.slice(0, corte), base }); base += corte; f = f.slice(corte);
+      }
+      if (f.trim()) res.push({ txt: f, base });
+    }
+    return res;
   }
-  function partesSeif(g) {
-    const LC = prefs.idiomaCapas, c = prefs.capas, out = [{ l: "he", txt: g.nikud || g.original }];
-    if (c.traduccion && LC !== "he" && g.traduccion && g.traduccion[LC]) out.push({ l: LC, txt: g.traduccion[LC] });
-    if (c.explicacion && g.explicacion && g.explicacion[LC]) out.push({ l: LC, txt: g.explicacion[LC] });
-    return out;
-  }
-  function hablar(refs, todo) {
-    if (!hayVoz) { aviso(t("sinVoz")); return; }
-    detenerVoz();
+  function itemsDesde(refInicio, todo) {
+    const segs = (lec.d && lec.d.segmentos) || [];
+    let k0 = Math.max(0, segs.findIndex((g) => g.ref === refInicio));
+    const lista = todo ? segs.slice(k0) : segs.slice(k0, k0 + 1);
     const items = []; let sinHebreo = false;
-    refs.forEach((ref) => {
-      const g = segPorRef(ref); if (!g) return;
-      partesSeif(g).forEach((p) => {
-        const v = vozPara(p.l);
-        if (!v && p.l === "he") { sinHebreo = true; return; }
-        trozos(p.txt).forEach((tx) => items.push({ ref, l: p.l, v, tx }));
+    lista.forEach((g) => {
+      const k = segs.indexOf(g);
+      bloquesSeif(g, k).forEach((b) => {
+        if (b.falta || !b.txt) return;
+        const v = vozPara(b.lang);
+        if (!v && b.lang === "he") { sinHebreo = true; return; }
+        trozos(b.txt).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
       });
     });
     if (sinHebreo) aviso(t("sinVozHe"));
-    if (!items.length) return;
-    Object.assign(voz, { activa: true, todo, cola: items, turno: voz.turno + 1 });
-    siguienteVoz(voz.turno);
+    return items;
   }
-  function siguienteVoz(turno) {
-    if (!voz.activa || turno !== voz.turno) return;
-    const it = voz.cola.shift();
+  function empezarVoz(ref, todo) {
+    if (!hayVoz) { aviso(t("sinVoz")); return; }
+    if (!ref) return;
+    pararAudio();
+    const items = itemsDesde(ref, todo);
+    if (!items.length) return;
+    Object.assign(voz, { activa: true, pausado: false, todo, items, i: 0, pos: 0, ref: items[0].ref });
+    pintarReproductor();
+    hablarActual();
+  }
+  function hablarActual() {
+    const turno = ++voz.turno;
+    clearInterval(voz.timer);
+    const it = voz.items[voz.i];
     if (!it) { detenerVoz(); return; }
-    if (it.ref !== voz.ref) marcarLeyendo(it.ref, voz.todo);
-    const u = new SpeechSynthesisUtterance(it.tx);
+    if (it.ref !== voz.ref) voz.ref = it.ref;
+    marcarVoz(true);
+    const inicio = voz.pos, texto = it.txt.slice(inicio);
+    if (!texto.trim()) { voz.i++; voz.pos = 0; hablarActual(); return; }
+    const u = new SpeechSynthesisUtterance(texto);
     if (it.v) u.voice = it.v;
-    u.lang = it.v ? it.v.lang : (it.l === "he" ? "he-IL" : it.l === "en" ? "en-US" : "es-ES");
+    u.lang = it.v ? it.v.lang : it.lang === "he" ? "he-IL" : it.lang === "en" ? "en-US" : "es-ES";
     u.rate = prefs.velocidad || 1;
-    u.onend = u.onerror = () => siguienteVoz(turno);
+    u.pitch = prefs.tono || 1;
+    voz.bordes = false;
+    u.onstart = () => {
+      if (turno !== voz.turno) return;
+      iluminar(it, inicio);
+      // Si la voz no avisa palabra por palabra, se estima el ritmo
+      setTimeout(() => { if (turno === voz.turno && !voz.bordes) seguirEstimado(it, inicio, turno); }, 700);
+    };
+    u.onboundary = (e) => {
+      if (turno !== voz.turno || (e.name && e.name !== "word")) return;
+      voz.bordes = true; clearInterval(voz.timer);
+      voz.pos = inicio + e.charIndex;
+      iluminar(it, voz.pos);
+    };
+    u.onend = u.onerror = () => {
+      if (turno !== voz.turno || voz.pausado) return;
+      clearInterval(voz.timer);
+      voz.i++; voz.pos = 0;
+      hablarActual();
+    };
     speechSynthesis.speak(u);
   }
-  function detenerVoz() {
-    voz.activa = false; voz.cola = []; voz.turno++;
-    if (hayVoz) speechSynthesis.cancel();
-    marcarLeyendo(null);
+  function seguirEstimado(it, inicio, turno) {
+    const el = document.getElementById(it.el); if (!el) return;
+    const spans = [...el.querySelectorAll(".w")].filter((s) => +s.dataset.o >= it.base + inicio && +s.dataset.o < it.base + it.txt.length);
+    let j = 0;
+    const porSeg = (it.lang === "he" ? 2.1 : 2.6) * (prefs.velocidad || 1);
+    clearInterval(voz.timer);
+    voz.timer = setInterval(() => {
+      if (turno !== voz.turno || voz.bordes || j >= spans.length) { clearInterval(voz.timer); return; }
+      voz.pos = +spans[j].dataset.o - it.base;
+      iluminar(it, voz.pos); j++;
+    }, 1000 / porSeg);
   }
-  function marcarLeyendo(ref, desplazar) {
-    voz.ref = ref || voz.ref;
-    document.querySelectorAll(".seif.leyendo").forEach((x) => x.classList.remove("leyendo"));
+  function iluminar(it, posEnTrozo) {
+    const abs = it.base + posEnTrozo;
+    document.querySelectorAll(".w.dicha").forEach((x) => x.classList.remove("dicha"));
+    document.querySelectorAll(".bloque-activo").forEach((x) => x.classList.remove("bloque-activo"));
+    const el = document.getElementById(it.el); if (!el) return;
+    el.classList.add("bloque-activo");
+    let elegido = null;
+    for (const s of el.querySelectorAll(".w")) { if (+s.dataset.o <= abs) elegido = s; else break; }
+    if (!elegido) return;
+    elegido.classList.add("dicha");
+    const r = elegido.getBoundingClientRect();
+    if (prefs.seguirTexto !== false && (r.top < 90 || r.bottom > innerHeight - 170)) elegido.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  function pausarVoz() {
+    if (!voz.activa) return;
+    voz.pausado = true; voz.turno++; clearInterval(voz.timer);
+    speechSynthesis.cancel();
+    pintarReproductor(); marcarVoz();
+  }
+  function reanudarVoz() {
+    if (!voz.activa) return;
+    voz.pausado = false;
+    pintarReproductor(); hablarActual();
+  }
+  function saltarSeif(paso) {
+    if (!voz.activa) return;
+    const segs = (lec.d && lec.d.segmentos) || [];
+    const k = segs.findIndex((g) => g.ref === voz.ref) + paso;
+    if (k < 0 || k >= segs.length) return;
+    empezarVoz(segs[k].ref, voz.todo);
+  }
+  function cambiarVelocidad(v) {
+    prefs.velocidad = v; guardarPrefs(); pintarReproductor();
+    if (voz.activa && !voz.pausado) hablarActual(); // sigue desde la misma palabra
+  }
+  // Si cambian las capas o el modo, se rearma la lista desde el seif actual
+  function reconstruirVoz() {
+    if (!voz.activa) return;
+    const ref = voz.ref, todo = voz.todo, pausado = voz.pausado;
+    pararAudio();
+    const items = itemsDesde(ref, todo);
+    if (!items.length) { detenerVoz(); return; }
+    Object.assign(voz, { activa: true, pausado, todo, items, i: 0, pos: 0, ref });
+    pintarReproductor();
+    pausado ? marcarVoz() : hablarActual();
+  }
+  function pararAudio() { voz.turno++; clearInterval(voz.timer); if (hayVoz) speechSynthesis.cancel(); }
+  function detenerVoz() {
+    pararAudio();
+    Object.assign(voz, { activa: false, pausado: false, items: [], i: 0, pos: 0 });
+    document.querySelectorAll(".w.dicha").forEach((x) => x.classList.remove("dicha"));
+    document.querySelectorAll(".bloque-activo").forEach((x) => x.classList.remove("bloque-activo"));
+    pintarReproductor(); marcarVoz();
+  }
+  function marcarVoz(desplazar) {
+    const ref = voz.activa ? voz.ref : null;
+    document.querySelectorAll(".seif.leyendo").forEach((x) => x.classList.toggle("leyendo", x.dataset.ref === ref));
     document.querySelectorAll("[data-voz]").forEach((b) => {
-      const on = !!ref && b.dataset.voz === ref;
-      b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? I.stop : I.parlante;
+      const on = !!ref && b.dataset.voz === ref && !voz.todo;
+      b.setAttribute("aria-pressed", String(!!ref && b.dataset.voz === ref));
+      b.innerHTML = on && !voz.pausado ? I.pausa : I.parlante;
     });
     const vt = document.getElementById("voz-todo");
-    if (vt) vt.innerHTML = voz.activa && voz.todo ? `${I.stop}<span>${esc(t("detener"))}</span>` : `${I.play}<span>${esc(t("escucharTodo"))}</span>`;
+    if (vt) vt.innerHTML = voz.activa && voz.todo
+      ? (voz.pausado ? `${I.play}<span>${esc(t("reanudar"))}</span>` : `${I.pausa}<span>${esc(t("pausar"))}</span>`)
+      : `${I.play}<span>${esc(t("escucharTodo"))}</span>`;
     if (!ref) return;
     const el = document.getElementById("s-" + ref);
     if (el) {
       el.classList.add("leyendo");
       const r = el.getBoundingClientRect();
-      if (desplazar && (r.top < 80 || r.top > innerHeight * .6)) el.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (desplazar && voz.i === 0 && voz.pos === 0 && (r.top < 80 || r.top > innerHeight * .6)) el.scrollIntoView({ block: "start", behavior: "smooth" });
     }
   }
+
+  /* ---------- Reproductor flotante ---------- */
+  const $repro = document.createElement("div");
+  $repro.className = "reproductor"; $repro.id = "reproductor"; $repro.hidden = true;
+  document.body.appendChild($repro);
+  function pintarReproductor() {
+    document.body.classList.toggle("con-audio", voz.activa);
+    $repro.hidden = !voz.activa;
+    if (!voz.activa) return;
+    const g = (lec.d.segmentos || []).find((x) => x.ref === voz.ref);
+    const vel = prefs.velocidad || 1;
+    $repro.innerHTML = `
+      <div class="repro-info"><span class="ondas ${voz.pausado ? "quietas" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><small>${esc(voz.pausado ? t("enPausa") : t("leyendo"))}</small><b lang="he">${esc(g && g.num ? g.num : "")}</b></span></div>
+      <div class="repro-botones">
+        <button class="r-btn" id="r-ant" aria-label="${esc(t("seifAnterior"))}">${I.anterior}</button>
+        <button class="r-btn r-play" id="r-play" aria-label="${esc(voz.pausado ? t("reanudar") : t("pausar"))}">${voz.pausado ? I.play : I.pausa}</button>
+        <button class="r-btn" id="r-sig" aria-label="${esc(t("seifSiguiente"))}">${I.siguienteIc}</button>
+        <button class="r-vel" id="r-vel" aria-label="${esc(t("velocidad"))}">${String(vel).replace(".", ",")}×</button>
+        <button class="r-btn" id="r-voz" aria-label="${esc(t("vozAudio"))}">${I.ajustes}</button>
+        <button class="r-btn" id="r-cerrar" aria-label="${esc(t("detener"))}">${I.cerrar}</button>
+      </div>`;
+    $repro.querySelector("#r-play").onclick = () => (voz.pausado ? reanudarVoz() : pausarVoz());
+    $repro.querySelector("#r-ant").onclick = () => saltarSeif(-1);
+    $repro.querySelector("#r-sig").onclick = () => saltarSeif(1);
+    $repro.querySelector("#r-cerrar").onclick = detenerVoz;
+    $repro.querySelector("#r-voz").onclick = abrirAjustesVoz;
+    $repro.querySelector("#r-vel").onclick = () => {
+      const i = VELOCIDADES.findIndex((v) => v >= vel);
+      cambiarVelocidad(VELOCIDADES[(i + 1) % VELOCIDADES.length]);
+    };
+  }
+
+  /* ---------- Ajustes de voz ---------- */
+  function abrirAjustesVoz() {
+    if (!hayVoz) { aviso(t("sinVoz")); return; }
+    cargarVoces();
+    const nombreIdioma = { he: t("vozHe"), es: t("vozEs"), en: t("vozEn") };
+    const muestra = { he: "שָׁלוֹם, כָּךְ נִשְׁמַע הַקּוֹל הַזֶּה.", es: "Hola, así suena esta voz.", en: "Hello, this is how this voice sounds." };
+    const bloque = (l) => {
+      const lista = vocesDe(l), actual = vozPara(l);
+      return `<div class="ajuste voz-ajuste"><span>${esc(nombreIdioma[l])}</span>
+        ${lista.length ? `<div class="voz-fila"><select class="entrada" data-vozl="${l}">
+          ${lista.map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, " ").trim())} · ${esc(v.lang)}${esc(esHombre(v) ? " · ♂" : "")}</option>`).join("")}
+        </select><button class="btn" data-probar="${l}">${I.play}${esc(t("probar"))}</button></div>`
+        : `<p class="nota-voz">${esc(t("sinVocesIdioma"))}</p>`}</div>`;
+    };
+    const vel = prefs.velocidad || 1, tono = prefs.tono || 1;
+    abrirHoja(`<h2>${esc(t("vozAudio"))}</h2>
+      ${["he", "es", "en"].map(bloque).join("")}
+      <div class="ajuste"><span>${esc(t("velocidad"))} <b id="v-vel">${vel.toFixed(2).replace(".", ",")}×</b></span>
+        <div class="rango"><small>0,5×</small><input type="range" id="r-velocidad" min="0.5" max="2" step="0.05" value="${vel}" aria-label="${esc(t("velocidad"))}"><small>2×</small></div></div>
+      <div class="ajuste"><span>${esc(t("tono"))}</span>
+        <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1.5" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("agudo"))}</small></div></div>
+      <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
+      <p class="nota-voz">${esc(t("consejoVoces"))}</p>`, () => {
+      $hoja.querySelectorAll("[data-vozl]").forEach((s) => s.onchange = () => {
+        prefs.voces = Object.assign({}, prefs.voces, { [s.dataset.vozl]: s.value }); guardarPrefs(); reconstruirVoz();
+      });
+      $hoja.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => {
+        const l = b.dataset.probar, v = vozPara(l);
+        if (voz.activa && !voz.pausado) pausarVoz();
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(muestra[l]);
+        if (v) { u.voice = v; u.lang = v.lang; }
+        u.rate = prefs.velocidad || 1; u.pitch = prefs.tono || 1;
+        speechSynthesis.speak(u);
+      });
+      $("#r-velocidad").oninput = (e) => { $("#v-vel").textContent = (+e.target.value).toFixed(2).replace(".", ",") + "×"; };
+      $("#r-velocidad").onchange = (e) => cambiarVelocidad(+e.target.value);
+      $("#r-tono").onchange = (e) => { prefs.tono = +e.target.value; guardarPrefs(); if (voz.activa && !voz.pausado) hablarActual(); };
+      $("#c-seguir").onchange = (e) => { prefs.seguirTexto = e.target.checked; guardarPrefs(); };
+    });
+  }
   window.addEventListener("pagehide", () => { if (hayVoz) speechSynthesis.cancel(); });
+
 
   const segPorRef = (ref) => (lec.d && (lec.d.segmentos || []).find((g) => g.ref === ref)) || null;
   const extracto = (g) => sinNikud(g.nikud || g.original || "").slice(0, 90);
@@ -895,13 +1135,13 @@
         <div class="muestra" lang="he">בְּרֵאשִׁית</div>
       </div>
       <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
-      ${hayVoz ? `<div class="ajuste"><span>${esc(t("velocidad"))}</span>${seg("vel", [[0.8, esc(t("lento"))], [1, esc(t("normal"))], [1.25, esc(t("rapido"))]], prefs.velocidad || 1)}</div>` : ""}`, () => {
+      ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}`, () => {
       const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
       $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
-      $hoja.querySelectorAll("[data-vel]").forEach((b) => b.onclick = () => { prefs.velocidad = +b.dataset.vel; guardarPrefs(); re(); });
+      const bv = $("#b-voz"); if (bv) bv.onclick = abrirAjustesVoz;
       $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); };
     });
   }
@@ -1100,7 +1340,7 @@
   }
   function rutearAhora() {
     cerrarHoja();
-    if (voz.activa) detenerVoz();
+    if (voz.activa && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }

@@ -20,9 +20,15 @@
       "original": "texto sin nikud",
       "nikud": "טֶקְסְט עִם נִקּוּד",
       "traduccion":  { "es": "...", "en": "...", "he": "" },
-      "explicacion": { "es": "...", "en": "...", "he": "..." }
+      "explicacion": { "es": "...", "en": "...", "he": "..." },
+      "frases": [
+        { "he": "frase corta con nikud", "tr": { "es": "...", "en": "..." } },
+        { "he": "otra frase", "tr": { "es": "...", "en": "..." }, "ex": { "es": "explicación que va después de esta frase" } }
+      ]
     }
   ]
 }
 ```
 Si una capa falta en un idioma, el lector muestra "Todavía no disponible".
+
+`frases` es opcional: si existe, el lector muestra el modo «Frase por frase» (hebreo, traducción, hebreo, traducción… y las explicaciones donde se indican).
