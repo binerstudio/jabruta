@@ -135,9 +135,10 @@
   }
 
   /* ---------- Navegación y barra ---------- */
+  const marcaHTML = `<span class="marca-sello" lang="he" aria-hidden="true">ח</span><span class="marca-txt"><b>Jabruta</b><small lang="he">חברותא</small></span>`;
   function pintarNav(actual) {
     const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
-    $nav.innerHTML = `<div class="nav-marca"><span class="marca-heb">חברותא</span><br><span class="marca-lat">Jabruta</span></div>` +
+    $nav.innerHTML = `<div class="nav-marca marca">${marcaHTML}</div>` +
       items.map(([h, k, ic]) => `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
   }
   function barra(op = {}) {
@@ -145,15 +146,22 @@
     if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
-      : `<a class="marca" href="#/"><span class="marca-heb">חברותא</span><span class="marca-lat">Jabruta</span></a>`;
+      : `<a class="marca" href="#/">${marcaHTML}</a>`;
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
     if (op.lector) html += `<div class="progreso-lectura"><i id="prog"></i></div>`;
     $barra.innerHTML = html;
     $("#b-ajustes").onclick = abrirAjustes;
     alScroll();
   }
+  let ultimoY = 0;
   function alScroll() {
-    $barra.classList.toggle("solida", window.scrollY > 6);
+    const y = window.scrollY;
+    $barra.classList.toggle("solida", y > 6);
+    if (document.body.classList.contains("inmersivo")) {
+      if (y > ultimoY + 8 && y > 140) document.body.classList.add("ocultar");
+      else if (y < ultimoY - 8 || y < 80) document.body.classList.remove("ocultar");
+    }
+    ultimoY = y;
     const p = $("#prog");
     if (p) {
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -220,13 +228,13 @@
     let continuar;
     if (ultimo) {
       const o = obraPorId(ultimo.obra), s = (o.secciones || []).find((x) => x.id === ultimo.seccion) || {};
-      const pct = Math.round(ultimo.pct || 0), C = 2 * Math.PI * 22;
-      continuar = `<a class="continuar" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
-        <div class="anillo"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="3"/><circle cx="26" cy="26" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg><span>${pct}%</span></div>
+      const pct = Math.round(ultimo.pct || 0), C = 2 * Math.PI * 23;
+      continuar = `<a class="tile b-ancho continuar" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
+        <div class="anillo"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg><span>${pct}%</span></div>
         <div class="continuar-txt"><small>${esc(t("continuar"))}</small><b>${esc(nom(o.titulo))}</b><span>${esc(nom(s.titulo))} · ${esc(cuando(ultimo.at))}</span></div>
-        <span class="flecha">${flechaAdelante()}</span></a>`;
+        <span class="flecha-red">${flechaAdelante()}</span></a>`;
     } else {
-      continuar = `<div class="vacio-mesa"><b>${esc(t("empezar"))}</b><p>${esc(t("empezarSub"))}</p><a class="btn pri" href="#/biblioteca">${esc(t("explorar"))}</a></div>`;
+      continuar = `<a class="tile b-ancho tile-vacio" href="#/biblioteca"><span class="atajo-ic">${I.estudio}</span><span><b>${esc(t("empezar"))}</b><small>${esc(t("explorar"))}</small></span><span class="flecha-red">${flechaAdelante()}</span></a>`;
     }
 
     const lomos = CATEGORIAS.map((c, i) => {
@@ -240,46 +248,51 @@
 
     const recientes = OBRAS.slice(-4).reverse();
 
+    const nNotas = Object.keys(datos.notas).length;
+    const atajo = (href, ic, num, txt) => `<a class="tile atajo" href="${href}"><span class="atajo-ic">${ic}</span><span><b>${num}</b><small>${esc(txt)}</small></span></a>`;
     pintar(`
-      <section class="portada">
-        <div class="daf" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="portada-fecha"><span class="fecha-heb" lang="he">${esc(fechaHebrea(ahora))}</span><span class="fecha-civil">${esc(civil)}</span></div>
-        <h1>${esc(saludo)}<em>.</em></h1>
-        <button class="buscador-btn" id="ir-buscar">${I.buscar}<span>${esc(t("buscarPlaceholder"))}</span><kbd>/</kbd></button>
-      </section>
-
-      <section class="sec">${continuar}</section>
-
-      <section class="sec">
-        <div class="semana">
-          <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
-          <div class="dias">${dias}</div>
+      <div class="inicio-grid">
+        <section class="hero">
+          <div class="hero-daf" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="hero-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
+          <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}${esc(saludo)}</h1>
+          <button class="hero-buscar" id="ir-buscar">${I.buscar}<span>${esc(t("buscarPlaceholder"))}</span><kbd>/</kbd></button>
+        </section>
+        <div class="bento">
+          ${continuar}
+          <div class="tile b-ancho">
+            <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
+            <div class="dias">${dias}</div>
+          </div>
+          ${atajo("#/biblioteca", I.biblioteca, OBRAS.length, t("biblioteca"))}
+          ${atajo("#/mi-estudio?tab=fav", I.marcador, datos.fav.length, t("favoritos"))}
+          ${atajo("#/mi-estudio?tab=notas", I.nota, nNotas, t("notas"))}
         </div>
-      </section>
+      </div>
 
       <section class="sec">
-        <div class="sec-cab"><h2>${esc(t("estanteria"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}</a></div>
+        <div class="sec-cab"><h2>${esc(t("estanteria"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
         <div class="estante"><div class="estante-fila">${lomos}</div></div>
       </section>
 
       ${recientes.length ? `<section class="sec">
         <div class="sec-cab"><h2>${esc(t("recientes"))}</h2></div>
-        <div class="obras">${recientes.map(tarjetaObra).join("")}</div>
+        <div class="carrusel">${recientes.map(tarjetaObra).join("")}</div>
       </section>` : ""}
 
       <section class="sec">
-        <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span></a>
+        <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span>${flechaAdelante()}</a>
       </section>
 
-      <p class="pie"><span class="heb" lang="he">חברותא</span><br>Jabruta · 0.2</p>`);
+      <p class="pie"><span class="heb" lang="he">חברותא</span><br>Jabruta · 0.3</p>`);
     $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
   }
 
   function tarjetaObra(o) {
     const n = (o.secciones || []).length;
     return `<a class="obra" href="#/obra/${esc(o.id)}" style="--c:${colorDe(o)}">
-      <div class="obra-tapa"><b lang="he">${esc(o.titulo.he || nom(o.titulo))}</b></div>
-      <div class="obra-cuerpo"><b>${esc(nom(o.titulo))}</b><small>${esc(cuenta(n, "seccion1", "secciones"))}</small>${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}</div></a>`;
+      <div class="obra-tapa"><b lang="he">${esc(o.titulo.he || nom(o.titulo))}</b>${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}</div>
+      <div class="obra-cuerpo"><b>${esc(nom(o.titulo))}</b><small>${esc(cuenta(n, "seccion1", "secciones"))}</small></div></a>`;
   }
 
   // ---------- Biblioteca ----------
@@ -365,23 +378,22 @@
 
   function pintarLector() {
     const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas, rtl = LC === "he";
-    const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind">${I.check}</span>${esc(t(k))}</button>`;
+    const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
     const segs = d.segmentos || [];
     const idx = o ? (o.secciones || []).findIndex((x) => x.id === s.id) : -1;
     const prev = idx > 0 ? o.secciones[idx - 1] : null, next = o && idx >= 0 && idx < o.secciones.length - 1 ? o.secciones[idx + 1] : null;
     const favSet = new Set(datos.fav.map((f) => f.ref));
 
     pintar(`
-      <div class="lector-barra" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
+      <div class="capas-flotante" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
         ${capaBtn("nikud")}${capaBtn("traduccion")}${capaBtn("explicacion")}
         <span class="sep" aria-hidden="true"></span>
-        <div class="seg" role="group" aria-label="${esc(t("idiomaCapas"))}">
-          ${["es", "en", "he"].map((l) => `<button data-lc="${l}" aria-pressed="${LC === l}" ${l === "he" ? 'lang="he"' : ""}>${l === "he" ? "עב" : l.toUpperCase()}</button>`).join("")}
-        </div>
+        <button class="lc-btn" id="lc-ciclo" aria-label="${esc(t("idiomaCapas"))}: ${LC}">${LC === "he" ? "עב" : LC.toUpperCase()}</button>
       </div>
       <header class="lector-cab">
-        <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}${s.titulo && s.titulo.he ? ` · ${esc(s.titulo.he)}` : ""}</div>
-        ${prefs.idiomaApp !== "he" ? `<small>${esc(o ? nom(o.titulo) : "")} · ${esc(nom(s.titulo))}</small>` : ""}
+        <div class="eyebrow">${esc(o ? nom((catPorId(o.categoria) || {}).nombre) : "")}</div>
+        <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
+        <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
         ${o && o.ejemplo ? `<div class="aviso-ejemplo">${I.info}<span>${esc(t("ejemploAviso"))}</span></div>` : ""}
       </header>
@@ -414,7 +426,11 @@
       prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
       guardarPrefs(); repintarConservandoScroll();
     });
-    $app.querySelectorAll("[data-lc]").forEach((b) => b.onclick = () => { prefs.idiomaCapas = b.dataset.lc; guardarPrefs(); repintarConservandoScroll(); });
+    $("#lc-ciclo").onclick = () => {
+      const orden = ["es", "en", "he"];
+      prefs.idiomaCapas = orden[(orden.indexOf(prefs.idiomaCapas) + 1) % 3];
+      guardarPrefs(); repintarConservandoScroll(); aviso(t("idiomaCapas") + ": " + { es: "Español", en: "English", he: "עברית" }[prefs.idiomaCapas]);
+    };
     $app.querySelectorAll(".seif").forEach((el) => {
       el.onclick = () => abrirAcciones(el.dataset.ref);
       el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
@@ -427,7 +443,7 @@
     const visibles = [...$app.querySelectorAll(".seif")].find((el) => el.getBoundingClientRect().bottom > 140);
     const ref = visibles && visibles.dataset.ref, off = visibles ? visibles.getBoundingClientRect().top : 0;
     pintarLector();
-    $app.firstElementChild.style.animation = "none";
+    $app.firstElementChild.classList.add("sin-anim");
     if (ref) { const el = document.getElementById("s-" + ref); if (el) window.scrollBy(0, el.getBoundingClientRect().top - off); }
   }
   function observarLectura() {
@@ -682,7 +698,7 @@
       }
       if (!hits.length && !ref) { $res.innerHTML = vacio(I.buscar, t("sinResultados"), t("sinResultadosSub")); return; }
       if (hits.length) {
-        html += `<p class="contador">${esc(cuenta(hits.length, "resultado1", "resultados"))}</p><div class="lista">` + hits.slice(0, 80).map((x) => {
+        html += `<p class="contador">${esc(cuenta(hits.length, "resultado1", "resultados"))}</p><div class="resultados">` + hits.slice(0, 80).map((x) => {
           const g = x.g, LC = prefs.idiomaCapas;
           const enOtros = !x.orig.includes(nq);
           const tr = enOtros ? (Object.entries(g.traduccion || {}).concat(Object.entries(g.explicacion || {})).find(([, val]) => normal(val).includes(nq)) || [])[1] : (g.traduccion || {})[LC];
@@ -782,9 +798,16 @@
   /* =========================================================
      Router
      ========================================================= */
-  let rutaAnterior = "";
+  let rutaAnterior = "", primera = true;
   function rutear() {
+    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(rutearAhora);
+    else rutearAhora();
+    primera = false;
+  }
+  function rutearAhora() {
     cerrarHoja();
+    document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
+    document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
@@ -796,7 +819,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
-      case "mi-estudio": return pantallaMiEstudio();
+      case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
       default: return pantallaInicio();
     }
