@@ -369,6 +369,24 @@
     const TD = D ? D.L() : null, racha = D ? D.racha() : 0;
     const hoyH = D ? D.hechos(iso(ahora)) : [];
     const claves = JITAS.concat(D ? D.prefs().rambam : []);
+    // Tefilá según la hora (zmanim aproximados de Jerusalén)
+    const TEF = [["shajarit", "שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }], ["minja", "מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }], ["maariv", "ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }]];
+    const z = zmanim(ahora), hm = (d) => d.toLocaleTimeString(prefs.idiomaApp, { hour: "2-digit", minute: "2-digit" });
+    const tefAhora = ahora >= z.alot && ahora < z.jatzot ? 0 : ahora >= z.jatzot && ahora < z.shkia ? 1 : 2;
+    const tefSub = [
+      { es: `Hasta ${hm(z.jatzot)}`, en: `Until ${hm(z.jatzot)}`, he: `עד ${hm(z.jatzot)}` },
+      { es: `Hasta la shkiá · ${hm(z.shkia)}`, en: `Until sunset · ${hm(z.shkia)}`, he: `עד השקיעה · ${hm(z.shkia)}` },
+      { es: `Desde la noche · ${hm(z.tzeit)}`, en: `From nightfall · ${hm(z.tzeit)}`, he: `מצאת הכוכבים · ${hm(z.tzeit)}` }];
+    const tefila = `<section class="tile b-ancho tefila" data-i="${tefAhora}">
+        <button class="tef-flecha" data-p="-1" aria-label="${esc({ es: "Anterior", en: "Previous", he: "הקודם" }[prefs.idiomaApp])}"><span class="espejo">${I.atras}</span></button>
+        <a class="tef-centro" href="#/tefila/${TEF[tefAhora][0]}">
+          <small class="tef-etq">${esc({ es: "Ahora", en: "Now", he: "עכשיו" }[prefs.idiomaApp])}</small>
+          <b class="tef-he" lang="he">${TEF[tefAhora][1]}</b>
+          <span class="tef-sub">${esc(TEF[tefAhora][2][prefs.idiomaApp] + " · " + tefSub[tefAhora][prefs.idiomaApp])}</span>
+          <span class="tef-puntos" aria-hidden="true">${TEF.map((_, i) => `<i class="${i === tefAhora ? "si" : ""}"></i>`).join("")}</span>
+        </a>
+        <button class="tef-flecha" data-p="1" aria-label="${esc({ es: "Siguiente", en: "Next", he: "הבא" }[prefs.idiomaApp])}"><span class="espejo">${I.flecha}</span></button>
+      </section>`;
     const jitasHoy = TD ? `<section class="tile b-ancho jitas-hoy">
         <div class="semana-cab"><b>${esc(TD.titulo)}</b><a href="#/diario">${esc(TD.de(claves.filter((k) => hoyH.includes(k)).length, claves.length))}${flechaAdelante()}</a></div>
         <div class="jitas-grid">${claves.map((k) => `<a class="jitas-it ${hoyH.includes(k) ? "hecho" : ""} ${k[0] === "r" ? "rambam" : ""}" href="#/diario/${k}" data-clave="${k}">
@@ -412,6 +430,7 @@
         </section>
         <div class="bento">
           ${continuar}
+          ${tefila}
           ${jitasHoy}
           <div class="tile b-ancho semana">
             <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
@@ -441,9 +460,38 @@
       <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.8</p>`);
     $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
+    const $tef = $(".tefila");
+    if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
+      const i = (+$tef.dataset.i + +b.dataset.p + 3) % 3; $tef.dataset.i = i;
+      const c = $tef.querySelector(".tef-centro");
+      c.href = "#/tefila/" + TEF[i][0];
+      c.querySelector(".tef-etq").textContent = i === tefAhora ? { es: "Ahora", en: "Now", he: "עכשיו" }[prefs.idiomaApp] : "\u00a0";
+      c.querySelector(".tef-he").textContent = TEF[i][1];
+      c.querySelector(".tef-sub").textContent = TEF[i][2][prefs.idiomaApp] + " · " + tefSub[i][prefs.idiomaApp];
+      c.querySelectorAll(".tef-puntos i").forEach((x, j) => x.classList.toggle("si", j === i));
+      c.classList.remove("cambia"); void c.offsetWidth; c.classList.add("cambia");
+    }));
     if (D) D.plan(ahora).then((items) => {
       items.forEach((it) => { const el = document.querySelector(`.jitas-it[data-clave="${it.clave}"] .jitas-ref`); if (el) el.textContent = it.muestra || ""; });
     }).catch(() => {});
+  }
+
+  // Salida y puesta del sol aproximadas (algoritmo NOAA simplificado), Jerusalén por defecto
+  function zmanim(fecha, lat = 31.778, lon = 35.235) {
+    const rad = Math.PI / 180, d = new Date(fecha); d.setHours(12, 0, 0, 0);
+    const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const g = 2 * Math.PI / 365 * (n - 1);
+    const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    const ang = (alt) => Math.acos((Math.sin(alt * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad;
+    const mediodiaUTC = 720 - 4 * lon - eq; // minutos UTC
+    const aHora = (minUTC) => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCMinutes(minUTC); return x; };
+    return {
+      alot: aHora(mediodiaUTC - 4 * ang(-16.1)),
+      jatzot: aHora(mediodiaUTC),
+      shkia: aHora(mediodiaUTC + 4 * ang(-0.833)),
+      tzeit: aHora(mediodiaUTC + 4 * ang(-8.5))
+    };
   }
 
   // Detalle de un día de la semana: qué se estudió
@@ -1586,6 +1634,12 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
+      case "tefila": {
+        pintarNav("inicio");
+        const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
+        barra({ titulo: nomT, atras: "#/" });
+        return pintar(vacio(I.estudio, { es: "El sidur está en preparación", en: "The siddur is being prepared", he: "הסידור בהכנה" }[prefs.idiomaApp], { es: "Muy pronto vas a poder rezar desde acá, en todos los nusajim.", en: "Soon you'll be able to pray from here, in every nusach.", he: "בקרוב תוכל להתפלל מכאן, בכל הנוסחים." }[prefs.idiomaApp]));
+      }
       case "diario": pintarNav("inicio"); return window.Diario ? window.Diario.render(p.slice(1), params) : null;
       case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : null;
       default: return pantallaInicio();

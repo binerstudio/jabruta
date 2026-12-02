@@ -788,3 +788,18 @@ code { font-size: 13px; background: var(--hoja-2); padding: 1px 5px; border-radi
 .d-switch:checked::after { transform: translateX(18px); }
 [dir="rtl"] .d-switch:checked::after { transform: translateX(-18px); }
 html:not([lang="he"]) .d-card-ref { text-align: left; }
+
+/* Tefilá del momento */
+.tefila { display: flex; align-items: center; gap: 6px; padding: 10px; background: var(--hoja); }
+.tef-flecha { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--hoja-2); border: 0; color: var(--tinta-2); cursor: pointer; transition: transform .2s var(--curva); }
+.tef-flecha:active { transform: scale(.9); }
+.tef-flecha svg { width: 18px; height: 18px; }
+.tef-centro { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-block: 6px; text-align: center; }
+.tef-centro.cambia > * { animation: aparecer 260ms var(--ease-out) both; }
+.tef-etq { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--verde-vivo); }
+.tef-he { font-family: var(--f-heb); font-size: 34px; font-weight: 700; line-height: 1.1; color: var(--verde); }
+[data-tema="oscuro"] .tef-he { color: var(--laton-claro); }
+.tef-sub { font-size: 13px; color: var(--tinta-3); }
+.tef-puntos { display: flex; gap: 5px; margin-block-start: 6px; }
+.tef-puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--hilo-2); transition: width .25s var(--curva), background .25s; }
+.tef-puntos i.si { width: 18px; background: var(--verde-vivo); }
