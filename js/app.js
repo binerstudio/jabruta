@@ -414,9 +414,9 @@
           ${continuar}
           ${jitasHoy}
           <div class="tile b-ancho semana">
-            <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}${racha ? ` · <em class="racha">${esc({ es: `Jitas ${racha} días seguidos`, en: `Chitas ${racha} days in a row`, he: `חת״ת ${racha} ימים ברצף` }[prefs.idiomaApp] || "")}</em>` : ""}</span></div>
+            <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
             <div class="dias">${dias}</div>
-            <p class="dias-ayuda">${esc({ es: "Tocá un día para ver qué estudiaste", en: "Tap a day to see what you studied", he: "הקש על יום כדי לראות מה למדת" }[prefs.idiomaApp] || "")}</p>
+            <p class="dias-ayuda">${racha ? `<em class="racha">${esc({ es: `Jitas ${racha} días seguidos`, en: `Chitas ${racha} days in a row`, he: `חת״ת ${racha} ימים ברצף` }[prefs.idiomaApp] || "")}</em> · ` : ""}${esc({ es: "Tocá un día para ver qué estudiaste", en: "Tap a day to see what you studied", he: "הקש על יום כדי לראות מה למדת" }[prefs.idiomaApp] || "")}</p>
           </div>
           ${atajo("#/biblioteca", I.biblioteca, OBRAS.length, t("biblioteca"))}
           ${atajo("#/mi-estudio?tab=fav", I.marcador, datos.fav.length, t("favoritos"))}
