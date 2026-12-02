@@ -211,5 +211,14 @@
     };
   }
 
-  window.Diario = { render };
+  // Días seguidos con el Jitas completo (Jumash, Tehilim y Tania)
+  function racha() {
+    const JITAS = ["jumash", "tehilim", "tania"], completo = (d) => JITAS.every((k) => hechos(iso(d)).includes(k));
+    let d = new Date(), n = 0;
+    if (!completo(d)) d = masDias(d, -1);
+    while (completo(d) && n < 400) { n++; d = masDias(d, -1); }
+    return n;
+  }
+
+  window.Diario = { render, plan, hechos, iso, racha, L, HEB, prefs };
 })();

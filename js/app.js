@@ -357,11 +357,25 @@
     const ultimo = datos.hist.find((h) => obraPorId(h.obra));
     const n = diasEstudiadosSemana();
 
+    const D = window.Diario, JITAS = ["jumash", "tehilim", "tania"];
     const dias = semanaActual().map((d, i) => {
-      const p = partesHebreas(d);
-      const cl = ["dia", iso(d) === iso(ahora) ? "hoy" : "", datos.dias.includes(iso(d)) ? "estudiado" : "", i === 6 ? "shabat" : ""].join(" ");
-      return `<div class="${cl}"><small>${esc(t("diasSemana")[i])}</small><b lang="he">${p ? gem(p.dia) : d.getDate()}</b><i></i></div>`;
+      const p = partesHebreas(d), h = D ? D.hechos(iso(d)) : [];
+      const n = JITAS.filter((k) => h.includes(k)).length, futuro = iso(d) > iso(ahora);
+      const cl = ["dia", iso(d) === iso(ahora) ? "hoy" : "", datos.dias.includes(iso(d)) ? "estudiado" : "", n === 3 ? "jitas" : "", futuro ? "futuro" : "", i === 6 ? "shabat" : ""].join(" ");
+      return `<button class="${cl}" data-d="${iso(d)}" aria-label="${esc(d.toLocaleDateString(prefs.idiomaApp, { weekday: "long", day: "numeric", month: "long" }))}">
+        <small>${esc(t("diasSemana")[i])}</small><b lang="he">${p ? gem(p.dia) : d.getDate()}</b>
+        <span class="dia-jitas" aria-hidden="true">${JITAS.map((k) => `<i class="${h.includes(k) ? "si" : ""}"></i>`).join("")}</span></button>`;
     }).join("");
+    const TD = D ? D.L() : null, racha = D ? D.racha() : 0;
+    const hoyH = D ? D.hechos(iso(ahora)) : [];
+    const claves = JITAS.concat(D ? D.prefs().rambam : []);
+    const jitasHoy = TD ? `<section class="tile b-ancho jitas-hoy">
+        <div class="semana-cab"><b>${esc(TD.titulo)}</b><a href="#/diario">${esc(TD.de(claves.filter((k) => hoyH.includes(k)).length, claves.length))}${flechaAdelante()}</a></div>
+        <div class="jitas-grid">${claves.map((k) => `<a class="jitas-it ${hoyH.includes(k) ? "hecho" : ""} ${k[0] === "r" ? "rambam" : ""}" href="#/diario/${k}" data-clave="${k}">
+          <span class="jitas-he" lang="he">${esc(k[0] === "r" ? "רמב״ם" : D.HEB[k])}</span>
+          <span class="jitas-nom">${esc(k[0] === "r" ? (k === "r3" ? "3 perakim" : "1 perek") : TD[k])}</span>
+          <small class="jitas-ref">&nbsp;</small>
+          <span class="jitas-check">${I.check}</span></a>`).join("")}</div></section>` : "";
 
     let continuar;
     if (ultimo) {
@@ -398,11 +412,12 @@
         </section>
         <div class="bento">
           ${continuar}
-          <div class="tile b-ancho">
-            <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
+          ${jitasHoy}
+          <div class="tile b-ancho semana">
+            <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}${racha ? ` · <em class="racha">${esc({ es: `Jitas ${racha} días seguidos`, en: `Chitas ${racha} days in a row`, he: `חת״ת ${racha} ימים ברצף` }[prefs.idiomaApp] || "")}</em>` : ""}</span></div>
             <div class="dias">${dias}</div>
+            <p class="dias-ayuda">${esc({ es: "Tocá un día para ver qué estudiaste", en: "Tap a day to see what you studied", he: "הקש על יום כדי לראות מה למדת" }[prefs.idiomaApp] || "")}</p>
           </div>
-          <a class="tile b-ancho tile-vacio" href="#/diario"><span class="atajo-ic heb" lang="he">חת״ת</span><span><b>${esc({ es: "Jitas y Rambam", en: "Chitas & Rambam", he: "חת״ת ורמב״ם" }[prefs.idiomaApp] || "Jitas y Rambam")}</b><small>${esc({ es: "El estudio diario de hoy", en: "Today's daily study", he: "הלימוד היומי של היום" }[prefs.idiomaApp] || "")}</small></span><span class="flecha-red">${flechaAdelante()}</span></a>
           ${atajo("#/biblioteca", I.biblioteca, OBRAS.length, t("biblioteca"))}
           ${atajo("#/mi-estudio?tab=fav", I.marcador, datos.fav.length, t("favoritos"))}
           ${atajo("#/mi-estudio?tab=notas", I.nota, nNotas, t("notas"))}
@@ -425,6 +440,29 @@
 
       <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.8</p>`);
     $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
+    document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
+    if (D) D.plan(ahora).then((items) => {
+      items.forEach((it) => { const el = document.querySelector(`.jitas-it[data-clave="${it.clave}"] .jitas-ref`); if (el) el.textContent = it.muestra || ""; });
+    }).catch(() => {});
+  }
+
+  // Detalle de un día de la semana: qué se estudió
+  function hojaDia(isoD) {
+    const D = window.Diario; if (!D) return;
+    const [y, m, dd] = isoD.split("-").map(Number), d = new Date(y, m - 1, dd, 12), TD = D.L();
+    const h = D.hechos(isoD), claves = ["jumash", "tehilim", "tania"].concat(D.prefs().rambam);
+    const futuro = isoD > iso(new Date()), lib = datos.dias.includes(isoD);
+    const fila = (ok, txt) => `<li class="dia-fila ${ok ? "si" : ""}"><span class="dia-marca">${ok ? I.check : ""}</span><span>${esc(txt)}</span></li>`;
+    const nJ = ["jumash", "tehilim", "tania"].filter((k) => h.includes(k)).length;
+    const resumen = futuro ? { es: "Todavía no llegó este día", en: "This day hasn't come yet", he: "היום הזה עוד לא הגיע" }
+      : nJ === 3 ? { es: "Hiciste el Jitas completo", en: "You did the full Chitas", he: "השלמת חת״ת" }
+      : nJ ? { es: `Hiciste ${nJ} de 3 del Jitas`, en: `You did ${nJ} of 3 of Chitas`, he: `למדת ${nJ} מתוך 3 בחת״ת` }
+      : { es: "No marcaste Jitas este día", en: "No Chitas marked this day", he: "לא סומן חת״ת ביום זה" };
+    abrirHoja(`<h2 lang="he">${esc(fechaHebrea(d))}</h2>
+      <p>${esc(d.toLocaleDateString(prefs.idiomaApp, { weekday: "long", day: "numeric", month: "long" }))} · ${esc(resumen[prefs.idiomaApp] || resumen.es)}</p>
+      <ul class="dia-lista">${claves.map((k) => fila(h.includes(k), TD[k])).join("")}
+      ${fila(lib, { es: "Estudio en la biblioteca", en: "Library study", he: "לימוד בספרייה" }[prefs.idiomaApp] || "")}</ul>
+      <a class="btn pri" style="width:100%;justify-content:center;margin-block-start:16px" href="#/diario?d=${isoD}">${esc({ es: "Abrir el Jitas de ese día", en: "Open that day's Chitas", he: "פתח את החת״ת של היום" }[prefs.idiomaApp] || "")} ${flechaAdelante()}</a>`);
   }
 
   function primeraVezSesion(clave) {
