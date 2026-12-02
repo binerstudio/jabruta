@@ -687,3 +687,21 @@ code { font-size: 13px; background: var(--hoja-2); padding: 1px 5px; border-radi
 }
 .fila:active, .pestanas button:active, .seg button:active { transform: scale(.98); }
 .seif:active { transform: scale(.995); }
+
+/* ---------- Estudio diario (Jitas y Rambam) ---------- */
+.diario-fecha { display: flex; align-items: center; gap: 12px; margin-block-end: 16px; }
+.diario-fecha > div { flex: 1; text-align: center; }
+.diario-fecha b { display: block; font-family: var(--f-heb); font-size: 20px; }
+.diario-fecha small { color: var(--tinta-3); font-size: 13px; }
+.diario-fecha .btn-ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--hoja); box-shadow: var(--sombra); }
+.diario-fecha .btn-ic svg { width: 18px; height: 18px; }
+[dir="rtl"] .diario-fecha .btn-ic svg { transform: scaleX(-1); }
+.fila-ic.hecho { background: var(--verde-vivo); color: #fff; }
+.diario-progreso, .diario-cargando, .diario-nota { color: var(--tinta-3); font-size: 13px; text-align: center; margin-block: 12px; }
+.diario-chips { flex-wrap: wrap; }
+.diario-cap { font-family: var(--f-heb); font-size: 20px; text-align: center; margin-block: 24px 10px; color: var(--laton-claro, var(--tinta-2)); }
+.diario-u { margin-block-end: 12px; }
+.diario-num { font-size: .7em; color: var(--tinta-3); margin-inline-end: 4px; }
+.rashi { margin-block-start: 10px; padding: 10px 12px; border-radius: 12px; background: var(--verde-suave); font-family: var(--f-heb); font-size: calc(var(--tam, 18px) * .85); line-height: 1.6; }
+.rashi p { margin: 4px 0; }
+.atajo-ic.heb { font-family: var(--f-heb); font-size: 15px; font-weight: 700; }

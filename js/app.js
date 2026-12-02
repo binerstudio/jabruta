@@ -402,6 +402,7 @@
             <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
             <div class="dias">${dias}</div>
           </div>
+          <a class="tile b-ancho tile-vacio" href="#/diario"><span class="atajo-ic heb" lang="he">חת״ת</span><span><b>${esc({ es: "Jitas y Rambam", en: "Chitas & Rambam", he: "חת״ת ורמב״ם" }[prefs.idiomaApp] || "Jitas y Rambam")}</b><small>${esc({ es: "El estudio diario de hoy", en: "Today's daily study", he: "הלימוד היומי של היום" }[prefs.idiomaApp] || "")}</small></span><span class="flecha-red">${flechaAdelante()}</span></a>
           ${atajo("#/biblioteca", I.biblioteca, OBRAS.length, t("biblioteca"))}
           ${atajo("#/mi-estudio?tab=fav", I.marcador, datos.fav.length, t("favoritos"))}
           ${atajo("#/mi-estudio?tab=notas", I.nota, nNotas, t("notas"))}
@@ -1547,6 +1548,7 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
+      case "diario": pintarNav("inicio"); return window.Diario ? window.Diario.render(p.slice(1), params) : null;
       case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : null;
       default: return pantallaInicio();
     }

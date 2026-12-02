@@ -1,0 +1,215 @@
+// Jabruta · Estudio diario: Jitas (Jumash con Rashi, Tehilim, Tania) y Rambam.
+// Los textos y el calendario salen de Sefaria (API pública) y se guardan en el teléfono.
+(function () {
+  const J = () => window.Jabruta;
+  const SEF = "https://www.sefaria.org/api/";
+
+  const TXT = {
+    es: { titulo: "Jitas y Rambam", sub: "Estudio diario", hoy: "Hoy", jumash: "Jumash con Rashi", tehilim: "Tehilim", tania: "Tania", r3: "Rambam · 3 perakim", r1: "Rambam · 1 perek", sm: "Sefer HaMitzvot", pronto: "Próximamente", elegir: "Qué estudio cada día", fuera: "Fuera de Israel", traduccion: "Traducción", hecho: "Estudiado", marcar: "Marcar como estudiado", cargando: "Cargando…", error: "No se pudo cargar el texto. Revisá la conexión.", fuente: "Texto: Sefaria", enIngles: "Traducción al inglés (el español llega pronto)", aliya: (n) => `Aliá ${n}`, rashi: "Rashi", perek: "Perek", de: (a, b) => `${a} de ${b}` },
+    en: { titulo: "Chitas & Rambam", sub: "Daily study", hoy: "Today", jumash: "Chumash with Rashi", tehilim: "Tehillim", tania: "Tanya", r3: "Rambam · 3 chapters", r1: "Rambam · 1 chapter", sm: "Sefer HaMitzvot", pronto: "Coming soon", elegir: "What I study each day", fuera: "Outside Israel", traduccion: "Translation", hecho: "Done", marcar: "Mark as studied", cargando: "Loading…", error: "Couldn't load the text. Check your connection.", fuente: "Text: Sefaria", enIngles: "English translation", aliya: (n) => `Aliyah ${n}`, rashi: "Rashi", perek: "Chapter", de: (a, b) => `${a} of ${b}` },
+    he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סמן כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "טקסט: ספריא", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
+  };
+  const L = () => TXT[document.documentElement.lang] || TXT.es;
+  const HEB = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם" };
+
+  // Tehilim por día del mes hebreo (división clásica en 30 días)
+  const TEHILIM = [null, "1-9", "10-17", "18-22", "23-28", "29-34", "35-38", "39-43", "44-48", "49-54", "55-59", "60-65", "66-68", "69-71", "72-76", "77-78", "79-82", "83-87", "88-89", "90-96", "97-103", "104-105", "106-107", "108-112", "113-118", "119:1-96", "119:97-176", "120-134", "135-139", "140-144", "145-150"];
+
+  /* ---------- Preferencias y progreso (en el teléfono) ---------- */
+  const leer = (k, d) => { try { const v = localStorage.getItem("jabruta.diario." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+  const guardar = (k, v) => { try { localStorage.setItem("jabruta.diario." + k, JSON.stringify(v)); } catch (e) {} };
+  const prefs = () => Object.assign({ rambam: ["r3"], fuera: false, tr: true }, leer("prefs", {}));
+  const hechos = (d) => (leer("hecho", {})[d] || []);
+  function marcar(d, clave, si) {
+    const h = leer("hecho", {}); const l = new Set(h[d] || []);
+    si ? l.add(clave) : l.delete(clave); h[d] = [...l];
+    // Solo los últimos 60 días
+    Object.keys(h).sort().slice(0, -60).forEach((k) => delete h[k]);
+    guardar("hecho", h);
+  }
+
+  /* ---------- Fechas ---------- */
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const desdeIso = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], m[2] - 1, +m[3], 12) : null; };
+  const masDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  function diaHebreo(d) {
+    try { return +new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric" }).formatToParts(d).find((p) => p.type === "day").value; } catch (e) { return null; }
+  }
+  function refTehilim(d) {
+    const dia = diaHebreo(d); if (!dia) return null;
+    const partes = [TEHILIM[dia]];
+    if (dia === 29 && diaHebreo(masDias(d, 1)) === 1) partes.push(TEHILIM[30]); // mes de 29 días
+    return partes;
+  }
+
+  /* ---------- Sefaria (con caché local) ---------- */
+  async function pedir(url) {
+    const k = "jabruta.sef." + url;
+    try { const c = localStorage.getItem(k); if (c) return JSON.parse(c); } catch (e) {}
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    try {
+      localStorage.setItem(k, JSON.stringify(j));
+      const idx = JSON.parse(localStorage.getItem("jabruta.sef.idx") || "[]").filter((x) => x !== k);
+      idx.push(k);
+      while (idx.length > 60) localStorage.removeItem(idx.shift());
+      localStorage.setItem("jabruta.sef.idx", JSON.stringify(idx));
+    } catch (e) {}
+    return j;
+  }
+  const calendario = (d, fuera) => pedir(`${SEF}calendars?diaspora=${fuera ? 1 : 0}&year=${d.getFullYear()}&month=${d.getMonth() + 1}&day=${d.getDate()}&timezone=Asia/Jerusalem`);
+  const texto = (ref) => pedir(`${SEF}texts/${encodeURIComponent(ref.replace(/ /g, "_"))}?context=0&commentary=0&pad=0`);
+
+  // Qué toca estudiar ese día
+  async function plan(d) {
+    const p = prefs(), cal = await calendario(d, p.fuera);
+    const item = (en) => (cal.calendar_items || []).find((x) => x.title && x.title.en === en);
+    const par = item("Parashat Hashavua"), dow = d.getDay();
+    const lista = [];
+    if (par && par.extraDetails && par.extraDetails.aliyot) {
+      const ref = par.extraDetails.aliyot[dow];
+      lista.push({ clave: "jumash", refs: [ref], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, muestraHe: par.displayValue.he });
+    }
+    const th = refTehilim(d);
+    if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", ") });
+    const ta = item("Tanya Yomi");
+    if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "") });
+    const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
+    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: r3.displayValue.en, muestraHe: r3.displayValue.he });
+    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: r1.displayValue.en, muestraHe: r1.displayValue.he });
+    return lista;
+  }
+
+  /* ---------- Limpieza del texto ---------- */
+  const tpl = document.createElement("template");
+  function limpio(html, he) {
+    tpl.innerHTML = String(html || "");
+    tpl.content.querySelectorAll("sup, .footnote, .footnote-marker").forEach((n) => n.remove());
+    let s = tpl.content.textContent.replace(/\s+/g, " ").trim();
+    if (he) s = s.replace(/[֑-ֽ֯]/g, "").replace(/\{[פס]\}/g, "").replace(/\s+/g, " ").trim();
+    return s;
+  }
+  // Convierte la respuesta de Sefaria en unidades {cap, num, he:[...], en:[...]}
+  function unidades(r) {
+    const out = [], sec = r.sections || [];
+    let he = r.he, en = r.text;
+    if (typeof he === "string") return [{ cap: sec[0], num: sec[1], he: [he], en: [typeof en === "string" ? en : ""] }];
+    if (!r.isSpanning) { he = [he]; en = [en]; }
+    const plano = (x) => (Array.isArray(x) ? x.flat(Infinity) : x ? [x] : []);
+    he.forEach((capHe, i) => {
+      const capEn = (en || [])[i] || [];
+      const cap = (sec[0] || 1) + i, desde = i === 0 && sec.length > 1 ? sec[1] : 1;
+      (capHe || []).forEach((v, j) => out.push({ cap, num: desde + j, he: plano(v), en: plano(capEn[j]) }));
+    });
+    return out;
+  }
+
+  /* ---------- Pantallas ---------- */
+  async function render(p, params) {
+    const d = desdeIso(params.get("d")) || new Date();
+    if (p[0]) return lector(p[0], d);
+    return lista(d);
+  }
+
+  function cabFecha(d) {
+    const { esc, gem } = J();
+    const he = (() => { try { const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric" }).formatToParts(d); const mes = new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long" }).format(d); return `${gem(+f.find((x) => x.type === "day").value)} ${mes}`; } catch (e) { return ""; } })();
+    const civil = d.toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" });
+    const esHoy = iso(d) === iso(new Date());
+    return `<div class="diario-fecha">
+      <a class="btn-ic" href="#/diario?d=${iso(masDias(d, -1))}" aria-label="‹">${J().I.atras}</a>
+      <div><b lang="he">${esc(he)}</b><small>${esc(esHoy ? L().hoy + " · " + civil : civil)}</small></div>
+      <a class="btn-ic espejo-x" href="#/diario?d=${iso(masDias(d, 1))}" aria-label="›">${J().I.flecha}</a></div>`;
+  }
+
+  async function lista(d) {
+    const { barra, pintar, esc, vacio, I } = J(), T = L();
+    barra({ titulo: T.titulo, sub: T.sub, atras: "#/" });
+    pintar(cabFecha(d) + `<p class="diario-cargando">${esc(T.cargando)}</p>`);
+    const hashAhora = location.hash;
+    let items;
+    try { items = await plan(d); } catch (e) { pintar(cabFecha(d) + vacio(I.info, T.error)); return; }
+    if (location.hash !== hashAhora) return;
+    const h = hechos(iso(d)), pr = prefs();
+    const filas = items.map((it) => `<li><a class="fila" href="#/diario/${it.clave}?d=${iso(d)}">
+        <span class="fila-ic heb ${h.includes(it.clave) ? "hecho" : ""}" lang="he">${h.includes(it.clave) ? I.check : esc(HEB[it.clave].slice(0, 1))}</span>
+        <span class="fila-txt"><b>${esc(T[it.clave])}</b><small>${esc(it.muestra || "")}</small></span>${J().flechaAdelante()}</a></li>`).join("");
+    const chip = (k, txt, on, dis) => `<button class="chip" data-k="${k}" aria-pressed="${on}" ${dis ? "disabled" : ""}>${esc(txt)}</button>`;
+    pintar(cabFecha(d) + `
+      <ul class="lista">${filas}</ul>
+      <p class="diario-progreso">${esc(T.de(items.filter((x) => h.includes(x.clave)).length, items.length))}</p>
+      <section class="sec"><div class="sec-cab"><h2>${esc(T.elegir)}</h2></div>
+        <div class="chips diario-chips">
+          ${chip("r3", T.r3, pr.rambam.includes("r3"))}${chip("r1", T.r1, pr.rambam.includes("r1"))}${chip("sm", T.sm + " · " + T.pronto, false, true)}
+          ${chip("fuera", T.fuera, pr.fuera)}
+        </div></section>
+      <p class="pie">${esc(T.fuente)}</p>`);
+    document.querySelectorAll(".diario-chips .chip:not([disabled])").forEach((b) => (b.onclick = () => {
+      const q = prefs(), k = b.dataset.k;
+      if (k === "fuera") q.fuera = !q.fuera;
+      else q.rambam = q.rambam.includes(k) ? q.rambam.filter((x) => x !== k) : [...q.rambam, k];
+      guardar("prefs", q); lista(d);
+    }));
+  }
+
+  async function lector(clave, d) {
+    const { barra, pintar, esc, vacio, I } = J(), T = L();
+    const atras = `#/diario?d=${iso(d)}`;
+    barra({ titulo: T[clave] || T.titulo, atras });
+    pintar(`<p class="diario-cargando">${esc(T.cargando)}</p>`);
+    const hashAhora = location.hash;
+    let it, partes;
+    try {
+      it = (await plan(d)).find((x) => x.clave === clave);
+      if (!it) throw new Error("sin item");
+      partes = await Promise.all(it.refs.map((r) => texto(r)));
+      if (clave === "jumash") partes.rashi = await texto("Rashi on " + it.refs[0]).catch(() => null);
+    } catch (e) { pintar(vacio(I.info, T.error)); return; }
+    if (location.hash !== hashAhora) return;
+    barra({ titulo: T[clave], sub: it.muestra, atras });
+    const pr = prefs(), conTr = pr.tr && document.documentElement.lang !== "he";
+
+    // Rashi por versículo
+    const rashi = {};
+    if (partes.rashi) unidades(partes.rashi).forEach((u) => (rashi[u.cap + ":" + u.num] = u));
+
+    let html = "", capPrev = null;
+    partes.forEach((r) => {
+      const multiCap = r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || "");
+      unidades(r).forEach((u) => {
+        if (multiCap && u.cap !== capPrev) {
+          const nombreCap = clave === "tehilim" ? `${T.tehilim} ${J().gem(u.cap)}` : `${T.perek} ${J().gem(u.cap)}`;
+          html += `<h3 class="diario-cap" lang="he">${esc(nombreCap)}</h3>`;
+        }
+        capPrev = u.cap;
+        const he = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
+        const en = u.en.map((x) => limpio(x)).filter(Boolean).join(" ");
+        if (!he) return;
+        html += `<div class="seif diario-u"><div class="original-caja"><p class="original" lang="he" dir="rtl"><span class="diario-num">${esc(J().gem(u.num || 1).replace(/[׳״]/g, ""))}</span> ${esc(he)}</p></div>`;
+        if (conTr && en) html += `<div class="capa traduccion" lang="en" dir="ltr"><span class="capa-etq">${esc(T.traduccion)} · EN</span><span>${esc(en)}</span></div>`;
+        const ra = rashi[u.cap + ":" + u.num];
+        if (ra) {
+          const rhe = ra.he.map((x) => limpio(x, true)).filter(Boolean);
+          if (rhe.length) html += `<div class="rashi" lang="he" dir="rtl"><span class="capa-etq">${esc(T.rashi)}</span>${rhe.map((x) => `<p>${esc(x)}</p>`).join("")}</div>`;
+        }
+        html += `</div>`;
+      });
+    });
+    const hecho = hechos(iso(d)).includes(clave);
+    pintar(`
+      ${document.documentElement.lang !== "he" ? `<div class="chips"><button class="chip" id="d-tr" aria-pressed="${pr.tr}">${esc(T.traduccion)}</button></div>${conTr && document.documentElement.lang === "es" ? `<p class="diario-nota">${esc(T.enIngles)}</p>` : ""}` : ""}
+      <div class="diario-texto">${html}</div>
+      <div style="margin-block:24px"><button class="btn pri" id="d-hecho" aria-pressed="${hecho}">${hecho ? I.check + " " + esc(T.hecho) : esc(T.marcar)}</button></div>
+      <p class="pie">${esc(T.fuente)}</p>`);
+    const btr = document.getElementById("d-tr");
+    if (btr) btr.onclick = () => { const q = prefs(); q.tr = !q.tr; guardar("prefs", q); lector(clave, d); };
+    document.getElementById("d-hecho").onclick = () => {
+      const ya = hechos(iso(d)).includes(clave);
+      marcar(iso(d), clave, !ya);
+      if (!ya) location.hash = atras; else lector(clave, d);
+    };
+  }
+
+  window.Diario = { render };
+})();
