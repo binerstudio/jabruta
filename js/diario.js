@@ -62,6 +62,13 @@
   const texto = (ref) => pedir(`${SEF}texts/${encodeURIComponent(ref.replace(/ /g, "_"))}?context=0&commentary=0&pad=0`);
 
   // Qué toca estudiar ese día
+  const gemS = (n) => J().gem(+n).replace(/[׳״]/g, (m) => m);
+  function tehilimHe(r) {
+    const m = /^(\d+)(?::(\d+)-(\d+)|-(\d+))?$/.exec(r);
+    if (!m) return r;
+    if (m[2]) return `${gemS(m[1])} ${gemS(m[2])}–${gemS(m[3])}`;
+    return m[4] ? `${gemS(m[1])}–${gemS(m[4])}` : gemS(m[1]);
+  }
   async function plan(d) {
     const p = prefs(), cal = await calendario(d, p.fuera);
     const item = (en) => (cal.calendar_items || []).find((x) => x.title && x.title.en === en);
@@ -69,15 +76,15 @@
     const lista = [];
     if (par && par.extraDetails && par.extraDetails.aliyot) {
       const ref = par.extraDetails.aliyot[dow];
-      lista.push({ clave: "jumash", refs: [ref], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, muestraHe: par.displayValue.he });
+      lista.push({ clave: "jumash", refs: [ref], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, he: `פרשת ${(par.displayValue.he || "")} · ${dow === 6 ? "שביעי" : "עלייה " + gemS(dow + 1)}`, parasha: par.displayValue.he });
     }
     const th = refTehilim(d);
-    if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", ") });
+    if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", "), he: th.map(tehilimHe).join(" · ") });
     const ta = item("Tanya Yomi");
-    if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "") });
+    if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "").replace(/^Part I; /, ""), he: (ta.heRef || "").replace(/^ספר התניא,?\s*|^תניא,?\s*/, "") });
     const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
-    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: r3.displayValue.en, muestraHe: r3.displayValue.he });
-    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: r1.displayValue.en, muestraHe: r1.displayValue.he });
+    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: r3.displayValue.en, he: r3.displayValue.he });
+    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: r1.displayValue.en, he: r1.displayValue.he });
     return lista;
   }
 
@@ -112,43 +119,88 @@
     return lista(d);
   }
 
-  function cabFecha(d) {
-    const { esc, gem } = J();
-    const he = (() => { try { const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric" }).formatToParts(d); const mes = new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long" }).format(d); return `${gem(+f.find((x) => x.type === "day").value)} ${mes}`; } catch (e) { return ""; } })();
-    const civil = d.toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" });
-    const esHoy = iso(d) === iso(new Date());
-    return `<div class="diario-fecha">
-      <a class="btn-ic" href="#/diario?d=${iso(masDias(d, -1))}" aria-label="‹">${J().I.atras}</a>
-      <div><b lang="he">${esc(he)}</b><small>${esc(esHoy ? L().hoy + " · " + civil : civil)}</small></div>
-      <a class="btn-ic espejo-x" href="#/diario?d=${iso(masDias(d, 1))}" aria-label="›">${J().I.flecha}</a></div>`;
+  const TXT2 = {
+    es: { faltan: (n) => n === 1 ? "Te falta 1" : `Te faltan ${n}`, listo: "¡Jitas completo!", racha: (n) => `${n} días seguidos`, personalizar: "Personalizar", rambamTit: "Rambam", lugar: "Calendario", israel: "Israel", abrir: "Abrir" },
+    en: { faltan: (n) => `${n} left`, listo: "Chitas complete!", racha: (n) => `${n} days in a row`, personalizar: "Customize", rambamTit: "Rambam", lugar: "Calendar", israel: "Israel", abrir: "Open" },
+    he: { faltan: (n) => `נשארו ${n}`, listo: "החת״ת הושלם!", racha: (n) => `${n} ימים ברצף`, personalizar: "התאמה אישית", rambamTit: "רמב״ם", lugar: "לוח", israel: "ארץ ישראל", abrir: "פתח" }
+  };
+  const L2 = () => TXT2[document.documentElement.lang] || TXT2.es;
+  const NOMBRE_HE = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם" };
+
+  function fechaHe(d) {
+    try { const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric" }).formatToParts(d); const mes = new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long" }).format(d); return `${J().gem(+f.find((x) => x.type === "day").value)} ${mes}`; } catch (e) { return ""; }
+  }
+  function anillo(n, total) {
+    const C = 2 * Math.PI * 30, f = total ? n / total : 0;
+    return `<div class="d-anillo ${n === total && total ? "lleno" : ""}"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="7"/><circle cx="36" cy="36" r="30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" transform="rotate(-90 36 36)"/></svg><span><b>${n}</b><small>/${total}</small></span></div>`;
   }
 
   async function lista(d) {
-    const { barra, pintar, esc, vacio, I } = J(), T = L();
+    const { barra, pintar, esc, vacio, I } = J(), T = L(), T2 = L2();
     barra({ titulo: T.titulo, sub: T.sub, atras: "#/" });
-    pintar(cabFecha(d) + `<p class="diario-cargando">${esc(T.cargando)}</p>`);
+    const esHoy = iso(d) === iso(new Date());
+    const civil = d.toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" });
+    const hero = (main) => `<section class="d-hero">
+      <div class="d-hero-daf" aria-hidden="true"></div>
+      <div class="d-hero-top">
+        <a class="d-nav" href="#/diario?d=${iso(masDias(d, -1))}" aria-label="−1"><span class="espejo">${I.atras}</span></a>
+        <div class="d-hero-fecha"><b lang="he">${esc(fechaHe(d))}</b><small>${esc(esHoy ? T.hoy + " · " + civil : civil)}</small></div>
+        <a class="d-nav" href="#/diario?d=${iso(masDias(d, 1))}" aria-label="+1"><span class="espejo">${I.flecha}</span></a>
+      </div>${main}</section>`;
+    pintar(hero(`<div class="d-hero-main"><p class="diario-cargando">${esc(T.cargando)}</p></div>`));
     const hashAhora = location.hash;
     let items;
-    try { items = await plan(d); } catch (e) { pintar(cabFecha(d) + vacio(I.info, T.error)); return; }
+    try { items = await plan(d); } catch (e) { pintar(hero("") + vacio(I.info, T.error)); return; }
     if (location.hash !== hashAhora) return;
-    const h = hechos(iso(d)), pr = prefs();
-    const filas = items.map((it) => `<li><a class="fila" href="#/diario/${it.clave}?d=${iso(d)}">
-        <span class="fila-ic heb ${h.includes(it.clave) ? "hecho" : ""}" lang="he">${h.includes(it.clave) ? I.check : esc(HEB[it.clave].slice(0, 1))}</span>
-        <span class="fila-txt"><b>${esc(T[it.clave])}</b><small>${esc(it.muestra || "")}</small></span>${J().flechaAdelante()}</a></li>`).join("");
-    const chip = (k, txt, on, dis) => `<button class="chip" data-k="${k}" aria-pressed="${on}" ${dis ? "disabled" : ""}>${esc(txt)}</button>`;
-    pintar(cabFecha(d) + `
-      <ul class="lista">${filas}</ul>
-      <p class="diario-progreso">${esc(T.de(items.filter((x) => h.includes(x.clave)).length, items.length))}</p>
-      <section class="sec"><div class="sec-cab"><h2>${esc(T.elegir)}</h2></div>
-        <div class="chips diario-chips">
-          ${chip("r3", T.r3, pr.rambam.includes("r3"))}${chip("r1", T.r1, pr.rambam.includes("r1"))}${chip("sm", T.sm + " · " + T.pronto, false, true)}
-          ${chip("fuera", T.fuera, pr.fuera)}
-        </div></section>
-      <p class="pie">${esc(T.fuente)}</p>`);
-    document.querySelectorAll(".diario-chips .chip:not([disabled])").forEach((b) => (b.onclick = () => {
-      const q = prefs(), k = b.dataset.k;
-      if (k === "fuera") q.fuera = !q.fuera;
-      else q.rambam = q.rambam.includes(k) ? q.rambam.filter((x) => x !== k) : [...q.rambam, k];
+    const h = hechos(iso(d)), hechas = items.filter((x) => h.includes(x.clave)).length, rach = racha();
+    const par = (items.find((x) => x.parasha) || {}).parasha;
+    const main = `<div class="d-hero-main">
+        ${anillo(hechas, items.length)}
+        <div>
+          ${par ? `<b class="d-parasha" lang="he">פרשת ${esc(par)}</b>` : ""}
+          <span class="d-estado">${esc(hechas === items.length ? T2.listo : T2.faltan(items.length - hechas))}</span>
+          ${rach > 1 && esHoy ? `<span class="d-racha">${esc(T2.racha(rach))}</span>` : ""}
+        </div></div>`;
+    const tarjetas = items.map((it, i) => {
+      const ok = h.includes(it.clave);
+      return `<article class="d-card ${ok ? "hecho" : ""}" style="--i:${i}">
+        <a class="d-card-link" href="#/diario/${it.clave}?d=${iso(d)}">
+          <span class="d-card-he" lang="he">${esc(NOMBRE_HE[it.clave])}</span>
+          <span class="d-card-txt">
+            <b>${esc(T[it.clave])}</b>
+            ${it.he ? `<span class="d-card-ref" lang="he" dir="rtl">${esc(it.he)}</span>` : ""}
+            <small>${esc(it.muestra || "")}</small>
+          </span>
+        </a>
+        <button class="d-check" data-k="${it.clave}" aria-pressed="${ok}" aria-label="${esc(ok ? T.hecho : T.marcar)}">${I.check}</button>
+      </article>`;
+    }).join("");
+    pintar(hero(main) + `
+      <div class="d-cards">${tarjetas}</div>
+      <button class="d-personalizar" id="d-pers">${I.ajustes}<span>${esc(T2.personalizar)}</span>${J().flechaAdelante()}</button>
+      <p class="pie">${esc(T.fuente)}</p>`, false);
+    document.querySelectorAll(".d-check").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.k, ya = hechos(iso(d)).includes(k);
+      marcar(iso(d), k, !ya);
+      if (navigator.vibrate && !ya) navigator.vibrate(12);
+      lista(d);
+    }));
+    document.getElementById("d-pers").onclick = () => hojaAjustes(d);
+  }
+
+  function hojaAjustes(d) {
+    const { esc } = J(), T = L(), T2 = L2(), p = prefs();
+    const fila = (k, txt, on, dis, sub) => `<label class="d-fila ${dis ? "dis" : ""}"><span><b>${esc(txt)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+      <input type="checkbox" class="d-switch" data-k="${k}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
+    J().abrirHoja(`<h2>${esc(T2.personalizar)}</h2>
+      <h3 class="d-hoja-sub">${esc(T2.rambamTit)}</h3>
+      ${fila("r3", T.r3, p.rambam.includes("r3"))}${fila("r1", T.r1, p.rambam.includes("r1"))}${fila("sm", T.sm, false, true, T.pronto)}
+      <h3 class="d-hoja-sub">${esc(T2.lugar)}</h3>
+      ${fila("fuera", T.fuera, p.fuera)}`);
+    document.querySelectorAll(".d-switch").forEach((c) => (c.onchange = () => {
+      const q = prefs(), k = c.dataset.k;
+      if (k === "fuera") q.fuera = c.checked;
+      else q.rambam = c.checked ? [...new Set([...q.rambam, k])] : q.rambam.filter((x) => x !== k);
       guardar("prefs", q); lista(d);
     }));
   }
