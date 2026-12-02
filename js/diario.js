@@ -115,7 +115,7 @@
   /* ---------- Pantallas ---------- */
   async function render(p, params) {
     const d = desdeIso(params.get("d")) || new Date();
-    if (p[0]) return lector(p[0], d);
+    if (p[0]) { location.replace(`#/leer/jitas/${p[0]}_${iso(d)}`); return; }
     return lista(d);
   }
 
@@ -164,7 +164,7 @@
     const tarjetas = items.map((it, i) => {
       const ok = h.includes(it.clave);
       return `<article class="d-card ${ok ? "hecho" : ""}" style="--i:${i}">
-        <a class="d-card-link" href="#/diario/${it.clave}?d=${iso(d)}">
+        <a class="d-card-link" href="#/leer/jitas/${it.clave}_${iso(d)}">
           <span class="d-card-he" lang="he">${esc(NOMBRE_HE[it.clave])}</span>
           <span class="d-card-txt">
             <b>${esc(T[it.clave])}</b>
@@ -272,5 +272,41 @@
     return n;
   }
 
-  window.Diario = { render, plan, hechos, iso, racha, L, HEB, prefs };
+
+  /* ---------- Sección para el lector de estudio (audio, capas, tamaño, etc.) ---------- */
+  const OBRA_T = { es: "Jitas y Rambam", en: "Chitas & Rambam", he: "חת״ת ורמב״ם" };
+  async function cargar(secId) {
+    const [clave, isoD] = String(secId).split("_"), d = desdeIso(isoD) || new Date(), T = { es: TXT.es, en: TXT.en, he: TXT.he };
+    const items = await plan(d), it = items.find((x) => x.clave === clave);
+    if (!it) throw new Error("sin item");
+    const partes = await Promise.all(it.refs.map((r) => texto(r)));
+    const rashiR = clave === "jumash" ? await texto("Rashi on " + it.refs[0]).catch(() => null) : null;
+    const rashi = {};
+    if (rashiR) unidades(rashiR).forEach((u) => (rashi[u.cap + ":" + u.num] = u));
+    const g = (n) => J().gem(+n || 1).replace(/[׳״]/g, "");
+    const segmentos = [];
+    partes.forEach((r) => {
+      const multi = r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || "");
+      unidades(r).forEach((u) => {
+        const nikud = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
+        if (!nikud) return;
+        const en = u.en.map((x) => limpio(x)).filter(Boolean).join(" ");
+        const ra = rashi[u.cap + ":" + u.num];
+        const rhe = ra ? ra.he.map((x) => limpio(x, true)).filter(Boolean).join(" ◆ ") : "";
+        segmentos.push({
+          ref: `jitas-${clave}-${isoD}-${u.cap || 0}-${u.num || 0}`,
+          num: multi ? `${g(u.cap)}:${g(u.num)}` : g(u.num),
+          nikud, original: nikud.replace(/[\u05B0-\u05C7]/g, ""),
+          traduccion: en ? { en } : {},
+          explicacion: rhe ? { he: rhe } : {}
+        });
+      });
+    });
+    const tit = (x) => ({ es: T.es[x.clave] + " · " + (x.muestra || ""), en: T.en[x.clave] + " · " + (x.muestra || ""), he: x.he || NOMBRE_HE[x.clave] });
+    const obra = { id: "jitas", categoria: "", titulo: { es: T.es[clave], en: T.en[clave], he: NOMBRE_HE[clave] }, secciones: items.map((x) => ({ id: x.clave + "_" + isoD, titulo: tit(x) })) };
+    return { obra, d: { titulo: tit(it), segmentos }, clave, iso: isoD };
+  }
+  const obraBase = () => ({ id: "jitas", categoria: "", titulo: OBRA_T, secciones: [] });
+
+  window.Diario = { render, plan, hechos, iso, racha, L, HEB, prefs, cargar, obraBase, marcar };
 })();

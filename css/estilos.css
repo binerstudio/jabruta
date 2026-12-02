@@ -803,3 +803,6 @@ html:not([lang="he"]) .d-card-ref { text-align: left; }
 .tef-puntos { display: flex; gap: 5px; margin-block-start: 6px; }
 .tef-puntos i { width: 6px; height: 6px; border-radius: 3px; background: var(--hilo-2); transition: width .25s var(--curva), background .25s; }
 .tef-puntos i.si { width: 18px; background: var(--verde-vivo); }
+
+.jitas-fin { display: flex; justify-content: center; margin-block: 28px 0; }
+.jitas-fin .btn { min-width: 220px; }

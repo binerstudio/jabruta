@@ -175,7 +175,7 @@
   const sinNikud = (s) => String(s || "").replace(/[֑-ׇ]/g, "");
   const normal = (s) => sinNikud(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[״׳"'.,;:!?()\-–—]/g, " ").replace(/\s+/g, " ").trim();
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const obraPorId = (id) => OBRAS.find((o) => o.id === id);
+  const obraPorId = (id) => (id === "jitas" && window.Diario ? window.Diario.obraBase() : OBRAS.find((o) => o.id === id));
   const catPorId = (id) => CATEGORIAS.find((c) => c.id === id);
   const colorDe = (o) => (catPorId(o.categoria) || {}).lomo || "#2F4A3B";
   const esRtl = () => prefs.idiomaApp === "he";
@@ -389,7 +389,7 @@
       </section>`;
     const jitasHoy = TD ? `<section class="tile b-ancho jitas-hoy">
         <div class="semana-cab"><b>${esc(TD.titulo)}</b><a href="#/diario">${esc(TD.de(claves.filter((k) => hoyH.includes(k)).length, claves.length))}${flechaAdelante()}</a></div>
-        <div class="jitas-grid">${claves.map((k) => `<a class="jitas-it ${hoyH.includes(k) ? "hecho" : ""} ${k[0] === "r" ? "rambam" : ""}" href="#/diario/${k}" data-clave="${k}">
+        <div class="jitas-grid">${claves.map((k) => `<a class="jitas-it ${hoyH.includes(k) ? "hecho" : ""} ${k[0] === "r" ? "rambam" : ""}" href="#/leer/jitas/${k}_${iso(ahora)}" data-clave="${k}">
           <span class="jitas-he" lang="he">${esc(k[0] === "r" ? "רמב״ם" : D.HEB[k])}</span>
           <span class="jitas-nom">${esc(k[0] === "r" ? (k === "r3" ? "3 perakim" : "1 perek") : TD[k])}</span>
           <small class="jitas-ref">&nbsp;</small>
@@ -578,11 +578,18 @@
   const lec = { obra: null, seccion: null, d: null, q: "", obs: null };
 
   async function pantallaLector(obraId, seccionId, params) {
-    const o = obraPorId(obraId);
+    let o = obraPorId(obraId);
     pintarNav("biblioteca");
-    const s = o && (o.secciones || []).find((x) => x.id === seccionId);
-    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), sub: s ? nom(s.titulo) : "", atras: o ? "#/obra/" + o.id : "#/biblioteca", lector: true });
+    const esJitas = obraId === "jitas", atrasJ = "#/diario?d=" + String(seccionId).split("_")[1];
+    let s = o && (o.secciones || []).find((x) => x.id === seccionId);
+    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), sub: s ? nom(s.titulo) : "", atras: esJitas ? atrasJ : o ? "#/obra/" + o.id : "#/biblioteca", lector: true });
     let d = null;
+    if (esJitas) {
+      const hashAhora = location.hash;
+      try { const r = await window.Diario.cargar(seccionId); o = r.obra; d = r.d; s = o.secciones.find((x) => x.id === seccionId); } catch (e) { d = null; }
+      if (location.hash !== hashAhora) return;
+      if (d) barra({ titulo: nom(o.titulo), sub: nom(s.titulo), atras: atrasJ, lector: true });
+    } else
     try { d = await cargarSeccion(obraId, seccionId); } catch (e) { d = null; }
     if (!d) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
     Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "" });
@@ -653,7 +660,15 @@
         <a ${prev ? `href="#/leer/${esc(o.id)}/${esc(prev.id)}"` : 'aria-disabled="true"'}><small>${esc(t("anterior"))}</small><b>${prev ? esc(nom(prev.titulo)) : "—"}</b></a>
         <a ${next ? `href="#/leer/${esc(o.id)}/${esc(next.id)}"` : 'aria-disabled="true"'}><small>${esc(t("siguiente"))}</small><b>${next ? esc(nom(next.titulo)) : "—"}</b></a>
       </nav>
+      ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
+        return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
       <p class="fin">${esc(t("finSeccion"))}</p>`, doble);
+    const jh = $("#jitas-hecho");
+    if (jh) jh.onclick = () => {
+      const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
+      window.Diario.marcar(di, cl, !ya);
+      if (!ya) { aviso(window.Diario.L().hecho); location.hash = "#/diario?d=" + di; } else repintarConservandoScroll();
+    };
 
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
       prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
@@ -701,8 +716,11 @@
     } else {
       B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
       // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
-      if (c.traduccion && !(LC === "he" && !en(g.traduccion))) B.push({ id: `b${k}-t`, tipo: "tr", lang: LC, txt: en(g.traduccion) || "", falta: !en(g.traduccion) });
-      if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: en(g.explicacion) || "", falta: !en(g.explicacion) });
+      // Si la capa no está en el idioma elegido pero sí en otro, se muestra la que hay
+      const pick = (obj) => (!obj ? null : obj[LC] ? [obj[LC], LC] : obj.es ? [obj.es, "es"] : obj.en ? [obj.en, "en"] : obj.he ? [obj.he, "he"] : null);
+      const tr = pick(g.traduccion), ex = pick(g.explicacion);
+      if (c.traduccion && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
+      if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });
     }
     return B;
   }
