@@ -1655,7 +1655,8 @@
       case "tefila": {
         const sid = (window.OBRAS || []).find((o) => o.id === "sidur-jabad");
         if (sid && p[1] === "shajarit") return pantallaObra("sidur-jabad");
-        if (sid && p[1] === "minja" && sid.secciones.some((x) => x.id === "minja-korban-tamid")) return pantallaLector("sidur-jabad", "minja-korban-tamid", params);
+        const prim = { minja: "minja-korban-tamid", maariv: "maariv-vehu-rajum" }[p[1]];
+        if (sid && prim && sid.secciones.some((x) => x.id === prim)) return pantallaLector("sidur-jabad", prim, params);
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
         barra({ titulo: nomT, atras: "#/" });
