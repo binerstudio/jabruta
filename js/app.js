@@ -645,7 +645,7 @@
     return document.getElementById("tc-" + sec);
   }
   function decorarTefila() {
-    const T = lec.tefila; if (!T) return;
+    const T = lec.tefila; if (!T || !location.hash.startsWith("#/tefila/")) return;
     const vista = document.querySelector("#app .vista"); if (!vista) return;
     document.body.classList.add("en-tefila");
     vista.querySelectorAll(".lector-pie, .capas-flotante").forEach((x) => x.remove());
@@ -745,7 +745,7 @@
   }
 
   function pintarLector() {
-    if (!lec.tefila) { pintarLectorBase(); decorarComentarios(); return; }
+    if (!lec.tefila || !location.hash.startsWith("#/tefila/")) { lec.tefila = null; document.body.classList.remove("en-tefila"); pintarLectorBase(); decorarComentarios(); return; }
     const cap = prefs.capas; prefs.capas = { nikud: true, traduccion: false, explicacion: false };
     try { pintarLectorBase(); } finally { prefs.capas = cap; }
     decorarTefila();
