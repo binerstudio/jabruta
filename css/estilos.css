@@ -807,3 +807,14 @@ html:not([lang="he"]) .d-card-ref { text-align: left; }
 
 .jitas-fin { display: flex; justify-content: center; margin-block: 28px 0; }
 .jitas-fin .btn { min-width: 220px; }
+
+/* Tefilá continua */
+.tef-cab { font-family: "Frank Ruhl Libre", serif; font-size: 22px; font-weight: 700; text-align: center; margin: 34px 0 10px; color: var(--verde-vivo); scroll-margin-top: 90px; }
+.tef-menu { position: fixed; z-index: 31; inset-inline-end: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tef-fab { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--laton-claro); color: #1B1A12; box-shadow: 0 6px 18px rgba(0,0,0,.22); transition: transform .3s var(--curva); }
+.tef-fab svg { width: 24px; height: 24px; }
+.tef-fab[aria-expanded="true"] { transform: rotate(180deg); }
+.tef-lista { max-height: 60vh; overflow: auto; min-width: 210px; padding: 8px; border-radius: 18px; background: var(--hoja, #fff); box-shadow: 0 10px 30px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.tef-lista[hidden] { display: none; }
+.tef-lista button { text-align: right; font-family: "Frank Ruhl Libre", serif; font-size: 17px; padding: 10px 12px; border-radius: 12px; color: var(--tinta); }
+.tef-lista button:active { background: var(--hoja-2); }

@@ -541,6 +541,7 @@
 
   // ---------- Obra ----------
   function pantallaObra(obraId) {
+    if (obraId === "sidur-jabad") { location.replace("#/tefila/shajarit"); return; }
     const o = obraPorId(obraId);
     pintarNav("biblioteca");
     if (!o) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
@@ -592,7 +593,7 @@
     } else
     try { d = await cargarSeccion(obraId, seccionId); } catch (e) { d = null; }
     if (!d) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
-    Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "" });
+    Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "", tefila: null });
     marcarDia();
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
     pintarLector();
@@ -612,7 +613,47 @@
     catch (e) { return textoEsc; }
   }
 
-  function pintarLector() {
+  // ---------- Tefilá continua (sidur) ----------
+  const TEF_DE = (id) => id.startsWith("minja-") ? "minja" : id.startsWith("maariv-") ? "maariv" : "shajarit";
+  const sinPrefijo = (h) => String(h || "").replace(/^(שחרית|מנחה|ערבית) · /, "");
+  async function pantallaTefila(o, cual, nomT) {
+    const secs = (o.secciones || []).filter((x) => TEF_DE(x.id) === cual);
+    barra({ titulo: nomT, sub: nom(o.titulo), atras: "#/", lector: true });
+    if (!secs.length) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    const hashAhora = location.hash;
+    let partes = [];
+    try { partes = await Promise.all(secs.map((x) => cargarSeccion(o.id, x.id))); } catch (e) { partes = []; }
+    if (location.hash !== hashAhora) return;
+    if (!partes.length || partes.some((x) => !x)) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    const segmentos = [].concat(...partes.map((x) => x.segmentos || []));
+    Object.assign(lec, { obra: o, seccion: { id: "tefila-" + cual, titulo: { es: nomT, en: nomT, he: nomT } }, d: { titulo: { he: nomT }, segmentos }, q: "",
+      tefila: { cual, secs: secs.map((x) => ({ id: x.id, he: sinPrefijo(x.titulo.he || nom(x.titulo)) })) } });
+    marcarDia();
+    pintarLector();
+  }
+  function decorarTefila() {
+    const T = lec.tefila; if (!T) return;
+    const vista = document.querySelector("#app .vista"); if (!vista) return;
+    vista.querySelectorAll(".lector-pie").forEach((x) => x.remove());
+    T.secs.forEach((x) => {
+      const art = vista.querySelector(`article.seif[data-ref^="sidur-jabad.${x.id}."]`);
+      if (art) art.insertAdjacentHTML("beforebegin", `<h2 class="tef-cab" id="tc-${esc(x.id)}" lang="he" dir="rtl">${esc(x.he)}</h2>`);
+    });
+    vista.insertAdjacentHTML("beforeend", `<div class="tef-menu">
+      <div class="tef-lista" id="tef-lista" hidden lang="he" dir="rtl">${T.secs.map((x) => `<button data-ir="${esc(x.id)}">${esc(x.he)}</button>`).join("")}</div>
+      <button class="tef-fab" id="tef-fab" aria-expanded="false" aria-controls="tef-lista" aria-label="${esc(t("contenido"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>`);
+    const fab = vista.querySelector("#tef-fab"), lista = vista.querySelector("#tef-lista");
+    fab.addEventListener("click", () => { const abrir = lista.hidden; lista.hidden = !abrir; fab.setAttribute("aria-expanded", String(abrir)); });
+    lista.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ir]"); if (!b) return;
+      const h = document.getElementById("tc-" + b.dataset.ir);
+      lista.hidden = true; fab.setAttribute("aria-expanded", "false");
+      if (h) h.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  }
+
+  function pintarLector() { pintarLectorBase(); if (lec.tefila) decorarTefila(); }
+  function pintarLectorBase() {
     const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas;
     const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
     const segs = d.segmentos || [];
@@ -1653,12 +1694,10 @@
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
       case "tefila": {
-        const sid = (window.OBRAS || []).find((o) => o.id === "sidur-jabad");
-        if (sid && p[1] === "shajarit") return pantallaObra("sidur-jabad");
-        const prim = { minja: "minja-korban-tamid", maariv: "maariv-vehu-rajum" }[p[1]];
-        if (sid && prim && sid.secciones.some((x) => x.id === prim)) return pantallaLector("sidur-jabad", prim, params);
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
+        const sid = obraPorId("sidur-jabad");
+        if (sid && nomT !== "תפילה") return pantallaTefila(sid, p[1], nomT);
         barra({ titulo: nomT, atras: "#/" });
         return pintar(vacio(I.estudio, { es: "El sidur está en preparación", en: "The siddur is being prepared", he: "הסידור בהכנה" }[prefs.idiomaApp], { es: "Muy pronto vas a poder rezar desde acá, en todos los nusajim.", en: "Soon you'll be able to pray from here, in every nusach.", he: "בקרוב תוכל להתפלל מכאן, בכל הנוסחים." }[prefs.idiomaApp]));
       }
