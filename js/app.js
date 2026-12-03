@@ -649,7 +649,7 @@
           <div class="seif-cab" dir="ltr">
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
-            ${g.num ? `<span class="seif-num" lang="he">${esc(g.num)}</span>` : ""}
+            ${g.num ? `<span class="${g.num.length > 4 ? "seif-etiqueta" : "seif-num"}" lang="he" dir="rtl">${esc(g.num)}</span>` : ""}
           </div>
           ${bloquesSeif(g, k).map(htmlBloque).join("")}
           ${nota ? `<div class="nota-pegada"><small>${esc(t("notas"))}</small>${esc(nota.texto)}</div>` : ""}

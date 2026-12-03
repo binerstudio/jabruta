@@ -469,6 +469,7 @@ body.inmersivo.ocultar .capas-flotante { transform: translateY(150%); opacity: 0
   font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 15px; color: var(--sobre-verde);
   width: 32px; height: 32px; border-radius: 11px; background: var(--verde); display: grid; place-items: center; padding-block-start: 1px;
 }
+.seif-etiqueta { flex: none; margin-left: auto; font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 13px; line-height: 1; padding: 7px 11px; border-radius: 999px; background: var(--laton-claro); color: #1B1A12; }
 [data-tema="oscuro"] .seif-num { background: var(--laton-claro); color: #1B1A12; }
 .seif-marcas { display: flex; gap: 6px; color: var(--laton-claro); }
 .seif-marcas svg { width: 16px; height: 16px; }
