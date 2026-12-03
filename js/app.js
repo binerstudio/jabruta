@@ -721,8 +721,31 @@
     }, () => { const tx = $("#brj-txt"); if (tx && brj.rumbo == null) tx.textContent = "?"; }, { maximumAge: 3600000, timeout: 10000 });
   }
 
+  // Botones Shaj / Taz arriba de cada seif del Ioré Deá
+  const COMENT = [["shaj-yore-dea", { es: "Shaj", en: "Shach", he: "ש״ך" }], ["taz-yore-dea", { es: "Taz", en: "Taz", he: "ט״ז" }]];
+  async function decorarComentarios() {
+    const o = lec.obra, s = lec.seccion; if (!o || o.id !== "shulchan-aruj-yore-dea" || !sb) return;
+    const disp = COMENT.filter(([id]) => { const c = obraPorId(id); return c && c.secciones.some((x) => x.id === s.id); });
+    if (!disp.length) return;
+    const clave = "vinc:" + s.id;
+    let v = alm.get(clave, null);
+    if (!v) {
+      try { const r = await sb.from("vinculos").select("base, coment").like("base", `shulchan-aruj-yore-dea.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {}
+    }
+    if (!v || lec.seccion !== s) return;
+    const mapa = {};
+    v.forEach(({ base, coment }) => { const id = coment.split(".")[0]; ((mapa[base] = mapa[base] || {})[id] = mapa[base][id] || []).push(coment); });
+    Object.values(mapa).forEach((m) => Object.values(m).forEach((l) => l.sort((a, b) => +a.split(".")[2] - +b.split(".")[2])));
+    document.querySelectorAll("article.seif").forEach((art) => {
+      const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
+      const btns = disp.filter(([id]) => m[id]).map(([id, et]) => `<a class="coment-btn" href="#/leer/${id}/${esc(s.id)}?s=${encodeURIComponent(m[id][0])}">${esc(et[prefs.idiomaApp] || et.es)}</a>`).join("");
+      if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
+    });
+    document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
+  }
+
   function pintarLector() {
-    if (!lec.tefila) return pintarLectorBase();
+    if (!lec.tefila) { pintarLectorBase(); decorarComentarios(); return; }
     const cap = prefs.capas; prefs.capas = { nikud: true, traduccion: false, explicacion: false };
     try { pintarLectorBase(); } finally { prefs.capas = cap; }
     decorarTefila();
