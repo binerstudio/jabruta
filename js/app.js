@@ -108,8 +108,8 @@
       if (!error && data) {
         const pb = {}, pc = {};
         data.forEach((x) => { const [ob, sb2] = x.base.split("."), [oc, sc] = x.coment.split(".");
-          ((pb["vinc:" + sb2]) = pb["vinc:" + sb2] || []).push(x);
-          ((pc["vincC:" + oc + "/" + sc]) = pc["vincC:" + oc + "/" + sc] || []).push(x); });
+          ((pb["vinc2:" + sb2]) = pb["vinc2:" + sb2] || []).push(x);
+          ((pc["vincC2:" + oc + "/" + sc]) = pc["vincC2:" + oc + "/" + sc] || []).push(x); });
         Object.entries(Object.assign(pb, pc)).forEach(([k, v]) => alm.set(k, v));
       }
     } catch (e) {}
@@ -780,7 +780,7 @@
   };
   async function cabecerasComentario() {
     const o = lec.obra, s = lec.seccion;
-    const clave = "vincC:" + o.id + "/" + s.id;
+    const clave = "vincC2:" + o.id + "/" + s.id;
     let v = alm.get(clave, null);
     if (!v && sb) { try { const r = await sb.from("vinculos").select("base, coment").like("coment", `${o.id}.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {} }
     if (!v || lec.seccion !== s) return;
@@ -802,7 +802,7 @@
     if (o.id !== "shulchan-aruj-yore-dea") return;
     const disp = COMENT.filter(([id]) => { const c = obraPorId(id); return c && c.secciones.some((x) => x.id === s.id); });
     if (!disp.length) return;
-    const clave = "vinc:" + s.id;
+    const clave = "vinc2:" + s.id;
     let v = alm.get(clave, null);
     if (!v && sb) {
       try { const r = await sb.from("vinculos").select("base, coment").like("base", `shulchan-aruj-yore-dea.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {}
@@ -813,7 +813,7 @@
     Object.values(mapa).forEach((m) => Object.values(m).forEach((l) => l.sort((a, b) => +a.split(".")[2] - +b.split(".")[2])));
     document.querySelectorAll("article.seif").forEach((art) => {
       const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
-      const btns = disp.filter(([id]) => m[id]).map(([id, et]) => `<a class="coment-btn" href="#/leer/${id}/${esc(s.id)}?s=${encodeURIComponent(m[id][0])}&v=${encodeURIComponent(art.dataset.ref)}">${esc(et[prefs.idiomaApp] || et.es)}</a>`).join("");
+      const btns = disp.filter(([id]) => m[id]).flatMap(([id, et]) => m[id].map((c) => `<a class="coment-btn" href="#/leer/${id}/${esc(s.id)}?s=${encodeURIComponent(c)}&v=${encodeURIComponent(art.dataset.ref)}">${esc(et[prefs.idiomaApp] || et.es)} <span lang="he">${gem(+c.split(".")[2])}</span></a>`)).join("");
       if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
     });
     document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
