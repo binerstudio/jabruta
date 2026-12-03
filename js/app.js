@@ -53,7 +53,9 @@
   function aplicarCatalogo(c) {
     if (!c) return;
     if (c.categorias && c.categorias.length) window.CATEGORIAS = c.categorias;
-    window.OBRAS = c.obras || [];
+    const COM = ["shaj-yore-dea", "taz-yore-dea"];
+    window.OBRAS = (c.obras || []).filter((o) => !COM.includes(o.id));
+    window.COMENTARIOS = (c.obras || []).filter((o) => COM.includes(o.id));
     indice = null;
   }
   async function recargarCatalogo() {
@@ -86,7 +88,7 @@
   const tOff = (k) => (OFF[prefs.idiomaApp] || OFF.es)[k];
   async function descargarTodo(alAvanzar) {
     if (!sb) throw new Error("sin-conexion");
-    const obras = window.OBRAS || [];
+    const obras = (window.OBRAS || []).concat(window.COMENTARIOS || []);
     const total = obras.reduce((n, o) => n + (o.secciones || []).length, 0); let hechas = 0;
     for (const o of obras) {
       const secs = o.secciones || []; if (!secs.length) continue;
@@ -208,7 +210,7 @@
   const sinNikud = (s) => String(s || "").replace(/[֑-ׇ]/g, "");
   const normal = (s) => sinNikud(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[״׳"'.,;:!?()\-–—]/g, " ").replace(/\s+/g, " ").trim();
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const obraPorId = (id) => (id === "jitas" && window.Diario ? window.Diario.obraBase() : OBRAS.find((o) => o.id === id));
+  const obraPorId = (id) => (id === "jitas" && window.Diario ? window.Diario.obraBase() : OBRAS.find((o) => o.id === id) || (window.COMENTARIOS || []).find((o) => o.id === id));
   const catPorId = (id) => CATEGORIAS.find((c) => c.id === id);
   const colorDe = (o) => (catPorId(o.categoria) || {}).lomo || "#2F4A3B";
   const esRtl = () => prefs.idiomaApp === "he";
@@ -616,7 +618,9 @@
     pintarNav("biblioteca");
     const esJitas = obraId === "jitas", atrasJ = "#/diario?d=" + String(seccionId).split("_")[1];
     let s = o && (o.secciones || []).find((x) => x.id === seccionId);
-    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), sub: s ? nom(s.titulo) : "", atras: esJitas ? atrasJ : o ? "#/obra/" + o.id : "#/biblioteca", lector: true });
+    const esComent = COMENT.some(([id]) => id === obraId), vuelta = params.get("v");
+    const atrasC = "#/leer/shulchan-aruj-yore-dea/" + encodeURIComponent(seccionId) + (vuelta ? "?s=" + encodeURIComponent(vuelta) : "");
+    barra({ titulo: o ? nom(o.titulo) : t("biblioteca"), sub: s ? nom(s.titulo) : "", atras: esJitas ? atrasJ : esComent ? atrasC : o ? "#/obra/" + o.id : "#/biblioteca", lector: true });
     let d = null;
     if (esJitas) {
       const hashAhora = location.hash;
@@ -756,8 +760,33 @@
 
   // Botones Shaj / Taz arriba de cada seif del Ioré Deá
   const COMENT = [["shaj-yore-dea", { es: "Shaj", en: "Shach", he: "ש״ך" }], ["taz-yore-dea", { es: "Taz", en: "Taz", he: "ט״ז" }]];
+  const CAB = {
+    es: (k, b) => `Seif katan ${k} · comenta el seif ${b} del Shulján Aruj, en las palabras:`,
+    en: (k, b) => `Se'if katan ${k} · on se'if ${b} of the Shulchan Aruch, at the words:`,
+    he: (k, b) => `ס״ק ${k} · על סעיף ${b} בשולחן ערוך, בדיבור:`
+  };
+  async function cabecerasComentario() {
+    const o = lec.obra, s = lec.seccion;
+    const clave = "vincC:" + o.id + "/" + s.id;
+    let v = alm.get(clave, null);
+    if (!v && sb) { try { const r = await sb.from("vinculos").select("base, coment").like("coment", `${o.id}.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {} }
+    if (!v || lec.seccion !== s) return;
+    const base = {}; v.forEach(({ base: b, coment: c }) => { if (!base[c] || +b.split(".")[2] < +base[c].split(".")[2]) base[c] = b; });
+    const segs = {}; (lec.d.segmentos || []).forEach((g) => { segs[g.ref] = g; });
+    const f = CAB[prefs.idiomaApp] || CAB.es;
+    document.querySelectorAll("article.seif").forEach((art) => {
+      const ref = art.dataset.ref, b = base[ref]; if (!b || art.querySelector(".coment-cab")) return;
+      const g = segs[ref] || {}, k = g.num || gem(+ref.split(".")[2]);
+      const orig = sinNikud(g.original || ""), m = orig.match(/^(.+?[.:])(\s|$)/), dh = m ? m[1] : orig.split(" ").slice(0, 6).join(" ");
+      const ir = `#/leer/shulchan-aruj-yore-dea/${esc(s.id)}?s=${encodeURIComponent(b)}`;
+      art.insertAdjacentHTML("afterbegin", `<a class="coment-cab" href="${ir}"><span>${esc(f(k, gem(+b.split(".")[2])))}</span><b lang="he" dir="rtl">${esc(dh)}</b></a>`);
+    });
+    document.querySelectorAll(".coment-cab").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
+  }
   async function decorarComentarios() {
-    const o = lec.obra, s = lec.seccion; if (!o || o.id !== "shulchan-aruj-yore-dea" || !sb) return;
+    const o = lec.obra, s = lec.seccion; if (!o || !s) return;
+    if (COMENT.some(([id]) => id === o.id)) return cabecerasComentario();
+    if (o.id !== "shulchan-aruj-yore-dea" || !sb) return;
     const disp = COMENT.filter(([id]) => { const c = obraPorId(id); return c && c.secciones.some((x) => x.id === s.id); });
     if (!disp.length) return;
     const clave = "vinc:" + s.id;
@@ -771,7 +800,7 @@
     Object.values(mapa).forEach((m) => Object.values(m).forEach((l) => l.sort((a, b) => +a.split(".")[2] - +b.split(".")[2])));
     document.querySelectorAll("article.seif").forEach((art) => {
       const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
-      const btns = disp.filter(([id]) => m[id]).map(([id, et]) => `<a class="coment-btn" href="#/leer/${id}/${esc(s.id)}?s=${encodeURIComponent(m[id][0])}">${esc(et[prefs.idiomaApp] || et.es)}</a>`).join("");
+      const btns = disp.filter(([id]) => m[id]).map(([id, et]) => `<a class="coment-btn" href="#/leer/${id}/${esc(s.id)}?s=${encodeURIComponent(m[id][0])}&v=${encodeURIComponent(art.dataset.ref)}">${esc(et[prefs.idiomaApp] || et.es)}</a>`).join("");
       if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
     });
     document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
