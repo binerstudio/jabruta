@@ -59,7 +59,7 @@
     indice = null;
   }
   async function recargarCatalogo() {
-    if (!sb) return false;
+    if (!sb || navigator.onLine === false) return false;
     try {
       const [r1, r2] = await Promise.all([
         sb.from("categorias").select("id, heb, lomo, nombre, orden").order("orden"),
@@ -103,15 +103,28 @@
       await idb.muchos(secs.filter((x) => por[x.id]).map((x) => ["sec:" + o.id + "/" + x.id, { titulo: x.titulo || {}, segmentos: por[x.id] }]));
       hechas += secs.length; alAvanzar && alAvanzar(hechas, total);
     }
+    try {
+      const { data, error } = await sb.from("vinculos").select("base, coment").range(0, 9999);
+      if (!error && data) {
+        const pb = {}, pc = {};
+        data.forEach((x) => { const [ob, sb2] = x.base.split("."), [oc, sc] = x.coment.split(".");
+          ((pb["vinc:" + sb2]) = pb["vinc:" + sb2] || []).push(x);
+          ((pc["vincC:" + oc + "/" + sc]) = pc["vincC:" + oc + "/" + sc] || []).push(x); });
+        Object.entries(Object.assign(pb, pc)).forEach(([k, v]) => alm.set(k, v));
+      }
+    } catch (e) {}
     alm.set("offlineFecha", Date.now());
   }
   const cargarSeccionEstatica = window.cargarSeccion;
   window.cargarSeccion = async function (obraId, secId) {
     const clave = "sec:" + obraId + "/" + secId;
-    if (sb) {
+    if (sb && navigator.onLine !== false) {
       try {
-        const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
+        const guardadaYa = await idb.get(clave);
+        const pedido = sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
+        // Con señal débil no esperamos de más si ya está guardado
+        const { data, error } = await (guardadaYa ? Promise.race([pedido, new Promise((r) => setTimeout(() => r({ error: "lento" }), 3500))]) : pedido);
         if (!error && data && data.length) {
           const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
           const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
@@ -786,12 +799,12 @@
   async function decorarComentarios() {
     const o = lec.obra, s = lec.seccion; if (!o || !s) return;
     if (COMENT.some(([id]) => id === o.id)) return cabecerasComentario();
-    if (o.id !== "shulchan-aruj-yore-dea" || !sb) return;
+    if (o.id !== "shulchan-aruj-yore-dea") return;
     const disp = COMENT.filter(([id]) => { const c = obraPorId(id); return c && c.secciones.some((x) => x.id === s.id); });
     if (!disp.length) return;
     const clave = "vinc:" + s.id;
     let v = alm.get(clave, null);
-    if (!v) {
+    if (!v && sb) {
       try { const r = await sb.from("vinculos").select("base, coment").like("base", `shulchan-aruj-yore-dea.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {}
     }
     if (!v || lec.seccion !== s) return;
