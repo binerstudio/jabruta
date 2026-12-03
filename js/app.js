@@ -631,30 +631,102 @@
     marcarDia();
     pintarLector();
   }
+  // Partes importantes de cada tefilá (para el botón "lo que sigue")
+  const HITOS = {
+    shajarit: [["ברכות השחר","asher-iatzar"],["ברכות התורה","birjot-hatora"],["תפילין","tefilin"],["קרבנות","trumat-hadeshen"],["הודו","shajarit-hodu"],["ברוך שאמר","shajarit-hodu","ברוך שאמר"],["אשרי","shajarit-mizmor-letoda","אשרי"],["ישתבח","shajarit-ishtabaj"],["ברכו","shajarit-ishtabaj","ברכו"],["קריאת שמע","shajarit-kriat-shema"],["שמונה עשרה","shajarit-amida"],["תחנון","shajarit-tajanun"],["קריאת התורה","shajarit-kriat-hatora"],["אשרי","shajarit-ashrei-uva-letzion"],["שיר של יום","shajarit-shir-shel-iom"],["עלינו","shajarit-ein-kelokeinu-aleinu","עלינו"]],
+    minja: [["קרבן התמיד","minja-korban-tamid"],["אשרי","minja-ashrei"],["שמונה עשרה","minja-amida"],["תחנון","minja-tajanun"],["עלינו","minja-aleinu","עלינו"]],
+    maariv: [["ברכו","maariv-vehu-rajum","ברכו"],["קריאת שמע","maariv-kriat-shema"],["שמונה עשרה","maariv-amida"],["עלינו","maariv-aleinu","עלינו"]]
+  };
+  const AMIDA = { shajarit: "shajarit-amida", minja: "minja-amida", maariv: "maariv-amida" };
+  function elemHito(vista, sec, empieza) {
+    if (!empieza) return document.getElementById("tc-" + sec);
+    const arts = vista.querySelectorAll(`article.seif[data-ref^="sidur-jabad.${sec}."]`);
+    for (const a of arts) if (sinNikud(a.textContent).trim().replace(/\s+/g, " ").startsWith(empieza)) return a;
+    return document.getElementById("tc-" + sec);
+  }
   function decorarTefila() {
     const T = lec.tefila; if (!T) return;
     const vista = document.querySelector("#app .vista"); if (!vista) return;
-    vista.querySelectorAll(".lector-pie").forEach((x) => x.remove());
+    document.body.classList.add("en-tefila");
+    vista.querySelectorAll(".lector-pie, .capas-flotante").forEach((x) => x.remove());
     const lc = vista.querySelector(".lector"); if (lc) lc.classList.add("tef-unico");
-    vista.querySelectorAll('.capas-flotante [data-capa="traduccion"], .capas-flotante [data-capa="explicacion"], .capas-flotante .sep, .capas-flotante #lc-ciclo').forEach((x) => x.remove());
     T.secs.forEach((x) => {
       const art = vista.querySelector(`article.seif[data-ref^="sidur-jabad.${x.id}."]`);
       if (art) art.insertAdjacentHTML("beforebegin", `<h2 class="tef-cab" id="tc-${esc(x.id)}" lang="he" dir="rtl">${esc(x.he)}</h2>`);
     });
-    vista.insertAdjacentHTML("beforeend", `<div class="tef-menu">
-      <div class="tef-lista" id="tef-lista" hidden lang="he" dir="rtl">${T.secs.map((x) => `<button data-ir="${esc(x.id)}">${esc(x.he)}</button>`).join("")}</div>
-      <button class="tef-fab" id="tef-fab" aria-expanded="false" aria-controls="tef-lista" aria-label="${esc(t("contenido"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button></div>`);
-    const fab = vista.querySelector("#tef-fab"), lista = vista.querySelector("#tef-lista");
-    fab.addEventListener("click", () => { const abrir = lista.hidden; lista.hidden = !abrir; fab.setAttribute("aria-expanded", String(abrir)); });
-    lista.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-ir]"); if (!b) return;
-      const h = document.getElementById("tc-" + b.dataset.ir);
-      lista.hidden = true; fab.setAttribute("aria-expanded", "false");
-      if (h) h.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
+    T.hitos = (HITOS[T.cual] || []).map(([et, sec, emp]) => ({ et, el: elemHito(vista, sec, emp) })).filter((h) => h.el);
+    T.amida = document.getElementById("tc-" + AMIDA[T.cual]);
+    const amidaFin = (() => { const i = T.secs.findIndex((x) => x.id === AMIDA[T.cual]); return i >= 0 && T.secs[i + 1] ? document.getElementById("tc-" + T.secs[i + 1].id) : null; })();
+    T.amidaFin = amidaFin;
+    // botón arriba a la derecha
+    const b = $("#b-ajustes");
+    if (b) { b.outerHTML = `<button class="tef-sigue" id="tef-sigue" lang="he" dir="rtl" hidden></button>`; }
+    const sig = $("#tef-sigue");
+    sig.onclick = () => { const h = T.hitos[+sig.dataset.i]; if (h) window.scrollTo({ top: h.el.getBoundingClientRect().top + scrollY - 84, behavior: "smooth" }); };
+    vista.insertAdjacentHTML("beforeend", `<button class="brujula" id="brujula" hidden aria-label="Jerusalén"><span class="brj-rosa"><i class="brj-n">N</i><svg class="brj-flecha" viewBox="0 0 24 24"><path d="M12 2l5 14-5-3-5 3z" fill="currentColor"/></svg></span><small id="brj-txt">ירושלים</small></button>`);
+    $("#brujula").onclick = activarBrujula;
+    actualizarTefila();
+  }
+  function actualizarTefila() {
+    const T = lec.tefila; if (!T || !document.body.classList.contains("en-tefila")) return;
+    const sig = $("#tef-sigue");
+    if (sig && T.hitos) {
+      const i = T.hitos.findIndex((h) => h.el.getBoundingClientRect().top > 130);
+      if (i < 0) sig.hidden = true; else { sig.hidden = false; sig.dataset.i = i; sig.textContent = T.hitos[i].et + " ‹"; }
+    }
+    const brj = $("#brujula");
+    if (brj && T.amida) {
+      const ini = T.amida.getBoundingClientRect().top, fin = T.amidaFin ? T.amidaFin.getBoundingClientRect().top : Infinity;
+      brj.hidden = !(ini < innerHeight * 0.6 && fin > innerHeight * 0.3);
+    }
+  }
+  window.addEventListener("scroll", () => { if (lec.tefila) actualizarTefila(); }, { passive: true });
+  // Brújula hacia Jerusalén
+  const brj = { rumbo: null, heading: null, escuchando: false };
+  function rumboAJerusalen(lat, lon) {
+    const r = Math.PI / 180, la1 = lat * r, la2 = 31.7781 * r, dl = (35.2353 - lon) * r;
+    const y = Math.sin(dl) * Math.cos(la2), x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  function pintarBrujula() {
+    const f = document.querySelector(".brj-flecha"), rosa = document.querySelector(".brj-rosa"), tx = $("#brj-txt");
+    if (!f || brj.rumbo == null) return;
+    if (brj.heading == null) { if (rosa) rosa.style.transform = ""; f.style.transform = `rotate(${brj.rumbo}deg)`; return; }
+    if (rosa) rosa.style.transform = `rotate(${-brj.heading}deg)`;
+    f.style.transform = `rotate(${brj.rumbo}deg)`;
+    if (tx) { const dif = Math.abs(((brj.rumbo - brj.heading + 540) % 360) - 180); tx.textContent = dif < 15 ? "✓ ירושלים" : "ירושלים"; }
+  }
+  function alOrientar(e) {
+    let h = null;
+    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+    else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
+    if (h == null) return;
+    brj.heading = (h + (screen.orientation ? screen.orientation.angle || 0 : 0)) % 360;
+    pintarBrujula();
+  }
+  async function activarBrujula() {
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
+    } catch (e) {}
+    if (!brj.escuchando) {
+      window.addEventListener("deviceorientationabsolute", alOrientar, true);
+      window.addEventListener("deviceorientation", alOrientar, true);
+      brj.escuchando = true;
+    }
+    const guardado = alm.get("ubicacion", null);
+    if (guardado) { brj.rumbo = rumboAJerusalen(guardado.lat, guardado.lon); pintarBrujula(); }
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => {
+      const u = { lat: pos.coords.latitude, lon: pos.coords.longitude }; alm.set("ubicacion", u);
+      brj.rumbo = rumboAJerusalen(u.lat, u.lon); pintarBrujula();
+    }, () => { const tx = $("#brj-txt"); if (tx && brj.rumbo == null) tx.textContent = "?"; }, { maximumAge: 3600000, timeout: 10000 });
   }
 
-  function pintarLector() { pintarLectorBase(); if (lec.tefila) decorarTefila(); }
+  function pintarLector() {
+    if (!lec.tefila) return pintarLectorBase();
+    const cap = prefs.capas; prefs.capas = { nikud: true, traduccion: false, explicacion: false };
+    try { pintarLectorBase(); } finally { prefs.capas = cap; }
+    decorarTefila();
+  }
   function pintarLectorBase() {
     const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas;
     const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
@@ -1681,6 +1753,7 @@
     cerrarHoja();
     if (voz.activa && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
+    document.body.classList.remove("en-tefila"); lec.tefila = null;
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");
