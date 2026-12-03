@@ -1653,7 +1653,9 @@
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
       case "tefila": {
-        if (p[1] === "shajarit" && (window.OBRAS || []).some((o) => o.id === "sidur-jabad")) return pantallaObra("sidur-jabad");
+        const sid = (window.OBRAS || []).find((o) => o.id === "sidur-jabad");
+        if (sid && p[1] === "shajarit") return pantallaObra("sidur-jabad");
+        if (sid && p[1] === "minja" && sid.secciones.some((x) => x.id === "minja-korban-tamid")) return pantallaLector("sidur-jabad", "minja-korban-tamid", params);
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
         barra({ titulo: nomT, atras: "#/" });
