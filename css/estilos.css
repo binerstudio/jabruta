@@ -818,3 +818,11 @@ html:not([lang="he"]) .d-card-ref { text-align: left; }
 .tef-lista[hidden] { display: none; }
 .tef-lista button { text-align: right; font-family: "Frank Ruhl Libre", serif; font-size: 17px; padding: 10px 12px; border-radius: 12px; color: var(--tinta); }
 .tef-lista button:active { background: var(--hoja-2); }
+.lector.tef-unico { background: var(--hoja); box-shadow: var(--sombra); border-radius: var(--r); padding: 6px 20px 28px; margin-block-end: 90px; }
+.lector.tef-unico .seif { background: none; box-shadow: none; padding: 0; margin: 0 0 16px; border-radius: 0; }
+.lector.tef-unico .seif:active { transform: none; }
+.lector.tef-unico .seif.activo { box-shadow: none; background: color-mix(in srgb, var(--laton-claro) 14%, transparent); }
+.lector.tef-unico .voz-btn { display: none; }
+.lector.tef-unico .seif-cab { min-height: 0; margin: 0 0 6px; }
+.lector.tef-unico .seif-cab:not(:has(.seif-etiqueta, .seif-num, .seif-marcas svg)) { display: none; }
+.lector.tef-unico .tef-cab:first-child { margin-top: 20px; }

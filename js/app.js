@@ -635,6 +635,8 @@
     const T = lec.tefila; if (!T) return;
     const vista = document.querySelector("#app .vista"); if (!vista) return;
     vista.querySelectorAll(".lector-pie").forEach((x) => x.remove());
+    const lc = vista.querySelector(".lector"); if (lc) lc.classList.add("tef-unico");
+    vista.querySelectorAll('.capas-flotante [data-capa="traduccion"], .capas-flotante [data-capa="explicacion"], .capas-flotante .sep, .capas-flotante #lc-ciclo').forEach((x) => x.remove());
     T.secs.forEach((x) => {
       const art = vista.querySelector(`article.seif[data-ref^="sidur-jabad.${x.id}."]`);
       if (art) art.insertAdjacentHTML("beforebegin", `<h2 class="tef-cab" id="tc-${esc(x.id)}" lang="he" dir="rtl">${esc(x.he)}</h2>`);
