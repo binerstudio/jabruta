@@ -70,6 +70,39 @@
       return antes !== JSON.stringify(c);
     } catch (e) { return false; }
   }
+  // Guardado sin internet: IndexedDB dentro de la página (no descarga archivos)
+  const idb = (() => {
+    let dbp = null;
+    const abrir = () => dbp || (dbp = new Promise((ok, mal) => { try { const r = indexedDB.open("jabruta", 1); r.onupgradeneeded = () => r.result.createObjectStore("sec"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); } catch (e) { mal(e); } }));
+    const tx = (modo, f) => abrir().then((db) => new Promise((ok, mal) => { const t = db.transaction("sec", modo); const st = t.objectStore("sec"); const r = f(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
+    return { get: (k) => tx("readonly", (st) => st.get(k)).catch(() => null), set: (k, v) => tx("readwrite", (st) => { st.put(v, k); }).catch(() => null),
+      muchos: (pares) => tx("readwrite", (st) => { pares.forEach(([k, v]) => st.put(v, k)); }) };
+  })();
+  const OFF = {
+    es: { tit: "Usar sin internet", btn: "Descargar todo", act: "Actualizar descarga", nota: "Guarda todos los textos dentro de la app para leerlos sin conexión. No se descarga ningún archivo.", baj: "Descargando", listo: "Listo: todo disponible sin internet", err: "No se pudo completar. Probá de nuevo con conexión." },
+    en: { tit: "Use offline", btn: "Download everything", act: "Update download", nota: "Saves all texts inside the app to read without a connection. No file is downloaded.", baj: "Downloading", listo: "Done: everything available offline", err: "Could not finish. Try again while online." },
+    he: { tit: "שימוש ללא אינטרנט", btn: "להוריד הכול", act: "לעדכן הורדה", nota: "שומר את כל הטקסטים בתוך האפליקציה לקריאה בלי חיבור. לא יורד שום קובץ.", baj: "מוריד", listo: "מוכן: הכול זמין בלי אינטרנט", err: "לא הושלם. נסו שוב עם חיבור." }
+  };
+  const tOff = (k) => (OFF[prefs.idiomaApp] || OFF.es)[k];
+  async function descargarTodo(alAvanzar) {
+    if (!sb) throw new Error("sin-conexion");
+    const obras = window.OBRAS || [];
+    const total = obras.reduce((n, o) => n + (o.secciones || []).length, 0); let hechas = 0;
+    for (const o of obras) {
+      const secs = o.secciones || []; if (!secs.length) continue;
+      let filas = [], desde = 0;
+      for (;;) {
+        const { data, error } = await sb.from("segmentos").select("seccion_id, ref, num, orden, original, nikud, traduccion, explicacion, frases")
+          .eq("obra_id", o.id).order("seccion_id").order("orden").range(desde, desde + 999);
+        if (error) throw error;
+        filas = filas.concat(data); if (data.length < 1000) break; desde += 1000;
+      }
+      const por = {}; filas.forEach((f) => { const k = f.seccion_id; delete f.seccion_id; (por[k] = por[k] || []).push(f); });
+      await idb.muchos(secs.filter((x) => por[x.id]).map((x) => ["sec:" + o.id + "/" + x.id, { titulo: x.titulo || {}, segmentos: por[x.id] }]));
+      hechas += secs.length; alAvanzar && alAvanzar(hechas, total);
+    }
+    alm.set("offlineFecha", Date.now());
+  }
   const cargarSeccionEstatica = window.cargarSeccion;
   window.cargarSeccion = async function (obraId, secId) {
     const clave = "sec:" + obraId + "/" + secId;
@@ -80,12 +113,12 @@
         if (!error && data && data.length) {
           const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
           const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
-          alm.set(clave, r);
+          idb.set(clave, r);
           return r;
         }
       } catch (e) { /* sin conexión */ }
     }
-    const guardada = alm.get(clave, null);
+    const guardada = (await idb.get(clave)) || alm.get(clave, null);
     if (guardada) return guardada;
     return cargarSeccionEstatica(obraId, secId);
   };
@@ -1569,7 +1602,17 @@
         <div class="muestra" lang="he">בְּרֵאשִׁית</div>
       </div>
       <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
-      ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}`, () => {
+      ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}
+      ${sb ? `<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(tOff("nota"))}</p></div>` : ""}`, () => {
+      const bo = $("#b-offline");
+      if (bo) bo.onclick = async () => {
+        bo.disabled = true; const n = $("#n-offline");
+        try { await descargarTodo((h, tot) => { if (n) n.textContent = `${tOff("baj")}… ${Math.round(h * 100 / tot)}%`; });
+          if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+          if (n) n.textContent = tOff("listo"); bo.textContent = tOff("act");
+        } catch (e) { if (n) n.textContent = tOff("err"); }
+        bo.disabled = false;
+      };
       const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
       $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
