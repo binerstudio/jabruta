@@ -1653,6 +1653,7 @@
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
       case "tefila": {
+        if (p[1] === "shajarit" && (window.OBRAS || []).some((o) => o.id === "sidur-jabad")) return pantallaObra("sidur-jabad");
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
         barra({ titulo: nomT, atras: "#/" });
