@@ -40,10 +40,105 @@
   function inicio() {
     const j = J();
     j.barra({ titulo: "Panel", sub: j.sesion.usuario.email });
-    const tabs = [["contenido", "Contenido"], ["categorias", "Categorías"], ["reportes", "Reportes"]];
+    const tabs = [["contenido", "Contenido"], ["categorias", "Categorías"], ["reportes", "Reportes"], ["nikud", "Nekudot"]];
     j.pintar(`<div class="pestanas" role="tablist" style="margin-block-start:6px">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${txt}</button>`).join("")}</div><div id="pn"></div>`);
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
-    ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes })[pestana]();
+    ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud })[pestana]();
+  }
+
+  /* ---------- Nekudot automáticas con el Nakdán de Dicta (lo llama el navegador del admin) ---------- */
+  const DICTA = "https://nakdan-2-0.loadbalancer.dicta.org.il/api";
+  const consonantes = (w) => String(w || "").replace(/[֑-ׇ|]/g, "").replace(/[״“”]/g, '"').replace(/[׳‘’]/g, "'");
+  async function pedirDicta(url, texto) {
+    const body = JSON.stringify({ task: "nakdan", genre: "rabbinic", data: texto, addmorph: false, keepqq: true, nodageshdefmem: false, patachma: false, keepnikud: true });
+    let d = null, err = null;
+    for (const tipo of ["text/plain;charset=UTF-8", "application/json"]) {
+      try {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": tipo }, body });
+        if (!r.ok) throw new Error("Dicta respondió " + r.status);
+        d = await r.json(); break;
+      } catch (e) { err = e; }
+    }
+    if (d === null) throw err;
+    if (!Array.isArray(d)) d = d.data || d.result || [];
+    return d.map((t) => {
+      if (t.sep || !t.options || !t.options.length) return t.word || "";
+      let o = t.options[0];
+      if (Array.isArray(o)) o = o[0];
+      if (o && typeof o === "object") o = o.w || o.word || "";
+      return String(o || t.word || "").replace(/\|/g, "");
+    }).join("");
+  }
+  // Devuelve el texto con nekudot palabra por palabra; si una palabra no coincide queda la original
+  async function nikudDe(url, original, est) {
+    const pal = String(original || "").split(" "), sal = [];
+    for (let i = 0; i < pal.length; i += 200) {
+      const trozo = pal.slice(i, i + 200);
+      const res = (await pedirDicta(url, trozo.join(" "))).trim().split(/\s+/);
+      let p = 0;
+      trozo.forEach((w) => {
+        const c = consonantes(w);
+        let k = p; while (k < res.length && k < p + 4 && consonantes(res[k]) !== c) k++;
+        if (k < res.length && consonantes(res[k]) === c) { sal.push(res[k]); est.ok++; p = k + 1; } else { sal.push(w); est.mal++; }
+      });
+    }
+    return sal;
+  }
+  async function tabNikud() {
+    const j = J(), $pn = j.$("#pn");
+    const { data: obras } = await j.sb.from("obras").select("id, titulo").order("orden");
+    const marcadas = ["shulchan-aruj-yore-dea", "shaj-yore-dea", "taz-yore-dea"];
+    $pn.innerHTML = `<div class="tile panel-form">
+      <p style="margin:0">Pone nekudot automáticamente con el Nakdán de Dicta (modo rabínico). El pedido lo hace este navegador. Las abreviaturas y las palabras dudosas quedan sin nekudot.</p>
+      <div class="campo"><span>Obras</span><div style="display:grid;gap:6px">${(obras || []).map((o) => `<label class="check"><input type="checkbox" data-nk-obra="${j.esc(o.id)}" ${marcadas.includes(o.id) ? "checked" : ""}> ${j.esc(o.titulo.es || o.titulo.he || o.id)}</label>`).join("")}</div></div>
+      <div class="fila-form">
+        ${campo("Desde sección", `<input class="entrada" id="nk-desde" type="number" value="87" style="width:100px">`)}
+        ${campo("Hasta sección", `<input class="entrada" id="nk-hasta" type="number" value="94" style="width:100px">`)}
+      </div>
+      <label class="check"><input type="checkbox" id="nk-solo" checked> Solo los textos que todavía no tienen nekudot</label>
+      <details><summary>Avanzado</summary>${campo("Dirección del Nakdán", `<input class="entrada" id="nk-url" dir="ltr" value="${DICTA}">`)}</details>
+      <div class="hoja-botones"><button type="button" class="btn" id="nk-probar">Probar</button><button type="button" class="btn pri" id="nk-ir">Poner nekudot</button></div>
+      <pre id="nk-log" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin:0;font-size:13px"></pre>
+    </div>`;
+    const $log = j.$("#nk-log"), log = (t) => { $log.textContent += t + "\n"; $log.scrollTop = 1e9; };
+    const fallo = (e) => log("✗ " + (e && e.message === "Failed to fetch" ? "El navegador no pudo conectarse con Dicta (sin internet o Dicta no acepta pedidos desde esta página)." : (e && e.message) || e));
+    j.$("#nk-probar").onclick = async () => {
+      try { log("Probando… " + await pedirDicta(val("nk-url"), "בשר בחלב אסור לבשלו ולאכלו")); } catch (e) { fallo(e); }
+    };
+    let corriendo = false;
+    j.$("#nk-ir").onclick = async () => {
+      if (corriendo) return;
+      const sel = [...document.querySelectorAll("[data-nk-obra]:checked")].map((c) => c.dataset.nkObra);
+      const desde = +val("nk-desde"), hasta = +val("nk-hasta"), solo = j.$("#nk-solo").checked, url = val("nk-url");
+      if (!sel.length) return j.aviso("Elegí al menos una obra");
+      corriendo = true; $log.textContent = "";
+      const est = { ok: 0, mal: 0 }; let hechos = 0;
+      try {
+        for (const obra of sel) {
+          const { data: segs, error: e } = await j.sb.from("segmentos").select("id, ref, seccion_id, original, nikud, frases").eq("obra_id", obra)
+            .in("seccion_id", Array.from({ length: Math.max(0, hasta - desde + 1) }, (_, k) => String(desde + k))).order("orden").limit(5000);
+          if (e) throw e;
+          const lista = segs.filter((g) => /^\d+$/.test(g.seccion_id) && +g.seccion_id >= desde && +g.seccion_id <= hasta && g.original && !(solo && g.nikud))
+            .sort((a, b) => +a.seccion_id - +b.seccion_id);
+          log(`${obra}: ${lista.length} textos`);
+          for (const g of lista) {
+            const pal = await nikudDe(url, g.original, est);
+            const fila = { nikud: pal.join(" ") };
+            if (Array.isArray(g.frases) && g.frases.length) {
+              let i = 0;
+              const fr = g.frases.map((f) => { const n = String(f.he || "").split(" ").length, he = pal.slice(i, i + n).join(" "); i += n; return { ...f, he }; });
+              if (i === pal.length && fr.every((f, k) => consonantes(f.he) === consonantes(g.frases[k].he))) fila.frases = fr;
+              else log(`  ${g.ref}: las frases no coinciden, quedan sin nekudot`);
+            }
+            const r = await j.sb.from("segmentos").update(fila).eq("id", g.id);
+            if (r.error) throw r.error;
+            hechos++; log(`  ✓ ${g.ref}`);
+          }
+        }
+        log(`Listo: ${hechos} textos. Palabras con nekudot: ${est.ok}. Sin nekudot: ${est.mal}.`);
+      } catch (e) { fallo(e); log(`Se guardaron ${hechos} textos antes del error. Apretá de nuevo para seguir desde ahí.`); }
+      corriendo = false;
+    };
   }
 
   async function tabContenido() {
