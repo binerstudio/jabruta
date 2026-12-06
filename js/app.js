@@ -1670,7 +1670,7 @@
   async function construirIndice() {
     if (indice) return indice;
     const lista = [];
-    await Promise.all(OBRAS.filter((o) => o.categoria !== "guemara").flatMap((o) => (o.secciones || []).map(async (s) => {
+    await Promise.all(OBRAS.filter((o) => o.categoria !== "guemara" && (o.secciones || []).length <= 120 || o.id === "shulchan-aruj-yore-dea").flatMap((o) => (o.secciones || []).map(async (s) => {
       try {
         const d = await cargarSeccion(o.id, s.id);
         (d.segmentos || []).forEach((g) => lista.push({
@@ -1739,20 +1739,27 @@
         return;
       }
       $res.innerHTML = `<p class="contador">${esc(t("buscando"))}</p>`;
-      const idx = await construirIndice();
-      if ($q.value.trim() !== v) return;
       const nq = normal(v);
       const ref = buscarReferencia(v);
-      const hits = idx.filter((x) => (!cat || x.o.categoria === cat) && (x.orig.includes(nq) || x.otros.includes(nq)));
-      if (sb && navigator.onLine !== false && (!cat || cat === "guemara") && nq.length >= 2) {
+      let hits = [];
+      let servidor = false;
+      if (sb && navigator.onLine !== false && nq.length >= 2) {
         try {
-          const { data } = await sb.rpc("buscar_guemara", { q: sinNikud(v).trim() });
+          const { data, error } = await sb.rpc("buscar_texto", { q: sinNikud(v).trim(), cat: cat || null });
+          if (error) throw error;
           if ($q.value.trim() !== v) return;
+          servidor = true;
           (data || []).forEach((g) => {
             const o = obraPorId(g.obra_id), s = o && (o.secciones || []).find((x) => x.id === g.seccion_id);
-            if (o && s) hits.push({ o, s, g, orig: normal(g.nikud || g.original), otros: normal(Object.values(g.traduccion || {}).join(" ")) });
+            if (o && s) hits.push({ o, s, g, orig: normal(g.nikud || g.original), otros: normal([...Object.values(g.traduccion || {}), ...Object.values(g.explicacion || {})].join(" ")) });
           });
-        } catch (e) { /* sin servidor: solo lo local */ }
+        } catch (e) { servidor = false; }
+      }
+      if (!servidor) {
+        // Sin conexión: se busca en lo que está guardado en el teléfono
+        const idx = await construirIndice();
+        if ($q.value.trim() !== v) return;
+        hits = idx.filter((x) => (!cat || x.o.categoria === cat) && (x.orig.includes(nq) || x.otros.includes(nq)));
       }
       let html = "";
       if (ref) {
