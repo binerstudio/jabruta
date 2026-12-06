@@ -40,10 +40,65 @@
   function inicio() {
     const j = J();
     j.barra({ titulo: "Panel", sub: j.sesion.usuario.email });
-    const tabs = [["contenido", "Contenido"], ["categorias", "Categorías"], ["reportes", "Reportes"], ["nikud", "Nekudot"]];
+    const tabs = [["contenido", "Contenido"], ["categorias", "Categorías"], ["reportes", "Reportes"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
     j.pintar(`<div class="pestanas" role="tablist" style="margin-block-start:6px">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${txt}</button>`).join("")}</div><div id="pn"></div>`);
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
-    ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud })[pestana]();
+    ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
+  }
+
+  /* ---------- Traducción y explicación con la API de Anthropic (función "traducir" en Supabase) ---------- */
+  const PRECIO = { "claude-sonnet-5-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-haiku-5-5": [0.1, 0.5] };
+  async function tabTraducir() {
+    const j = J(), $pn = j.$("#pn");
+    const { data: obras } = await j.sb.from("obras").select("id, titulo, secciones(id, orden)").order("orden");
+    $pn.innerHTML = `<div class="tile panel-form">
+      <p style="margin:0">Traduce (es / en) y explica (es / en / he) cada texto con la API. Lo que ya está traducido no se toca, salvo que marques «Rehacer».</p>
+      ${campo("Obra", `<select class="entrada" id="tr-obra">${(obras || []).map((o) => `<option value="${j.esc(o.id)}">${j.esc(o.titulo.es || o.titulo.he || o.id)}</option>`).join("")}</select>`)}
+      <div class="fila-form">${campo("Desde", `<select class="entrada" id="tr-desde"></select>`)}${campo("Hasta", `<select class="entrada" id="tr-hasta"></select>`)}</div>
+      ${campo("Modelo", `<select class="entrada" id="tr-modelo"><option value="claude-sonnet-5-5">Sonnet (recomendado)</option><option value="claude-opus-5-5">Opus (mejor, más caro)</option><option value="claude-haiku-5-5">Haiku (barato, más flojo)</option></select>`)}
+      <label class="check"><input type="checkbox" id="tr-rehacer"> Rehacer también lo que ya está traducido</label>
+      <div class="hoja-botones"><button type="button" class="btn" id="tr-parar">Parar</button><button type="button" class="btn pri" id="tr-ir">Traducir</button></div>
+      <pre id="tr-log" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin:0;font-size:13px"></pre>
+    </div>`;
+    const secsDe = (id) => ((obras || []).find((o) => o.id === id)?.secciones || []).sort((a, b) => a.orden - b.orden);
+    const llenar = () => {
+      const ops = secsDe(val("tr-obra")).map((s) => `<option value="${j.esc(s.id)}">${j.esc(s.id)}</option>`).join("");
+      j.$("#tr-desde").innerHTML = ops; j.$("#tr-hasta").innerHTML = ops;
+      const h = j.$("#tr-hasta"); h.selectedIndex = Math.min(h.options.length - 1, 0);
+    };
+    j.$("#tr-obra").onchange = llenar; llenar();
+    const $log = j.$("#tr-log"), log = (t) => { $log.textContent += t + "\n"; $log.scrollTop = 1e9; };
+    let corriendo = false, parar = false;
+    j.$("#tr-parar").onclick = () => { parar = true; };
+    j.$("#tr-ir").onclick = async () => {
+      if (corriendo) return;
+      const obra = val("tr-obra"), modelo = val("tr-modelo"), rehacer = j.$("#tr-rehacer").checked;
+      const secs = secsDe(obra), a = j.$("#tr-desde").selectedIndex, b = j.$("#tr-hasta").selectedIndex;
+      const ids = secs.slice(Math.min(a, b), Math.max(a, b) + 1).map((s) => s.id);
+      corriendo = true; parar = false; $log.textContent = "";
+      let hechos = 0, usd = 0; const [pi, po] = PRECIO[modelo];
+      try {
+        for (const sid of ids) {
+          const { data: segs, error: e } = await j.sb.from("segmentos").select("ref, traduccion, explicacion").eq("obra_id", obra).eq("seccion_id", sid).order("orden");
+          if (e) throw e;
+          const lista = segs.filter((g) => rehacer || !(g.traduccion && g.traduccion.es) || !(g.explicacion && g.explicacion.es));
+          log(`Sección ${sid}: ${lista.length} textos`);
+          for (const g of lista) {
+            if (parar) { log("Parado."); throw null; }
+            const { data, error } = await j.sb.functions.invoke("traducir", { body: { ref: g.ref, modelo, rehacer } });
+            let err = error && (await error.context?.json?.().catch(() => null));
+            if (error) {
+              if (err && err.error === "falta_clave") { log("✗ Falta guardar la clave ANTHROPIC_API_KEY en los secretos de Supabase."); throw null; }
+              log(`  ✗ ${g.ref}: ${(err && (err.detalle || err.error)) || error.message}`); continue;
+            }
+            if (data && data.uso) usd += (data.uso.input_tokens * pi + data.uso.output_tokens * po) / 1e6;
+            hechos++; log(`  ✓ ${g.ref}  (gastado: US$ ${usd.toFixed(3)})`);
+          }
+        }
+        log(`Listo: ${hechos} textos. Gasto aproximado: US$ ${usd.toFixed(3)}`);
+      } catch (e) { if (e) log("✗ " + (e.message || e)); log(`Se tradujeron ${hechos} textos. Apretá de nuevo para seguir.`); }
+      corriendo = false;
+    };
   }
 
   /* ---------- Nekudot automáticas con el Nakdán de Dicta (lo llama el navegador del admin) ---------- */
