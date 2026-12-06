@@ -69,6 +69,27 @@
       return String(o || t.word || "").replace(/\|/g, "");
     }).join("");
   }
+  // Si Dicta escribe la palabra sin ו/י (מֻתָּר) y el texto la tiene (מותר), pasa las nekudot a la forma del texto (מוּתָּר)
+  function fusionar(orig, dic) {
+    const L = [];
+    for (const ch of dic.replace(/\|/g, "")) {
+      if (/[\u0591-\u05C7]/.test(ch) && ch !== "\u05BE" && ch !== "\u05C3" && ch !== "\u05C0") { if (!L.length) return null; L[L.length - 1].m += ch; }
+      else L.push({ c: ch, m: "" });
+    }
+    let out = "", j = 0, prev = null;
+    for (const c of orig) {
+      if (j < L.length && L[j].c === c) { out += c + L[j].m; prev = L[j]; j++; continue; }
+      if (c === "ו" && prev) {
+        if (prev.m.includes("\u05BB")) { out = out.slice(0, out.length - prev.m.length) + prev.m.replace("\u05BB", "") + c + "\u05BC"; prev = null; continue; }
+        if (/[\u05B9\u05B8\u05B3\u05C7]/.test(prev.m)) { out = out.slice(0, out.length - prev.m.length) + prev.m.replace(/[\u05B9\u05B8\u05B3\u05C7]/, "") + c + "\u05B9"; prev = null; continue; }
+        return null;
+      }
+      if (c === "י" && prev) { out += c; prev = null; continue; }
+      if (/[\u0591-\u05C7]/.test(c)) { out += c; continue; }
+      return null;
+    }
+    return j === L.length ? out : null;
+  }
   // Devuelve el texto con nekudot palabra por palabra; si una palabra no coincide queda la original
   async function nikudDe(url, original, est) {
     const pal = String(original || "").split(" "), sal = [];
@@ -79,7 +100,9 @@
       trozo.forEach((w) => {
         const c = consonantes(w);
         let k = p; while (k < res.length && k < p + 4 && consonantes(res[k]) !== c) k++;
-        if (k < res.length && consonantes(res[k]) === c) { sal.push(res[k]); est.ok++; p = k + 1; } else { sal.push(w); est.mal++; }
+        if (k < res.length && consonantes(res[k]) === c) { sal.push(res[k]); est.ok++; p = k + 1; return; }
+        const f = p < res.length && /[\u05B0-\u05BB\u05C7]/.test(res[p]) ? fusionar(w, res[p]) : null;
+        if (f && consonantes(f) === c) { sal.push(f); est.ok++; p++; } else { sal.push(w); est.mal++; }
       });
     }
     return sal;
