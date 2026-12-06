@@ -81,14 +81,14 @@
       muchos: (pares) => tx("readwrite", (st) => { pares.forEach(([k, v]) => st.put(v, k)); }) };
   })();
   const OFF = {
-    es: { tit: "Usar sin internet", btn: "Descargar todo", act: "Actualizar descarga", nota: "Guarda todos los textos dentro de la app para leerlos sin conexión. No se descarga ningún archivo.", baj: "Descargando", listo: "Listo: todo disponible sin internet", err: "No se pudo completar. Probá de nuevo con conexión." },
-    en: { tit: "Use offline", btn: "Download everything", act: "Update download", nota: "Saves all texts inside the app to read without a connection. No file is downloaded.", baj: "Downloading", listo: "Done: everything available offline", err: "Could not finish. Try again while online." },
-    he: { tit: "שימוש ללא אינטרנט", btn: "להוריד הכול", act: "לעדכן הורדה", nota: "שומר את כל הטקסטים בתוך האפליקציה לקריאה בלי חיבור. לא יורד שום קובץ.", baj: "מוריד", listo: "מוכן: הכול זמין בלי אינטרנט", err: "לא הושלם. נסו שוב עם חיבור." }
+    es: { tit: "Usar sin internet", btn: "Descargar todo", act: "Actualizar descarga", nota: "Guarda todos los textos dentro de la app para leerlos sin conexión. No se descarga ningún archivo. La Guemará se guarda a medida que la leés.", baj: "Descargando", listo: "Listo: todo disponible sin internet", err: "No se pudo completar. Probá de nuevo con conexión." },
+    en: { tit: "Use offline", btn: "Download everything", act: "Update download", nota: "Saves all texts inside the app to read without a connection. No file is downloaded. Talmud pages are saved as you read them.", baj: "Downloading", listo: "Done: everything available offline", err: "Could not finish. Try again while online." },
+    he: { tit: "שימוש ללא אינטרנט", btn: "להוריד הכול", act: "לעדכן הורדה", nota: "שומר את כל הטקסטים בתוך האפליקציה לקריאה בלי חיבור. לא יורד שום קובץ. דפי הגמרא נשמרים בזמן הקריאה.", baj: "מוריד", listo: "מוכן: הכול זמין בלי אינטרנט", err: "לא הושלם. נסו שוב עם חיבור." }
   };
   const tOff = (k) => (OFF[prefs.idiomaApp] || OFF.es)[k];
   async function descargarTodo(alAvanzar) {
     if (!sb) throw new Error("sin-conexion");
-    const obras = (window.OBRAS || []).concat(window.COMENTARIOS || []);
+    const obras = (window.OBRAS || []).concat(window.COMENTARIOS || []).filter((o) => o.categoria !== "guemara");
     const total = obras.reduce((n, o) => n + (o.secciones || []).length, 0); let hechas = 0;
     for (const o of obras) {
       const secs = o.secciones || []; if (!secs.length) continue;
@@ -1670,7 +1670,7 @@
   async function construirIndice() {
     if (indice) return indice;
     const lista = [];
-    await Promise.all(OBRAS.flatMap((o) => (o.secciones || []).map(async (s) => {
+    await Promise.all(OBRAS.filter((o) => o.categoria !== "guemara").flatMap((o) => (o.secciones || []).map(async (s) => {
       try {
         const d = await cargarSeccion(o.id, s.id);
         (d.segmentos || []).forEach((g) => lista.push({
@@ -1684,6 +1684,13 @@
     return lista;
   }
   function buscarReferencia(q) {
+    const am = q.match(/^(.+?)\s+(\d+)\s*([abאב])$/i);
+    if (am) {
+      const nm = normal(am[1]), lado = /[aא]/i.test(am[3]) ? "a" : "b";
+      const og = OBRAS.find((x) => x.categoria === "guemara" && Object.values(x.titulo).some((v) => normal(v).includes(nm) || nm.includes(normal(v))));
+      const sg = og && (og.secciones || []).find((x) => x.id === am[2] + lado);
+      if (sg) return { o: og, s: sg, ref: null };
+    }
     const m = q.match(/^(.+?)\s+(\d+)\s*[:.,\s]\s*(\d+)$/) || q.match(/^(.+?)\s+(\d+)$/);
     if (!m) return null;
     const nombre = normal(m[1]);
@@ -1737,6 +1744,16 @@
       const nq = normal(v);
       const ref = buscarReferencia(v);
       const hits = idx.filter((x) => (!cat || x.o.categoria === cat) && (x.orig.includes(nq) || x.otros.includes(nq)));
+      if (sb && navigator.onLine !== false && (!cat || cat === "guemara") && nq.length >= 2) {
+        try {
+          const { data } = await sb.rpc("buscar_guemara", { q: sinNikud(v).trim() });
+          if ($q.value.trim() !== v) return;
+          (data || []).forEach((g) => {
+            const o = obraPorId(g.obra_id), s = o && (o.secciones || []).find((x) => x.id === g.seccion_id);
+            if (o && s) hits.push({ o, s, g, orig: normal(g.nikud || g.original), otros: normal(Object.values(g.traduccion || {}).join(" ")) });
+          });
+        } catch (e) { /* sin servidor: solo lo local */ }
+      }
       let html = "";
       if (ref) {
         html += `<ul class="lista" style="margin-block-start:18px"><li><a class="fila" href="#/leer/${esc(ref.o.id)}/${esc(ref.s.id)}${ref.ref ? "?s=" + encodeURIComponent(ref.ref) : ""}">
