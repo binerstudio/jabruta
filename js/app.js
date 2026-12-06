@@ -48,7 +48,7 @@
   /* ---------- Catálogo desde Supabase (con copia local para usar sin conexión) ---------- */
   const mapObra = (o) => ({
     id: o.id, categoria: o.categoria, comenta: o.comenta || (["shaj-yore-dea", "taz-yore-dea"].includes(o.id) ? "shulchan-aruj-yore-dea" : null), etiqueta: o.etiqueta || null, titulo: o.titulo || {}, autor: o.autor || {}, idiomaOriginal: o.idioma_original, ejemplo: o.ejemplo,
-    secciones: (o.secciones || []).filter((x) => x.estado === "publicado").sort((a, b) => a.orden - b.orden).map((x) => ({ id: x.id, titulo: x.titulo || {} }))
+    secciones: (o.secciones || []).filter((x) => !x.estado || x.estado === "publicado").sort((a, b) => (a.orden || 0) - (b.orden || 0)).map((x) => ({ id: x.id, titulo: x.titulo || {} }))
   });
   function aplicarCatalogo(c) {
     if (!c) return;
@@ -56,6 +56,12 @@
     const esCom = (o) => !!o.comenta || ["shaj-yore-dea", "taz-yore-dea"].includes(o.id);
     window.OBRAS = (c.obras || []).filter((o) => !esCom(o));
     window.COMENTARIOS = (c.obras || []).filter(esCom);
+    // Los comentarios usan los títulos de sección de su obra base
+    window.COMENTARIOS.forEach((cm) => {
+      const b = window.OBRAS.find((o) => o.id === cm.comenta); if (!b) return;
+      const t = {}; b.secciones.forEach((x) => { t[x.id] = x.titulo; });
+      cm.secciones.forEach((x) => { if (!x.titulo || !Object.keys(x.titulo).length) x.titulo = t[x.id] || {}; });
+    });
     indice = null;
   }
   async function recargarCatalogo() {
@@ -63,10 +69,10 @@
     try {
       const [r1, r2] = await Promise.all([
         sb.from("categorias").select("id, heb, lomo, nombre, orden").order("orden"),
-        sb.from("obras").select("*, secciones(id, titulo, orden, estado)").eq("estado", "publicado").order("orden")
+        sb.rpc("catalogo")
       ]);
       if (r1.error || r2.error) return false;
-      const c = { categorias: r1.data, obras: r2.data.map(mapObra).filter((o) => o.secciones.length) };
+      const c = { categorias: r1.data, obras: (r2.data || []).map(mapObra).filter((o) => o.secciones.length) };
       const antes = JSON.stringify(alm.get("catalogo", null));
       alm.set("catalogo", c); aplicarCatalogo(c);
       return antes !== JSON.stringify(c);
