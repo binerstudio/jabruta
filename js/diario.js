@@ -10,7 +10,7 @@
     he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סמן כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "טקסט: ספריא", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
   };
   const L = () => TXT[document.documentElement.lang] || TXT.es;
-  const HEB = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם" };
+  const HEB = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם", sm: "ספר המצוות" };
 
   // Tehilim por día del mes hebreo (división clásica en 30 días)
   const TEHILIM = [null, "1-9", "10-17", "18-22", "23-28", "29-34", "35-38", "39-43", "44-48", "49-54", "55-59", "60-65", "66-68", "69-71", "72-76", "77-78", "79-82", "83-87", "88-89", "90-96", "97-103", "104-105", "106-107", "108-112", "113-118", "119:1-96", "119:97-176", "120-134", "135-139", "140-144", "145-150"];
@@ -18,7 +18,11 @@
   /* ---------- Preferencias y progreso (en el teléfono) ---------- */
   const leer = (k, d) => { try { const v = localStorage.getItem("jabruta.diario." + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const guardar = (k, v) => { try { localStorage.setItem("jabruta.diario." + k, JSON.stringify(v)); } catch (e) {} };
-  const prefs = () => Object.assign({ rambam: ["r3"], fuera: false, tr: true }, leer("prefs", {}));
+  const prefs = () => {
+    const p = Object.assign({ rambam: ["r3", "sm"], fuera: false, tr: true }, leer("prefs", {}));
+    if (!p.smIni) { if (!p.rambam.includes("sm")) p.rambam.push("sm"); p.smIni = true; guardar("prefs", p); } // Sefer HaMitzvot activado una vez
+    return p;
+  };
   const hechos = (d) => (leer("hecho", {})[d] || []);
   function marcar(d, clave, si) {
     const h = leer("hecho", {}); const l = new Set(h[d] || []);
@@ -106,6 +110,24 @@
     return { clave: "jumash", refs, muestra: `${nombre} · ${rangoEs}`, he: `פרשת ${nombreHe} · ${rango}`, parasha: nombreHe };
   }
 
+  // Sefer HaMitzvot del día (calendario de Hebcal, CC BY 4.0) con el texto de Sefaria
+  async function seferHamitzvot(d) {
+    const f = iso(d), j = await pedir(`https://www.hebcal.com/hebcal?v=1&cfg=json&dsm=on&start=${f}&end=${f}`);
+    const it = (j.items || []).find((x) => x.category === "seferHaMitzvot"); if (!it) return null;
+    const desc = String(it.title || "").replace(/^Day \d+:\s*/, ""), refs = [], he = [];
+    const SM = "Sefer HaMitzvot, ";
+    if (/Introduction/i.test(desc)) { refs.push(SM + "Introductions, The Rambam's Introduction"); he.push("הקדמת הרמב״ם"); }
+    const pr = /Principle\s+(\d+)(?:\s*-\s*(\d+))?/i.exec(desc);
+    if (pr) { refs.push(SM + "Shorashim " + pr[1] + (pr[2] ? "-" + pr[2] : "")); he.push("שרשים " + gemS(pr[1]) + (pr[2] ? "–" + gemS(pr[2]) : "")); }
+    for (const m of desc.matchAll(/([PN])(\d+)(?:\s*-\s*[PN]?(\d+))?/g)) {
+      const pos = m[1] === "P", n = m[2] + (m[3] ? "-" + m[3] : "");
+      refs.push(SM + (pos ? "Positive Commandments " : "Negative Commandments ") + n);
+      he.push((pos ? "מ״ע " : "ל״ת ") + gemS(m[2]) + (m[3] ? "–" + gemS(m[3]) : ""));
+    }
+    if (!refs.length) return null;
+    return { clave: "sm", refs, muestra: desc, he: he.join(" · ") };
+  }
+
   async function plan(d) {
     const p = prefs(), cal = await calendario(d, p.fuera);
     const item = (en) => (cal.calendar_items || []).find((x) => x.title && x.title.en === en);
@@ -128,6 +150,7 @@
     const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
     if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: r3.displayValue.en, he: r3.displayValue.he });
     if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: r1.displayValue.en, he: r1.displayValue.he });
+    if (p.rambam.includes("sm")) { try { const sm = await seferHamitzvot(d); if (sm) lista.push(sm); } catch (e) {} }
     return lista;
   }
 
@@ -168,7 +191,7 @@
     he: { faltan: (n) => `נשארו ${n}`, listo: "החת״ת הושלם!", racha: (n) => `${n} ימים ברצף`, personalizar: "התאמה אישית", rambamTit: "רמב״ם", lugar: "לוח", israel: "ארץ ישראל", abrir: "פתח" }
   };
   const L2 = () => TXT2[document.documentElement.lang] || TXT2.es;
-  const NOMBRE_HE = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם" };
+  const NOMBRE_HE = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם", sm: "ספר המצוות" };
 
   function fechaHe(d) {
     try { const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric" }).formatToParts(d); const mes = new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long" }).format(d); return `${J().gem(+f.find((x) => x.type === "day").value)} ${mes}`; } catch (e) { return ""; }
@@ -237,7 +260,7 @@
       <input type="checkbox" class="d-switch" data-k="${k}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
     J().abrirHoja(`<h2>${esc(T2.personalizar)}</h2>
       <h3 class="d-hoja-sub">${esc(T2.rambamTit)}</h3>
-      ${fila("r3", T.r3, p.rambam.includes("r3"))}${fila("r1", T.r1, p.rambam.includes("r1"))}${fila("sm", T.sm, false, true, T.pronto)}
+      ${fila("r3", T.r3, p.rambam.includes("r3"))}${fila("r1", T.r1, p.rambam.includes("r1"))}${fila("sm", T.sm, p.rambam.includes("sm"))}
       <h3 class="d-hoja-sub">${esc(T2.lugar)}</h3>
       ${fila("fuera", T.fuera, p.fuera)}`);
     document.querySelectorAll(".d-switch").forEach((c) => (c.onchange = () => {
@@ -270,8 +293,9 @@
     (partes.rashi || []).forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
 
     let html = "", capPrev = null;
-    partes.forEach((r) => {
-      const multiCap = r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || "");
+    partes.forEach((r, ip) => {
+      if (clave === "sm") html += `<h3 class="diario-cap" lang="he">${esc((it.he || "").split(" · ")[ip] || r.heRef || r.ref || "")}</h3>`;
+      const multiCap = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
       unidades(r).forEach((u) => {
         if (multiCap && u.cap !== capPrev) {
           const nombreCap = clave === "tehilim" ? `${T.tehilim} ${J().gem(u.cap)}` : `${T.perek} ${J().gem(u.cap)}`;
@@ -328,8 +352,8 @@
     rashiR.forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
     const g = (n) => J().gem(+n || 1).replace(/[׳״]/g, "");
     const segmentos = [];
-    partes.forEach((r) => {
-      const multi = r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || "");
+    partes.forEach((r, ip) => {
+      const multi = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
       unidades(r).forEach((u) => {
         const nikud = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
         if (!nikud) return;
@@ -337,7 +361,7 @@
         const ra = rashi[u.cap + ":" + u.num];
         const rhe = ra ? ra.he.map((x) => limpio(x, true)).filter(Boolean).join(" ◆ ") : "";
         segmentos.push({
-          ref: `jitas-${clave}-${isoD}-${u.cap || 0}-${u.num || 0}`,
+          ref: `jitas-${clave}-${isoD}-${clave === "sm" ? ip + "-" : ""}${u.cap || 0}-${u.num || 0}`,
           num: multi ? `${g(u.cap)}:${g(u.num)}` : g(u.num),
           nikud, original: nikud.replace(/[\u05B0-\u05C7]/g, ""),
           traduccion: en ? { en } : {},
