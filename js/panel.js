@@ -48,55 +48,117 @@
 
   /* ---------- Traducción y explicación con la API de Anthropic (función "traducir" en Supabase) ---------- */
   const PRECIO = { "claude-sonnet-5-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-haiku-5-5": [0.1, 0.5] };
+  const LANGS = [["es", "Español"], ["en", "Inglés"], ["he", "Hebreo"]];
+  const OPC_TR = "jabruta-opc-traducir";
   async function tabTraducir() {
     const j = J(), $pn = j.$("#pn");
     const { data: obras } = await j.sb.from("obras").select("id, titulo, secciones(id, orden)").order("orden");
+    let guardadas = {}; try { guardadas = JSON.parse(localStorage.getItem(OPC_TR) || "{}"); } catch (e) {}
+    const op = Object.assign({ hacerTr: true, hacerEx: true, frases: false, trA: ["es", "en"], exEn: ["es", "en", "he"], estilo: "fiel", largo: "normal", nivel: "intermedio", translit: "sefaradi", abrev: true, extra: "", modelo: "claude-sonnet-5-5", solo: "faltan" }, guardadas);
+    const chk = (grupo, l, n, on) => `<label class="check"><input type="checkbox" data-${grupo}="${l}" ${on ? "checked" : ""}> ${n}</label>`;
+    const sel = (id, opciones, v) => `<select class="entrada" id="${id}">${opciones.map(([k, n]) => `<option value="${k}" ${k === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+    const fila = (...x) => `<div class="fila-form">${x.join("")}</div>`;
+    const grupo = (t, html) => `<div class="campo"><span>${t}</span><div style="display:flex;flex-wrap:wrap;gap:6px 14px">${html}</div></div>`;
     $pn.innerHTML = `<div class="tile panel-form">
-      <p style="margin:0">Traduce (es / en) y explica (es / en / he) cada texto con la API. Lo que ya está traducido no se toca, salvo que marques «Rehacer».</p>
+      <p style="margin:0">Traduce y explica cada texto con la API. Elegí qué hacer, en qué idiomas y cómo. Probá primero con un texto para ver cómo sale.</p>
+      <h3 style="margin:6px 0 0">Qué textos</h3>
       ${campo("Obra", `<select class="entrada" id="tr-obra">${(obras || []).map((o) => `<option value="${j.esc(o.id)}">${j.esc(o.titulo.es || o.titulo.he || o.id)}</option>`).join("")}</select>`)}
-      <div class="fila-form">${campo("Desde", `<select class="entrada" id="tr-desde"></select>`)}${campo("Hasta", `<select class="entrada" id="tr-hasta"></select>`)}</div>
-      ${campo("Modelo", `<select class="entrada" id="tr-modelo"><option value="claude-sonnet-5-5">Sonnet (recomendado)</option><option value="claude-opus-5-5">Opus (mejor, más caro)</option><option value="claude-haiku-5-5">Haiku (barato, más flojo)</option></select>`)}
-      <label class="check"><input type="checkbox" id="tr-rehacer"> Rehacer también lo que ya está traducido</label>
+      ${fila(campo("Desde", `<select class="entrada" id="tr-desde"></select>`), campo("Hasta", `<select class="entrada" id="tr-hasta"></select>`))}
+      ${campo("Cuáles", sel("tr-solo", [["faltan", "Solo lo que falta (no toca lo hecho)"], ["rehacer", "Rehacer todo (pisa lo que había)"]], op.solo))}
+      <h3 style="margin:6px 0 0">Qué hacer</h3>
+      ${grupo("", chk("hacer", "tr", "Traducción", op.hacerTr) + chk("hacer", "ex", "Explicación", op.hacerEx) + chk("hacer", "fr", "Frase por frase (corta el texto en frases)", op.frases))}
+      ${grupo("Traducir a", LANGS.map(([l, n]) => chk("tra", l, n + (l === "he" ? " (para arameo / ídish)" : ""), op.trA.includes(l))).join(""))}
+      ${grupo("Explicar en", LANGS.map(([l, n]) => chk("exen", l, n, op.exEn.includes(l))).join(""))}
+      <h3 style="margin:6px 0 0">Cómo</h3>
+      ${fila(campo("Traducción", sel("tr-estilo", [["literal", "Literal (palabra por palabra)"], ["fiel", "Fiel y clara"], ["libre", "Libre, fácil de leer"]], op.estilo)),
+             campo("Explicación", sel("tr-largo", [["corta", "Corta (1–2 oraciones)"], ["normal", "Normal (2–5 oraciones)"], ["larga", "Detallada (paso a paso)"]], op.largo)))}
+      ${fila(campo("Para quién", sel("tr-nivel", [["principiante", "Principiante"], ["intermedio", "Intermedio"], ["avanzado", "Avanzado (estudiante de ieshivá)"]], op.nivel)),
+             campo("Términos", sel("tr-translit", [["sefaradi", "Sefaradí-israelí (Shabat, Guemará)"], ["ashkenazi", "Ashkenazí (Shabbos, Gemore)"]], op.translit)))}
+      <label class="check"><input type="checkbox" id="tr-abrev" ${op.abrev ? "checked" : ""}> Abrir las abreviaturas (ע״ש, מ״מ…) en la traducción</label>
+      ${campo("Instrucciones extra (opcional)", `<textarea class="entrada" id="tr-extra" rows="2" placeholder="Ej.: seguí la opinión del Alter Rebe; citá la Mishná Brurá si aplica…">${j.esc(op.extra)}</textarea>`)}
+      ${campo("Modelo", sel("tr-modelo", [["claude-sonnet-5-5", "Sonnet (recomendado)"], ["claude-opus-5-5", "Opus (mejor, más caro)"], ["claude-haiku-5-5", "Haiku (barato, más flojo)"]], op.modelo))}
+      <div class="hoja-botones"><button type="button" class="btn" id="tr-costo">Calcular costo</button><button type="button" class="btn" id="tr-probar">Probar con 1</button></div>
       <div class="hoja-botones"><button type="button" class="btn" id="tr-parar">Parar</button><button type="button" class="btn pri" id="tr-ir">Traducir</button></div>
-      <pre id="tr-log" style="white-space:pre-wrap;max-height:320px;overflow:auto;margin:0;font-size:13px"></pre>
+      <pre id="tr-log" style="white-space:pre-wrap;max-height:360px;overflow:auto;margin:0;font-size:13px"></pre>
     </div>`;
     const secsDe = (id) => ((obras || []).find((o) => o.id === id)?.secciones || []).sort((a, b) => a.orden - b.orden);
     const llenar = () => {
       const ops = secsDe(val("tr-obra")).map((s) => `<option value="${j.esc(s.id)}">${j.esc(s.id)}</option>`).join("");
       j.$("#tr-desde").innerHTML = ops; j.$("#tr-hasta").innerHTML = ops;
-      const h = j.$("#tr-hasta"); h.selectedIndex = Math.min(h.options.length - 1, 0);
     };
     j.$("#tr-obra").onchange = llenar; llenar();
+    const marcados = (g) => [...$pn.querySelectorAll(`[data-${g}]`)].filter((x) => x.checked).map((x) => x.dataset[g]);
+    const leer = () => {
+      const h = marcados("hacer");
+      const o = { hacerTr: h.includes("tr"), hacerEx: h.includes("ex"), frases: h.includes("fr"), trA: marcados("tra"), exEn: marcados("exen"),
+        estilo: val("tr-estilo"), largo: val("tr-largo"), nivel: val("tr-nivel"), translit: val("tr-translit"), abrev: j.$("#tr-abrev").checked,
+        extra: j.$("#tr-extra").value.trim().slice(0, 1000), modelo: val("tr-modelo"), solo: val("tr-solo") };
+      try { localStorage.setItem(OPC_TR, JSON.stringify(o)); } catch (e) {}
+      return o;
+    };
+    const opciones = (o) => ({ tr: o.hacerTr ? o.trA : [], ex: o.hacerEx ? o.exEn : [], frases: o.frases, estilo: o.estilo, largo: o.largo, nivel: o.nivel, translit: o.translit, abrev: o.abrev, extra: o.extra });
     const $log = j.$("#tr-log"), log = (t) => { $log.textContent += t + "\n"; $log.scrollTop = 1e9; };
+    const idsSecs = () => { const s = secsDe(val("tr-obra")), a = j.$("#tr-desde").selectedIndex, b = j.$("#tr-hasta").selectedIndex; return s.slice(Math.min(a, b), Math.max(a, b) + 1).map((x) => x.id); };
+    const falta = (g, o) => o.solo === "rehacer" || (o.hacerTr && o.trA.some((l) => !(g.traduccion || {})[l])) || (o.hacerEx && o.exEn.some((l) => !(g.explicacion || {})[l])) || (o.frases && !(g.frases || []).length);
+    const valido = (o) => {
+      if (!o.hacerTr && !o.hacerEx && !o.frases) return "Elegí qué hacer.";
+      if (o.hacerTr && !o.trA.length) return "Elegí a qué idioma traducir.";
+      if (o.hacerEx && !o.exEn.length) return "Elegí en qué idioma explicar.";
+      return "";
+    };
+    const segsDe = async (sid) => {
+      const { data, error } = await j.sb.from("segmentos").select("ref, original, traduccion, explicacion, frases").eq("obra_id", val("tr-obra")).eq("seccion_id", sid).order("orden");
+      if (error) throw error; return data;
+    };
+    const llamar = (ref, o, prueba) => j.sb.functions.invoke("traducir", { body: { ref, modelo: o.modelo, rehacer: o.solo === "rehacer", prueba, opciones: opciones(o) } });
+    const errorDe = async (error) => { const e = await error.context?.json?.().catch(() => null); return e && e.error === "falta_clave" ? "Falta guardar la clave ANTHROPIC_API_KEY en los secretos de Supabase." : (e && (e.detalle || e.error)) || error.message; };
+
+    j.$("#tr-costo").onclick = async () => {
+      const o = leer(), m = valido(o); $log.textContent = ""; if (m) return log(m);
+      log("Calculando…"); let n = 0, letras = 0;
+      for (const sid of idsSecs()) for (const g of await segsDe(sid)) if (falta(g, o)) { n++; letras += (g.original || "").length; }
+      const [pi, po] = PRECIO[o.modelo], tin = letras / 2, salidas = (o.hacerTr ? o.trA.length : 0) * 1.6 + (o.hacerEx ? o.exEn.length : 0) * ({ corta: 0.4, normal: 0.9, larga: 1.8 })[o.largo] + (o.frases ? 2 : 0);
+      const usd = (n * 700 + tin) * pi / 1e6 + (tin * salidas + n * 60) * po / 1e6;
+      log(`${n} textos por hacer. Costo aproximado: US$ ${usd.toFixed(2)} (puede variar bastante).`);
+    };
+    j.$("#tr-probar").onclick = async () => {
+      const o = leer(), m = valido(o); $log.textContent = ""; if (m) return log(m);
+      const ids = idsSecs(); if (!ids.length) return;
+      const g = (await segsDe(ids[0]))[0]; if (!g) return log("No hay textos.");
+      log(`Probando con ${g.ref} (no se guarda)…`);
+      const { data, error } = await llamar(g.ref, o, true);
+      if (error) return log("✗ " + (await errorDe(error)));
+      const r = data.resultado || {}, nombre = Object.fromEntries(LANGS);
+      log("\nORIGINAL:\n" + (g.original || ""));
+      for (const [l, t] of Object.entries(r.tr || {})) log(`\nTRADUCCIÓN (${nombre[l] || l}):\n${t}`);
+      for (const [l, t] of Object.entries(r.ex || {})) log(`\nEXPLICACIÓN (${nombre[l] || l}):\n${t}`);
+      (r.fr || []).forEach((f, i) => log(`\nFRASE ${i + 1}: ${f.he}\n` + Object.entries(f.tr || {}).map(([l, t]) => `  ${l}: ${t}`).join("\n")));
+      if (data.uso) { const [pi, po] = PRECIO[o.modelo]; log(`\nCosto de esta prueba: US$ ${((data.uso.input_tokens * pi + data.uso.output_tokens * po) / 1e6).toFixed(4)}`); }
+    };
     let corriendo = false, parar = false;
     j.$("#tr-parar").onclick = () => { parar = true; };
     j.$("#tr-ir").onclick = async () => {
       if (corriendo) return;
-      const obra = val("tr-obra"), modelo = val("tr-modelo"), rehacer = j.$("#tr-rehacer").checked;
-      const secs = secsDe(obra), a = j.$("#tr-desde").selectedIndex, b = j.$("#tr-hasta").selectedIndex;
-      const ids = secs.slice(Math.min(a, b), Math.max(a, b) + 1).map((s) => s.id);
-      corriendo = true; parar = false; $log.textContent = "";
-      let hechos = 0, usd = 0; const [pi, po] = PRECIO[modelo];
+      const o = leer(), m = valido(o); $log.textContent = ""; if (m) return log(m);
+      corriendo = true; parar = false;
+      let hechos = 0, usd = 0; const [pi, po] = PRECIO[o.modelo];
       try {
-        for (const sid of ids) {
-          const { data: segs, error: e } = await j.sb.from("segmentos").select("ref, traduccion, explicacion").eq("obra_id", obra).eq("seccion_id", sid).order("orden");
-          if (e) throw e;
-          const lista = segs.filter((g) => rehacer || !(g.traduccion && g.traduccion.es) || !(g.explicacion && g.explicacion.es));
+        for (const sid of idsSecs()) {
+          const lista = (await segsDe(sid)).filter((g) => falta(g, o));
           log(`Sección ${sid}: ${lista.length} textos`);
           for (const g of lista) {
             if (parar) { log("Parado."); throw null; }
-            const { data, error } = await j.sb.functions.invoke("traducir", { body: { ref: g.ref, modelo, rehacer } });
-            let err = error && (await error.context?.json?.().catch(() => null));
+            const { data, error } = await llamar(g.ref, o, false);
             if (error) {
-              if (err && err.error === "falta_clave") { log("✗ Falta guardar la clave ANTHROPIC_API_KEY en los secretos de Supabase."); throw null; }
-              log(`  ✗ ${g.ref}: ${(err && (err.detalle || err.error)) || error.message}`); continue;
+              const t = await errorDe(error); log(`  ✗ ${g.ref}: ${t}`);
+              if (t.startsWith("Falta guardar")) throw null; continue;
             }
             if (data && data.uso) usd += (data.uso.input_tokens * pi + data.uso.output_tokens * po) / 1e6;
             hechos++; log(`  ✓ ${g.ref}  (gastado: US$ ${usd.toFixed(3)})`);
           }
         }
         log(`Listo: ${hechos} textos. Gasto aproximado: US$ ${usd.toFixed(3)}`);
-      } catch (e) { if (e) log("✗ " + (e.message || e)); log(`Se tradujeron ${hechos} textos. Apretá de nuevo para seguir.`); }
+      } catch (e) { if (e) log("✗ " + (e.message || e)); log(`Se hicieron ${hechos} textos. Apretá de nuevo para seguir.`); }
       corriendo = false;
     };
   }
