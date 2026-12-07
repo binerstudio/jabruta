@@ -832,3 +832,33 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .coment-btn { height: 32px; padding-inline: 14px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: var(--hoja-2); color: var(--verde-vivo); box-shadow: inset 0 0 0 1px var(--hilo); }
 .coment-cab { display: flex; flex-direction: column; gap: 4px; margin-block-end: 12px; padding: 10px 14px; border-radius: 14px; background: var(--hoja-2); box-shadow: inset 0 0 0 1px var(--hilo); color: var(--tinta-2); font-size: 13px; }
 .coment-cab b { font-family: var(--heb, inherit); font-size: 17px; color: var(--verde-vivo); font-weight: 700; }
+
+/* Sidur: lo que corresponde hoy */
+.tef-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; }
+.tef-dia .heb { font-weight: 600; margin-inline-end: 4px; }
+.tef-dia .chip { font-size: 13px; padding: 4px 10px; min-height: 0; }
+.tef-dia p { flex-basis: 100%; margin: 4px 0 0; font-size: 13.5px; color: var(--tinta-3); }
+
+/* Janucá */
+.menora { display: inline-flex; align-items: flex-end; gap: 7px; direction: ltr; padding: 6px 4px; }
+.menora .vela { width: 9px; height: 34px; border-radius: 3px; background: color-mix(in srgb, var(--tinta-3) 35%, transparent); position: relative; }
+.menora .vela.shamash { height: 46px; }
+.menora .vela.on { background: #e9d9b4; }
+.menora .vela.on::before { content: ""; position: absolute; left: 50%; top: -14px; width: 9px; height: 13px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 70%, #fff6c8 0 25%, #ffb22e 55%, #ff7a1a 100%); box-shadow: 0 0 10px 3px rgba(255, 170, 40, .45); }
+.menora.mini { gap: 3px; padding: 0; }
+.menora.mini .vela { width: 4px; height: 16px; border-radius: 2px; }
+.menora.mini .vela.shamash { height: 21px; }
+.menora.mini .vela.on::before { width: 5px; height: 7px; top: -8px; box-shadow: 0 0 5px 1px rgba(255, 170, 40, .5); }
+.januca-tile { display: flex; align-items: center; gap: 14px; color: inherit; text-decoration: none; }
+.januca-tile .jan-mini { flex: none; padding-top: 8px; }
+.januca-tile b { display: block; font-size: 17px; }
+.januca-tile small { color: var(--tinta-3); font-size: 13.5px; }
+.januca { display: grid; gap: 12px; }
+.jan-hero { text-align: center; display: grid; justify-items: center; gap: 6px; padding-top: 26px; }
+.jan-hero b { font-size: 22px; }
+.jan-hero p { margin: 0; color: var(--tinta-3); }
+.jan-tit { font-size: 17px; margin: 10px 2px 0; }
+.jan-braja .original { font-size: 21px; line-height: 1.7; margin: 0; }
+.jan-braja .jan-tr { margin: 8px 0 0; color: var(--tinta-2, var(--tinta-3)); font-size: 15px; }
+.jan-braja small { display: block; margin-top: 6px; color: var(--tinta-3); }
+.jan-como { margin: 0; padding-inline-start: 34px; display: grid; gap: 8px; font-size: 15px; }

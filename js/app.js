@@ -484,6 +484,7 @@
         </section>
         <div class="bento">
           ${continuar}
+          ${tarjetaJanuca()}
           ${tefila}
           ${jitasHoy}
           <div class="tile b-ancho semana">
@@ -669,6 +670,74 @@
     catch (e) { return textoEsc; }
   }
 
+  // ---------- Janucá ----------
+  function nocheJanuca() {
+    if (!window.Luach) return null;
+    const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1); // pasada la medianoche sigue siendo la misma noche
+    const L = window.Luach.info(d);
+    return { noche: L.janucaNoche, dia: L.januca ? window.Luach.diaJanuca(d) + 1 : null, viernes: d.getDay() === 5, sabado: d.getDay() === 6 };
+  }
+  function tarjetaJanuca() {
+    const J = nocheJanuca(); if (!J || (!J.noche && !J.dia)) return "";
+    const lg = prefs.idiomaApp;
+    const sub = J.noche ? { es: `Esta noche: ${J.noche} ${J.noche === 1 ? "vela" : "velas"}`, en: `Tonight: ${J.noche} ${J.noche === 1 ? "candle" : "candles"}`, he: `הלילה: ${gem(J.noche)} נרות` }[lg]
+      : { es: "Último día de Janucá", en: "Last day of Chanukah", he: "היום האחרון של חנוכה" }[lg];
+    return `<a class="tile b-ancho januca-tile" href="#/januca"><span class="jan-mini" aria-hidden="true">${menora(J.noche || 8, true)}</span>
+      <span class="fila-txt"><b lang="he">חנוכה שמח</b><small>${esc(sub)} · ${esc({ es: "Brajot y velas", en: "Blessings and candles", he: "ברכות והדלקה" }[lg])}</small></span></a>`;
+  }
+  function menora(n, mini) {
+    // 8 velas de derecha a izquierda + el shamash en el medio; se encienden las n de la derecha
+    const v = Array.from({ length: 8 }, (_, i) => 8 - i).map((pos) => `<i class="vela ${pos <= n ? "on" : ""}"></i>`);
+    v.splice(4, 0, `<i class="vela shamash on"></i>`);
+    return `<span class="menora ${mini ? "mini" : ""}">${v.join("")}</span>`;
+  }
+  function pantallaJanuca() {
+    const lg = prefs.idiomaApp, J = nocheJanuca() || {};
+    barra({ titulo: { es: "Janucá", en: "Chanukah", he: "חנוכה" }[lg], atras: "#/" });
+    const n = J.noche;
+    const B = [
+      { he: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לְהַדְלִיק נֵר חֲנֻכָּה.",
+        es: "Bendito eres Tú, Hashem nuestro Di-s, Rey del universo, que nos santificó con Sus mitzvot y nos ordenó encender la vela de Janucá.",
+        en: "Blessed are You, L-rd our G-d, King of the universe, who has sanctified us with His commandments and commanded us to kindle the Chanukah light." },
+      { he: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ, בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.",
+        es: "Bendito eres Tú, Hashem nuestro Di-s, Rey del universo, que hizo milagros a nuestros padres en aquellos días, en esta época.",
+        en: "Blessed are You, L-rd our G-d, King of the universe, who performed miracles for our forefathers in those days, at this time." },
+      { he: "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.",
+        es: "Bendito eres Tú, Hashem nuestro Di-s, Rey del universo, que nos dio vida, nos sostuvo y nos hizo llegar a este momento.",
+        en: "Blessed are You, L-rd our G-d, King of the universe, who has granted us life, sustained us, and enabled us to reach this occasion.", primera: true }
+    ];
+    const hanerot = { he: "הַנֵּרוֹת הַלָּלוּ אָנוּ מַדְלִיקִין עַל הַנִּסִּים וְעַל הַנִּפְלָאוֹת וְעַל הַתְּשׁוּעוֹת וְעַל הַמִּלְחָמוֹת שֶׁעָשִׂיתָ לַאֲבוֹתֵינוּ בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה, עַל יְדֵי כֹּהֲנֶיךָ הַקְּדוֹשִׁים. וְכָל שְׁמוֹנַת יְמֵי חֲנֻכָּה הַנֵּרוֹת הַלָּלוּ קֹדֶשׁ הֵם, וְאֵין לָנוּ רְשׁוּת לְהִשְׁתַּמֵּשׁ בָּהֶם אֶלָּא לִרְאוֹתָם בִּלְבָד, כְּדֵי לְהוֹדוֹת לְשִׁמְךָ עַל נִסֶּיךָ וְעַל נִפְלְאוֹתֶיךָ וְעַל יְשׁוּעוֹתֶיךָ.",
+      es: "Estas velas las encendemos por los milagros, las maravillas, las salvaciones y las batallas que hiciste por nuestros padres en aquellos días, en esta época, por medio de Tus santos kohanim. Durante los ocho días de Janucá estas velas son sagradas y no tenemos permiso de usarlas, sino solo de mirarlas, para agradecer a Tu Nombre por Tus milagros, Tus maravillas y Tus salvaciones.",
+      en: "We kindle these lights for the miracles, the wonders, the salvations and the battles You performed for our forefathers in those days, at this time, through Your holy kohanim. Throughout the eight days of Chanukah these lights are sacred; we may not make use of them, only look at them, in order to thank Your Name for Your miracles, Your wonders and Your salvations." };
+    const como = {
+      es: ["Se encienden al atardecer (en Jabad, a la shkiá). El viernes, antes de las velas de Shabat; el sábado, después de Havdalá.",
+        "Las velas se ponen de derecha a izquierda: cada noche se agrega una a la izquierda.",
+        "Primero se encienden el shamash y las brajot; después se enciende la vela nueva (la de la izquierda) y se sigue hacia la derecha.",
+        "Después de encender se dice הנרות הללו."],
+      en: ["Light at sunset (Chabad custom). On Friday, before the Shabbat candles; on Saturday night, after Havdalah.",
+        "Candles are placed from right to left: each night one more is added on the left.",
+        "Light the shamash, say the blessings, then light the newest candle (leftmost) and continue to the right.",
+        "After lighting, say HaNerot Halalu."],
+      he: ["מדליקים בשקיעה (מנהג חב״ד). ביום שישי – לפני נרות שבת; במוצאי שבת – אחרי הבדלה.",
+        "מסדרים את הנרות מימין לשמאל: בכל לילה מוסיפים נר אחד משמאל.",
+        "מדליקים את השמש, מברכים, ומדליקים קודם את הנר החדש (השמאלי) וממשיכים ימינה.",
+        "אחרי ההדלקה אומרים הנרות הללו."]
+    };
+    const estado = n ? { es: `Esta noche se encienden ${n} ${n === 1 ? "vela" : "velas"} (más el shamash).`, en: `Tonight: ${n} ${n === 1 ? "candle" : "candles"} (plus the shamash).`, he: `הלילה מדליקים ${gem(n)} נרות (ועוד השמש).` }[lg]
+      : J.dia ? { es: "Hoy es el último día de Janucá: ya no se encienden velas.", en: "Today is the last day of Chanukah: no more candles.", he: "היום היום האחרון של חנוכה." }[lg]
+      : { es: "Ahora no es Janucá. Las brajot quedan acá para cuando llegue.", en: "It's not Chanukah now. The blessings are here for when it comes.", he: "עכשיו לא חנוכה." }[lg];
+    const brajot = B.filter((b) => !b.primera || n === 1 || !n);
+    pintar(`<section class="januca">
+      <div class="tile jan-hero">${menora(n || 8)}<b lang="he">${n ? `לילה ${gem(n)} של חנוכה` : "חנוכה"}</b><p>${esc(estado)}</p></div>
+      <h2 class="jan-tit">${esc({ es: "Brajot", en: "Blessings", he: "ברכות" }[lg])}</h2>
+      ${brajot.map((b, i) => `<div class="tile jan-braja"><p class="original" lang="he" dir="rtl">${esc(b.he)}</p>${lg !== "he" ? `<p class="jan-tr">${esc(b[lg] || b.es)}</p>` : ""}${b.primera ? `<small>${esc({ es: "Solo la primera noche", en: "First night only", he: "רק בלילה הראשון" }[lg])}</small>` : ""}</div>`).join("")}
+      <h2 class="jan-tit" lang="he">הנרות הללו</h2>
+      <div class="tile jan-braja"><p class="original" lang="he" dir="rtl">${esc(hanerot.he)}</p>${lg !== "he" ? `<p class="jan-tr">${esc(hanerot[lg] || hanerot.es)}</p>` : ""}</div>
+      <h2 class="jan-tit">${esc({ es: "Cómo se encienden", en: "How to light", he: "סדר ההדלקה" }[lg])}</h2>
+      <ol class="tile jan-como">${(como[lg] || como.es).map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+    </section>`);
+  }
+
   // ---------- Tefilá continua (sidur) ----------
   const TEF_DE = (id) => id.startsWith("minja-") ? "minja" : id.startsWith("maariv-") ? "maariv" : "shajarit";
   const sinPrefijo = (h) => String(h || "").replace(/^(שחרית|מנחה|ערבית) · /, "");
@@ -681,9 +750,33 @@
     try { partes = await Promise.all(secs.map((x) => cargarSeccion(o.id, x.id))); } catch (e) { partes = []; }
     if (location.hash !== hashAhora) return;
     if (!partes.length || partes.some((x) => !x)) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
-    const segmentos = [].concat(...partes.map((x) => x.segmentos || []));
+    // Lo que corresponde decir hoy (Tajanún, Torá, Halel, Iaalé veIavó, Al HaNisim, etc.)
+    const LU = window.Luach, L = LU ? LU.paraTefila(cual) : null;
+    let bloques = secs.map((x, i) => ({ id: x.id, he: sinPrefijo(x.titulo.he || nom(x.titulo)),
+      segs: (partes[i].segmentos || []).filter((g) => !L || LU.filtrar(x.id, g, L, cual))
+        .map((g) => L ? Object.assign({}, g, { nikud: LU.texto(g.nikud, L), original: LU.texto(g.original, L) }) : g) }));
+    if (L && L.halel && cual === "shajarit") {
+      try {
+        const caps = await Promise.all([113, 114, 115, 116, 117, 118].map((c) => cargarSeccion("tanaj-27", String(c))));
+        if (location.hash !== hashAhora) return;
+        const medio = L.halel === "medio", segsH = [];
+        const brajaA = "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לִגְמוֹר אֶת הַהַלֵּל:";
+        const brajaB = "יְהַלְלוּךָ יְיָ אֱלֹהֵינוּ כָּל מַעֲשֶׂיךָ, וַחֲסִידֶיךָ צַדִּיקִים עוֹשֵׂי רְצוֹנֶךָ, וְכָל עַמְּךָ בֵּית יִשְׂרָאֵל בְּרִנָּה יוֹדוּ וִיבָרְכוּ וִישַׁבְּחוּ וִיפָאֲרוּ וִירוֹמְמוּ וְיַעֲרִיצוּ וְיַקְדִּישׁוּ וְיַמְלִיכוּ אֶת שִׁמְךָ מַלְכֵּנוּ, כִּי לְךָ טוֹב לְהוֹדוֹת וּלְשִׁמְךָ נָאֶה לְזַמֵּר, כִּי מֵעוֹלָם וְעַד עוֹלָם אַתָּה אֵל. בָּרוּךְ אַתָּה יְיָ, מֶלֶךְ מְהֻלָּל בַּתִּשְׁבָּחוֹת:";
+        const add = (nik, tr) => segsH.push({ ref: "sidur-jabad.shajarit-halel." + (segsH.length + 1), num: "", orden: segsH.length + 1, nikud: nik, original: sinNikud(nik), traduccion: tr || {}, explicacion: {} });
+        add(brajaA);
+        caps.forEach((c, i) => (c && c.segmentos || []).forEach((g) => {
+          if (medio && (i === 2 || i === 3) && g.orden <= 11) return; // medio Halel: sin תהלים קט״ו א-יא ni קט״ז א-יא
+          add(g.nikud || g.original, g.traduccion);
+        }));
+        add(brajaB);
+        const iA = bloques.findIndex((b) => b.id === "shajarit-amida");
+        if (segsH.length > 2 && iA >= 0) bloques.splice(iA + 1, 0, { id: "shajarit-halel", he: L.halel === "medio" ? "חצי הלל" : "הלל", segs: segsH });
+      } catch (e) { /* sin Halel si no se pudo cargar Tehilim */ }
+    }
+    bloques = bloques.filter((b) => b.segs.length);
+    const segmentos = [].concat(...bloques.map((b) => b.segs));
     Object.assign(lec, { obra: o, seccion: { id: "tefila-" + cual, titulo: { es: nomT, en: nomT, he: nomT } }, d: { titulo: { he: nomT }, segmentos }, q: "",
-      tefila: { cual, secs: secs.map((x) => ({ id: x.id, he: sinPrefijo(x.titulo.he || nom(x.titulo)) })) } });
+      tefila: { cual, dia: L, secs: bloques.map((b) => ({ id: b.id, he: b.he })) } });
     marcarDia();
     pintarLector();
   }
@@ -706,6 +799,13 @@
     document.body.classList.add("en-tefila");
     vista.querySelectorAll(".lector-pie, .capas-flotante").forEach((x) => x.remove());
     const lc = vista.querySelector(".lector"); if (lc) lc.classList.add("tef-unico");
+    if (T.dia && window.Luach && !vista.querySelector(".tef-dia")) {
+      const L = T.dia, et = window.Luach.etiquetas(L), lg = prefs.idiomaApp;
+      const aviso = L.shabat || L.iomTov ? { es: "Hoy es Shabat o Iom Tov: este sidur es el de entre semana.", en: "Today is Shabbat or Yom Tov: this is the weekday siddur.", he: "היום שבת או יום טוב: זה סידור של חול." }[lg]
+        : (L.rj || L.jolHamoed) && T.cual === "shajarit" ? { es: "Después de Halel se reza Musaf (todavía no está en la app).", en: "Musaf follows Hallel (not in the app yet).", he: "אחרי ההלל מתפללים מוסף (עדיין לא באפליקציה)." }[lg] : "";
+      const html = `<div class="tef-dia"><span class="heb" lang="he">${esc(fechaHebrea(new Date()))}</span>${et.map((x) => `<span class="chip">${esc(x[lg] || x.es)}</span>`).join("")}${aviso ? `<p>${esc(aviso)}</p>` : ""}</div>`;
+      const ref = lc || vista.firstElementChild; if (ref) ref.insertAdjacentHTML("afterbegin", html);
+    }
     T.secs.forEach((x) => {
       const art = vista.querySelector(`article.seif[data-ref^="sidur-jabad.${x.id}."]`);
       if (art) art.insertAdjacentHTML("beforebegin", `<h2 class="tef-cab" id="tc-${esc(x.id)}" lang="he" dir="rtl">${esc(x.he)}</h2>`);
@@ -1921,6 +2021,7 @@
         barra({ titulo: nomT, atras: "#/" });
         return pintar(vacio(I.estudio, { es: "El sidur está en preparación", en: "The siddur is being prepared", he: "הסידור בהכנה" }[prefs.idiomaApp], { es: "Muy pronto vas a poder rezar desde acá, en todos los nusajim.", en: "Soon you'll be able to pray from here, in every nusach.", he: "בקרוב תוכל להתפלל מכאן, בכל הנוסחים." }[prefs.idiomaApp]));
       }
+      case "januca": pintarNav("inicio"); return pantallaJanuca();
       case "diario": pintarNav("inicio"); return window.Diario ? window.Diario.render(p.slice(1), params) : null;
       case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : null;
       default: return pantallaInicio();
