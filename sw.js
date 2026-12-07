@@ -1,5 +1,5 @@
 // Service worker: la app funciona offline; los textos ya leídos quedan guardados.
-const VERSION = "jabruta-v39";
+const VERSION = "jabruta-v40";
 const BASE = ["./", "index.html", "css/estilos.css", "js/i18n.js", "js/datos.js", "js/luach.js", "js/app.js", "js/panel.js", "js/diario.js", "manifest.webmanifest", "assets/logo-h.png", "assets/logo-h-oscuro.png", "assets/icon-192.png"];
 const EXTERNOS = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=David+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&family=Heebo:wght@400;500;600&display=swap"];
 self.addEventListener("install", (e) => {

@@ -69,14 +69,57 @@
     if (m[2]) return `${gemS(m[1])} ${gemS(m[2])}–${gemS(m[3])}`;
     return m[4] ? `${gemS(m[1])}–${gemS(m[4])}` : gemS(m[1]);
   }
+  // Aliot de una parashá según Sefaria (índice del libro)
+  const LIBRO = { "V'Zot HaBerachah": "Deuteronomy", "Bereshit": "Genesis" };
+  async function aliotDe(nombre, libro) {
+    const ix = await pedir(`${SEF}v2/raw/index/${libro}`);
+    const nodos = (((ix.alt_structs || {}).Parasha || {}).nodes) || [];
+    const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z]/g, "");
+    const n = nodos.find((x) => norm(x.sharedTitle) === norm(nombre) || (x.titles || []).some((t) => norm(t.text) === norm(nombre)));
+    return n ? { refs: n.refs.map((r) => r.replace(/[–—]/g, "-")), he: ((n.titles || []).find((t) => t.lang === "he" && t.primary) || {}).text || "" } : null;
+  }
+  const ORD_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי"];
+  // Jumash del Jitas: la aliá del día de la parashá de la semana; en parashiot dobles, la aliá de las dos;
+  // de Iom Kipur a Simjat Torá, Vezot HaBrajá (en Simjat Torá se termina), y al día siguiente se completa Bereshit hasta ese día
+  async function jumashDe(d, par, p) {
+    if (!par) return null;
+    const dow = d.getDay(), h = window.Luach ? window.Luach.heb(d) : null, st = p.fuera ? 23 : 22;
+    let nombre = par.displayValue.en, nombreHe = par.displayValue.he || "", desde = dow, hasta = dow, partes;
+    if (h && h.m === "Tishri" && nombre === "Bereshit" && h.d <= st) {
+      nombre = "V'Zot HaBerachah"; nombreHe = "וזאת הברכה";
+      if (h.d === st) hasta = 6; else desde = hasta = Math.min(dow, 6);
+    } else if (h && h.m === "Tishri" && nombre === "Bereshit" && h.d === st + 1) {
+      desde = 0;
+    }
+    const nombres = nombre.split("-");
+    if (nombres.length === 1 && nombre === par.displayValue.en && par.extraDetails && par.extraDetails.aliyot && desde === hasta) {
+      partes = [par.extraDetails.aliyot.slice(desde, hasta + 1)];
+    } else {
+      const libro = LIBRO[nombre] || String((par.extraDetails && par.extraDetails.aliyot && par.extraDetails.aliyot[0]) || par.ref || "").replace(/\s\d.*$/, "");
+      const al = await Promise.all(nombres.map((n) => aliotDe(n, libro)));
+      if (al.some((x) => !x)) throw new Error("sin aliot");
+      partes = al.map((x) => x.refs.slice(desde, hasta + 1));
+    }
+    const refs = [].concat(...partes);
+    const rango = desde === hasta ? (desde === 6 ? "שביעי" : ORD_HE[desde]) : `${ORD_HE[desde]}–${ORD_HE[hasta]}`;
+    const rangoEs = desde === hasta ? L().aliya(desde + 1) : `${L().aliya(desde + 1)}–${hasta + 1}`;
+    return { clave: "jumash", refs, muestra: `${nombre} · ${rangoEs}`, he: `פרשת ${nombreHe} · ${rango}`, parasha: nombreHe };
+  }
+
   async function plan(d) {
     const p = prefs(), cal = await calendario(d, p.fuera);
     const item = (en) => (cal.calendar_items || []).find((x) => x.title && x.title.en === en);
-    const par = item("Parashat Hashavua"), dow = d.getDay();
+    let par = item("Parashat Hashavua");
+    const dow = d.getDay();
+    // Si el Shabat es una fiesta (Sucot, Pésaj…), el Jitas sigue con la próxima parashá
+    const esFiesta = (x) => x && /Sukkot|Pesach|Shavuot|Rosh Hashana|Yom Kippur|Shmini|Shemini|Simchat|Atzeret|Chanukah|Rosh Chodesh|Chol haMoed/i.test(x.displayValue.en || "");
+    for (let k = 1; esFiesta(par) && k <= 3; k++) {
+      const c2 = await calendario(masDias(d, 7 * k), p.fuera);
+      par = (c2.calendar_items || []).find((x) => x.title && x.title.en === "Parashat Hashavua");
+    }
     const lista = [];
-    if (par && par.extraDetails && par.extraDetails.aliyot) {
-      const ref = par.extraDetails.aliyot[dow];
-      lista.push({ clave: "jumash", refs: [ref], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, he: `פרשת ${(par.displayValue.he || "")} · ${dow === 6 ? "שביעי" : "עלייה " + gemS(dow + 1)}`, parasha: par.displayValue.he });
+    try { const j = await jumashDe(d, par, p); if (j) lista.push(j); } catch (e) {
+      if (par && par.extraDetails && par.extraDetails.aliyot) lista.push({ clave: "jumash", refs: [par.extraDetails.aliyot[dow]], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, he: `פרשת ${par.displayValue.he || ""}`, parasha: par.displayValue.he });
     }
     const th = refTehilim(d);
     if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", "), he: th.map(tehilimHe).join(" · ") });
@@ -216,7 +259,7 @@
       it = (await plan(d)).find((x) => x.clave === clave);
       if (!it) throw new Error("sin item");
       partes = await Promise.all(it.refs.map((r) => texto(r)));
-      if (clave === "jumash") partes.rashi = await texto("Rashi on " + it.refs[0]).catch(() => null);
+      if (clave === "jumash") partes.rashi = await Promise.all(it.refs.map((r) => texto("Rashi on " + r).catch(() => null)));
     } catch (e) { pintar(vacio(I.info, T.error)); return; }
     if (location.hash !== hashAhora) return;
     barra({ titulo: T[clave], sub: it.muestra, atras });
@@ -224,7 +267,7 @@
 
     // Rashi por versículo
     const rashi = {};
-    if (partes.rashi) unidades(partes.rashi).forEach((u) => (rashi[u.cap + ":" + u.num] = u));
+    (partes.rashi || []).forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
 
     let html = "", capPrev = null;
     partes.forEach((r) => {
@@ -280,9 +323,9 @@
     const items = await plan(d), it = items.find((x) => x.clave === clave);
     if (!it) throw new Error("sin item");
     const partes = await Promise.all(it.refs.map((r) => texto(r)));
-    const rashiR = clave === "jumash" ? await texto("Rashi on " + it.refs[0]).catch(() => null) : null;
+    const rashiR = clave === "jumash" ? await Promise.all(it.refs.map((r) => texto("Rashi on " + r).catch(() => null))) : [];
     const rashi = {};
-    if (rashiR) unidades(rashiR).forEach((u) => (rashi[u.cap + ":" + u.num] = u));
+    rashiR.forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
     const g = (n) => J().gem(+n || 1).replace(/[׳״]/g, "");
     const segmentos = [];
     partes.forEach((r) => {
