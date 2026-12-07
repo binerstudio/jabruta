@@ -824,9 +824,11 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .tef-sigue[hidden] { display: none; }
 .brujula { position: fixed; z-index: 31; inset-inline-end: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 78px; padding: 8px 0 6px; border-radius: 20px; background: var(--hoja); box-shadow: 0 8px 22px rgba(0,0,0,.22); display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--tinta); }
 .brujula[hidden] { display: none; }
-.brj-rosa { position: relative; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--hilo, #ccc); display: grid; place-items: center; transition: transform .2s linear; }
+.brj-rosa { position: relative; width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--hilo, #ccc); display: grid; place-items: center; will-change: transform; }
 .brj-n { position: absolute; top: 1px; font-style: normal; font-size: 10px; font-weight: 700; color: #B33; }
-.brj-flecha { width: 28px; height: 28px; color: var(--laton-claro); transition: transform .2s linear; }
+.brj-flecha { width: 28px; height: 28px; color: var(--laton-claro); }
+.brujula.ok .brj-flecha { color: #2E9E5B; }
+.brujula.ok .brj-rosa { border-color: #2E9E5B; }
 .brujula small { font-family: "Frank Ruhl Libre", serif; font-size: 12px; font-weight: 700; }
 .coment-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 10px; }
 .coment-btn { height: 32px; padding-inline: 14px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; background: var(--hoja-2); color: var(--verde-vivo); box-shadow: inset 0 0 0 1px var(--hilo); }

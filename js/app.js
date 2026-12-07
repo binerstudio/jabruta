@@ -837,28 +837,57 @@
     }
   }
   window.addEventListener("scroll", () => { if (lec.tefila) actualizarTefila(); }, { passive: true });
-  // Brújula hacia Jerusalén
-  const brj = { rumbo: null, heading: null, escuchando: false };
+  // Brújula hacia Jerusalén (con compensación de inclinación y suavizado, sin giros bruscos al pasar por el norte)
+  const brj = { rumbo: null, heading: null, suave: null, escuchando: false, cuadro: 0, precision: null, ultimo: 0 };
   function rumboAJerusalen(lat, lon) {
     const r = Math.PI / 180, la1 = lat * r, la2 = 31.7781 * r, dl = (35.2353 - lon) * r;
     const y = Math.sin(dl) * Math.cos(la2), x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl);
     return (Math.atan2(y, x) / r + 360) % 360;
   }
+  function distanciaAJerusalen(lat, lon) {
+    const r = Math.PI / 180, dLa = (31.7781 - lat) * r, dLo = (35.2353 - lon) * r;
+    const a = Math.sin(dLa / 2) ** 2 + Math.cos(lat * r) * Math.cos(31.7781 * r) * Math.sin(dLo / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(a));
+  }
+  // Rumbo del teléfono a partir de alpha/beta/gamma (fórmula del W3C), así no se mueve al inclinarlo
+  function rumboDispositivo(alpha, beta, gamma) {
+    const d = Math.PI / 180, x = beta * d, y = gamma * d, z = alpha * d;
+    const cX = Math.cos(x), cY = Math.cos(y), cZ = Math.cos(z), sX = Math.sin(x), sY = Math.sin(y), sZ = Math.sin(z);
+    const Vx = -cZ * sY - sZ * sX * cY, Vy = -sZ * sY + cZ * sX * cY;
+    let h = Math.atan(Vx / Vy);
+    if (Vy < 0) h += Math.PI; else if (Vx < 0) h += 2 * Math.PI;
+    return h / d;
+  }
   function pintarBrujula() {
+    brj.cuadro = 0;
     const f = document.querySelector(".brj-flecha"), rosa = document.querySelector(".brj-rosa"), tx = $("#brj-txt");
     if (!f || brj.rumbo == null) return;
-    if (brj.heading == null) { if (rosa) rosa.style.transform = ""; f.style.transform = `rotate(${brj.rumbo}deg)`; return; }
-    if (rosa) rosa.style.transform = `rotate(${-brj.heading}deg)`;
+    if (brj.suave == null) { if (rosa) rosa.style.transform = ""; f.style.transform = `rotate(${brj.rumbo}deg)`; return; }
+    if (rosa) rosa.style.transform = `rotate(${-brj.suave}deg)`;
     f.style.transform = `rotate(${brj.rumbo}deg)`;
-    if (tx) { const dif = Math.abs(((brj.rumbo - brj.heading + 540) % 360) - 180); tx.textContent = dif < 15 ? "✓ ירושלים" : "ירושלים"; }
+    if (tx) {
+      const dif = Math.abs((((brj.rumbo - brj.suave) % 360) + 540) % 360 - 180);
+      tx.textContent = brj.cerca ? "ירושלים ✓" : brj.precision != null && (brj.precision < 0 || brj.precision > 30) ? "∞ " + ({ es: "calibrar", en: "calibrate", he: "כיול" }[prefs.idiomaApp] || "") : dif < 12 ? "✓ ירושלים" : "ירושלים";
+    }
+    const b = $("#brujula"); if (b) b.classList.toggle("ok", !!brj.cerca || (brj.suave != null && Math.abs((((brj.rumbo - brj.suave) % 360) + 540) % 360 - 180) < 12));
   }
   function alOrientar(e) {
     let h = null;
-    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
-    else if (e.absolute && typeof e.alpha === "number") h = 360 - e.alpha;
-    if (h == null) return;
-    brj.heading = (h + (screen.orientation ? screen.orientation.angle || 0 : 0)) % 360;
-    pintarBrujula();
+    if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) {
+      h = e.webkitCompassHeading; brj.precision = typeof e.webkitCompassAccuracy === "number" ? e.webkitCompassAccuracy : null;
+    } else if ((e.absolute || e.type === "deviceorientationabsolute") && typeof e.alpha === "number") {
+      if (e.type === "deviceorientation" && brj.absoluta) return; // ya llegan los eventos absolutos
+      if (e.type === "deviceorientationabsolute") brj.absoluta = true;
+      // apoyado (casi horizontal): 360 − alpha; parado: con compensación de inclinación
+      h = typeof e.beta === "number" && typeof e.gamma === "number" && Math.abs(e.beta) > 30 ? rumboDispositivo(e.alpha, e.beta, e.gamma) : 360 - e.alpha;
+    }
+    if (h == null || isNaN(h)) return;
+    h = (h + (screen.orientation ? screen.orientation.angle || 0 : (window.orientation || 0)) + 360) % 360;
+    brj.heading = h;
+    // suavizado por el camino corto: nunca da la vuelta entera al cruzar 0°/360°
+    if (brj.suave == null) brj.suave = h;
+    else { const d = ((h - brj.suave) % 360 + 540) % 360 - 180; brj.suave += d * 0.2; }
+    if (!brj.cuadro) brj.cuadro = requestAnimationFrame(pintarBrujula);
   }
   async function activarBrujula() {
     try {
@@ -869,12 +898,12 @@
       window.addEventListener("deviceorientation", alOrientar, true);
       brj.escuchando = true;
     }
+    const usar = (u) => { brj.rumbo = rumboAJerusalen(u.lat, u.lon); brj.cerca = distanciaAJerusalen(u.lat, u.lon) < 0.3; pintarBrujula(); };
     const guardado = alm.get("ubicacion", null);
-    if (guardado) { brj.rumbo = rumboAJerusalen(guardado.lat, guardado.lon); pintarBrujula(); }
+    if (guardado) usar(guardado);
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition((pos) => {
-      const u = { lat: pos.coords.latitude, lon: pos.coords.longitude }; alm.set("ubicacion", u);
-      brj.rumbo = rumboAJerusalen(u.lat, u.lon); pintarBrujula();
-    }, () => { const tx = $("#brj-txt"); if (tx && brj.rumbo == null) tx.textContent = "?"; }, { maximumAge: 3600000, timeout: 10000 });
+      const u = { lat: pos.coords.latitude, lon: pos.coords.longitude }; alm.set("ubicacion", u); usar(u);
+    }, () => { const tx = $("#brj-txt"); if (tx && brj.rumbo == null) tx.textContent = "?"; }, { enableHighAccuracy: true, maximumAge: 600000, timeout: 15000 });
   }
 
   // Comentarios (Shaj, Taz, Rashi, Tosafot…): botones arriba de cada texto de la obra base
