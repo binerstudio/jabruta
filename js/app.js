@@ -819,7 +819,7 @@
     if (b) { b.outerHTML = `<button class="tef-sigue" id="tef-sigue" lang="he" dir="rtl" hidden></button>`; }
     const sig = $("#tef-sigue");
     sig.onclick = () => { const h = T.hitos[+sig.dataset.i]; if (h) window.scrollTo({ top: h.el.getBoundingClientRect().top + scrollY - 84, behavior: "smooth" }); };
-    vista.insertAdjacentHTML("beforeend", `<button class="brujula" id="brujula" hidden aria-label="Jerusalén"><span class="brj-rosa"><i class="brj-n">N</i><svg class="brj-flecha" viewBox="0 0 24 24"><path d="M12 2l5 14-5-3-5 3z" fill="currentColor"/></svg></span><small id="brj-txt">ירושלים</small></button>`);
+    vista.insertAdjacentHTML("beforeend", `<button class="brujula" id="brujula" hidden aria-label="Jerusalén"><span class="brj-rosa"><svg class="brj-flecha" viewBox="0 0 24 24"><path d="M12 2l5 14-5-3-5 3z" fill="currentColor"/></svg></span><small id="brj-txt">ירושלים</small></button>`);
     $("#brujula").onclick = activarBrujula;
     actualizarTefila();
   }
