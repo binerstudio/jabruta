@@ -266,6 +266,7 @@
     biblioteca: svg('<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>'),
     buscar: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>'),
     estudio: svg('<path d="M12 6.5C10 5 7 4.3 4 4.8v13.6c3-.5 6 .2 8 1.6 2-1.4 5-2.1 8-1.6V4.8c-3-.5-6 .2-8 1.7z"/><path d="M12 6.5V20"/>'),
+    mundo: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
     ajustes: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     aa: svg('<path d="M3 19 8 6l5 13M4.7 15h6.6"/><path d="M15 19v-5.5a2.5 2.5 0 0 1 5 0V19M15 16h5"/>'),
     atras: svg('<path d="M15 5l-7 7 7 7"/>'),
@@ -338,10 +339,17 @@
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
       : `<a class="marca" href="#/">${marcaHTML}</a>`;
+    if (!op.lector) html += `<button class="btn-ic btn-idioma" id="b-idioma" aria-label="${esc({ es: "Cambiar idioma", en: "Change language", he: "החלפת שפה" }[prefs.idiomaApp])}">${I.mundo}<small>${prefs.idiomaApp.toUpperCase()}</small></button>`;
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
     if (op.lector) html += `<div class="progreso-lectura"><i id="prog"></i></div>`;
     $barra.innerHTML = html;
     $("#b-ajustes").onclick = abrirAjustes;
+    const bi = $("#b-idioma");
+    if (bi) bi.onclick = () => {
+      const orden = ["es", "en", "he"];
+      prefs.idiomaApp = orden[(orden.indexOf(prefs.idiomaApp) + 1) % orden.length];
+      guardarPrefs(); rutear();
+    };
     alScroll();
   }
   let ultimoY = 0;

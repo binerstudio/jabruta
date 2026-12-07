@@ -864,3 +864,5 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .jan-braja .jan-tr { margin: 8px 0 0; color: var(--tinta-2, var(--tinta-3)); font-size: 15px; }
 .jan-braja small { display: block; margin-top: 6px; color: var(--tinta-3); }
 .jan-como { margin: 0; padding-inline-start: 34px; display: grid; gap: 8px; font-size: 15px; }
+.btn-idioma { position: relative; }
+.btn-idioma small { position: absolute; bottom: 2px; inset-inline-end: 1px; font-size: 9px; font-weight: 700; line-height: 1; padding: 1px 3px; border-radius: 6px; background: var(--papel); color: var(--tinta-2); }
