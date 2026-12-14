@@ -981,13 +981,6 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .tefila .tef-puntos i.si { background: #F6DF9C; }
 
 /* Libro abierto: la primera hoja (portada) */
-.portada { --cuero: #1E3A2A; position: relative; margin-block-start: 6px; padding: 7px 16px 7px 7px; border-radius: 8px 12px 12px 8px; background: var(--cuero); box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 20px 30px -18px rgba(40, 25, 10, .55); }
-.portada::after { content: ""; position: absolute; inset-block: 9%; right: 3px; width: 10px; opacity: .8; background: repeating-linear-gradient(to bottom, #D9B45F 0 1.5px, transparent 1.5px 5px, #D9B45F 5px 6.5px, transparent 6.5px 24.4%); }
-.portada[data-tapa="mishna"] { --cuero: #172A4D; } .portada[data-tapa="halaja"] { --cuero: #5A1F22; } .portada[data-tapa="jumash"] { --cuero: #1C1C1C; }
-.portada[data-tapa="tehilim"] { --cuero: #5F8DB8; } .portada[data-tapa="tania"] { --cuero: #D9C49A; } .portada[data-tapa="maamarim"] { --cuero: #651C20; }
-.portada[data-tapa="rambam"] { --cuero: #1B3A8C; } .portada[data-tapa="sidur"] { --cuero: #D8D6D1; }
-.portada-hoja { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 22px 26px; border-radius: 3px 5px 5px 3px; background: var(--pag); text-align: center; }
-.portada-hoja::before { content: ""; position: absolute; inset: 9px; border: 1px solid color-mix(in srgb, var(--laton) 55%, transparent); outline: 1px solid color-mix(in srgb, var(--laton) 30%, transparent); outline-offset: 3px; border-radius: 2px; pointer-events: none; }
 .portada-cat { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--laton); }
 [lang="he"] .portada-cat { letter-spacing: 0; font-size: 13px; }
 .portada-he { margin: 0; font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: clamp(36px, 11.5vw, 54px); line-height: 1.08; letter-spacing: 0; text-wrap: balance; }
@@ -995,7 +988,6 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .portada-sub { font-size: 20px; color: var(--tinta-2); }
 .portada-orn { position: relative; flex: none; display: block; width: 64px; height: 9px; margin-block: 4px; color: var(--laton); background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
 .portada-orn::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; background: currentColor; transform: rotate(45deg); box-shadow: 0 0 0 3px var(--pag); }
-.portada h1:not(.portada-he) { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
 .portada-meta { margin: 0 0 6px; font-size: 13px; color: var(--tinta-3); }
 .portada-btn { position: relative; margin-block-start: 10px; width: min(100%, 340px); height: 52px; border-radius: 26px; }
 
@@ -1021,26 +1013,8 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 /* Animación: el libro sale del estante, se abre y su primera hoja pasa a ser la pantalla */
 .abre { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
 .abre-fondo { position: absolute; inset: 0; background: var(--papel); opacity: 0; }
-.abre-libro { position: absolute; left: 0; top: 0; transform-origin: 0 0; perspective: 1400px; will-change: transform; }
-.abre-hoja { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12%; overflow: hidden; border-radius: 3px 5px 5px 3px; background: var(--pag); color: var(--tinta); text-align: center; box-shadow: 0 18px 30px -14px rgba(40, 25, 10, .5); }
-.abre-hoja b { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 38px; line-height: 1.08; text-wrap: balance; }
-.abre-hoja b.t-m { font-size: 30px; } .abre-hoja b.t-s { font-size: 24px; }
-.abre-hoja span { font-size: 16px; font-weight: 600; text-wrap: balance; }
-.abre-tapa { position: absolute; inset: 0; transform-origin: 100% 50%; transform-style: preserve-3d; }
-.abre-tapa > .lib { position: absolute; inset: 0; width: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: none; animation: none; transform: none; }
-.abre-tapa .lib-cinta { display: none; }
-.abre-dorso { position: absolute; inset: 1.5% 4% 1.5% 1%; border-radius: 4px; background: color-mix(in srgb, var(--pag) 82%, #7A5B2E); transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.abriendo-libro .vista > *, .abriendo-libro .vista .lista > li { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   .lib, .mesa-libro, .daf { transition: none; }
   .vista .lib, .lib-cinta, .mesa-libro, .mesa-barra i, .daf.act { animation: none !important; }
 }
-/* Apertura filmada */
-.abre-cine { position: absolute; left: 0; top: 0; transform-origin: 0 0; background-repeat: no-repeat; background-position: 0 0; will-change: transform;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
-.abre-cine-tit { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12%; text-align: center; direction: rtl; color: #EDCB78; font-family: "Frank Ruhl Libre", serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); box-sizing: border-box; }
-.abre-cine-tit b { font-size: 46px; font-weight: 700; line-height: 1.05; text-wrap: balance; }
-.abre-cine-tit b.t-m { font-size: 36px; } .abre-cine-tit b.t-s { font-size: 28px; }
-.abre-cine-tit i { width: 24%; height: 1px; background: currentColor; opacity: .75; }
-.abre-cine-tit small { direction: ltr; font-size: 17px; text-wrap: balance; }

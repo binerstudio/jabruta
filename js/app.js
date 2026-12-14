@@ -16,7 +16,8 @@
   const PREF_DEF = {
     idiomaApp: idiomaNavegador(), idiomaCapas: null, tema: "claro", tam: 23, interlinea: 1.9, letra: "frank",
     capas: { nikud: true, traduccion: true, explicacion: false },
-    modoLectura: "frases", velocidad: 1, tono: 1, voces: {}, seguirTexto: true
+    modoLectura: "frases", velocidad: 1, tono: 1, voces: {}, seguirTexto: true,
+    lectura: "libro", papel: "crema"
   };
   let prefs = Object.assign({}, PREF_DEF, alm.get("prefs", {}));
   if (!prefs.idiomaCapas) prefs.idiomaCapas = prefs.idiomaApp;
@@ -310,6 +311,7 @@
     h.dir = esRtl() ? "rtl" : "ltr";
     h.dataset.tema = prefs.tema;
     h.dataset.letra = prefs.letra;
+    h.dataset.papel = prefs.papel || "crema";
     h.style.setProperty("--tam", prefs.tam + "px");
     h.style.setProperty("--interlinea", prefs.interlinea);
     const meta = $('meta[name="theme-color"]');
@@ -340,10 +342,12 @@
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
       : `<a class="marca" href="#/">${marcaHTML}</a>`;
     if (!op.lector) html += `<button class="btn-ic btn-idioma" id="b-idioma" aria-label="${esc({ es: "Cambiar idioma", en: "Change language", he: "החלפת שפה" }[prefs.idiomaApp])}">${I.mundo}<small>${prefs.idiomaApp.toUpperCase()}</small></button>`;
+    if ((op.lector || op.libro) && window.Libro) html += window.Libro.htmlBarra(op);
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
     if (op.lector) html += `<div class="progreso-lectura"><i id="prog"></i></div>`;
     $barra.innerHTML = html;
     $("#b-ajustes").onclick = abrirAjustes;
+    if (window.Libro) window.Libro.atarBarra();
     const bi = $("#b-idioma");
     if (bi) bi.onclick = () => {
       const orden = ["es", "en", "he"];
@@ -362,7 +366,7 @@
     }
     ultimoY = y;
     const p = $("#prog");
-    if (p) {
+    if (p && !document.body.classList.contains("modo-libro")) {
       const max = document.documentElement.scrollHeight - innerHeight;
       p.style.width = (max > 0 ? Math.min(100, (scrollY / max) * 100) : 100) + "%";
     }
@@ -382,7 +386,7 @@
   function registrarLectura(obra, seccion, pct, ref) {
     const prev = datos.hist.find((h) => h.obra === obra && h.seccion === seccion);
     const nuevo = { obra, seccion, pct: Math.max(pct, prev ? prev.pct : 0), ref: ref || (prev && prev.ref), at: Date.now() };
-    datos.hist = [nuevo, ...datos.hist.filter((h) => h !== prev)].slice(0, 60);
+    datos.hist = [nuevo, ...datos.hist.filter((h) => h !== prev)].slice(0, 300);
     persistir("hist");
   }
   const progresoDe = (obra, seccion) => (datos.hist.find((h) => h.obra === obra && h.seccion === seccion) || {}).pct || 0;
@@ -534,7 +538,7 @@
         <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span>${flechaAdelante()}</a>
       </section>
 
-      <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.9</p>`);
+      <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 1.0</p>`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
@@ -618,101 +622,11 @@
       <span class="lib-tit"><b lang="he">${esc(p.a)}</b>${p.b ? `<em lang="he">${esc(p.b)}</em>` : ""}${p.sub ? `<i></i><small>${esc(p.sub)}</small>` : ""}</span>${leyendo ? '<i class="lib-cinta"></i>' : ""}</a>`;
   }
 
-  // Al tocar un libro: la tapa va al centro, se abre y la primera hoja se vuelve la pantalla del libro
-  let abriendo = false;
-  function abrirLibro(a) {
-    const href = a.getAttribute("href");
-    if (abriendo || !a.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    const o = obraPorId(decodeURIComponent(href.split("/").pop())); if (!o) return false;
-    if (VIDEO_TAPA[a.dataset.tapa]) return abrirConVideo(a, o, href, VIDEO_TAPA[a.dataset.tapa]);
-    abriendo = true;
-    const r = a.getBoundingClientRect(), p = partesTitulo(o);
-    const W = Math.round(Math.min(innerWidth * 0.6, innerHeight * 0.4, 280)), H = Math.round(W * 1.5);
-    const x = Math.round((innerWidth - W) / 2), y = Math.round(Math.max(16, (innerHeight - H) / 2 - 12));
-    const E = "cubic-bezier(.23,1,.32,1)";
-    const capa = document.createElement("div"); capa.className = "abre"; capa.setAttribute("aria-hidden", "true");
-    capa.innerHTML = `<div class="abre-fondo"></div>
-      <div class="abre-libro" style="width:${W}px;height:${H}px">
-        <div class="abre-hoja"><b lang="he" class="${tamTitulo(p.a)}">${esc(p.a)}</b><i class="portada-orn"></i>${p.sub ? `<span>${esc(p.sub)}</span>` : ""}</div>
-        <div class="abre-tapa"><span class="${a.className}">${a.innerHTML}</span><div class="abre-dorso"></div></div>
-      </div>`;
-    document.body.appendChild(capa);
-    const $libro = capa.querySelector(".abre-libro"), $tapa = capa.querySelector(".abre-tapa"), $hoja = capa.querySelector(".abre-hoja");
-    let listo = false;
-    const fin = () => {
-      if (listo) return; listo = true;
-      document.body.classList.remove("abriendo-libro");
-      const f = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
-      f.onfinish = f.oncancel = () => { capa.remove(); abriendo = false; };
-    };
-    a.style.visibility = "hidden";
-    capa.querySelector(".abre-fondo").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
-    $libro.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${r.width / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 380, easing: E, fill: "forwards" });
-    // La tapa gira sobre el lomo (a la derecha, como un séfer); su dorso se desvanece al final
-    $tapa.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(165deg)" }], { duration: 620, delay: 330, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
-    capa.querySelector(".abre-dorso").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 700, fill: "forwards" });
-    setTimeout(() => {
-      // Se pinta la pantalla del libro por debajo y la hoja crece hasta ocupar su portada
-      try {
-        history.pushState(null, "", href);
-        document.body.classList.add("abriendo-libro");
-        rutearAhora();
-        const dest = document.querySelector(".portada-hoja");
-        if (!dest) return fin();
-        dest.closest(".portada").style.animation = "none";
-        const d = dest.getBoundingClientRect();
-        [...$hoja.children].forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }));
-        const m = $libro.animate([{ transform: `translate(${x}px,${y}px)`, width: W + "px", height: H + "px" }, { transform: `translate(${d.left}px,${d.top}px)`, width: d.width + "px", height: d.height + "px" }], { duration: 360, easing: E, fill: "forwards" });
-        m.onfinish = m.oncancel = fin;
-      } catch (e) { fin(); if (location.hash !== href) location.hash = href; }
-    }, 800);
-    setTimeout(fin, 2600); // por si algo se traba, la capa nunca queda puesta
-    return true;
-  }
-  // Apertura filmada (cuadros de un video de IA). Medidas del libro cerrado dentro del cuadro de 408×409
-  const VIDEO_TAPA = { guemara: { src: "assets/abre-verde.webp", n: 9, w: 408, h: 409, libro: [67, 34, 282, 327], fondo: "#F5EEE3" } };
-  function abrirConVideo(a, o, href, v) {
-    abriendo = true;
-    const r = a.getBoundingClientRect(), p = partesTitulo(o);
-    const D = Math.round(Math.min(innerWidth * 0.94, innerHeight * 0.6, 460)), k = D / v.w, Hd = Math.round(v.h * k);
-    const x = Math.round((innerWidth - D) / 2), y = Math.round(Math.max(10, (innerHeight - Hd) / 2 - 24));
-    const [bx, by, bw, bh] = v.libro.map((n) => n * k);
-    const capa = document.createElement("div"); capa.className = "abre"; capa.setAttribute("aria-hidden", "true");
-    capa.innerHTML = `<div class="abre-fondo" style="background:${v.fondo}"></div>
-      <div class="abre-cine" style="width:${D}px;height:${Hd}px;background-image:url(${v.src});background-size:${v.n * 100}% 100%">
-        <span class="abre-cine-tit" style="left:${bx}px;top:${by}px;width:${bw * 0.93}px;height:${bh}px"><b lang="he" class="${tamTitulo(p.a)}">${esc(p.a)}</b><i></i>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</span>
-      </div>`;
-    document.body.appendChild(capa);
-    const $c = capa.querySelector(".abre-cine"), E = "cubic-bezier(.23,1,.32,1)";
-    let listo = false;
-    const fin = () => {
-      if (listo) return; listo = true;
-      try { if (location.hash !== href) { history.pushState(null, "", href); rutearAhora(); } } catch (e) { location.hash = href; }
-      const f = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out", fill: "forwards" });
-      f.onfinish = f.oncancel = () => { capa.remove(); abriendo = false; };
-    };
-    const arrancar = () => {
-      a.style.visibility = "hidden";
-      capa.querySelector(".abre-fondo").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
-      // El cuadro sale del lugar del libro en el estante y crece hasta el centro
-      const s = r.width / bw, tx = r.left - bx * s, ty = r.top - by * s;
-      $c.animate([{ transform: `translate(${tx}px,${ty}px) scale(${s})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 420, easing: E, fill: "forwards" });
-      capa.querySelector(".abre-cine-tit").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, delay: 470, fill: "forwards" });
-      const pel = $c.animate([{ backgroundPosition: "0% 0" }, { backgroundPosition: "100% 0" }], { duration: 1000, delay: 460, easing: `steps(${v.n - 1}, jump-none)`, fill: "forwards" });
-      pel.onfinish = () => setTimeout(fin, 160);
-    };
-    // Esperar la imagen (sólo la primera vez tarda) sin dejar al usuario colgado
-    const img = new Image(); let ya = false;
-    const ir = () => { if (!ya) { ya = true; arrancar(); } };
-    img.onload = ir; img.onerror = () => { ya = true; capa.remove(); abriendo = false; location.hash = href; };
-    img.src = v.src; if (img.complete) ir(); else setTimeout(ir, 700);
-    setTimeout(fin, 3500);
-    return true;
-  }
+  // Al tocar un libro: se acerca, se abre y aparecen sus dos páginas (js/libro.js)
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a.lib[data-abre]");
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (abrirLibro(a)) e.preventDefault();
+    if (window.Libro && window.Libro.abrir(a)) e.preventDefault();
   });
 
   // ---------- Biblioteca ----------
@@ -745,54 +659,14 @@
     }).join("") || vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}</div>`);
   }
 
-  // ---------- Obra: la primera hoja del libro abierto ----------
-  const LEY = { es: ["Estudiado", "Donde quedaste", "Pendiente", "Empezar a estudiar"], en: ["Studied", "Where you left off", "To do", "Start studying"], he: ["נלמד", "כאן עצרת", "נותר", "להתחיל ללמוד"] };
+  // ---------- Obra: el libro abierto, con portada e índice (js/libro.js) ----------
   function pantallaObra(obraId) {
     if (obraId === "sidur-jabad") { location.replace("#/tefila/shajarit"); return; }
     const o = obraPorId(obraId);
     pintarNav("biblioteca");
-    if (!o) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
-    const cat = catPorId(o.categoria), secs = o.secciones || [], ley = LEY[prefs.idiomaApp] || LEY.es, p = partesTitulo(o);
-    barra({ titulo: nom(o.titulo), atras: "#/biblioteca/" + o.categoria });
-    const ult = datos.hist.find((h) => h.obra === o.id), sUlt = ult && secs.find((x) => x.id === ult.seccion), iUlt = sUlt ? secs.indexOf(sUlt) : -1;
-    const destino = sUlt ? `#/leer/${esc(o.id)}/${esc(ult.seccion)}${ult.ref ? "?s=" + encodeURIComponent(ult.ref) : ""}` : secs.length ? `#/leer/${esc(o.id)}/${esc(secs[0].id)}` : "";
-    const meta = [o.autor && nom(o.autor), cuenta(secs.length, "seccion1", "secciones"), o.idiomaOriginal && t("idiomas." + o.idiomaOriginal)].filter(Boolean).join(" · ");
-    // Secciones numeradas (dafim, simanim, capítulos) van en grilla; el resto, en lista
-    const corto = (s) => /^\S+ \d+[ab]?$/.test(s.titulo.es || s.titulo.en || "");
-    const enGrilla = secs.length >= 8 && secs.filter(corto).length >= secs.length * 0.8;
-    const estado = (s) => (sUlt === s ? "act" : progresoDe(o.id, s.id) >= 85 ? "ok" : progresoDe(o.id, s.id) > 0 ? "medio" : "");
-    const celda = (s) => {
-      const href = `#/leer/${esc(o.id)}/${esc(s.id)}`;
-      if (!corto(s)) return `<a class="daf largo ${estado(s)}" href="${href}">${esc(nom(s.titulo))}</a>`;
-      const m = /(\d+)([ab]?)$/.exec(s.titulo.es || s.titulo.en), he = gem(+m[1]).replace(/[׳״]/g, "") + (m[2] === "a" ? "." : m[2] === "b" ? ":" : "");
-      return `<a class="daf ${estado(s)}" href="${href}" aria-label="${esc(nom(s.titulo))}"><b lang="he">${he}</b><small>${m[1]}${m[2]}</small></a>`;
-    };
-    pintar(`
-      <section class="portada" data-tapa="${tapaDe(o)}">
-        <div class="portada-hoja">
-          ${cat ? `<span class="portada-cat">${esc(nom(cat.nombre))}</span>` : ""}
-          ${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}
-          <${p.sub ? "b" : "h1"} class="portada-he ${tamTitulo(p.a)}" lang="he">${esc(p.a)}</${p.sub ? "b" : "h1"}>
-          ${p.b ? `<span class="portada-sub heb" lang="he">${esc(p.b)}</span>` : ""}
-          <i class="portada-orn"></i>
-          ${p.sub ? `<h1>${esc(p.sub)}</h1>` : ""}
-          <p class="portada-meta">${esc(meta)}</p>
-          ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
-          ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : ley[3])} ${flechaAdelante()}</a>` : ""}
-        </div>
-      </section>
-      <section class="sec">
-        <div class="sec-cab"><h2>${esc(t("contenido"))}</h2></div>
-        ${enGrilla ? `<div class="dafim">${secs.map(celda).join("")}</div>
-          <p class="dafim-ley"><span><i class="ok"></i>${esc(ley[0])}</span><span><i class="act"></i>${esc(ley[1])}</span><span><i></i>${esc(ley[2])}</span></p>`
-        : `<ul class="lista">${secs.map((s, i) => {
-          const pct = Math.round(progresoDe(o.id, s.id));
-          return `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(s.id)}">
-            <span class="fila-ic heb" lang="he">${gem(i + 1).replace(/[׳״]/g, "")}</span>
-            <span class="fila-txt"><b>${esc(nom(s.titulo))}</b>${prefs.idiomaApp !== "he" ? `<small lang="he">${esc(s.titulo.he || "")}</small>` : ""}
-            ${pct ? `<div class="barrita"><i style="width:${pct}%"></i></div>` : ""}</span>${flechaAdelante()}</a></li>`;
-        }).join("")}</ul>`}
-      </section>`);
+    if (!o || !window.Libro) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
+    barra({ titulo: nom(o.titulo), atras: "#/biblioteca/" + o.categoria, libro: true });
+    window.Libro.pantallaObra(o);
   }
 
   // ---------- Lector ----------
@@ -819,6 +693,7 @@
     marcarDia();
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
     pintarLector();
+    if (window.Libro && window.Libro.activo()) { window.Libro.alAbrir(params); return; }
     const destino = params.get("s");
     if (destino) {
       const el = document.getElementById("s-" + destino);
@@ -1127,7 +1002,13 @@
   }
 
   function pintarLector() {
-    if (!lec.tefila || !location.hash.startsWith("#/tefila/")) { lec.tefila = null; document.body.classList.remove("en-tefila"); pintarLectorBase(); decorarComentarios(); return; }
+    const Lb = window.Libro;
+    if (!lec.tefila || !location.hash.startsWith("#/tefila/")) {
+      lec.tefila = null; document.body.classList.remove("en-tefila"); pintarLectorBase();
+      if (Lb) Lb.montar();
+      if (Lb && Lb.activo() && !(lec.obra && lec.obra.comenta)) Lb.comentarios(); else decorarComentarios();
+      return;
+    }
     const cap = prefs.capas; prefs.capas = { nikud: true, traduccion: false, explicacion: false };
     try { pintarLectorBase(); } finally { prefs.capas = cap; }
     decorarTefila();
@@ -1165,7 +1046,7 @@
       <div class="lector ${doble ? "doble" : ""} ${modoFrases ? "frases" : ""}">
       ${segs.map((g, k) => {
         const nota = datos.notas[g.ref];
-        return `<article class="seif" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
+        return `<article class="seif ${window.Libro ? window.Libro.claseSeif(g.ref) : ""}" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
           <div class="seif-cab" dir="ltr">
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
@@ -1213,7 +1094,7 @@
     };
     marcarVoz();
     $app.querySelectorAll(".seif").forEach((el) => {
-      el.onclick = (e) => { if (e.target.closest("button, a")) return; abrirAcciones(el.dataset.ref); };
+      el.onclick = (e) => { if (e.target.closest("button, a") || String(getSelection()).trim()) return; abrirAcciones(el.dataset.ref); };
       el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
     });
     observarLectura();
@@ -1242,10 +1123,11 @@
       if (c.traduccion && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
       if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });
     }
+    B.forEach((b) => { b.ref = g.ref; if (g._auto && g._auto[b.tipo]) b.auto = true; });
     return B;
   }
   // Cada palabra en su <span> con su posición: así la voz puede ir marcándolas
-  function palabras(txt, q) {
+  function palabras(txt, q, marcas) {
     const nq = q ? normal(q) : "", partes = nq.split(" ").filter((x) => x.length > 1);
     let o = 0, html = "";
     String(txt || "").split(/(\s+)/).forEach((tok) => {
@@ -1253,14 +1135,17 @@
       if (/^\s+$/.test(tok)) { html += tok; o += tok.length; return; }
       const nt = normal(tok);
       const m = nq && (nt.includes(nq) || (partes.length > 1 && partes.includes(nt))) ? " marcado" : "";
-      html += `<span class="w${m}" data-o="${o}">${esc(tok)}</span>`;
+      const res = marcas && marcas.find((x) => o >= x.a && o < x.z);
+      html += `<span class="w${m}${res ? " res res-" + res.color : ""}" data-o="${o}">${esc(tok)}</span>`;
       o += tok.length;
     });
     return html;
   }
   function htmlBloque(b) {
     const dir = b.lang === "he" ? "rtl" : "ltr";
-    const cuerpo = b.falta ? `<em>${esc(t("capaNoDisp"))}</em>` : palabras(b.txt, lec.q);
+    const Lb = window.Libro;
+    const cuerpo = b.falta ? `<em>${esc(t("capaNoDisp"))}</em>${Lb ? Lb.htmlFalta(b) : ""}`
+      : palabras(b.txt, lec.q, Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (b.auto && Lb ? Lb.htmlAuto(b) : "");
     if (b.tipo === "orig") return `<div class="original-caja"><p class="original" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p></div>`;
     if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
     if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
@@ -1269,6 +1154,12 @@
   }
   function repintarConservandoScroll() {
     // Mantiene a la vista el mismo seif después de cambiar capas
+    if (window.Libro && window.Libro.activo()) {
+      const refL = window.Libro.refVisible();
+      pintarLector(); $app.firstElementChild.classList.add("sin-anim"); marcarVoz();
+      window.Libro.irARef(refL, false);
+      return;
+    }
     const visibles = [...$app.querySelectorAll(".seif")].find((el) => el.getBoundingClientRect().bottom > 140);
     const ref = visibles && visibles.dataset.ref, off = visibles ? visibles.getBoundingClientRect().top : 0;
     pintarLector();
@@ -1421,7 +1312,9 @@
     if (!elegido) return;
     elegido.classList.add("dicha");
     const r = elegido.getBoundingClientRect();
-    if (prefs.seguirTexto !== false && (r.top < 90 || r.bottom > innerHeight - 170)) elegido.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (prefs.seguirTexto === false) return;
+    if (window.Libro && window.Libro.activo()) window.Libro.mostrar(elegido);
+    else if (r.top < 90 || r.bottom > innerHeight - 170) elegido.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   function pausarVoz() {
     if (!voz.activa) return;
@@ -1577,7 +1470,10 @@
     if (el) {
       el.classList.add("leyendo");
       const r = el.getBoundingClientRect();
-      if (desplazar && voz.i === 0 && voz.pos === 0 && (r.top < 80 || r.top > innerHeight * .6)) el.scrollIntoView({ block: "start", behavior: "smooth" });
+      if (desplazar && voz.i === 0 && voz.pos === 0) {
+        if (window.Libro && window.Libro.activo()) window.Libro.mostrar(el);
+        else if (r.top < 80 || r.top > innerHeight * .6) el.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
     }
   }
 
@@ -1777,9 +1673,11 @@
         ${acc("fav", esFav ? I.marcadorLleno : I.marcador, esFav ? t("quitarFav") : t("guardarFav"), esFav ? "on" : "")}
         ${acc("nota", I.nota, tieneNota ? t("editarNota") : t("agregarNota"), tieneNota ? "on" : "")}
         ${acc("col", I.coleccion, t("agregarCol"))}
+        ${hayVoz || usarIA() ? acc("escuchar", I.parlante, t("escuchar")) : ""}
+        ${window.Libro ? window.Libro.htmlAcciones(g, acc) : ""}
         ${acc("reportar", I.reportar, t("reportar"), "peligro")}
       </div>`, () => {
-      $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g));
+      $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b));
     });
   }
   function enlaceDe(g) {
@@ -1799,7 +1697,9 @@
       ta.remove(); return ok;
     }
   }
-  async function accion(a, g) {
+  async function accion(a, g, boton) {
+    if (a === "escuchar") { cerrarHoja(); empezarVoz(g.ref, false); return; }
+    if (window.Libro && window.Libro.accion(a, g, boton)) return;
     if (a === "copiar") { if (await copiarTexto(textoParaCopiar(g))) aviso(t("copiado")); cerrarHoja(); }
     else if (a === "compartir") {
       const url = enlaceDe(g);
@@ -1838,7 +1738,7 @@
     });
   }
   function hojaColeccion(g) {
-    const filas = datos.cols.map((c) => {
+    const filas = datos.cols.filter((c) => c.id !== "resaltados" && c.id !== "marcadores").map((c) => {
       const dentro = c.items.some((x) => x.ref === g.ref);
       return `<li><button class="fila" data-col="${esc(c.id)}"><span class="fila-ic">${I.coleccion}</span><span class="fila-txt"><b>${esc(c.nombre)}</b><small>${c.items.length} ${esc(t("fuentes"))}</small></span>${dentro ? `<span style="color:var(--verde)">${I.check}</span>` : ""}</button></li>`;
     }).join("");
@@ -1945,6 +1845,7 @@
     abrirHoja(`<h2>${esc(t("ajustes"))}</h2>
       <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
       <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema)}</div>
+      ${window.Libro ? window.Libro.htmlAjustes() : ""}
       <div class="ajuste"><span>${esc(t("letraHeb"))}</span>${seg("letra", [["frank", '<span style="font-family:Frank Ruhl Libre">אבג</span>'], ["david", '<span style="font-family:David Libre">אבג</span>'], ["noto", '<span style="font-family:Noto Serif Hebrew">אבג</span>']], prefs.letra)}</div>
       <div class="ajuste"><span>${esc(t("tamano"))}</span>
         <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
@@ -1963,12 +1864,13 @@
         bo.disabled = false;
       };
       const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
+      if (window.Libro) window.Libro.atarAjustes(re);
       $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
       const bv = $("#b-voz"); if (bv) bv.onclick = abrirAjustesVoz;
-      $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); };
+      $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); if (window.Libro) window.Libro.reacomodar(); };
     });
   }
 
@@ -2190,6 +2092,7 @@
   }
   function rutearAhora() {
     cerrarHoja();
+    if (window.Libro) window.Libro.alRutear();
     if (voz.activa && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
     document.body.classList.remove("en-tefila"); lec.tefila = null;
@@ -2234,6 +2137,10 @@
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo, rutear, $ };
+  window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+    cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
+    voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS };
+  if (window.LibroInit) window.LibroInit(window.Jabruta);
   rutear();
   recargarCatalogo().then((cambio) => {
     if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
