@@ -624,6 +624,7 @@
     const href = a.getAttribute("href");
     if (abriendo || !a.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     const o = obraPorId(decodeURIComponent(href.split("/").pop())); if (!o) return false;
+    if (VIDEO_TAPA[a.dataset.tapa]) return abrirConVideo(a, o, href, VIDEO_TAPA[a.dataset.tapa]);
     abriendo = true;
     const r = a.getBoundingClientRect(), p = partesTitulo(o);
     const W = Math.round(Math.min(innerWidth * 0.6, innerHeight * 0.4, 280)), H = Math.round(W * 1.5);
@@ -666,6 +667,46 @@
       } catch (e) { fin(); if (location.hash !== href) location.hash = href; }
     }, 800);
     setTimeout(fin, 2600); // por si algo se traba, la capa nunca queda puesta
+    return true;
+  }
+  // Apertura filmada (cuadros de un video de IA). Medidas del libro cerrado dentro del cuadro de 408×409
+  const VIDEO_TAPA = { guemara: { src: "assets/abre-verde.webp", n: 9, w: 408, h: 409, libro: [67, 34, 282, 327], fondo: "#F5EEE3" } };
+  function abrirConVideo(a, o, href, v) {
+    abriendo = true;
+    const r = a.getBoundingClientRect(), p = partesTitulo(o);
+    const D = Math.round(Math.min(innerWidth * 0.94, innerHeight * 0.6, 460)), k = D / v.w, Hd = Math.round(v.h * k);
+    const x = Math.round((innerWidth - D) / 2), y = Math.round(Math.max(10, (innerHeight - Hd) / 2 - 24));
+    const [bx, by, bw, bh] = v.libro.map((n) => n * k);
+    const capa = document.createElement("div"); capa.className = "abre"; capa.setAttribute("aria-hidden", "true");
+    capa.innerHTML = `<div class="abre-fondo" style="background:${v.fondo}"></div>
+      <div class="abre-cine" style="width:${D}px;height:${Hd}px;background-image:url(${v.src});background-size:${v.n * 100}% 100%">
+        <span class="abre-cine-tit" style="left:${bx}px;top:${by}px;width:${bw * 0.93}px;height:${bh}px"><b lang="he" class="${tamTitulo(p.a)}">${esc(p.a)}</b><i></i>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</span>
+      </div>`;
+    document.body.appendChild(capa);
+    const $c = capa.querySelector(".abre-cine"), E = "cubic-bezier(.23,1,.32,1)";
+    let listo = false;
+    const fin = () => {
+      if (listo) return; listo = true;
+      try { if (location.hash !== href) { history.pushState(null, "", href); rutearAhora(); } } catch (e) { location.hash = href; }
+      const f = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out", fill: "forwards" });
+      f.onfinish = f.oncancel = () => { capa.remove(); abriendo = false; };
+    };
+    const arrancar = () => {
+      a.style.visibility = "hidden";
+      capa.querySelector(".abre-fondo").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+      // El cuadro sale del lugar del libro en el estante y crece hasta el centro
+      const s = r.width / bw, tx = r.left - bx * s, ty = r.top - by * s;
+      $c.animate([{ transform: `translate(${tx}px,${ty}px) scale(${s})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 420, easing: E, fill: "forwards" });
+      capa.querySelector(".abre-cine-tit").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, delay: 470, fill: "forwards" });
+      const pel = $c.animate([{ backgroundPosition: "0% 0" }, { backgroundPosition: "100% 0" }], { duration: 1000, delay: 460, easing: `steps(${v.n - 1}, jump-none)`, fill: "forwards" });
+      pel.onfinish = () => setTimeout(fin, 160);
+    };
+    // Esperar la imagen (sólo la primera vez tarda) sin dejar al usuario colgado
+    const img = new Image(); let ya = false;
+    const ir = () => { if (!ya) { ya = true; arrancar(); } };
+    img.onload = ir; img.onerror = () => { ya = true; capa.remove(); abriendo = false; location.hash = href; };
+    img.src = v.src; if (img.complete) ir(); else setTimeout(ir, 700);
+    setTimeout(fin, 3500);
     return true;
   }
   document.addEventListener("click", (e) => {

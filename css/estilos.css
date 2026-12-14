@@ -1036,3 +1036,11 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
   .lib, .mesa-libro, .daf { transition: none; }
   .vista .lib, .lib-cinta, .mesa-libro, .mesa-barra i, .daf.act { animation: none !important; }
 }
+/* Apertura filmada */
+.abre-cine { position: absolute; left: 0; top: 0; transform-origin: 0 0; background-repeat: no-repeat; background-position: 0 0; will-change: transform;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.abre-cine-tit { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12%; text-align: center; direction: rtl; color: #EDCB78; font-family: "Frank Ruhl Libre", serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); box-sizing: border-box; }
+.abre-cine-tit b { font-size: 46px; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+.abre-cine-tit b.t-m { font-size: 36px; } .abre-cine-tit b.t-s { font-size: 28px; }
+.abre-cine-tit i { width: 24%; height: 1px; background: currentColor; opacity: .75; }
+.abre-cine-tit small { direction: ltr; font-size: 17px; text-wrap: balance; }
