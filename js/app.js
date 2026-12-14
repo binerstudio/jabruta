@@ -449,33 +449,46 @@
         </a>
         <button class="tef-flecha" data-p="1" aria-label="${esc({ es: "Siguiente", en: "Next", he: "הבא" }[prefs.idiomaApp])}"><span class="espejo">${I.flecha}</span></button>
       </section>`;
-    const jitasHoy = TD ? `<section class="tile b-ancho jitas-hoy">
+    // Jitas: los libros del día parados en su estante
+    const tapaJ = (k) => ({ jumash: "jumash", tehilim: "tehilim", tania: "tania" }[k] || "rambam");
+    const nomJ = (k) => (k[0] === "r" ? (k === "r3" ? "3 perakim" : "1 perek") : TD[k]);
+    const hrefJ = (k) => `#/leer/jitas/${k}_${iso(ahora)}`;
+    const jitasHoy = TD ? `<section class="b-ancho jitas-hoy">
         <div class="semana-cab"><b>${esc(TD.titulo)}</b><a href="#/diario">${esc(TD.de(claves.filter((k) => hoyH.includes(k)).length, claves.length))}${flechaAdelante()}</a></div>
-        <div class="jitas-grid">${claves.map((k) => `<a class="jitas-it ${hoyH.includes(k) ? "hecho" : ""} ${k[0] === "r" ? "rambam" : ""}" href="#/leer/jitas/${k}_${iso(ahora)}" data-clave="${k}">
-          <span class="jitas-he" lang="he">${esc(k[0] === "r" ? "רמב״ם" : D.HEB[k])}</span>
-          <span class="jitas-nom">${esc(k[0] === "r" ? (k === "r3" ? "3 perakim" : "1 perek") : TD[k])}</span>
-          <small class="jitas-ref">&nbsp;</small>
-          <span class="jitas-check">${I.check}</span></a>`).join("")}</div></section>` : "";
+        <div class="jitas-est ${claves.length > 3 ? "muchos" : ""}" style="--n:${claves.length}">
+          ${claves.map((k) => `<a class="lib ${TAPAS_CLARAS[tapaJ(k)] || ""}" href="${hrefJ(k)}" aria-label="${esc(nomJ(k))}"><img src="assets/tapas/${tapaJ(k)}.webp" alt="" width="400" height="600"><span class="lib-tit"><b lang="he">${esc(k[0] === "r" ? "רמב״ם" : D.HEB[k])}</b><i></i><small>${esc(nomJ(k))}</small></span>${hoyH.includes(k) ? `<span class="lib-hecho">${I.check}</span>` : ""}</a>`).join("")}
+          <div class="est-tabla"></div>
+          ${claves.map((k) => `<a class="jitas-pie ${hoyH.includes(k) ? "hecho" : ""}" href="${hrefJ(k)}" data-clave="${k}"><b>${esc(nomJ(k))}</b><small class="jitas-ref">&nbsp;</small></a>`).join("")}
+        </div></section>` : "";
 
-    let continuar;
+    // La mesa: el libro abierto donde quedaste
+    const tam = (s) => (s.length > 13 ? "t-s" : s.length > 7 ? "t-m" : "");
+    const imgMesa = `<img src="assets/libro-abierto.webp" alt="" width="1000" height="556">`;
+    let mesa;
     if (ultimo) {
-      const o = obraPorId(ultimo.obra), s = (o.secciones || []).find((x) => x.id === ultimo.seccion) || {};
-      const pct = Math.round(ultimo.pct || 0), C = 2 * Math.PI * 23;
-      continuar = `<a class="tile b-ancho continuar" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
-        <div class="anillo"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg><span>${pct}%</span></div>
-        <div class="continuar-txt"><small>${esc(t("continuar"))}</small><b>${esc(nom(o.titulo))}</b><span>${esc(nom(s.titulo))} · ${esc(cuando(ultimo.at))}</span></div>
-        <span class="flecha-red">${flechaAdelante()}</span></a>`;
+      const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: {} };
+      const i = secs.indexOf(s), pct = i >= 0 ? Math.max(2, Math.round(((i + 1) / secs.length) * 100)) : Math.round(ultimo.pct || 0);
+      const he = ((o.titulo || {}).he || nom(o.titulo)).split(/\s*[·(]\s*/)[0];
+      mesa = `<a class="mesa" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
+        <span class="mesa-etq">${esc(t("continuar"))} · ${esc(cuando(ultimo.at))}</span>
+        <span class="mesa-libro">${imgMesa}
+          <span class="mesa-pag der ${tam(he)}" lang="he" dir="rtl"><b>${esc(he)}</b>${prefs.idiomaApp === "he" ? "" : `<i></i><small>${esc((s.titulo || {}).he || "")}</small>`}</span>
+          <span class="mesa-pag izq ${tam(nom(o.titulo))}">${prefs.idiomaApp === "he" ? `<b>${esc(nom(s.titulo))}</b>` : `<b>${esc(nom(o.titulo))}</b><small>${esc(nom(s.titulo))}</small>`}</span>
+        </span>
+        <span class="mesa-pie"><span class="mesa-barra"><i style="width:${pct}%"></i></span><span class="btn pri mesa-btn">${esc(t("seguirLeyendo"))} ${flechaAdelante()}</span></span></a>`;
     } else {
-      continuar = `<a class="tile b-ancho tile-vacio" href="#/biblioteca"><span class="atajo-ic">${I.estudio}</span><span><b>${esc(t("empezar"))}</b><small>${esc(t("explorar"))}</small></span><span class="flecha-red">${flechaAdelante()}</span></a>`;
+      mesa = `<a class="mesa" href="#/biblioteca">
+        <span class="mesa-libro">${imgMesa}
+          <span class="mesa-pag der" lang="he" dir="rtl"><b>חברותא</b><i></i><small>בואו נלמד</small></span>
+          <span class="mesa-pag izq t-s"><b>${esc(t("empezar"))}</b></span>
+        </span>
+        <span class="mesa-pie"><span class="btn pri mesa-btn">${esc(t("explorar"))} ${flechaAdelante()}</span></span></a>`;
     }
 
-    const lomos = CATEGORIAS.map((c, i) => {
-      const k = OBRAS.filter((o) => o.categoria === c.id).length;
-      const alto = [214, 236, 200, 226, 208, 222][i % 6];
-      return `<a class="lomo" href="#/biblioteca/${c.id}" style="--c:${c.lomo};height:${alto}px" aria-label="${esc(nom(c.nombre))}">
-        <span class="lomo-sello" aria-hidden="true">${gem(i + 1).replace(/[׳״]/g, "")}</span>
-        <span class="lomo-titulo" lang="he">${esc(c.heb)}</span>
-        <span class="lomo-n">${k || "—"}</span></a>`;
+    // Un libro por categoría, para entrar a la biblioteca
+    const lomos = CATEGORIAS.filter((c) => OBRAS.some((o) => o.categoria === c.id)).map((c) => {
+      const tp = TAPA_CAT[c.id] || "guemara";
+      return `<a class="lib ${TAPAS_CLARAS[tp] || ""}" href="#/biblioteca/${c.id}" aria-label="${esc(nom(c.nombre))}"><img src="assets/tapas/${tp}.webp" alt="" loading="lazy" width="400" height="600"><span class="lib-tit"><b lang="he">${esc(c.heb)}</b>${prefs.idiomaApp !== "he" ? `<i></i><small>${esc(nom(c.nombre))}</small>` : ""}</span></a>`;
     }).join("");
 
     const recientes = OBRAS.slice(-4).reverse();
@@ -484,17 +497,17 @@
     const atajo = (href, ic, num, txt) => `<a class="tile atajo" href="${href}"><span class="atajo-ic">${ic}</span><span><b>${num}</b><small>${esc(txt)}</small></span></a>`;
     pintar(`
       <div class="inicio-grid">
-        <section class="hero">
-          <div class="hero-daf" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="hero-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
-          <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}${esc(saludo)}</h1>
-          <button class="hero-buscar" id="ir-buscar">${I.buscar}<span>${esc(t("buscarPlaceholder"))}</span><kbd>/</kbd></button>
-        </section>
+        <div class="inicio-col">
+          <section class="saludo">
+            <div class="saludo-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
+            <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}${esc(saludo)}</h1>
+          </section>
+          ${mesa}
+        </div>
         <div class="bento">
-          ${continuar}
           ${tarjetaJanuca()}
-          ${tefila}
           ${jitasHoy}
+          ${tefila}
           <div class="tile b-ancho semana">
             <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
             <div class="dias">${dias}</div>
@@ -506,22 +519,22 @@
         </div>
       </div>
 
-      <section class="sec">
-        <div class="sec-cab"><h2>${esc(t("estanteria"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
-        <div class="estante ${primeraVezSesion("estante") ? "entra" : ""}"><div class="estante-fila">${lomos}</div></div>
-      </section>
-
-      ${recientes.length ? `<section class="sec">
-        <div class="sec-cab"><h2>${esc(t("recientes"))}</h2></div>
-        <div class="carrusel">${recientes.map(tarjetaObra).join("")}</div>
-      </section>` : ""}
+      <div class="estanteria">
+        <section class="est">
+          <div class="est-cab"><h2>${esc(t("biblioteca"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
+          <div class="est-fila">${lomos}</div><div class="est-tabla"></div>
+        </section>
+        ${recientes.length ? `<section class="est">
+          <div class="est-cab"><h2>${esc(t("recientes"))}</h2></div>
+          <div class="est-fila">${recientes.map((o) => libro(o)).join("")}</div><div class="est-tabla"></div>
+        </section>` : ""}
+      </div>
 
       <section class="sec">
         <a class="premium" href="#/premium"><span class="premium-ic">${I.sello}</span><span><b>${esc(t("premium"))}</b><small>${esc(t("premiumSub"))}</small></span>${flechaAdelante()}</a>
       </section>
 
-      <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.8</p>`);
-    $("#ir-buscar").onclick = () => (location.hash = "#/buscar");
+      <p class="pie"><img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83"><br><span class="heb" lang="he">חברותא</span> · 0.9</p>`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
@@ -535,7 +548,7 @@
       c.classList.remove("cambia"); void c.offsetWidth; c.classList.add("cambia");
     }));
     if (D) D.plan(ahora).then((items) => {
-      items.forEach((it) => { const el = document.querySelector(`.jitas-it[data-clave="${it.clave}"] .jitas-ref`); if (el) el.textContent = it.muestra || ""; });
+      items.forEach((it) => { const el = document.querySelector(`.jitas-pie[data-clave="${it.clave}"] .jitas-ref`); if (el) el.textContent = it.muestra || ""; });
     }).catch(() => {});
   }
 
@@ -580,61 +593,164 @@
     try { if (sessionStorage.getItem("jabruta.visto." + clave)) return false; sessionStorage.setItem("jabruta.visto." + clave, "1"); } catch (e) { return false; }
     return true;
   }
-  function tarjetaObra(o) {
-    const n = (o.secciones || []).length;
-    return `<a class="obra" href="#/obra/${esc(o.id)}" style="--c:${colorDe(o)}">
-      <div class="obra-tapa"><b lang="he">${esc(o.titulo.he || nom(o.titulo))}</b>${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}</div>
-      <div class="obra-cuerpo"><b>${esc(nom(o.titulo))}</b><small>${esc(cuenta(n, "seccion1", "secciones"))}</small></div></a>`;
+  // ---------- Libros con tapa ----------
+  const TAPAS_CLARAS = { tania: "clara", sidur: "clara", tehilim: "azul" };
+  const TAPA_CAT = { tefila: "sidur", halaja: "halaja", guemara: "guemara", mishna: "mishna", tanaj: "jumash", jasidut: "tania", musar: "tehilim" };
+  function tapaDe(o) {
+    const id = o.id || "", he = (o.titulo && o.titulo.he) || "";
+    if (o.categoria === "tefila" || /^sidur/.test(id)) return "sidur";
+    if (/^rambam/.test(id)) return "rambam";
+    if (o.categoria === "tanaj") return /תהי?לים/.test(he) ? "tehilim" : /^midrash/.test(id) ? "maamarim" : "jumash";
+    if (o.categoria === "jasidut") return /tania|tora-or|likutei-tora/.test(id) ? "tania" : "maamarim";
+    return TAPA_CAT[o.categoria] || "guemara";
+  }
+  const tamTitulo = (s) => (s.length > 13 ? "t-s" : s.length > 7 ? "t-m" : "");
+  // El título hebreo va sobre la tapa; lo que sigue a un "·" baja como segunda línea
+  function partesTitulo(o) {
+    const [a, b] = String(o.titulo.he || nom(o.titulo)).split(/\s*[·(]\s*/);
+    return { a, b: b || "", sub: prefs.idiomaApp !== "he" && o.titulo.he ? nom(o.titulo) : "" };
+  }
+  function libro(o) {
+    const tapa = tapaDe(o), p = partesTitulo(o);
+    const leyendo = datos.hist.length && datos.hist[0].obra === o.id;
+    return `<a class="lib ${TAPAS_CLARAS[tapa] || ""} ${tamTitulo(p.a)}" href="#/obra/${esc(o.id)}" ${o.id === "sidur-jabad" ? "" : "data-abre"} data-tapa="${tapa}" aria-label="${esc(nom(o.titulo))}">
+      <img src="assets/tapas/${tapa}.webp" alt="" loading="lazy" width="400" height="600">
+      <span class="lib-tit"><b lang="he">${esc(p.a)}</b>${p.b ? `<em lang="he">${esc(p.b)}</em>` : ""}${p.sub ? `<i></i><small>${esc(p.sub)}</small>` : ""}</span>${leyendo ? '<i class="lib-cinta"></i>' : ""}</a>`;
   }
 
+  // Al tocar un libro: la tapa va al centro, se abre y la primera hoja se vuelve la pantalla del libro
+  let abriendo = false;
+  function abrirLibro(a) {
+    const href = a.getAttribute("href");
+    if (abriendo || !a.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    const o = obraPorId(decodeURIComponent(href.split("/").pop())); if (!o) return false;
+    abriendo = true;
+    const r = a.getBoundingClientRect(), p = partesTitulo(o);
+    const W = Math.round(Math.min(innerWidth * 0.6, innerHeight * 0.4, 280)), H = Math.round(W * 1.5);
+    const x = Math.round((innerWidth - W) / 2), y = Math.round(Math.max(16, (innerHeight - H) / 2 - 12));
+    const E = "cubic-bezier(.23,1,.32,1)";
+    const capa = document.createElement("div"); capa.className = "abre"; capa.setAttribute("aria-hidden", "true");
+    capa.innerHTML = `<div class="abre-fondo"></div>
+      <div class="abre-libro" style="width:${W}px;height:${H}px">
+        <div class="abre-hoja"><b lang="he" class="${tamTitulo(p.a)}">${esc(p.a)}</b><i class="portada-orn"></i>${p.sub ? `<span>${esc(p.sub)}</span>` : ""}</div>
+        <div class="abre-tapa"><span class="${a.className}">${a.innerHTML}</span><div class="abre-dorso"></div></div>
+      </div>`;
+    document.body.appendChild(capa);
+    const $libro = capa.querySelector(".abre-libro"), $tapa = capa.querySelector(".abre-tapa"), $hoja = capa.querySelector(".abre-hoja");
+    let listo = false;
+    const fin = () => {
+      if (listo) return; listo = true;
+      document.body.classList.remove("abriendo-libro");
+      const f = capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+      f.onfinish = f.oncancel = () => { capa.remove(); abriendo = false; };
+    };
+    a.style.visibility = "hidden";
+    capa.querySelector(".abre-fondo").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+    $libro.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${r.width / W})` }, { transform: `translate(${x}px,${y}px) scale(1)` }], { duration: 380, easing: E, fill: "forwards" });
+    // La tapa gira sobre el lomo (a la derecha, como un séfer); su dorso se desvanece al final
+    $tapa.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(165deg)" }], { duration: 620, delay: 330, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
+    capa.querySelector(".abre-dorso").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 700, fill: "forwards" });
+    setTimeout(() => {
+      // Se pinta la pantalla del libro por debajo y la hoja crece hasta ocupar su portada
+      try {
+        history.pushState(null, "", href);
+        document.body.classList.add("abriendo-libro");
+        rutearAhora();
+        const dest = document.querySelector(".portada-hoja");
+        if (!dest) return fin();
+        dest.closest(".portada").style.animation = "none";
+        const d = dest.getBoundingClientRect();
+        [...$hoja.children].forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" }));
+        const m = $libro.animate([{ transform: `translate(${x}px,${y}px)`, width: W + "px", height: H + "px" }, { transform: `translate(${d.left}px,${d.top}px)`, width: d.width + "px", height: d.height + "px" }], { duration: 360, easing: E, fill: "forwards" });
+        m.onfinish = m.oncancel = fin;
+      } catch (e) { fin(); if (location.hash !== href) location.hash = href; }
+    }, 800);
+    setTimeout(fin, 2600); // por si algo se traba, la capa nunca queda puesta
+    return true;
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.lib[data-abre]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (abrirLibro(a)) e.preventDefault();
+  });
+
   // ---------- Biblioteca ----------
+  const librosPorFila = () => Math.max(3, Math.min(8, Math.floor((Math.min(innerWidth, 1100) - 30) / 118)));
   function pantallaBiblioteca(catId) {
     const cat = catPorId(catId);
     barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(OBRAS.filter((o) => !cat || o.categoria === cat.id).length, "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
     pintarNav("biblioteca");
-    const obras = OBRAS.filter((o) => !cat || o.categoria === cat.id);
     const chips = `<div class="chips" role="group">
       <a class="chip" href="#/biblioteca" aria-pressed="${!cat}">${esc(t("todo"))}</a>
       ${CATEGORIAS.map((c) => `<a class="chip" href="#/biblioteca/${c.id}" aria-pressed="${cat === c}" style="--c:${c.lomo}"><span class="punto"></span>${esc(nom(c.nombre))}</a>`).join("")}
     </div>`;
-    pintar(`${chips}<div class="sec" style="margin-block-start:20px">
-      ${obras.length ? `<div class="obras">${obras.map(tarjetaObra).join("")}</div>` : vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}
-    </div>`);
+    if (cat) {
+      // Una categoría: todos sus libros, estante por estante
+      const obras = OBRAS.filter((o) => o.categoria === cat.id), n = librosPorFila(), filas = [];
+      for (let i = 0; i < obras.length; i += n) filas.push(obras.slice(i, i + n));
+      pintar(`${chips}<div class="estanteria">${obras.length
+        ? filas.map((f) => `<div class="est"><div class="est-fila fija" style="--n:${n}">${f.map(libro).join("")}</div><div class="est-tabla"></div></div>`).join("")
+        : vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}</div>`);
+      return;
+    }
+    // Toda la biblioteca: un estante por categoría, que se desliza de costado
+    pintar(`${chips}<div class="estanteria">${CATEGORIAS.map((c) => {
+      const obras = OBRAS.filter((o) => o.categoria === c.id); if (!obras.length) return "";
+      const ver = obras.slice(0, 10), resto = obras.length - ver.length;
+      return `<section class="est">
+        <div class="est-cab"><h2>${esc(nom(c.nombre))}<small>${obras.length}</small></h2><a href="#/biblioteca/${c.id}">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
+        <div class="est-fila">${ver.map(libro).join("")}${resto > 0 ? `<a class="lib-mas" href="#/biblioteca/${c.id}" aria-label="${esc(t("verTodo"))}"><b>+${resto}</b><small>${esc(t("verTodo"))}</small></a>` : ""}</div>
+        <div class="est-tabla"></div></section>`;
+    }).join("") || vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}</div>`);
   }
 
-  // ---------- Obra ----------
+  // ---------- Obra: la primera hoja del libro abierto ----------
+  const LEY = { es: ["Estudiado", "Donde quedaste", "Pendiente", "Empezar a estudiar"], en: ["Studied", "Where you left off", "To do", "Start studying"], he: ["נלמד", "כאן עצרת", "נותר", "להתחיל ללמוד"] };
   function pantallaObra(obraId) {
     if (obraId === "sidur-jabad") { location.replace("#/tefila/shajarit"); return; }
     const o = obraPorId(obraId);
     pintarNav("biblioteca");
     if (!o) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
-    const cat = catPorId(o.categoria);
+    const cat = catPorId(o.categoria), secs = o.secciones || [], ley = LEY[prefs.idiomaApp] || LEY.es, p = partesTitulo(o);
     barra({ titulo: nom(o.titulo), atras: "#/biblioteca/" + o.categoria });
-    const ult = datos.hist.find((h) => h.obra === o.id);
+    const ult = datos.hist.find((h) => h.obra === o.id), sUlt = ult && secs.find((x) => x.id === ult.seccion), iUlt = sUlt ? secs.indexOf(sUlt) : -1;
+    const destino = sUlt ? `#/leer/${esc(o.id)}/${esc(ult.seccion)}${ult.ref ? "?s=" + encodeURIComponent(ult.ref) : ""}` : secs.length ? `#/leer/${esc(o.id)}/${esc(secs[0].id)}` : "";
+    const meta = [o.autor && nom(o.autor), cuenta(secs.length, "seccion1", "secciones"), o.idiomaOriginal && t("idiomas." + o.idiomaOriginal)].filter(Boolean).join(" · ");
+    // Secciones numeradas (dafim, simanim, capítulos) van en grilla; el resto, en lista
+    const corto = (s) => /^\S+ \d+[ab]?$/.test(s.titulo.es || s.titulo.en || "");
+    const enGrilla = secs.length >= 8 && secs.filter(corto).length >= secs.length * 0.8;
+    const estado = (s) => (sUlt === s ? "act" : progresoDe(o.id, s.id) >= 85 ? "ok" : progresoDe(o.id, s.id) > 0 ? "medio" : "");
+    const celda = (s) => {
+      const href = `#/leer/${esc(o.id)}/${esc(s.id)}`;
+      if (!corto(s)) return `<a class="daf largo ${estado(s)}" href="${href}">${esc(nom(s.titulo))}</a>`;
+      const m = /(\d+)([ab]?)$/.exec(s.titulo.es || s.titulo.en), he = gem(+m[1]).replace(/[׳״]/g, "") + (m[2] === "a" ? "." : m[2] === "b" ? ":" : "");
+      return `<a class="daf ${estado(s)}" href="${href}" aria-label="${esc(nom(s.titulo))}"><b lang="he">${he}</b><small>${m[1]}${m[2]}</small></a>`;
+    };
     pintar(`
-      <div class="obra-cab">
-        <div class="obra-tapa" style="--c:${colorDe(o)}"><b lang="he">${esc(o.titulo.he || "")}</b></div>
-        <div>
+      <section class="portada" data-tapa="${tapaDe(o)}">
+        <div class="portada-hoja">
+          ${cat ? `<span class="portada-cat">${esc(nom(cat.nombre))}</span>` : ""}
           ${o.ejemplo ? `<span class="sello">${esc(t("ejemplo"))}</span>` : ""}
-          <h1>${esc(nom(o.titulo))}</h1>
-          ${prefs.idiomaApp !== "he" ? `<div class="heb-titulo" lang="he">${esc(o.titulo.he || "")}</div>` : ""}
+          <${p.sub ? "b" : "h1"} class="portada-he ${tamTitulo(p.a)}" lang="he">${esc(p.a)}</${p.sub ? "b" : "h1"}>
+          ${p.b ? `<span class="portada-sub heb" lang="he">${esc(p.b)}</span>` : ""}
+          <i class="portada-orn"></i>
+          ${p.sub ? `<h1>${esc(p.sub)}</h1>` : ""}
+          <p class="portada-meta">${esc(meta)}</p>
+          ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
+          ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : ley[3])} ${flechaAdelante()}</a>` : ""}
         </div>
-      </div>
-      <div class="metas">
-        ${o.autor ? `<span class="meta">${esc(t("autor"))}: <b>${esc(nom(o.autor))}</b></span>` : ""}
-        ${cat ? `<span class="meta">${esc(t("categoria"))}: <b>${esc(nom(cat.nombre))}</b></span>` : ""}
-        ${o.idiomaOriginal ? `<span class="meta">${esc(t("idiomaOriginal"))}: <b>${esc(t("idiomas." + o.idiomaOriginal))}</b></span>` : ""}
-      </div>
-      ${ult ? `<div style="margin-block-start:20px"><a class="btn pri" href="#/leer/${esc(o.id)}/${esc(ult.seccion)}${ult.ref ? "?s=" + encodeURIComponent(ult.ref) : ""}">${esc(t("seguirLeyendo"))} ${flechaAdelante()}</a></div>` : ""}
+      </section>
       <section class="sec">
         <div class="sec-cab"><h2>${esc(t("contenido"))}</h2></div>
-        <ul class="lista">${(o.secciones || []).map((s, i) => {
+        ${enGrilla ? `<div class="dafim">${secs.map(celda).join("")}</div>
+          <p class="dafim-ley"><span><i class="ok"></i>${esc(ley[0])}</span><span><i class="act"></i>${esc(ley[1])}</span><span><i></i>${esc(ley[2])}</span></p>`
+        : `<ul class="lista">${secs.map((s, i) => {
           const pct = Math.round(progresoDe(o.id, s.id));
           return `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(s.id)}">
             <span class="fila-ic heb" lang="he">${gem(i + 1).replace(/[׳״]/g, "")}</span>
             <span class="fila-txt"><b>${esc(nom(s.titulo))}</b>${prefs.idiomaApp !== "he" ? `<small lang="he">${esc(s.titulo.he || "")}</small>` : ""}
             ${pct ? `<div class="barrita"><i style="width:${pct}%"></i></div>` : ""}</span>${flechaAdelante()}</a></li>`;
-        }).join("")}</ul>
+        }).join("")}</ul>`}
       </section>`);
   }
 

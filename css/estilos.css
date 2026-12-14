@@ -866,3 +866,173 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .jan-como { margin: 0; padding-inline-start: 34px; display: grid; gap: 8px; font-size: 15px; }
 .btn-idioma { position: relative; }
 .btn-idioma small { position: absolute; bottom: 2px; inset-inline-end: 1px; font-size: 9px; font-weight: 700; line-height: 1; padding: 1px 3px; border-radius: 6px; background: var(--papel); color: var(--tinta-2); }
+
+/* =========================================================
+   0.9 · Libros con tapa, estantes de madera y mesa de estudio
+   ========================================================= */
+:root { --pag: #FBF6EA; }
+[data-tema="oscuro"] { --pag: #20231D; }
+[data-tema="pergamino"] { --pag: #F8F0DC; }
+
+/* Libro: la tapa de cuero con el título encima */
+.lib { position: relative; z-index: 1; display: block; flex: none; width: 104px; aspect-ratio: 2 / 3; container-type: inline-size; transform-origin: 50% 100%; transition: transform .35s var(--ease-out); }
+.lib > img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 5px 5px rgba(50, 30, 10, .35)); }
+.lib-tit { position: absolute; inset: 11% 17% 13% 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; gap: 4.5cqw; text-align: center; direction: rtl; color: #EDCB78; font-family: "Frank Ruhl Libre", serif; text-shadow: 0 1px 1px rgba(0, 0, 0, .5); }
+.lib-tit b { font-size: 18px; font-size: 18cqw; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+.lib-tit em { font-style: normal; font-size: 11px; font-size: 11cqw; line-height: 1.1; text-wrap: balance; }
+.lib-tit i { flex: none; width: 24%; height: 1px; background: currentColor; opacity: .75; }
+.lib-tit small { direction: ltr; font-size: 10px; font-size: 10.5cqw; line-height: 1.12; text-wrap: balance; }
+[lang="he"] .lib-tit small { direction: rtl; }
+.lib.t-m .lib-tit b { font-size: 15px; font-size: 15cqw; }
+.lib.t-s .lib-tit b { font-size: 12.5px; font-size: 12.5cqw; }
+.lib.t-m .lib-tit small, .lib.t-s .lib-tit small { font-size: 9.5px; font-size: 9.5cqw; }
+.lib.clara .lib-tit { color: #4A3414; text-shadow: none; }
+.lib.azul .lib-tit { color: #14233D; text-shadow: none; }
+.lib:focus-visible { transform: translateY(-10px); }
+.lib:active { transform: translateY(-6px); transition-duration: 120ms; }
+@media (hover: hover) and (pointer: fine) { a.lib:hover { transform: translateY(-10px) rotate(2deg); } }
+.lib-cinta { position: absolute; top: 0; left: 16%; width: 11%; height: 20%; background: #B5382B; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); transform-origin: 50% 0; animation: cinta 3s ease-in-out infinite; }
+.lib-hecho { position: absolute; top: -7px; inset-inline-end: -7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--verde-vivo); color: #fff; box-shadow: 0 0 0 2px var(--papel); }
+.lib-hecho svg { width: 13px; height: 13px; }
+.lib-mas { flex: none; width: 104px; aspect-ratio: 2 / 3; margin-block-end: 6px; border-radius: 8px; border: 1.5px dashed var(--hilo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--tinta-2); }
+.lib-mas b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.lib-mas small { font-size: 12px; color: var(--tinta-3); }
+@keyframes cinta { 50% { transform: rotate(4deg); } }
+@keyframes lib-para { from { opacity: 0; transform: translateY(26px) rotate(-5deg); } }
+
+/* Estantes */
+.estanteria { margin-inline: -16px; }
+.est { margin-block-start: 26px; }
+.est-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px; min-height: 44px; }
+.est-cab h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.est-cab h2 small { margin-inline-start: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--tinta-3); }
+.est-cab a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--verde-vivo); }
+.est-cab a svg { width: 16px; height: 16px; }
+.est-fila { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 14px 24px 0; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 24px; }
+.est-fila::-webkit-scrollbar { display: none; }
+.est-fila > * { scroll-snap-align: start; }
+.est-fila.fija { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 14px; overflow: visible; }
+.est-fila.fija .lib { width: 100%; max-width: 132px; justify-self: center; }
+.est-tabla { height: 26px; margin: -12px 6px 0; background: url("../assets/estante.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 8px 7px rgba(50, 30, 10, .3)); }
+.vista .est-fila > .lib, .vista .jitas-est > .lib { animation: lib-para 620ms var(--ease-out) backwards; }
+.vista .est-fila > .lib:nth-child(2), .vista .jitas-est > .lib:nth-child(2) { animation-delay: 70ms; }
+.vista .est-fila > .lib:nth-child(3), .vista .jitas-est > .lib:nth-child(3) { animation-delay: 140ms; }
+.vista .est-fila > .lib:nth-child(4), .vista .jitas-est > .lib:nth-child(4) { animation-delay: 210ms; }
+.vista .est-fila > .lib:nth-child(n+5), .vista .jitas-est > .lib:nth-child(n+5) { animation-delay: 270ms; }
+.vista.sin-anim .lib, .vista.sin-anim .mesa-libro, .vista.sin-anim .mesa-barra i { animation: none; }
+@media (min-width: 1024px) { .estanteria { margin-inline: 0; } .est-cab { padding-inline: 4px; } .est-fila { padding-inline: 18px; } }
+
+/* Inicio: saludo y mesa con el libro abierto */
+.inicio-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.saludo { padding: 6px 4px 0; }
+.saludo-fecha { display: inline-flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--tinta-3); }
+.saludo-fecha .heb { font-size: 16px; color: var(--laton); line-height: 1; }
+.saludo-fecha i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .5; }
+.saludo h1 { margin: 4px 0 0; font-size: clamp(30px, 8.4vw, 40px); font-weight: 600; letter-spacing: -.035em; line-height: 1.08; }
+.saludo h1 span { display: block; font-family: "Frank Ruhl Libre", serif; font-weight: 500; font-size: .52em; letter-spacing: 0; color: var(--laton); margin-block-end: 2px; }
+.mesa { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0 8px; }
+.mesa-etq { align-self: flex-start; padding-inline: 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--laton); }
+[lang="he"] .mesa-etq { letter-spacing: 0; font-size: 13px; }
+.mesa-libro { position: relative; display: block; width: 100%; max-width: 480px; container-type: inline-size; filter: drop-shadow(0 16px 14px rgba(50, 30, 10, .26)); transition: transform .35s var(--ease-out); animation: mesa-entra 700ms var(--ease-out) backwards; }
+.mesa-libro img { width: 100%; height: auto; }
+.mesa:active .mesa-libro { transform: scale(.985); }
+.mesa-pag { position: absolute; top: 11%; bottom: 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; gap: 2cqw; text-align: center; color: #3A2A14; }
+.mesa-pag.der { left: 53%; right: 15%; font-family: "Frank Ruhl Libre", serif; }
+.mesa-pag.izq { left: 15%; right: 53%; }
+.mesa-pag b { text-wrap: balance; }
+.mesa-pag.der b { font-size: 30px; font-size: 9.4cqw; font-weight: 700; line-height: 1.05; }
+.mesa-pag.der.t-m b { font-size: 6.8cqw; } .mesa-pag.der.t-s b { font-size: 5.4cqw; }
+.mesa-pag.der i { width: 22%; height: 1px; background: currentColor; opacity: .55; }
+.mesa-pag.der small { font-size: 15px; font-size: 4.6cqw; line-height: 1.15; }
+.mesa-pag.izq b { font-size: 19px; font-size: 5.8cqw; font-weight: 600; line-height: 1.12; letter-spacing: -.01em; }
+.mesa-pag.izq.t-m b { font-size: 5cqw; } .mesa-pag.izq.t-s b { font-size: 4.2cqw; }
+.mesa-pag.izq small { font-size: 13px; font-size: 3.9cqw; color: #5B4A2E; }
+.mesa-pie { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mesa-barra { display: block; width: min(100%, 300px); height: 6px; border-radius: 3px; background: var(--hilo); overflow: hidden; }
+.mesa-barra i { display: block; height: 100%; border-radius: 3px; background: var(--verde-vivo); animation: llena 1.2s .3s var(--ease-out) backwards; }
+.mesa-btn { width: min(100%, 320px); height: 52px; border-radius: 26px; }
+@keyframes mesa-entra { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes llena { from { width: 0; } }
+
+/* Jitas: los libros del día en su estante */
+.jitas-hoy { min-width: 0; }
+.jitas-est { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); column-gap: 14px; padding: 10px 14px 0; }
+.jitas-est > .lib { width: 100%; max-width: 124px; justify-self: center; }
+.jitas-est > .est-tabla { grid-column: 1 / -1; margin-inline: -10px; }
+.jitas-est.muchos { column-gap: 10px; }
+.jitas-est.muchos .lib-tit i, .jitas-est.muchos .lib-tit small { display: none; }
+.jitas-pie { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 8px 0 4px; text-align: center; }
+.jitas-pie b { font-size: 12.5px; font-weight: 600; line-height: 1.15; max-width: 100%; text-wrap: balance; }
+.jitas-pie.hecho b { color: var(--verde-vivo); }
+.jitas-pie .jitas-ref { max-width: 100%; margin: 0; }
+
+/* Tefilá: el cielo de Jerusalén según la hora */
+.tefila { min-height: 136px; isolation: isolate; color: #fff; background: #1B2347 center 72% / cover no-repeat; }
+.tefila[data-i="0"] { background-image: url("../assets/cielo-manana.webp"); }
+.tefila[data-i="1"] { background-image: url("../assets/cielo-tarde.webp"); }
+.tefila[data-i="2"] { background-image: url("../assets/cielo-noche.webp"); }
+.tefila::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 18, 44, .28), rgba(14, 18, 44, .5)); }
+.tefila .tef-flecha { background: rgba(255, 255, 255, .2); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tefila .tef-etq { color: #F6DF9C; }
+.tefila .tef-he, [data-tema="oscuro"] .tefila .tef-he { color: #fff; }
+.tefila .tef-he, .tefila .tef-sub, .tefila .tef-etq { text-shadow: 0 1px 10px rgba(8, 10, 30, .65); }
+.tefila .tef-sub { color: rgba(255, 255, 255, .94); }
+.tefila .tef-puntos i { background: rgba(255, 255, 255, .45); }
+.tefila .tef-puntos i.si { background: #F6DF9C; }
+
+/* Libro abierto: la primera hoja (portada) */
+.portada { --cuero: #1E3A2A; position: relative; margin-block-start: 6px; padding: 7px 16px 7px 7px; border-radius: 8px 12px 12px 8px; background: var(--cuero); box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 20px 30px -18px rgba(40, 25, 10, .55); }
+.portada::after { content: ""; position: absolute; inset-block: 9%; right: 3px; width: 10px; opacity: .8; background: repeating-linear-gradient(to bottom, #D9B45F 0 1.5px, transparent 1.5px 5px, #D9B45F 5px 6.5px, transparent 6.5px 24.4%); }
+.portada[data-tapa="mishna"] { --cuero: #172A4D; } .portada[data-tapa="halaja"] { --cuero: #5A1F22; } .portada[data-tapa="jumash"] { --cuero: #1C1C1C; }
+.portada[data-tapa="tehilim"] { --cuero: #5F8DB8; } .portada[data-tapa="tania"] { --cuero: #D9C49A; } .portada[data-tapa="maamarim"] { --cuero: #651C20; }
+.portada[data-tapa="rambam"] { --cuero: #1B3A8C; } .portada[data-tapa="sidur"] { --cuero: #D8D6D1; }
+.portada-hoja { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 22px 26px; border-radius: 3px 5px 5px 3px; background: var(--pag); text-align: center; }
+.portada-hoja::before { content: ""; position: absolute; inset: 9px; border: 1px solid color-mix(in srgb, var(--laton) 55%, transparent); outline: 1px solid color-mix(in srgb, var(--laton) 30%, transparent); outline-offset: 3px; border-radius: 2px; pointer-events: none; }
+.portada-cat { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--laton); }
+[lang="he"] .portada-cat { letter-spacing: 0; font-size: 13px; }
+.portada-he { margin: 0; font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: clamp(36px, 11.5vw, 54px); line-height: 1.08; letter-spacing: 0; text-wrap: balance; }
+.portada-he.t-m { font-size: clamp(30px, 9vw, 42px); } .portada-he.t-s { font-size: clamp(25px, 7.4vw, 36px); }
+.portada-sub { font-size: 20px; color: var(--tinta-2); }
+.portada-orn { position: relative; flex: none; display: block; width: 64px; height: 9px; margin-block: 4px; color: var(--laton); background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
+.portada-orn::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; background: currentColor; transform: rotate(45deg); box-shadow: 0 0 0 3px var(--pag); }
+.portada h1:not(.portada-he) { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+.portada-meta { margin: 0 0 6px; font-size: 13px; color: var(--tinta-3); }
+.portada-btn { position: relative; margin-block-start: 10px; width: min(100%, 340px); height: 52px; border-radius: 26px; }
+
+/* Grilla de dafim, simanim o capítulos */
+.dafim { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 6px; }
+.daf { height: 50px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--hoja); box-shadow: inset 0 0 0 1px var(--hilo); transition: transform .2s var(--ease-out); }
+.daf b { font-family: var(--f-heb); font-size: 17px; font-weight: 500; line-height: 1.1; }
+.daf small { font-size: 10.5px; line-height: 1.2; color: var(--tinta-3); }
+.daf:active { transform: scale(.93); }
+@media (hover: hover) and (pointer: fine) { .daf:hover { transform: scale(1.08); } .daf.largo:hover { transform: none; } }
+.daf.medio { box-shadow: inset 0 0 0 1px var(--hilo), inset 0 -3px 0 var(--verde-vivo); }
+.daf.ok { background: var(--verde-suave); box-shadow: none; color: var(--verde-2); }
+.daf.ok small { color: inherit; }
+.daf.act { background: var(--verde); box-shadow: none; color: var(--laton-claro); animation: late 2s infinite; }
+.daf.act small { color: var(--sobre-verde); }
+.daf.largo { grid-column: 1 / -1; height: auto; min-height: 50px; padding: 8px 14px; align-items: flex-start; font-size: 14.5px; font-weight: 600; }
+.dafim-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 14px 2px 0; font-size: 12.5px; color: var(--tinta-2); }
+.dafim-ley span { display: inline-flex; align-items: center; gap: 6px; }
+.dafim-ley i { width: 11px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--hilo-2); }
+.dafim-ley i.ok { background: var(--verde-vivo); box-shadow: none; } .dafim-ley i.act { background: var(--verde); box-shadow: none; }
+@keyframes late { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--verde-vivo) 60%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+
+/* Animación: el libro sale del estante, se abre y su primera hoja pasa a ser la pantalla */
+.abre { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
+.abre-fondo { position: absolute; inset: 0; background: var(--papel); opacity: 0; }
+.abre-libro { position: absolute; left: 0; top: 0; transform-origin: 0 0; perspective: 1400px; will-change: transform; }
+.abre-hoja { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12%; overflow: hidden; border-radius: 3px 5px 5px 3px; background: var(--pag); color: var(--tinta); text-align: center; box-shadow: 0 18px 30px -14px rgba(40, 25, 10, .5); }
+.abre-hoja b { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 38px; line-height: 1.08; text-wrap: balance; }
+.abre-hoja b.t-m { font-size: 30px; } .abre-hoja b.t-s { font-size: 24px; }
+.abre-hoja span { font-size: 16px; font-weight: 600; text-wrap: balance; }
+.abre-tapa { position: absolute; inset: 0; transform-origin: 100% 50%; transform-style: preserve-3d; }
+.abre-tapa > .lib { position: absolute; inset: 0; width: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; transition: none; animation: none; transform: none; }
+.abre-tapa .lib-cinta { display: none; }
+.abre-dorso { position: absolute; inset: 1.5% 4% 1.5% 1%; border-radius: 4px; background: color-mix(in srgb, var(--pag) 82%, #7A5B2E); transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.abriendo-libro .vista > *, .abriendo-libro .vista .lista > li { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lib, .mesa-libro, .daf { transition: none; }
+  .vista .lib, .lib-cinta, .mesa-libro, .mesa-barra i, .daf.act { animation: none !important; }
+}
