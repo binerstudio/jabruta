@@ -4,7 +4,7 @@ window.Donar = (() => {
   "use strict";
   const CONFIG = {
     nombre: "Jabruta",
-    paypalClientId: "",            // Client ID público de la cuenta empresa de PayPal
+    paypalClientId: "BAAuuX7IaKBylvB41EtiV-79ua4DUepmUqzJeSxllyRNC68zQdgH379A-qmK2FVAh5wMRjiHSuxDXm_3ts", // Client ID público (sólo sirve para recibir)
     usd: null,                     // { titular, banco, cuenta, routing, tipo }
     ars: null,                     // { titular, cvu, alias, banco }
     cripto: [],                    // [{ moneda: "USDT", red: "Tron (TRC20)", dir: "..." }]
