@@ -361,3 +361,6 @@ i.punto-res { width: 10px; height: 10px; }
 .vista:has(.ml-coment) .capas-flotante { display: none; }
 /* En una sola columna angosta, justificar abre huecos entre palabras */
 .ml[data-cols="1"] .ml-flujo .original { text-align: right; }
+/* Táctil: en las hojas, el deslizamiento lo maneja el libro (pasar de página); se puede seguir haciendo zoom con dos dedos */
+.ml-hojas { touch-action: pinch-zoom; }
+html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; }

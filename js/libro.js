@@ -262,13 +262,19 @@ window.LibroInit = function (J) {
     $(".ml-pas.ant", ml).onclick = () => pasar(-1);
     $(".ml-pas.sig", ml).onclick = () => pasar(1);
     // Gestos: deslizar pasa la hoja; en celular, tocar los bordes también
+    // Con el dedo se usan eventos táctiles: el navegador cancela los de puntero en cuanto el gesto se mueve
     let toque = null;
-    L.hojas.addEventListener("pointerdown", (e) => { toque = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY, t: Date.now() }; });
-    L.hojas.addEventListener("pointerup", (e) => {
+    const empieza = (x, y) => { toque = { x, y, t: Date.now() }; };
+    const termina = (x, y) => {
       if (!toque) return;
-      const dx = e.clientX - toque.x, dy = e.clientY - toque.y, dt = Date.now() - toque.t; toque = null;
-      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 700 && !String(getSelection()).trim()) { L.sinClick = Date.now(); pasar(dx > 0 ? 1 : -1); }
-    });
+      const dx = x - toque.x, dy = y - toque.y, dt = Date.now() - toque.t; toque = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900 && !String(getSelection()).trim()) { L.sinClick = Date.now(); pasar(dx > 0 ? 1 : -1); }
+    };
+    L.hojas.addEventListener("touchstart", (e) => { if (e.touches.length === 1 && !e.target.closest(".ml-coment")) empieza(e.touches[0].clientX, e.touches[0].clientY); else toque = null; }, { passive: true });
+    L.hojas.addEventListener("touchend", (e) => { const c = e.changedTouches[0]; if (c) termina(c.clientX, c.clientY); }, { passive: true });
+    L.hojas.addEventListener("touchcancel", () => { toque = null; }, { passive: true });
+    L.hojas.addEventListener("pointerdown", (e) => { if (e.pointerType === "pen") empieza(e.clientX, e.clientY); });
+    L.hojas.addEventListener("pointerup", (e) => { if (e.pointerType === "pen") termina(e.clientX, e.clientY); });
     L.hojas.addEventListener("click", (e) => {
       if (Date.now() - L.sinClick < 450) { e.stopPropagation(); e.preventDefault(); return; }
       if (L.cols !== 1 || !matchMedia("(pointer: coarse)").matches || e.target.closest("button, a, .ml-coment")) return;
