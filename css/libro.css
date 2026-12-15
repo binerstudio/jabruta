@@ -382,3 +382,38 @@ html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; }
 @keyframes cargando-pt { 50% { transform: translateY(-7px); opacity: .45; } }
 .ml-desliza .ml-hojas { touch-action: auto; }
 .ml-portada .ml-hojas { touch-action: auto; }
+
+/* ---------- Descargas ---------- */
+.desc-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 36px; padding: 0 9px; border-radius: 18px; font: 600 12.5px var(--f-ui); color: var(--verde-vivo); background: var(--hoja-2); box-shadow: inset 0 0 0 1px var(--hilo); transition: transform .16s var(--ease-out), background .2s; }
+.desc-btn:active { transform: scale(.95); }
+.desc-btn svg { width: 17px; height: 17px; flex: none; }
+.desc-btn small { font-size: 11px; font-weight: 500; color: var(--tinta-3); }
+.desc-btn.ok { color: var(--verde-2); background: var(--verde-suave); box-shadow: none; cursor: default; }
+.desc-btn.bajando { color: var(--laton); background: var(--laton-suave); box-shadow: none; }
+.desc-btn.bajando svg { animation: desc-baja 1s ease-in-out infinite; }
+@keyframes desc-baja { 50% { transform: translateY(3px); opacity: .5; } }
+.desc-btn.grande { height: 42px; padding: 0 16px; border-radius: 21px; font-size: 13.5px; }
+.ml-pag .desc-btn.grande { position: relative; margin-block-start: 8px; }
+.ind-g > summary .desc-btn { grid-column: 2; grid-row: 1 / span 2; }
+.ind-g > summary:has(.desc-btn) { grid-template-columns: 1fr auto auto; }
+.ind-g > summary:has(.desc-btn) .ind-fl { grid-column: 3; }
+.desc-hoja > p { margin: 0 0 6px; }
+.desc-acc { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.desc-acc .btn { height: 42px; font-size: 14px; }
+.desc-acc .btn svg { width: 17px; height: 17px; }
+.desc-cat { border-block-start: 1px solid var(--hilo); }
+.desc-cat > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 50px; cursor: pointer; font-size: 16px; }
+.desc-cat > summary::-webkit-details-marker, .desc-libro > summary::-webkit-details-marker { display: none; }
+.desc-cat > summary span { font-size: 13px; color: var(--tinta-3); }
+.desc-libro > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 6px 2px; cursor: pointer; border-block-start: 1px dashed var(--hilo); }
+.desc-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.desc-nom b { font-size: 14.5px; font-weight: 600; }
+.desc-nom small { font-size: 12px; color: var(--tinta-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desc-libro .desc-btn.grande { height: 36px; padding: 0 12px; font-size: 12.5px; }
+.desc-x { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--tinta-3); }
+.desc-x svg { width: 17px; height: 17px; }
+.desc-partes { padding: 0 0 8px 12px; }
+.desc-parte { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-block-start: 1px solid var(--hilo); }
+.desc-parte > span { min-width: 0; display: flex; flex-direction: column; }
+.desc-parte b { font: 500 16px/1.3 var(--f-heb); }
+.desc-parte small { font-size: 12px; color: var(--tinta-3); }

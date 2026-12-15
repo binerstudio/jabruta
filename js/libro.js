@@ -184,7 +184,7 @@ window.LibroInit = function (J) {
     const abierto = Math.max(0, G.findIndex((g) => g.items.some((s) => s.id === cual)));
     return `<div class="ind">${G.map((g, i) => {
       const T = tituloGrupo(g);
-      return `<details class="ind-g" ${i === abierto ? "open" : ""}><summary>${T.he ? `<b lang="he">${esc(T.he)}</b>` : ""}${T.sub ? `<span>${esc(T.sub)}</span>` : ""}<i class="ind-fl">${I.flecha}</i></summary>${htmlItems(o, g, sAct)}</details>`;
+      return `<details class="ind-g" ${i === abierto ? "open" : ""}><summary>${T.he ? `<b lang="he">${esc(T.he)}</b>` : ""}${T.sub ? `<span>${esc(T.sub)}</span>` : ""}${botonDesc(o, g.items.map((x) => x.id), i)}<i class="ind-fl">${I.flecha}</i></summary>${htmlItems(o, g, sAct)}</details>`;
     }).join("")}</div>`;
   }
   const htmlLeyenda = () => `<p class="dafim-ley"><span><i class="ok"></i>${esc(tx("estados")[0])}</span><span><i class="act"></i>${esc(tx("estados")[1])}</span><span><i></i>${esc(tx("estados")[2])}</span></p>`;
@@ -209,7 +209,8 @@ window.LibroInit = function (J) {
       ${p.sub ? `<h1 ${tinta()}>${esc(p.sub)}</h1>` : ""}
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
-      ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}`;
+      ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}
+      ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}`;
     // En dos páginas, la izquierda lleva el contenido como en un libro impreso; el detalle está en el panel
     const toc = dos && G.length > 1
       ? `<ol class="toc">${G.map((g) => {
@@ -626,7 +627,7 @@ window.LibroInit = function (J) {
      ========================================================= */
   async function cargarVinculos(o, s) {
     const clave = "vinc3:" + o.id + "/" + s.id;
-    let v = alm.get(clave, null) || (o.id === "shulchan-aruj-yore-dea" ? alm.get("vinc2:" + s.id, null) : null);
+    let v = alm.get(clave, null) || (o.id === "shulchan-aruj-yore-dea" ? alm.get("vinc2:" + s.id, null) : null) || (await X.idb.get(clave));
     if (!v && J.sb) { try { const r = await J.sb.from("vinculos").select("base, coment").like("base", `${o.id}.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) { /* sin conexión */ } }
     return v || [];
   }
@@ -951,6 +952,118 @@ window.LibroInit = function (J) {
   }
 
   /* =========================================================
+     Descargas: por libro, por perek y desde "Usar sin internet"
+     ========================================================= */
+  const DX = {
+    es: { elegir: "Elegir qué descargar", nota: "Elegí qué libros y perakim guardar para leerlos sin conexión. También podés descargar desde cada libro y cada perek.",
+      tit: "Descargas", libro: "Descargar libro", parte: "Descargar", listo: "Descargado", parcial: "{n} guardadas", bajando: "Descargando… {n}%", borrar: "Borrar", borrarTodo: "Borrar todas las descargas",
+      todo: "Descargar todo (menos la Guemará)", espacio: "Espacio usado: {n}", error: "No se pudo descargar. Revisá la conexión.", hecho: "Descargado para leer sin internet", borrado: "Descarga borrada",
+      secciones: "{n} secciones", confirmar: "¿Borrar todo lo descargado?", ver: "Ver perakim", pesado: "Este libro es grande: puede tardar unos minutos." },
+    en: { elegir: "Choose what to download", nota: "Choose which books and chapters to save for offline reading. You can also download from each book and chapter.",
+      tit: "Downloads", libro: "Download book", parte: "Download", listo: "Downloaded", parcial: "{n} saved", bajando: "Downloading… {n}%", borrar: "Delete", borrarTodo: "Delete all downloads",
+      todo: "Download everything (except Talmud)", espacio: "Space used: {n}", error: "Could not download. Check your connection.", hecho: "Saved for offline reading", borrado: "Download deleted",
+      secciones: "{n} sections", confirmar: "Delete everything downloaded?", ver: "See chapters", pesado: "This is a large book: it may take a few minutes." },
+    he: { elegir: "בחר מה להוריד", nota: "בחר אילו ספרים ופרקים לשמור לקריאה בלי חיבור. אפשר גם להוריד מכל ספר ומכל פרק.",
+      tit: "הורדות", libro: "הורד ספר", parte: "הורד", listo: "הורד", parcial: "{n} נשמרו", bajando: "מוריד… {n}%", borrar: "מחק", borrarTodo: "מחק את כל ההורדות",
+      todo: "הורד הכול (חוץ מגמרא)", espacio: "שטח בשימוש: {n}", error: "ההורדה נכשלה. בדוק את החיבור.", hecho: "נשמר לקריאה בלי אינטרנט", borrado: "ההורדה נמחקה",
+      secciones: "{n} פרקים", confirmar: "למחוק את כל ההורדות?", ver: "פרקים", pesado: "ספר גדול: זה יכול לקחת כמה דקות." }
+  };
+  const txDesc = (k, n) => { const v = (DX[prefs.idiomaApp] || DX.es)[k] || DX.es[k]; return n != null ? v.replace("{n}", n) : v; };
+  const IC_D = sv('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>'), IC_OK = sv('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+  const enCurso = {};
+  function estadoDesc(o, ids) {
+    const d = new Set(X.descargas()[o.id] || []), lista = ids || (o.secciones || []).map((x) => x.id);
+    const n = lista.filter((id) => d.has(id)).length;
+    return { n, total: lista.length, todo: lista.length > 0 && n === lista.length };
+  }
+  const claveDesc = (o, ids) => o.id + ":" + (ids ? ids[0] + "-" + ids[ids.length - 1] : "*");
+  function botonDesc(o, ids, cual) {
+    const e = estadoDesc(o, ids), k = claveDesc(o, ids), c = enCurso[k];
+    const grande = cual === "libro" || cual === "lista";
+    const txt = c ? txDesc("bajando", c) : e.todo ? txDesc("listo") : grande ? (cual === "lista" ? txDesc("parte") : txDesc("libro")) : "";
+    return `<button class="desc-btn ${grande ? "grande" : ""} ${e.todo ? "ok" : ""} ${c != null ? "bajando" : ""}" data-desc="${esc(o.id)}" data-desc-k="${esc(k)}" ${ids ? `data-ids="${esc(ids.join(","))}"` : ""}
+      aria-label="${esc((e.todo ? txDesc("listo") : txDesc(cual === "libro" ? "libro" : "parte")) + " · " + nom(o.titulo))}">${e.todo ? IC_OK : IC_D}${txt ? `<span>${esc(txt)}</span>` : ""}${!e.todo && e.n && grande && c == null ? `<small>${esc(txDesc("parcial", e.n))}</small>` : ""}</button>`;
+  }
+  function refrescarBotones(k) {
+    $$(`[data-desc-k="${CSS.escape(k)}"]`).forEach((b) => {
+      const o = X.obraPorId(b.dataset.desc); if (!o) return;
+      const ids = b.dataset.ids ? b.dataset.ids.split(",") : null, cual = b.classList.contains("grande") ? (b.closest(".desc-hoja") ? "lista" : "libro") : "g";
+      const tmp = document.createElement("div"); tmp.innerHTML = botonDesc(o, ids, cual); b.replaceWith(tmp.firstElementChild);
+    });
+  }
+  async function descargar(o, ids) {
+    const k = claveDesc(o, ids); if (enCurso[k] != null) return;
+    if (!ids && (o.secciones || []).length > 150) aviso(txDesc("pesado"));
+    enCurso[k] = 0; refrescarBotones(k);
+    try {
+      await X.descargarSecciones(o, ids, (h, tot) => { const p = Math.round((h / Math.max(1, tot)) * 100); if (p !== enCurso[k]) { enCurso[k] = p; refrescarBotones(k); } });
+      delete enCurso[k]; refrescarBotones(k); aviso(txDesc("hecho"));
+    } catch (e) { delete enCurso[k]; refrescarBotones(k); aviso(txDesc("error")); }
+    $$(`[data-desc="${CSS.escape(o.id)}"]`).forEach((b) => { if (b.dataset.descK !== k) refrescarBotones(b.dataset.descK); });
+    const est = $(".desc-espacio"); if (est) mostrarEspacio();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-desc]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const o = X.obraPorId(b.dataset.desc); if (!o || b.classList.contains("ok") && !b.closest(".desc-hoja")) return;
+    if (b.classList.contains("ok")) return;
+    descargar(o, b.dataset.ids ? b.dataset.ids.split(",") : null);
+  }, true);
+  async function mostrarEspacio() {
+    const el = $(".desc-espacio"); if (!el || !navigator.storage || !navigator.storage.estimate) return;
+    try { const { usage } = await navigator.storage.estimate(); el.textContent = txDesc("espacio", usage > 1e9 ? (usage / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(usage / 1e6)) + " MB"); } catch (e) { /* nada */ }
+  }
+  function abrirDescargas() {
+    const cats = (window.CATEGORIAS || []).map((c) => ({ c, obras: (window.OBRAS || []).filter((o) => o.categoria === c.id && (o.secciones || []).length) })).filter((x) => x.obras.length);
+    const fila = (o) => {
+      const e = estadoDesc(o, null);
+      return `<details class="desc-libro" data-obra="${esc(o.id)}"><summary><span class="desc-nom"><b>${esc(nom(o.titulo))}</b><small><bdi lang="he">${esc(o.titulo.he || "")}</bdi> · <bdi>${esc(txDesc("secciones", (o.secciones || []).length))}</bdi></small></span>
+        ${botonDesc(o, null, "lista")}${e.n ? `<button class="desc-x" data-borrar="${esc(o.id)}" aria-label="${esc(txDesc("borrar"))}">${I.basura}</button>` : ""}</summary><div class="desc-partes"></div></details>`;
+    };
+    const hayAlgo = Object.keys(X.descargas()).length > 0;
+    abrirHoja(`<div class="desc-hoja"><h2>${esc(txDesc("tit"))}</h2><p>${esc(txDesc("nota"))}</p>
+      <p class="nota-voz desc-espacio"></p>
+      <div class="desc-acc"><button class="btn" id="desc-todo">${IC_D}${esc(txDesc("todo"))}</button>${hayAlgo ? `<button class="btn" id="desc-borrar-todo">${I.basura}${esc(txDesc("borrarTodo"))}</button>` : ""}</div>
+      ${cats.map(({ c, obras }) => `<details class="desc-cat"><summary><b>${esc(nom(c.nombre))}</b><span>${obras.filter((o) => estadoDesc(o, null).todo).length}/${obras.length}</span></summary>${obras.map(fila).join("")}</details>`).join("")}
+      <p class="nota-voz" id="desc-prog"></p></div>`, () => {
+      mostrarEspacio();
+      const h = $("#hoja");
+      // Los perakim de cada libro se arman recién al abrirlo
+      $$(".desc-libro", h).forEach((d) => d.addEventListener("toggle", () => {
+        const caja = $(".desc-partes", d); if (!d.open || caja.childElementCount) return;
+        const o = X.obraPorId(d.dataset.obra), G = grupos(o);
+        caja.innerHTML = (G.length > 1 ? G : [{ items: o.secciones }]).map((g) => {
+          const T = G.length > 1 ? tituloGrupo(g) : { he: "", sub: txDesc("secciones", g.items.length) };
+          return `<div class="desc-parte"><span>${T.he ? `<b lang="he">${esc(T.he)}</b>` : ""}<small>${esc(T.sub)}</small></span>${botonDesc(o, g.items.map((x) => x.id), "lista")}</div>`;
+        }).join("");
+      }));
+      h.addEventListener("click", async (e) => {
+        const bx = e.target.closest("[data-borrar]"); if (!bx) return;
+        e.preventDefault(); e.stopPropagation();
+        const o = X.obraPorId(bx.dataset.borrar); if (!o) return;
+        await X.borrarDescarga(o, null); aviso(txDesc("borrado")); abrirDescargas();
+      });
+      const bt = $("#desc-todo");
+      bt.onclick = async () => {
+        bt.disabled = true; const pr = $("#desc-prog");
+        try {
+          await X.descargarTodo((n, tot) => { if (pr) pr.textContent = txDesc("bajando", Math.round((n * 100) / tot)); });
+          // Lo bajado así queda anotado por libro
+          const ds = X.descargas();
+          (window.OBRAS || []).filter((o) => o.categoria !== "guemara").forEach((o) => { ds[o.id] = (o.secciones || []).map((x) => x.id); });
+          alm.set("descargas", ds); aviso(txDesc("hecho")); abrirDescargas();
+        } catch (er) { if (pr) pr.textContent = txDesc("error"); bt.disabled = false; }
+      };
+      const bb = $("#desc-borrar-todo");
+      if (bb) bb.onclick = async () => {
+        if (!confirm(txDesc("confirmar"))) return;
+        for (const id of Object.keys(X.descargas())) { const o = X.obraPorId(id); if (o) await X.borrarDescarga(o, null); }
+        aviso(txDesc("borrado")); abrirDescargas();
+      };
+    });
+  }
+
+  /* =========================================================
      Apertura: el libro se acerca, la tapa se abre y quedan sus dos páginas
      ========================================================= */
   let abriendo = false;
@@ -1025,5 +1138,5 @@ window.LibroInit = function (J) {
     if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
 
   window.Libro = { activo, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
-    marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, abrir, alRutear, rutaSefaria };
+    marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
 };

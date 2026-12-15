@@ -101,7 +101,8 @@
     const abrir = () => dbp || (dbp = new Promise((ok, mal) => { try { const r = indexedDB.open("jabruta", 1); r.onupgradeneeded = () => r.result.createObjectStore("sec"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); } catch (e) { mal(e); } }));
     const tx = (modo, f) => abrir().then((db) => new Promise((ok, mal) => { const t = db.transaction("sec", modo); const st = t.objectStore("sec"); const r = f(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
     return { get: (k) => tx("readonly", (st) => st.get(k)).catch(() => null), set: (k, v) => tx("readwrite", (st) => { st.put(v, k); }).catch(() => null),
-      muchos: (pares) => tx("readwrite", (st) => { pares.forEach(([k, v]) => st.put(v, k)); }) };
+      muchos: (pares) => tx("readwrite", (st) => { pares.forEach(([k, v]) => st.put(v, k)); }),
+      borrar: (claves) => tx("readwrite", (st) => { claves.forEach((k) => st.delete(k)); }).catch(() => null) };
   })();
   const OFF = {
     es: { tit: "Usar sin internet", btn: "Descargar todo", act: "Actualizar descarga", nota: "Guarda todos los textos dentro de la app para leerlos sin conexión. No se descarga ningún archivo. La Guemará se guarda a medida que la leés.", baj: "Descargando", listo: "Listo: todo disponible sin internet", err: "No se pudo completar. Probá de nuevo con conexión." },
@@ -137,6 +138,58 @@
       }
     } catch (e) {}
     alm.set("offlineFecha", Date.now());
+  }
+  // ---------- Descargas por libro y por perek ----------
+  // Lo descargado queda en IndexedDB (las mismas claves que usa la lectura) y se anota acá: { obraId: [secIds] }
+  let descargas = alm.get("descargas", {});
+  const guardarDescargas = () => alm.set("descargas", descargas);
+  async function traerFilas(tabla, cols, filtro) {
+    let filas = [], desde = 0;
+    for (;;) {
+      const { data, error } = await filtro(sb.from(tabla).select(cols)).range(desde, desde + 999);
+      if (error) throw error;
+      filas = filas.concat(data); if (data.length < 1000) break; desde += 1000;
+    }
+    return filas;
+  }
+  // ids: secciones a bajar (null = el libro entero). Baja también sus comentaristas y los vínculos entre ellos.
+  async function descargarSecciones(o, ids, alAvanzar) {
+    if (!sb) throw new Error("sin-conexion");
+    const todas = (o.secciones || []).map((x) => x.id), lista = ids || todas, set = new Set(lista);
+    const obras = [o].concat(comentariosDe(o.id));
+    let hechas = 0; const total = lista.length * obras.length;
+    for (const ob of obras) {
+      const secsOb = new Set((ob.secciones || []).map((x) => x.id)), propias = lista.filter((id) => secsOb.has(id));
+      if (!propias.length) { hechas += lista.length; alAvanzar && alAvanzar(hechas, total); continue; }
+      const grupos = [];
+      if (propias.length === secsOb.size || propias.length > 120) grupos.push(null); else for (let i = 0; i < propias.length; i += 40) grupos.push(propias.slice(i, i + 40));
+      for (const g of grupos) {
+        const filas = await traerFilas("segmentos", "seccion_id, ref, num, orden, original, nikud, traduccion, explicacion, frases",
+          (q) => { q = q.eq("obra_id", ob.id); if (g) q = q.in("seccion_id", g); return q.order("seccion_id").order("orden"); });
+        const por = {}; filas.forEach((f) => { const k = f.seccion_id; if (!set.has(k)) return; delete f.seccion_id; (por[k] = por[k] || []).push(f); });
+        await idb.muchos(Object.keys(por).map((k) => { const sx = (ob.secciones || []).find((x) => x.id === k) || {}; return ["sec:" + ob.id + "/" + k, { titulo: sx.titulo || {}, segmentos: por[k] }]; }));
+        if (ob === o) { const d = new Set(descargas[o.id] || []); (g || propias).forEach((k) => d.add(k)); descargas[o.id] = [...d]; guardarDescargas(); }
+        hechas += g ? g.length : propias.length; alAvanzar && alAvanzar(Math.min(hechas, total), total);
+      }
+      hechas += lista.length - propias.length;
+    }
+    // Vínculos libro ↔ comentaristas, para ver los botones de comentarios sin conexión
+    if (obras.length > 1) {
+      try {
+        const filas = await traerFilas("vinculos", "base, coment", (q) => q.like("base", o.id + ".%"));
+        const por = {}; filas.forEach((x) => { const sid = x.base.split(".")[1]; if (set.has(sid)) (por["vinc3:" + o.id + "/" + sid] = por["vinc3:" + o.id + "/" + sid] || []).push(x); });
+        await idb.muchos(Object.entries(por));
+      } catch (e) { /* sin vínculos: los comentarios igual quedan guardados */ }
+    }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return true;
+  }
+  async function borrarDescarga(o, ids) {
+    const lista = ids || descargas[o.id] || [], obras = [o].concat(comentariosDe(o.id));
+    await idb.borrar(obras.flatMap((ob) => lista.map((id) => "sec:" + ob.id + "/" + id)).concat(lista.map((id) => "vinc3:" + o.id + "/" + id)));
+    const quedan = (descargas[o.id] || []).filter((id) => !lista.includes(id));
+    if (quedan.length) descargas[o.id] = quedan; else delete descargas[o.id];
+    guardarDescargas();
   }
   const cargarSeccionEstatica = window.cargarSeccion;
   const enCamino = {}, revisada = {};
@@ -1036,7 +1089,7 @@
     const disp = comentariosDe(o.id).filter((c) => (c.secciones || []).some((x) => x.id === s.id));
     if (!disp.length) return;
     const clave = "vinc3:" + o.id + "/" + s.id;
-    let v = alm.get(clave, null) || (o.id === "shulchan-aruj-yore-dea" ? alm.get("vinc2:" + s.id, null) : null);
+    let v = alm.get(clave, null) || (o.id === "shulchan-aruj-yore-dea" ? alm.get("vinc2:" + s.id, null) : null) || (await idb.get(clave));
     if (!v && sb) {
       try { const r = await sb.from("vinculos").select("base, coment").like("base", `${o.id}.${s.id}.%`); if (!r.error) { v = r.data; alm.set(clave, v); } } catch (e) {}
     }
@@ -1904,9 +1957,10 @@
       </div>
       <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
       ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}
-      ${sb ? `<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(tOff("nota"))}</p></div>` : ""}`, () => {
+      ${sb ? `<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
       const bo = $("#b-offline");
-      if (bo) bo.onclick = async () => {
+      if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();
+      else if (bo) bo.onclick = async () => {
         bo.disabled = true; const n = $("#n-offline");
         try { await descargarTodo((h, tot) => { if (n) n.textContent = `${tOff("baj")}… ${Math.round(h * 100 / tot)}%`; });
           if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -2196,6 +2250,7 @@
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
   window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
+    idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS };
   if (window.LibroInit) window.LibroInit(window.Jabruta);
   catListo.catch(() => {}).then(() => {
