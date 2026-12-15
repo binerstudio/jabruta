@@ -148,8 +148,8 @@
     const ta = item("Tanya Yomi");
     if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "").replace(/^Part I; /, ""), he: (ta.heRef || "").replace(/^ספר התניא,?\s*|^תניא,?\s*/, "") });
     const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
-    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: r3.displayValue.en, he: r3.displayValue.he });
-    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: r1.displayValue.en, he: r1.displayValue.he });
+    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: rambamEs(r3.displayValue.en), he: r3.displayValue.he });
+    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: rambamEs(r1.displayValue.en), he: r1.displayValue.he });
     if (p.rambam.includes("sm")) { try { const sm = await seferHamitzvot(d); if (sm) lista.push(sm); } catch (e) {} }
     return lista;
   }
@@ -191,6 +191,16 @@
     he: { faltan: (n) => `נשארו ${n}`, listo: "החת״ת הושלם!", racha: (n) => `${n} ימים ברצף`, personalizar: "התאמה אישית", rambamTit: "רמב״ם", lugar: "לוח", israel: "ארץ ישראל", abrir: "פתח" }
   };
   const L2 = () => TXT2[document.documentElement.lang] || TXT2.es;
+  // Nombres de las hiljot del Rambam en castellano (Sefaria los da en inglés)
+  const HILJOT_ES = [["foundations of the torah","Fundamentos de la Torá"],["human dispositions","Conducta (Deot)"],["torah study","Estudio de la Torá"],["foreign worship","Idolatría y costumbres de las naciones"],["repentance","Teshuvá"],["reading the shema","Lectura del Shemá"],["prayer and the priestly blessing","Plegaria y bendición sacerdotal"],["tefillin","Tefilín, mezuzá y Séfer Torá"],["fringes","Tzitzit"],["blessings","Bendiciones"],["circumcision","Circuncisión"],["the order of prayer","El orden de las plegarias"],["order of prayer","El orden de las plegarias"],["sabbath","Shabat"],["eruvin","Eruvín"],["rest on the tenth of tishrei","El descanso de Iom Kipur"],["rest on a holiday","El descanso en las festividades"],["leavened and unleavened bread","Jametz y matzá"],["shofar","Shofar, sucá y lulav"],["sheqel","El medio shekel"],["shekel","El medio shekel"],["sanctification of the new month","Santificación del mes nuevo"],["fasts","Ayunos"],["scroll of esther","Meguilá y Janucá"],["marriage","Matrimonio"],["divorce","Divorcio"],["levirate","Ibum y jalitzá"],["virgin maiden","La doncella"],["woman suspected","La sotá"],["forbidden intercourse","Relaciones prohibidas"],["forbidden foods","Alimentos prohibidos"],["ritual slaughter","Shejitá"],["oaths","Juramentos"],["vows","Promesas"],["nazarite","Nazareato"],["appraisals","Valuaciones y consagraciones"],["diverse species","Mezclas prohibidas (Kilaim)"],["gifts to the poor","Dádivas a los pobres"],["heave offerings","Terumot"],["tithes","Diezmos"],["second tithes","Segundo diezmo y fruto del cuarto año"],["first fruits","Primicias y regalos a los cohanim"],["sabbatical year","Año sabático y jubileo"],["the chosen temple","El Templo elegido"],["chosen temple","El Templo elegido"],["vessels of the sanctuary","Utensilios del Templo y sus servidores"],["admission into the sanctuary","Ingreso al Templo"],["things forbidden on the altar","Lo prohibido en el altar"],["sacrificial procedure","Procedimiento de las ofrendas"],["daily offerings","Ofrendas diarias y adicionales"],["sacrifices rendered unfit","Ofrendas invalidadas"],["service on the day of atonement","El servicio de Iom Kipur"],["trespass","Meilá"],["paschal offering","La ofrenda de Pésaj"],["festival offering","La ofrenda festiva (Jaguigá)"],["firstlings","Primogénitos"],["offerings for unintentional","Ofrendas por pecados involuntarios"],["offerings for those with incomplete","Ofrendas de expiación incompleta"],["substitution","Temurá (sustitución)"],["defilement by a corpse","Impureza por un muerto"],["red heifer","La vaca roja"],["defilement by leprosy","Impureza de tzaraat"],["those who defile","Quienes impurifican cama y asiento"],["other sources of defilement","Otras fuentes de impureza"],["defilement of foods","Impureza de los alimentos"],["vessels","Utensilios"],["immersion pools","Mikvaot"],["damages to property","Daños a la propiedad"],["theft","Robo (Gueneivá)"],["robbery and lost property","Robo y objetos perdidos"],["one who injures","Quien lastima a una persona o daña bienes"],["murderer","El asesino y la protección de la vida"],["sales","Compraventa"],["ownerless property","Bienes sin dueño y regalos"],["neighbors","Vecinos"],["agents and partners","Agentes y socios"],["slaves","Esclavos"],["hiring","Contratación"],["borrowing and deposit","Préstamo y depósito"],["creditor and debtor","Acreedor y deudor"],["plaintiff and defendant","Demandante y demandado"],["inheritances","Herencias"],["the sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["testimony","Testimonio"],["rebels","Los rebeldes"],["mourning","Duelo"],["kings and wars","Reyes y guerras"],["transmission of the oral law","Transmisión de la Torá oral"],["positive mitzvot","Preceptos positivos"],["negative mitzvot","Preceptos negativos"]];
+  function rambamEs(en) {
+    if (document.documentElement.lang !== "es" || !en) return en;
+    const m = String(en).match(/^(.*?)[\s,]*([\d][\d\s\-–.:,]*)?$/), base = (m ? m[1] : en).toLowerCase().replace(/^(laws|hilchot|hilkhot) (of )?/, "").replace(/^the /, "").trim();
+    const par = HILJOT_ES.slice().sort((a, b) => b[0].length - a[0].length).find(([k]) => base === k.replace(/^the /, "") || base.startsWith(k.replace(/^the /, "")));
+    return par ? par[1] + (m && m[2] ? " " + m[2].trim() : "") : en;
+  }
+  const EMBLEMA = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "smitzvot" };
+  let anilloAntes = null, celebrar = false;
   const NOMBRE_HE = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם", sm: "ספר המצוות" };
 
   function fechaHe(d) {
@@ -206,7 +216,7 @@
     barra({ titulo: T.titulo, sub: T.sub, atras: "#/" });
     const esHoy = iso(d) === iso(new Date());
     const civil = d.toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long" });
-    const hero = (main) => `<section class="d-hero">
+    const hero = (main) => `<section class="d-hero d-hero2">
       <div class="d-hero-daf" aria-hidden="true"></div>
       <div class="d-hero-top">
         <a class="d-nav" href="#/diario?d=${iso(masDias(d, -1))}" aria-label="−1"><span class="espejo">${I.atras}</span></a>
@@ -231,7 +241,7 @@
       const ok = h.includes(it.clave);
       return `<article class="d-card ${ok ? "hecho" : ""}" style="--i:${i}">
         <a class="d-card-link" href="#/leer/jitas/${it.clave}_${iso(d)}">
-          <span class="d-card-he" lang="he">${esc(NOMBRE_HE[it.clave])}</span>
+          <span class="d-card-em"><img src="assets/ui/em-${EMBLEMA[it.clave]}.webp" alt="" width="200" height="200"><small lang="he">${esc(NOMBRE_HE[it.clave])}</small></span>
           <span class="d-card-txt">
             <b>${esc(T[it.clave])}</b>
             ${it.he ? `<span class="d-card-ref" lang="he" dir="rtl">${esc(it.he)}</span>` : ""}
@@ -244,14 +254,48 @@
     pintar(hero(main) + `
       <div class="d-cards">${tarjetas}</div>
       <button class="d-personalizar" id="d-pers">${I.ajustes}<span>${esc(T2.personalizar)}</span>${J().flechaAdelante()}</button>
-      <p class="pie">${esc(T.fuente)}</p>`, false);
+      <p class="pie d-pie">${esc(T.fuente)}</p>`, false);
+    // El anillo avanza desde donde estaba
+    const circ = document.querySelector(".d-anillo circle:last-child");
+    if (circ && anilloAntes && anilloAntes.d === iso(d) && anilloAntes.n !== hechas) {
+      const C = 2 * Math.PI * 30, fin = circ.getAttribute("stroke-dashoffset");
+      circ.style.transition = "none"; circ.setAttribute("stroke-dashoffset", C * (1 - anilloAntes.n / items.length));
+      circ.getBoundingClientRect(); circ.style.transition = "";
+      requestAnimationFrame(() => circ.setAttribute("stroke-dashoffset", fin));
+    }
+    anilloAntes = { d: iso(d), n: hechas };
+    if (celebrar) { celebrar = false; fiesta(); }
     document.querySelectorAll(".d-check").forEach((b) => (b.onclick = () => {
       const k = b.dataset.k, ya = hechos(iso(d)).includes(k);
       marcar(iso(d), k, !ya);
       if (navigator.vibrate && !ya) navigator.vibrate(12);
+      if (!ya && items.every((x) => x.clave === k || hechos(iso(d)).includes(x.clave))) celebrar = true;
       lista(d);
     }));
     document.getElementById("d-pers").onclick = () => hojaAjustes(d);
+  }
+
+  // Festejo al completar el día: destellos dorados que salen del anillo
+  function fiesta() {
+    const an = document.querySelector(".d-anillo"); if (!an) return;
+    an.classList.add("festeja");
+    const T2 = L2(), msg = { es: "¡Completaste el día! ", en: "Day complete! ", he: "השלמת את היום! " }[document.documentElement.lang] || "";
+    const cartel = document.createElement("div"); cartel.className = "d-festejo"; cartel.innerHTML = `<b>${msg}</b><span>${"✦"}</span>`;
+    document.body.appendChild(cartel); setTimeout(() => cartel.remove(), 2600);
+    if (navigator.vibrate) navigator.vibrate([18, 60, 28]);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = an.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const colores = ["#E9C46A", "#C9A24F", "#F6E7B8", "#8FC2A3", "#FFFFFF"];
+    for (let i = 0; i < 42; i++) {
+      const p = document.createElement("i"); p.className = "d-chispa";
+      const ang = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 150, tam = 4 + Math.random() * 6;
+      p.style.cssText = `left:${cx}px;top:${cy}px;width:${tam}px;height:${tam * (Math.random() < .5 ? 1 : 2.2)}px;background:${colores[i % colores.length]}`;
+      document.body.appendChild(p);
+      p.animate([{ transform: "translate(-50%,-50%) scale(.4) rotate(0)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist + 60}px)) scale(1) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+        { duration: 900 + Math.random() * 700, easing: "cubic-bezier(.15,.7,.3,1)" }).onfinish = () => p.remove();
+    }
+    setTimeout(() => an.classList.remove("festeja"), 1400);
   }
 
   function hojaAjustes(d) {

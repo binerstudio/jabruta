@@ -377,6 +377,7 @@ window.LibroInit = function (J) {
   // Vuelta de hoja: la hoja lleva de un lado lo que se estaba leyendo y del otro lo que viene
   function voltear(antes, n) {
     const aire = $(".ml-aire", L.ml); if (!aire) return;
+    if (window.UI) window.UI.sonar("hoja", 150);
     const adel = n > antes, lado = adel ? "izq" : "der", otro = adel ? "der" : "izq";
     // Las copias sólo llevan el texto hasta la página que muestran: lo que sigue no cambia cómo se ve y acomodarlo es lo que cuesta
     const reales = $$(".seif", L.flujo), paginas = reales.map(paginaDe);
@@ -1072,6 +1073,7 @@ window.LibroInit = function (J) {
     if (abriendo || !a.animate || reduce()) return false;
     const o = X.obraPorId(decodeURIComponent(href.split("/").pop())); if (!o) return false;
     abriendo = true;
+    if (window.UI) window.UI.sonar("hoja", 300);
     const r = a.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, dos = vw >= 900;
     const H = Math.round(Math.min(vh * (dos ? 0.74 : 0.6), (dos ? vw * 0.34 : vw * 0.7) * 1.5)), W = Math.round(H / 1.5);
     const y = Math.round(Math.max(14, (vh - H) / 2 - 4)), x0 = Math.round(vw / 2 - W / 2), xF = dos ? Math.round(vw / 2 - W) : x0;
