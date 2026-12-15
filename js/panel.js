@@ -144,8 +144,8 @@
       let hechos = 0, usd = 0; const [pi, po] = PRECIO[o.modelo];
       try {
         for (const sid of idsSecs()) {
-          const lista = (await segsDe(sid)).filter((g) => falta(g, o));
-          log(`Sección ${sid}: ${lista.length} textos`);
+          const todos = await segsDe(sid), lista = todos.filter((g) => falta(g, o));
+          log(!todos.length ? `Sección ${sid}: no tiene textos cargados` : lista.length ? `Sección ${sid}: ${lista.length} de ${todos.length} textos por hacer` : `Sección ${sid}: ya estaba todo hecho (${todos.length} textos)`);
           for (const g of lista) {
             if (parar) { log("Parado."); throw null; }
             const { data, error } = await llamar(g.ref, o, false);
@@ -158,6 +158,7 @@
           }
         }
         log(`Listo: ${hechos} textos. Gasto aproximado: US$ ${usd.toFixed(3)}`);
+        if (!hechos) log(o.solo === "rehacer" ? "\nEstas secciones no tienen textos cargados." : "\nNo había nada para hacer: lo que elegiste ya estaba traducido/explicado en estas secciones. Si querés volver a hacerlo, elegí «Rehacer todo».");
       } catch (e) { if (e) log("✗ " + (e.message || e)); log(`Se hicieron ${hechos} textos. Apretá de nuevo para seguir.`); }
       corriendo = false;
     };
