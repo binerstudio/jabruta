@@ -12,24 +12,24 @@ window.Donar = (() => {
              { moneda: "USDT", red: "Tron (TRC20)", dir: "TAg3S5xauEj5UCy8Pdf15qz5VxABk4JTXE", min: 25 }],
     wallbitTag: "",
   };
-  const MONTOS = { ILS: [18, 36, 54, 100, 180, 360], USD: [5, 10, 18, 36, 54, 100] };
-  const SIMB = { ILS: "₪", USD: "$" };
+  const MONTOS = { ILS: [18, 36, 54, 100, 180, 360], USD: [5, 10, 18, 36, 54, 100], ARS: [1800, 3600, 5400, 10000, 18000, 36000] };
+  const SIMB = { ILS: "₪", USD: "US$", ARS: "$" };
   const TX = {
     es: { tit: "Sostené Jabruta", sub: "Jabruta es gratis y sin publicidad, para que cualquiera pueda estudiar. Con tu donación sumamos libros, traducciones y audio.",
       monto: "Elegí un monto", otro: "Otro", como: "¿Cómo querés donar?", tarjeta: "Tarjeta", transf: "Transferencia", cripto: "Cripto",
-      tarjetaSub: "Pago seguro procesado por PayPal. No necesitás cuenta.", pronto: "El pago con tarjeta se habilita muy pronto. Mientras tanto podés donar por transferencia.",
+      tarjetaSub: "Pago seguro procesado por PayPal. No necesitás cuenta.", mp: "Pagar con Mercado Pago", mpSub: "Tarjeta, débito, saldo de Mercado Pago o efectivo. Te lleva al pago seguro de Mercado Pago.", mpYendo: "Abriendo Mercado Pago…", mpPend: "Tu pago quedó pendiente. Cuando se acredite, ¡gracias!", pronto: "El pago con tarjeta se habilita muy pronto. Mientras tanto podés donar por transferencia.",
       usd: "Desde EE.UU. (dólares · ACH)", ars: "Desde Argentina (pesos)", tag: "Desde Wallbit", titular: "Titular", banco: "Banco", cuenta: "Cuenta", routing: "Routing", tipo: "Tipo", cvu: "CVU", alias: "Alias",
       red: "Red", dir: "Dirección", aviso: "Mandá sólo {m} por la red {r}. Otra moneda o red se pierde.", minimo: "Mínimo {n} dólares.", copiar: "Copiar", copiado: "Copiado",
       sinDatos: "Pronto vas a poder donar por este medio.", gracias: "¡Gracias de corazón!", graciasSub: "Tu donación ayuda a que miles de personas sigan estudiando Torá.", error: "No se pudo completar el pago. No se te cobró nada.", seguro: "Jabruta nunca te va a pedir contraseñas ni códigos." },
     en: { tit: "Support Jabruta", sub: "Jabruta is free and ad-free so anyone can learn. Your donation adds books, translations and audio.",
       monto: "Choose an amount", otro: "Other", como: "How would you like to give?", tarjeta: "Card", transf: "Bank transfer", cripto: "Crypto",
-      tarjetaSub: "Secure payment processed by PayPal. No account needed.", pronto: "Card payments are coming very soon. Meanwhile you can give by bank transfer.",
+      tarjetaSub: "Secure payment processed by PayPal. No account needed.", mp: "Pay with Mercado Pago", mpSub: "Card, debit, Mercado Pago balance or cash. Takes you to Mercado Pago secure checkout.", mpYendo: "Opening Mercado Pago…", mpPend: "Your payment is pending. Thank you once it clears!", pronto: "Card payments are coming very soon. Meanwhile you can give by bank transfer.",
       usd: "From the US (dollars · ACH)", ars: "From Argentina (pesos)", tag: "From Wallbit", titular: "Account holder", banco: "Bank", cuenta: "Account", routing: "Routing", tipo: "Type", cvu: "CVU", alias: "Alias",
       red: "Network", dir: "Address", aviso: "Send only {m} on the {r} network. Other coins or networks will be lost.", minimo: "Minimum {n} dollars.", copiar: "Copy", copiado: "Copied",
       sinDatos: "This option will be available soon.", gracias: "Thank you so much!", graciasSub: "Your donation helps thousands keep learning Torah.", error: "The payment could not be completed. You were not charged.", seguro: "Jabruta will never ask for passwords or codes." },
     he: { tit: "תמכו בחברותא", sub: "חברותא חינמית וללא פרסומות, כדי שכל אחד יוכל ללמוד. התרומה שלכם מוסיפה ספרים, תרגומים ושמע.",
       monto: "בחרו סכום", otro: "אחר", como: "איך תרצו לתרום?", tarjeta: "כרטיס אשראי", transf: "העברה בנקאית", cripto: "קריפטו",
-      tarjetaSub: "תשלום מאובטח באמצעות PayPal. אין צורך בחשבון.", pronto: "תשלום בכרטיס יופעל בקרוב. בינתיים אפשר לתרום בהעברה.",
+      tarjetaSub: "תשלום מאובטח באמצעות PayPal. אין צורך בחשבון.", mp: "תשלום ב-Mercado Pago", mpSub: "כרטיס, יתרה ב-Mercado Pago או מזומן.", mpYendo: "פותח את Mercado Pago…", mpPend: "התשלום ממתין. תודה!", pronto: "תשלום בכרטיס יופעל בקרוב. בינתיים אפשר לתרום בהעברה.",
       usd: "מארה״ב (דולר · ACH)", ars: "מארגנטינה (פסו)", tag: "מ-Wallbit", titular: "בעל החשבון", banco: "בנק", cuenta: "חשבון", routing: "Routing", tipo: "סוג", cvu: "CVU", alias: "Alias",
       red: "רשת", dir: "כתובת", aviso: "שלחו רק {m} ברשת {r}. מטבע או רשת אחרים יאבדו.", minimo: "מינימום {n} דולר.", copiar: "העתקה", copiado: "הועתק",
       sinDatos: "אפשרות זו תהיה זמינה בקרוב.", gracias: "תודה מכל הלב!", graciasSub: "התרומה שלכם עוזרת לאלפים להמשיך ללמוד תורה.", error: "לא ניתן היה להשלים את התשלום. לא חויבתם.", seguro: "חברותא לעולם לא תבקש סיסמאות או קודים." },
@@ -48,6 +48,10 @@ window.Donar = (() => {
   let raiz = null;
   function render(el) {
     raiz = el;
+    const vuelta = (location.hash.match(/[?&]mp=(\w+)/) || [])[1];
+    if (vuelta === "ok") { history.replaceState(null, "", "#/donar"); gracias(); return; }
+    if (vuelta === "pendiente") { history.replaceState(null, "", "#/donar"); setTimeout(() => avisar(TX[lang()].mpPend), 300); }
+    if (vuelta === "error") { history.replaceState(null, "", "#/donar"); setTimeout(() => avisar(TX[lang()].error), 300); }
     const T = TX[lang()];
     if (!metodos().includes(est.metodo)) est.metodo = metodos()[0];
     el.innerHTML = `
@@ -58,8 +62,8 @@ window.Donar = (() => {
       </section>
       <section class="dn-caja">
         <div class="dn-fila-tit"><h2>${esc(T.monto)}</h2>
-          <div class="dn-monedas" role="radiogroup">${Object.keys(MONTOS).map((m) => `<button role="radio" data-mon="${m}" aria-checked="${m === est.moneda}">${SIMB[m]} ${m}</button>`).join("")}</div></div>
-        <div class="dn-montos">${MONTOS[est.moneda].map((v) => `<button data-monto="${v}" aria-pressed="${v === +est.monto}"><b>${SIMB[est.moneda]}${v}</b>${v === 18 || v === 36 || v === 54 || v === 180 || v === 360 ? `<small lang="he">${{ 18: "חי", 36: "ב״פ חי", 54: "ג״פ חי", 180: "י״פ חי", 360: "כ״פ חי" }[v]}</small>` : ""}</button>`).join("")}
+          <div class="dn-monedas" role="radiogroup">${Object.keys(MONTOS).map((m) => `<button role="radio" data-mon="${m}" aria-checked="${m === est.moneda}">${m === "ARS" ? "🇦🇷 ARS" : SIMB[m] + " " + m}</button>`).join("")}</div></div>
+        <div class="dn-montos">${MONTOS[est.moneda].map((v) => `<button data-monto="${v}" aria-pressed="${v === +est.monto}"><b>${SIMB[est.moneda]}${v.toLocaleString("es-AR")}</b>${est.moneda !== "ARS" && (v === 18 || v === 36 || v === 54 || v === 180 || v === 360) ? `<small lang="he">${{ 18: "חי", 36: "ב״פ חי", 54: "ג״פ חי", 180: "י״פ חי", 360: "כ״פ חי" }[v]}</small>` : ""}</button>`).join("")}
           <label class="dn-otro ${MONTOS[est.moneda].includes(+est.monto) ? "" : "activo"}"><span>${SIMB[est.moneda]}</span><input type="number" inputmode="decimal" min="1" step="1" placeholder="${esc(T.otro)}" value="${MONTOS[est.moneda].includes(+est.monto) ? "" : esc(est.monto)}"></label>
         </div>
       </section>
@@ -95,6 +99,20 @@ window.Donar = (() => {
   }
   function panel() {
     const T = TX[lang()], p = raiz.querySelector("#dn-panel");
+    if (est.metodo === "tarjeta" && est.moneda === "ARS") {
+      p.innerHTML = `<p class="dn-nota">${esc(T.mpSub)}</p><button class="dn-mp" id="dn-mp"><span class="dn-mp-logo">mp</span>${esc(T.mp)}</button>`;
+      p.querySelector("#dn-mp").onclick = async (e) => {
+        const b = e.currentTarget, monto = +est.monto;
+        if (!(monto >= 100)) { avisar(T.error); return; }
+        b.disabled = true; b.lastChild.textContent = T.mpYendo;
+        try {
+          const r = await window.Jabruta.sb.functions.invoke("donar-mp", { body: { monto } });
+          if (r.error || !r.data || !r.data.url) throw 0;
+          location.href = r.data.url;
+        } catch (er) { avisar(T.error); b.disabled = false; b.lastChild.textContent = T.mp; }
+      };
+      return;
+    }
     if (est.metodo === "tarjeta") {
       if (!CONFIG.paypalClientId) { p.innerHTML = `<div class="dn-vacio">${esc(T.pronto)}</div>`; return; }
       p.innerHTML = `<p class="dn-nota">${esc(T.tarjetaSub)}</p><div id="dn-paypal" class="dn-paypal"><div class="dn-cargando"></div></div>`;
@@ -165,6 +183,7 @@ window.Donar = (() => {
       });
     }).catch(() => { const c = raiz && raiz.querySelector("#dn-paypal"); if (c) c.innerHTML = `<div class="dn-vacio">${esc(T.error)}</div>`; });
   }
+  const avisar = (m) => (window.Jabruta && window.Jabruta.aviso ? window.Jabruta.aviso(m) : alert(m));
   function gracias() {
     const T = TX[lang()];
     raiz.innerHTML = `<section class="dn-gracias"><span class="dn-corazon grande">${corazon}</span><h1>${esc(T.gracias)}</h1><p>${esc(T.graciasSub)}</p><a class="btn pri" href="#/">Jabruta</a></section>`;

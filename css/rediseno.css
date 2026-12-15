@@ -476,3 +476,7 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
   #impresion footer { margin-top: 20px; font-size: 9pt; color: #777; text-align: center; }
 }
 .ia-cab { padding-inline-end: 44px; }
+.dn-mp { width: 100%; height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; font-size: 16px; font-weight: 700; color: #fff; background: #009EE3; box-shadow: 0 3px 0 #0077AA, 0 8px 18px -8px rgba(0,158,227,.8); transition: transform .15s, box-shadow .15s; }
+.dn-mp:active { transform: translateY(3px); box-shadow: 0 0 0 #0077AA; }
+.dn-mp[disabled] { opacity: .7; }
+.dn-mp-logo { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #009EE3; font-size: 13px; font-weight: 900; letter-spacing: -.04em; }
