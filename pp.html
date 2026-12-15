@@ -4,29 +4,42 @@
 <style>html,body{margin:0;padding:0;background:transparent;font-family:system-ui,sans-serif}#b{padding:2px}.f + .f{margin-top:8px}</style>
 </head><body><div id="b"></div>
 <script>
-// Botones de PayPal en su propia página: así se pueden recargar al cambiar de moneda sin chocar entre sí.
+// Botones de PayPal en su propia página: se recargan limpios al cambiar de moneda o de frecuencia.
 (function () {
-  var q = new URLSearchParams(location.search), mon = q.get("c") || "USD", loc = q.get("l") || "es_ES", id = q.get("id");
-  var monto = q.get("v") || "18", origen = location.origin;
+  var q = new URLSearchParams(location.search), mon = q.get("c") || "USD", loc = q.get("l") || "es_ES", id = q.get("id"), sub = q.get("s") === "1";
+  var monto = "18", custom = "", origen = location.origin, n = 0, esperando = {};
   function avisar(m) { try { parent.postMessage(Object.assign({ jabrutaPP: 1 }, m), origen); } catch (e) {} }
-  addEventListener("message", function (e) { if (e.origin === origen && e.data && e.data.monto) monto = String(e.data.monto); });
+  function pedir(que) { return new Promise(function (ok, mal) { var k = ++n; esperando[k] = { ok: ok, mal: mal }; avisar({ pide: que, n: k }); }); }
+  addEventListener("message", function (e) {
+    if (e.origin !== origen || !e.data) return;
+    if (e.data.monto) monto = String(e.data.monto);
+    if ("custom" in e.data) custom = String(e.data.custom || "").slice(0, 127);
+    if (e.data.resp && esperando[e.data.resp]) { var w = esperando[e.data.resp]; delete esperando[e.data.resp]; e.data.error ? w.mal() : w.ok(e.data); }
+  });
   new ResizeObserver(function () { avisar({ alto: document.documentElement.scrollHeight }); }).observe(document.body);
   var s = document.createElement("script");
-  s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(id) + "&currency=" + mon + "&intent=capture&components=buttons&enable-funding=card&disable-funding=paylater,venmo,credit&locale=" + loc;
+  s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(id) + "&currency=" + mon + "&components=buttons&locale=" + loc +
+    (sub ? "&vault=true&intent=subscription" : "&intent=capture&enable-funding=card&disable-funding=paylater,venmo,credit");
   s.onerror = function () { avisar({ error: "carga" }); };
   s.onload = function () {
-    var hubo = 0;
-    [paypal.FUNDING.CARD, paypal.FUNDING.PAYPAL].forEach(function (f) {
-      var b = paypal.Buttons({
+    var hubo = 0, fuentes = sub ? [paypal.FUNDING.PAYPAL, paypal.FUNDING.CARD] : [paypal.FUNDING.CARD, paypal.FUNDING.PAYPAL];
+    fuentes.forEach(function (f) {
+      var op = {
         fundingSource: f,
         style: { layout: "vertical", shape: "pill", color: f === paypal.FUNDING.CARD ? "black" : "gold", height: 48 },
-        createOrder: function (d, a) {
-          return a.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { value: monto, currency_code: mon }, description: "Donación a Jabruta" }],
-            application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" } });
-        },
-        onApprove: function (d, a) { return a.order.capture().then(function () { avisar({ ok: 1 }); }); },
         onError: function () { avisar({ error: "pago" }); }
-      });
+      };
+      if (sub) {
+        op.createSubscription = function (d, a) { return pedir("plan").then(function (r) { return a.subscription.create({ plan_id: r.plan, custom_id: r.custom || undefined, application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING" } }); }); };
+        op.onApprove = function (d) { avisar({ ok: 1, subscription_id: d.subscriptionID }); };
+      } else {
+        op.createOrder = function (d, a) {
+          return a.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { value: monto, currency_code: mon }, description: "Donación a Jabruta", custom_id: custom || undefined }],
+            application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" } });
+        };
+        op.onApprove = function (d, a) { return a.order.capture().then(function (o) { avisar({ ok: 1, order_id: o.id }); }); };
+      }
+      var b = paypal.Buttons(op);
       if (b.isEligible()) { var el = document.createElement("div"); el.className = "f"; document.getElementById("b").appendChild(el); b.render(el); hubo++; }
     });
     if (!hubo) avisar({ error: "carga" });

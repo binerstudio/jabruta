@@ -480,3 +480,59 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 .dn-mp:active { transform: translateY(3px); box-shadow: 0 0 0 #0077AA; }
 .dn-mp[disabled] { opacity: .7; }
 .dn-mp-logo { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #009EE3; font-size: 13px; font-weight: 900; letter-spacing: -.04em; }
+
+/* ---------- Donar 2 ---------- */
+.dn-hero2 { position: relative; min-height: 190px; display: flex; align-items: center; padding: 22px 20px; border-radius: var(--r-l, 26px); overflow: hidden; color: #F1E6C9;
+  background: url(../assets/ui/donar-cabecera.webp) 72% center / cover, #10230C; box-shadow: 0 16px 34px -16px rgba(0,0,0,.6); }
+.dn-hero2::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,18,10,.88) 0%, rgba(8,18,10,.6) 48%, transparent 80%); }
+[dir="rtl"] .dn-hero2 { background-position: 28% center; } [dir="rtl"] .dn-hero2::before { background: linear-gradient(-90deg, rgba(8,18,10,.88) 0%, rgba(8,18,10,.6) 48%, transparent 80%); }
+.dn-hero2-txt { position: relative; max-width: 62%; }
+.dn-hero2 h1 { margin: 0 0 8px; color: var(--oro-luz); font-family: "Frank Ruhl Libre", serif; font-size: 27px; line-height: 1.15; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.dn-hero2 p { margin: 0; font-size: 13.5px; line-height: 1.5; opacity: .92; }
+@media (max-width: 420px) { .dn-hero2 { min-height: 210px; background-position: 78% center; } .dn-hero2-txt { max-width: 70%; } .dn-hero2 h1 { font-size: 24px; } }
+/* contador con pushke que se llena */
+.dn-cont { display: flex; align-items: center; gap: 14px; margin-block-start: 12px; padding: 12px 16px 12px 10px; border-radius: 20px; background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1px var(--hilo); animation: mi-item .4s both; }
+.dn-pushke { position: relative; width: 62px; flex: none; }
+.dn-pushke img { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+.dn-pushke i { position: absolute; left: 22%; right: 22%; bottom: 14%; height: calc(var(--p) * .55%); max-height: 55%; border-radius: 3px; background: linear-gradient(180deg, rgba(255,240,190,.85), rgba(233,196,106,.6)); mix-blend-mode: screen; animation: barra-sube 1.2s cubic-bezier(.2,.9,.3,1) both; transform-origin: bottom; }
+.dn-cont-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dn-cont-txt b { font-size: 15px; color: var(--tinta); }
+.dn-cont-txt small { font-size: 12px; color: var(--tinta-3); }
+.dn-cont-barra { height: 8px; border-radius: 8px; background: var(--hilo); overflow: hidden; }
+.dn-cont-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--oro-2), var(--oro-luz)); animation: barra-crece 1.2s cubic-bezier(.2,.9,.3,1) both; }
+.dn-cont.chico { margin: 0; padding: 0; background: none; box-shadow: none; width: 100%; }
+.dn-cont.chico .dn-pushke { width: 40px; }
+.dn-cont.chico .dn-cont-txt b { font-size: 13.5px; }
+.donar2-cont { flex: 1 1 100%; }
+.donar2-cont:empty { display: none; }
+/* una vez / mensual */
+.dn-frec { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; margin-block-end: 14px; border-radius: 16px; background: rgba(0,0,0,.05); box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+.dn-frec button { padding: 11px 6px; border-radius: 12px; font-size: 14.5px; font-weight: 700; color: var(--tinta-3); transition: all .2s; }
+.dn-frec [aria-checked="true"] { color: #241B08; background: linear-gradient(180deg, var(--oro-luz), var(--oro)); box-shadow: 0 2px 0 #7A5B1D; }
+.dn-socio { display: flex; align-items: center; gap: 12px; margin-block-end: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; color: #F1E6C9; background: url(../assets/ui/cuero.webp) center / 240px, var(--cuero); box-shadow: inset 0 0 0 1px rgba(217,181,102,.4); animation: mi-item .35s both; }
+.dn-socio img { width: 54px; height: 54px; flex: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); animation: anillo-fiesta 1s; }
+.dn-socio div { display: flex; flex-direction: column; gap: 2px; } .dn-socio b { color: var(--oro-luz); font-size: 15.5px; } .dn-socio small { font-size: 12.5px; opacity: .85; }
+.dn-montos > button small { font-family: inherit !important; color: var(--tinta-3) !important; font-size: 11.5px !important; }
+/* dedicación */
+.dn-opc { font-size: 12px; font-weight: 500; color: var(--tinta-3); }
+.dn-dd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dn-dd button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; background: var(--hoja); box-shadow: inset 0 0 0 1.5px var(--hilo); font-size: 11.5px; font-weight: 700; color: var(--tinta-2); line-height: 1.2; text-align: center; transition: all .2s; }
+.dn-dd img { width: 52px; height: 52px; filter: grayscale(.6) opacity(.8); transition: all .3s cubic-bezier(.2,.9,.3,1.4); }
+.dn-dd [aria-pressed="true"] { background: linear-gradient(180deg, #FBEFD0, #F1DCA4); box-shadow: inset 0 0 0 2px var(--oro), 0 2px 0 #B8913F; color: #3A2A0A; }
+[data-tema="oscuro"] .dn-dd [aria-pressed="true"] { background: linear-gradient(180deg, #4A3A16, #3A2C0E); color: var(--oro-luz); }
+.dn-dd [aria-pressed="true"] img { filter: none; transform: scale(1.1); }
+.dn-dd button:active { transform: translateY(2px) scale(.96); }
+.dn-dd-campo { margin-block-start: 12px; display: flex; flex-direction: column; gap: 6px; animation: mi-item .3s both; }
+.dn-dd-campo input, .dn-email { width: 100%; box-sizing: border-box; padding: 13px 16px; border-radius: 14px; border: 0; font: inherit; font-size: 16px; color: var(--tinta); background: var(--hoja); box-shadow: inset 0 0 0 1.5px var(--oro); outline: none; }
+.dn-email { box-shadow: inset 0 0 0 1.5px var(--hilo-2, var(--hilo)); margin-block-end: 10px; }
+.dn-dd-campo small { font-size: 12px; color: var(--tinta-3); }
+/* gracias */
+.dn-gracias img:first-child { width: min(260px, 70%); height: auto; margin-block-end: 4px; filter: drop-shadow(0 10px 24px rgba(217,181,102,.35)); animation: anillo-fiesta 1.2s; }
+.dn-g-ded { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--laton-suave); color: var(--tinta) !important; font-weight: 600; }
+.dn-g-ded img { width: 40px; height: 40px; }
+/* dedicación en el estudio diario */
+.d-ded { display: flex; align-items: center; gap: 12px; margin-block-start: 12px; padding: 12px 16px 12px 12px; border-radius: 18px; background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1.5px color-mix(in srgb, var(--oro) 50%, transparent); animation: mi-item .5s both; }
+.d-ded img { width: 46px; height: 46px; flex: none; }
+.d-ded span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.d-ded small { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--laton); }
+.d-ded b { font-size: 16px; color: var(--tinta); }

@@ -222,7 +222,7 @@
         <a class="d-nav" href="#/diario?d=${iso(masDias(d, -1))}" aria-label="−1"><span class="espejo">${I.atras}</span></a>
         <div class="d-hero-fecha"><b lang="he">${esc(fechaHe(d))}</b><small>${esc(esHoy ? T.hoy + " · " + civil : civil)}</small></div>
         <a class="d-nav" href="#/diario?d=${iso(masDias(d, 1))}" aria-label="+1"><span class="espejo">${I.flecha}</span></a>
-      </div>${main}</section>`;
+      </div>${main}</section><div id="d-ded" class="d-ded" hidden></div>`;
     pintar(hero(`<div class="d-hero-main"><p class="diario-cargando">${esc(T.cargando)}</p></div>`));
     const hashAhora = location.hash;
     let items;
@@ -256,6 +256,16 @@
       <button class="d-personalizar" id="d-pers">${I.ajustes}<span>${esc(T2.personalizar)}</span>${J().flechaAdelante()}</button>
       ${window.Jabruta && window.Jabruta.tarjetaDonar ? `<div style="margin-block:18px 0">${window.Jabruta.tarjetaDonar()}</div>` : ""}
       <p class="pie d-pie">${esc(T.fuente)}</p>`, false);
+    // Dedicación del estudio de hoy (si alguien dedicó una donación)
+    const $ded = document.getElementById("d-ded");
+    if ($ded) {
+      const llenar = () => window.Donar.dedicacionHoy().then((d) => {
+        if (!d || !document.body.contains($ded)) return;
+        $ded.innerHTML = `<img src="assets/ui/dd-${esc(d.tipo)}.webp" alt="" width="300" height="300"><span><small>${esc({ es: "El estudio de hoy está dedicado", en: "Today's learning is dedicated", he: "הלימוד היום מוקדש" }[document.documentElement.lang] || "")}</small><b>${esc(window.Donar.textoDedicacion(d))}</b></span>`;
+        $ded.hidden = false;
+      });
+      if (window.Donar) llenar(); else { const sc = document.createElement("script"); sc.src = "js/donar.js"; sc.onload = llenar; document.head.appendChild(sc); }
+    }
     // El anillo avanza desde donde estaba
     const circ = document.querySelector(".d-anillo circle:last-child");
     if (circ && anilloAntes && anilloAntes.d === iso(d) && anilloAntes.n !== hechas) {

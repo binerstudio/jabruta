@@ -683,7 +683,7 @@
     const T = txDon();
     return chica
       ? `<div class="donar-tira"><span>${esc(T.gracias)}</span>${btnDonar()}</div>`
-      : `<div class="donar2"><span class="donar2-ic">${I.corazon || "♥"}</span><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span>${btnDonar("grande")}</div>`;
+      : `<div class="donar2"><span class="donar2-ic">${I.corazon || "♥"}</span><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span><div class="donar2-cont" data-contador></div>${btnDonar("grande")}</div>`;
   }
   // Aviso suave cada tanto: a la 5.ª visita, y después cada 12 visitas (nunca dos veces en 5 días)
   function avisoDonar() {
@@ -2225,10 +2225,17 @@
      Router
      ========================================================= */
   let rutaAnterior = "", primera = true;
+  // Rellena los contadores de donaciones que haya en pantalla (sin frenar el pintado)
+  function contadores() {
+    const els = document.querySelectorAll("[data-contador]:empty"); if (!els.length) return;
+    (window.Donar ? Promise.resolve() : cargarScript("js/donar.js")).then(() => els.forEach((el) => window.Donar.pintarContador(el, true)));
+  }
+  addEventListener("hashchange", () => setTimeout(contadores, 400));
   function rutear() {
     if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(rutearAhora);
     else rutearAhora();
     primera = false;
+    setTimeout(contadores, 500);
   }
   const scripts = {};
   const cargarScript = (src) => scripts[src] || (scripts[src] = new Promise((ok, mal) => {

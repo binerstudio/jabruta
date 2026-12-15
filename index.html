@@ -75,6 +75,15 @@
   </div>
   <script>
     (function () {
+      var q = new URLSearchParams(location.search);
+      if (q.get("mp")) {
+        try { sessionStorage.setItem("jabruta.mpvuelta", JSON.stringify({ mp: q.get("mp"), mensual: q.get("mensual") === "1", payment_id: q.get("payment_id") || q.get("collection_id"), preapproval_id: q.get("preapproval_id") })); sessionStorage.setItem("jabruta.intro", "1"); } catch (e) {}
+        history.replaceState(null, "", location.pathname + "#/donar");
+      }
+    })();
+  </script>
+  <script>
+    (function () {
       var el = document.getElementById("intro"), p = {};
       try { p = JSON.parse(localStorage.getItem("jabruta.prefs") || "{}"); } catch (e) {}
       // Una vez por apertura de la app (no al recargar ni al navegar), y se puede apagar en Ajustes
