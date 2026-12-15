@@ -730,8 +730,14 @@
       try { const r = await window.Diario.cargar(seccionId); o = r.obra; d = r.d; s = o.secciones.find((x) => x.id === seccionId); } catch (e) { d = null; }
       if (location.hash !== hashAhora) return;
       if (d) barra({ titulo: nom(o.titulo), sub: nom(s.titulo), atras: atrasJ, lector: true });
-    } else
+    } else {
+    // Si tarda (primera vez o wifi lento), se avisa que está cargando en vez de dejar la pantalla quieta
+    const hashC = location.hash;
+    const tCarga = setTimeout(() => { if (location.hash === hashC) pintar(`<div class="cargando" role="status"><span class="cargando-pt" aria-hidden="true"><i></i><i></i><i></i></span>${esc(t("cargando") === "cargando" ? { es: "Cargando…", en: "Loading…", he: "טוען…" }[prefs.idiomaApp] : t("cargando"))}</div>`); }, 250);
     try { d = await cargarSeccion(obraId, seccionId); } catch (e) { d = null; }
+    clearTimeout(tCarga);
+    if (location.hash !== hashC) return;
+    }
     if (!d) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
     Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "", tefila: null });
     marcarDia();

@@ -364,3 +364,20 @@ i.punto-res { width: 10px; height: 10px; }
 /* Táctil: en las hojas, el deslizamiento lo maneja el libro (pasar de página); se puede seguir haciendo zoom con dos dedos */
 .ml-hojas { touch-action: pinch-zoom; }
 html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; }
+/* Modo libro en el celular: el mismo papel, pero se baja con el dedo */
+.ml-desliza { display: block; height: auto; }
+.ml-desliza .ml-escena { display: block; padding: 4px 0 0; }
+.ml-desliza .ml-libro { height: auto; max-height: none; padding: 8px 9px; border-radius: 8px; }
+.ml-desliza .ml-hojas { position: relative; inset: auto; overflow: visible; }
+.ml-desliza .ml-flujo { position: static; inset: auto; column-count: auto !important; padding: 26px 20px 30px; transform: none !important; }
+.ml-desliza .ml-flujo .voz-btn { display: grid; width: 32px; height: 32px; }
+.ml-desliza .ml-flujo .original { text-align: right; }
+.ml-desliza .coment-btns { margin-block: 0 8px; }
+.ml-desliza .coment-btn { height: 30px; padding-inline: 11px; font-size: 13px; background: var(--laton-suave); color: var(--laton); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--laton) 30%, transparent); }
+/* Cargando */
+.cargando { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 90px 20px; color: var(--tinta-3); font-size: 14px; }
+.cargando-pt { display: flex; gap: 7px; }
+.cargando-pt i { width: 9px; height: 9px; border-radius: 50%; background: var(--laton-claro); animation: cargando-pt 1s ease-in-out infinite; }
+.cargando-pt i:nth-child(2) { animation-delay: .15s; } .cargando-pt i:nth-child(3) { animation-delay: .3s; }
+@keyframes cargando-pt { 50% { transform: translateY(-7px); opacity: .45; } }
+.ml-desliza .ml-hojas { touch-action: auto; }

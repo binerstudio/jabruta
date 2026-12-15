@@ -96,6 +96,7 @@ window.LibroInit = function (J) {
   // En el celular se lee siempre desplazando hacia abajo; el libro con hojas es sólo para pantallas grandes
   const pantallaGrande = () => innerWidth >= 900;
   const activo = () => pantallaGrande() && prefs.lectura !== "comodo" && enLector() && !lec.tefila;
+  const librito = () => !pantallaGrande() && prefs.lectura !== "comodo" && enLector() && !lec.tefila;
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cuerpo = document.body;
   const sinPuntos = (n) => gem(n).replace(/[׳״]/g, "");
@@ -238,6 +239,7 @@ window.LibroInit = function (J) {
     cuerpo.classList.toggle("modo-libro", activo());
     if (L.obs) { L.obs.disconnect(); L.obs = null; }
     L.flujo = L.hojas = L.ml = null;
+    if (v && librito()) envolverDesplazable(v);
     if (!v || !activo()) { pintarPanel(); return; }
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; } // acá el avance se anota al pasar de página
     const o = lec.obra, s = lec.seccion, capas = $(".capas-flotante", v);
@@ -300,6 +302,15 @@ window.LibroInit = function (J) {
     // Primera ubicación sin anotar avance: todavía no se sabe a qué página hay que ir (alAbrir o el repintado lo deciden)
     L.quieto = true; medir(); irA(0, false); L.quieto = false;
     mostrarControles();
+  }
+  function envolverDesplazable(v) {
+    const o = lec.obra, capas = $(".capas-flotante", v);
+    const ml = document.createElement("div");
+    ml.className = "ml ml-desliza"; ml.dataset.tapa = o ? X.tapaDe(o) : "guemara"; ml.dataset.cols = "1";
+    ml.innerHTML = `<div class="ml-escena"><div class="ml-libro"><div class="ml-hojas"><div class="ml-flujo tipo-${o ? esc(o.categoria || "x") : "x"}"></div></div></div></div>`;
+    const flujo = $(".ml-flujo", ml);
+    [...v.children].forEach((c) => { if (c !== capas) flujo.appendChild(c); });
+    v.appendChild(ml);
   }
   function medir() {
     const f = L.flujo; if (!f) return;
@@ -436,7 +447,7 @@ window.LibroInit = function (J) {
   /* ---------- Barra: lectura cómoda / libro, índice y herramientas ---------- */
   function htmlBarra(op) {
     const com = prefs.lectura === "comodo";
-    return (op.lector && pantallaGrande() ? `<button class="btn-modo" id="b-lect">${com ? IC.libro : IC.rollo}<span>${esc(tx(com ? "modoLibro" : "comoda"))}</span></button>` : "")
+    return (op.lector ? `<button class="btn-modo" id="b-lect">${com ? IC.libro : IC.rollo}<span>${esc(tx(com ? "modoLibro" : "comoda"))}</span></button>` : "")
       + `<button class="btn-ic" id="b-lado" aria-label="${esc(tx("indiceHerr"))}">${IC.indice}</button>`;
   }
   function atarBarra() {
@@ -455,7 +466,7 @@ window.LibroInit = function (J) {
   }
   function htmlAjustes() {
     const P = tx("papeles");
-    return `${pantallaGrande() ? `<div class="ajuste"><span>${esc(tx("lectura"))}</span><div class="seg" role="group"><button data-lect="libro" aria-pressed="${prefs.lectura !== "comodo"}">${esc(tx("libroOp"))}</button><button data-lect="comodo" aria-pressed="${prefs.lectura === "comodo"}">${esc(tx("comodaOp"))}</button></div></div>` : ""}
+    return `${true ? `<div class="ajuste"><span>${esc(tx("lectura"))}</span><div class="seg" role="group"><button data-lect="libro" aria-pressed="${prefs.lectura !== "comodo"}">${esc(tx("libroOp"))}</button><button data-lect="comodo" aria-pressed="${prefs.lectura === "comodo"}">${esc(tx("comodaOp"))}</button></div></div>` : ""}
       <div class="ajuste"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>`;
   }
   function atarAjustes(re) {
@@ -478,8 +489,10 @@ window.LibroInit = function (J) {
       pintarPanel(); setTimeout(reacomodar, 380); return;
     }
     const abrir = si == null ? !$lado.classList.contains("abierto") : !!si;
+    if (abrir && !$lado.classList.contains("abierto")) { $lado.classList.add("abierto"); pintarPanel(); $lado.classList.remove("abierto"); }
     $lado.hidden = false; void $lado.offsetWidth;
     $lado.classList.toggle("abierto", abrir); $velo.hidden = !abrir;
+    if (!abrir) setTimeout(() => { if (!$lado.classList.contains("abierto") && !fijo()) pintarPanel(); }, 420);
   }
   function pintarPanel() {
     if (!$lado) {
@@ -496,6 +509,7 @@ window.LibroInit = function (J) {
     cuerpo.classList.toggle("lado-fijo", esFijo);
     if (esFijo) { $lado.classList.remove("abierto"); $velo.hidden = true; }
     $lado.hidden = !esFijo && !$lado.classList.contains("abierto");
+    if ($lado.hidden) { obraPanel = null; $lado.innerHTML = ""; return; }
     const clave = o.id + "|" + pest + "|" + (enLector() && lec.seccion ? lec.seccion.id : "") + "|" + (EST ? 1 : 0);
     const caja = $(".lado-cuerpo", $lado), igual = caja && obraPanel === clave, y = igual ? caja.scrollTop : 0;
     const abiertos = igual ? $$("details.ind-g", caja).map((d) => d.open) : null;
@@ -535,7 +549,7 @@ window.LibroInit = function (J) {
     const hayFrases = leyendo && lec.d && (lec.d.segmentos || []).some((g) => Array.isArray(g.frases) && g.frases.length);
     let h = sec(t("buscar"), `${htmlIr()}<a class="h-enlace" href="#/buscar">${I.buscar}<span>${esc(tx("buscarTodo"))}</span></a>`);
     h += sec(tx("vista"), `
-      ${leyendo && pantallaGrande() ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
+      ${leyendo ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
       <div class="h-fila"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>
       <div class="h-fila"><span>${esc(tx("letra"))}</span><div class="seg" role="group"><button data-tam="-1" aria-label="−">א−</button><button data-tam="1" aria-label="+">א+</button></div></div>
       ${leyendo ? `<button class="btn h-ancho" data-foco>${IC.foco}${esc(tx(prefs.concentracion ? "salirFoco" : "foco"))}</button>` : ""}
