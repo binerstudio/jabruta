@@ -1,5 +1,5 @@
 // Jabruta · Traducción y explicación automáticas con la API de Anthropic (solo admin).
-// La clave va como secreto de Supabase: ANTHROPIC_API_KEY. Nunca en la página.
+// La clave va como secreto de Supabase (ANTHROPIC_API_KEY) o en la bóveda cifrada de la base. Nunca en la página.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -52,7 +52,13 @@ function sistema(o: Opc) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const clave = Deno.env.get("ANTHROPIC_API_KEY");
+    // La clave puede estar como secreto de la función o en la bóveda cifrada de la base (sólo la lee el servidor)
+    let clave = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!clave) {
+      const srv = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data } = await srv.rpc("clave_anthropic");
+      if (data) clave = String(data);
+    }
     if (!clave) return json({ error: "falta_clave" }, 503);
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") || "" } },
