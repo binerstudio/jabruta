@@ -381,3 +381,4 @@ html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; }
 .cargando-pt i:nth-child(2) { animation-delay: .15s; } .cargando-pt i:nth-child(3) { animation-delay: .3s; }
 @keyframes cargando-pt { 50% { transform: translateY(-7px); opacity: .45; } }
 .ml-desliza .ml-hojas { touch-action: auto; }
+.ml-portada .ml-hojas { touch-action: auto; }
