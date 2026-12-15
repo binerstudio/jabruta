@@ -65,18 +65,34 @@
     });
     indice = null;
   }
-  async function recargarCatalogo() {
+  // El catálogo completo pesa casi 2 MB: se baja sólo cuando cambió (la base lleva un número de versión)
+  // y se guarda en IndexedDB, que se lee sin trabar la pantalla.
+  const CAT_IDB = "catalogo:v1";
+  let catVer = alm.get("catalogoVer", null), catFecha = alm.get("catalogoFecha", 0), catCargado = false, catBajando = null;
+  function recargarCatalogo(forzar) {
+    if (catBajando) return catBajando;
+    catBajando = bajarCatalogo(forzar).finally(() => { catBajando = null; });
+    return catBajando;
+  }
+  async function bajarCatalogo(forzar) {
     if (!sb || navigator.onLine === false) return false;
     try {
+      let ver = null;
+      try { const r = await sb.rpc("catalogo_version"); if (!r.error && r.data != null) ver = String(r.data); } catch (e) { ver = null; }
+      if (!forzar && catCargado) {
+        if (ver != null && ver === catVer) return false;
+        if (ver == null && Date.now() - catFecha < 6 * 3600e3) return false; // sin versión: como mucho cada 6 horas
+      }
       const [r1, r2] = await Promise.all([
         sb.from("categorias").select("id, heb, lomo, nombre, orden").order("orden"),
         sb.rpc("catalogo")
       ]);
       if (r1.error || r2.error) return false;
       const c = { categorias: r1.data, obras: (r2.data || []).map(mapObra).filter((o) => o.secciones.length) };
-      const antes = JSON.stringify(alm.get("catalogo", null));
-      alm.set("catalogo", c); aplicarCatalogo(c);
-      return antes !== JSON.stringify(c);
+      aplicarCatalogo(c); catCargado = true;
+      catVer = ver; catFecha = Date.now(); alm.set("catalogoVer", ver); alm.set("catalogoFecha", catFecha);
+      idb.set(CAT_IDB, c);
+      return true;
     } catch (e) { return false; }
   }
   // Guardado sin internet: IndexedDB dentro de la página (no descarga archivos)
@@ -123,33 +139,61 @@
     alm.set("offlineFecha", Date.now());
   }
   const cargarSeccionEstatica = window.cargarSeccion;
-  window.cargarSeccion = async function (obraId, secId) {
+  const enCamino = {}, revisada = {};
+  // Un solo pedido por sección a la vez (si dos partes la piden juntas, comparten la respuesta)
+  function traerSeccion(obraId, secId) {
     const clave = "sec:" + obraId + "/" + secId;
-    if (sb && navigator.onLine !== false) {
+    if (enCamino[clave]) return enCamino[clave];
+    enCamino[clave] = (async () => {
       try {
-        const guardadaYa = await idb.get(clave);
-        const pedido = sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
+        const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
-        // Con señal débil no esperamos de más si ya está guardado
-        const { data, error } = await (guardadaYa ? Promise.race([pedido, new Promise((r) => setTimeout(() => r({ error: "lento" }), 3500))]) : pedido);
-        if (!error && data && data.length) {
-          const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
-          const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
-          idb.set(clave, r);
-          return r;
-        }
-      } catch (e) { /* sin conexión */ }
+        if (error || !data || !data.length) return null;
+        const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
+        const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
+        revisada[clave] = Date.now(); idb.set(clave, r);
+        return r;
+      } catch (e) { return null; } finally { delete enCamino[clave]; }
+    })();
+    return enCamino[clave];
+  }
+  const enLinea = () => !!sb && navigator.onLine !== false;
+  // op.fondo === false: no revisar en la red (por ejemplo, al armar el índice de búsqueda)
+  window.cargarSeccion = async function (obraId, secId, op) {
+    const clave = "sec:" + obraId + "/" + secId;
+    const guardada = await idb.get(clave);
+    if (guardada && guardada.segmentos && guardada.segmentos.length) {
+      // Lo guardado se muestra ya; la versión de la base se revisa por detrás (como mucho cada 2 minutos)
+      if (enLinea() && !(op && op.fondo === false) && Date.now() - (revisada[clave] || 0) > 120000) {
+        revisada[clave] = Date.now();
+        traerSeccion(obraId, secId).then((r) => { if (r && JSON.stringify(r.segmentos) !== JSON.stringify(guardada.segmentos)) seccionActualizada(obraId, secId, r); });
+      }
+      return guardada;
     }
-    const guardada = (await idb.get(clave)) || alm.get(clave, null);
-    if (guardada) return guardada;
+    if (enLinea()) { const r = await traerSeccion(obraId, secId); if (r) return r; }
+    const vieja = alm.get(clave, null);
+    if (vieja) return vieja;
     return cargarSeccionEstatica(obraId, secId);
   };
+  // Si la base tenía una versión más nueva de lo que se está leyendo, se cambia sin perder el lugar
+  function seccionActualizada(obraId, secId, r) {
+    if (!lec.d || !lec.obra || lec.obra.id !== obraId || !lec.seccion || lec.seccion.id !== secId || !location.hash.startsWith("#/leer/")) return;
+    if (document.querySelector(".ml-coment") || !$hoja.hidden) return;
+    lec.d.segmentos = r.segmentos; repintarConservandoScroll();
+  }
+  // La sección que sigue queda lista antes de que se pida
+  function precargar(obraId, secId) {
+    if (!enLinea() || !obraId || !secId) return;
+    const ir = () => idb.get("sec:" + obraId + "/" + secId).then((g) => { if (!g) traerSeccion(obraId, secId); });
+    ("requestIdleCallback" in window) ? requestIdleCallback(ir, { timeout: 3000 }) : setTimeout(ir, 1200);
+  }
 
   function programarSubida() {
     if (!sb || !sesionCta.usuario) return;
     clearTimeout(subidaTimer);
-    subidaTimer = setTimeout(subir, 1200);
+    subidaTimer = setTimeout(() => { subidaTimer = null; subir(); }, 4000);
   }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && subidaTimer) { clearTimeout(subidaTimer); subidaTimer = null; subir(); } });
   async function subir() {
     if (!sb || !sesionCta.usuario) return;
     marcarEstado("sync");
@@ -693,6 +737,7 @@
     marcarDia();
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
     pintarLector();
+    if (o && !esJitas) { const ss = o.secciones || [], i = ss.findIndex((x) => x.id === seccionId); if (i >= 0 && ss[i + 1]) precargar(o.id, ss[i + 1].id); }
     if (window.Libro && window.Libro.activo()) { window.Libro.alAbrir(params); return; }
     const destino = params.get("s");
     if (destino) {
@@ -1881,7 +1926,7 @@
     const lista = [];
     await Promise.all(OBRAS.filter((o) => o.categoria !== "guemara" && (o.secciones || []).length <= 120 || o.id === "shulchan-aruj-yore-dea").flatMap((o) => (o.secciones || []).map(async (s) => {
       try {
-        const d = await cargarSeccion(o.id, s.id);
+        const d = await window.cargarSeccion(o.id, s.id, { fondo: false });
         (d.segmentos || []).forEach((g) => lista.push({
           o, s, g,
           orig: normal(g.nikud || g.original),
@@ -2090,6 +2135,10 @@
     else rutearAhora();
     primera = false;
   }
+  const scripts = {};
+  const cargarScript = (src) => scripts[src] || (scripts[src] = new Promise((ok, mal) => {
+    const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => { delete scripts[src]; mal(); }; document.head.appendChild(el);
+  }));
   function rutearAhora() {
     cerrarHoja();
     if (window.Libro) window.Libro.alRutear();
@@ -2120,7 +2169,7 @@
       }
       case "januca": pintarNav("inicio"); return pantallaJanuca();
       case "diario": pintarNav("inicio"); return window.Diario ? window.Diario.render(p.slice(1), params) : null;
-      case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : null;
+      case "panel": pintarNav("panel"); return window.Panel ? window.Panel.render(p.slice(1)) : cargarScript("js/panel.js").then(() => { if (window.Panel && location.hash.startsWith("#/panel")) window.Panel.render(p.slice(1)); });
       default: return pantallaInicio();
     }
   }
@@ -2132,20 +2181,26 @@
   });
 
   aplicarPrefs();
-  aplicarCatalogo(alm.get("catalogo", null));
-  window.addEventListener("hashchange", rutear);
+  // Versiones anteriores guardaban el catálogo en localStorage (lento y casi lleno): pasa a IndexedDB una sola vez
+  const catViejo = alm.get("catalogo", null);
+  if (catViejo) { aplicarCatalogo(catViejo); catCargado = true; idb.set(CAT_IDB, catViejo).then(() => { try { localStorage.removeItem("jabruta.catalogo"); } catch (e) { /* nada */ } }); }
+  const catListo = catViejo ? Promise.resolve() : idb.get(CAT_IDB).then((c) => { if (c && c.obras) { aplicarCatalogo(c); catCargado = true; } });
 
   // Lo que el panel de administración necesita de la app
-  window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo, rutear, $ };
+  window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
   window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS };
   if (window.LibroInit) window.LibroInit(window.Jabruta);
-  rutear();
-  recargarCatalogo().then((cambio) => {
-    if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
-      const y = scrollY; repintadoSilencioso = true; rutearAhora(); repintadoSilencioso = false; scrollTo(0, y);
-    }
+  catListo.catch(() => {}).then(() => {
+    window.addEventListener("hashchange", rutear);
+    rutear();
+    // Sin catálogo guardado (primera vez) se espera la descarga; con catálogo, se revisa por detrás
+    recargarCatalogo().then((cambio) => {
+      if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
+        const y = scrollY; repintadoSilencioso = true; rutearAhora(); repintadoSilencioso = false; scrollTo(0, y);
+      }
+    });
   });
 
   if (sb) {
