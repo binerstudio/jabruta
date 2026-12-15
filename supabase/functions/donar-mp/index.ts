@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   try {
     const { monto } = await req.json();
     const valor = Math.round(Number(monto) * 100) / 100;
-    if (!isFinite(valor) || valor < 100 || valor > 5000000) return json({ error: "monto" }, 400);
+    if (!isFinite(valor) || valor < 1000 || valor > 5000000) return json({ error: "monto" }, 400);
     const srv = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: llave } = await srv.rpc("clave_mp");
     if (!llave) return json({ error: "falta_clave" }, 503);
