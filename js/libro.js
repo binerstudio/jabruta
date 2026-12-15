@@ -921,23 +921,67 @@ window.LibroInit = function (J) {
     if (!esAdmin() || !J.sb || (b.tipo !== "tr" && b.tipo !== "ex")) return "";
     return ` <button class="gen-btn" data-gen="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(tx("generar"))}</button>`;
   }
-  function htmlAuto(b) {
-    return `<span class="auto-barra"><em>${esc(tx("auto"))}</em><button class="gen-btn" data-auto="guardar" data-ref="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(t("guardar"))}</button><button class="gen-btn" data-auto="descartar" data-ref="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(tx("descartar"))}</button></span>`;
+  // En textos que ya tienen traducción o explicación: botón chico para rehacerla (sólo admin)
+  function htmlRehacer(b) {
+    if (!esAdmin() || !J.sb || (b.tipo !== "tr" && b.tipo !== "ex")) return "";
+    return `<span class="auto-barra rehacer"><button class="gen-btn" data-gen="${esc(b.ref)}" data-tipo="${b.tipo}" data-rehacer="1">↻ ${b.tipo === "tr" ? "Rehacer traducción" : "Rehacer explicación"}</button></span>`;
   }
-  async function generar(b) {
-    const g = X.segPorRef(b.dataset.gen), tipo = b.dataset.tipo, LC = prefs.idiomaCapas; if (!g || b.disabled) return;
-    b.disabled = true; b.textContent = tx("generando");
-    let res = null, err = "";
-    try {
-      const r = await J.sb.functions.invoke("traducir", { body: { ref: g.ref, prueba: true, opciones: { tr: tipo === "tr" ? [LC] : [], ex: tipo === "ex" ? [LC] : [], frases: false, estilo: "fiel", largo: "normal", nivel: "intermedio" } } });
-      if (r.error) { let d = null; try { d = await r.error.context.json(); } catch (e) { d = null; } err = (d && d.error) || "error"; }
-      else res = r.data && r.data.resultado;
-    } catch (e) { err = "error"; }
-    const campo = tipo === "tr" ? "traduccion" : "explicacion", texto = res && res[tipo] && res[tipo][LC];
-    if (!texto) { aviso(tx(err === "falta_clave" ? "faltaClave" : err === "sin_permiso" ? "sinPermiso" : "errGen")); b.disabled = false; b.textContent = tx("generar"); return; }
-    g[campo] = Object.assign({}, g[campo], { [LC]: texto });
-    g._auto = Object.assign({}, g._auto, { [tipo]: LC });
-    X.repintar();
+  function htmlAuto(b) {
+    return `<span class="auto-barra"><em>${esc(tx("auto"))}</em><button class="gen-btn" data-auto="guardar" data-ref="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(t("guardar"))}</button><button class="gen-btn" data-auto="descartar" data-ref="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(tx("descartar"))}</button><button class="gen-btn" data-gen="${esc(b.ref)}" data-tipo="${b.tipo}" data-rehacer="1">↻ Otra vez</button></span>`;
+  }
+  // Opciones (las mismas que el Panel → Traducir, y se recuerdan)
+  const OPC_TR = "jabruta-opc-traducir";
+  const PRECIO = { "claude-sonnet-5-5": [3, 15], "claude-opus-5-5": [15, 75], "claude-haiku-5-5": [1, 5] };
+  function opcGuardadas() {
+    let o = {}; try { o = JSON.parse(localStorage.getItem(OPC_TR) || "{}"); } catch (e) {}
+    return Object.assign({ estilo: "fiel", largo: "normal", nivel: "intermedio", translit: "sefaradi", abrev: true, extra: "", modelo: "claude-sonnet-5-5" }, o);
+  }
+  function generar(b) {
+    const g = X.segPorRef(b.dataset.gen), tipo = b.dataset.tipo; if (!g || b.disabled) return;
+    const o = opcGuardadas(), LC = prefs.idiomaCapas, nomL = { es: "español", en: "inglés", he: "hebreo" }[LC] || LC;
+    const sel = (id, ops, v) => `<select class="entrada" id="${id}">${ops.map(([k, n]) => `<option value="${k}" ${k === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+    const campo = (n, h) => `<label class="campo"><span>${n}</span>${h}</label>`;
+    abrirHoja(`<h2>${tipo === "tr" ? "Traducción" : "Explicación"} al ${esc(nomL)}</h2>
+      <p class="nota-voz" style="margin-top:0">${esc(g.ref)} · ${b.dataset.rehacer ? "se genera una nueva y vos elegís si la guardás" : "todavía no tiene"}</p>
+      <div class="gen-form">
+      ${tipo === "tr"
+        ? campo("Cómo traducir", sel("gn-estilo", [["literal", "Literal (palabra por palabra)"], ["fiel", "Fiel y clara"], ["libre", "Libre, fácil de leer"]], o.estilo))
+        : campo("Largo", sel("gn-largo", [["corta", "Corta (1–2 oraciones)"], ["normal", "Normal (2–5 oraciones)"], ["larga", "Detallada (paso a paso)"]], o.largo))}
+      ${campo("Para quién", sel("gn-nivel", [["principiante", "Principiante"], ["intermedio", "Intermedio"], ["avanzado", "Avanzado (estudiante de ieshivá)"]], o.nivel))}
+      ${campo("Términos", sel("gn-translit", [["sefaradi", "Sefaradí-israelí (Shabat, Guemará)"], ["ashkenazi", "Ashkenazí (Shabbos, Gemore)"]], o.translit))}
+      <label class="check"><input type="checkbox" id="gn-abrev" ${o.abrev ? "checked" : ""}> Abrir las abreviaturas (ע״ש, מ״מ…)</label>
+      ${campo("Instrucciones extra (opcional)", `<textarea class="entrada" id="gn-extra" rows="2" placeholder="Ej.: más corto; explicá la pregunta del Taz…">${esc(o.extra)}</textarea>`)}
+      ${campo("Modelo", sel("gn-modelo", [["claude-sonnet-5-5", "Sonnet (recomendado)"], ["claude-opus-5-5", "Opus (mejor, más caro)"], ["claude-haiku-5-5", "Haiku (barato, más flojo)"]], o.modelo))}
+      </div>
+      <p class="nota-voz" id="gn-costo"></p>
+      <button class="btn pri" id="gn-ir" style="width:100%;justify-content:center">${b.dataset.rehacer ? "↻ Generar de nuevo" : "Generar"}</button>`, () => {
+      const h = document.getElementById("hoja") || document;
+      const v = (id) => { const e = h.querySelector("#" + id); return e ? (e.type === "checkbox" ? e.checked : e.value) : undefined; };
+      const costo = () => {
+        const [pi, po] = PRECIO[v("gn-modelo")] || PRECIO["claude-sonnet-5-5"], n = (g.original || "").length / 2;
+        const sal = tipo === "tr" ? n * 1.6 : n * ({ corta: 0.4, normal: 0.9, larga: 1.8 })[v("gn-largo") || "normal"];
+        h.querySelector("#gn-costo").textContent = `Costo aproximado: US$ ${(((700 + n) * pi + (sal + 60) * po) / 1e6).toFixed(3)}`;
+      };
+      h.querySelectorAll("select").forEach((x) => x.addEventListener("change", costo)); costo();
+      h.querySelector("#gn-ir").onclick = async (e) => {
+        const nuevo = Object.assign(opcGuardadas(), { estilo: v("gn-estilo") || o.estilo, largo: v("gn-largo") || o.largo, nivel: v("gn-nivel"), translit: v("gn-translit"), abrev: v("gn-abrev"), extra: (v("gn-extra") || "").trim().slice(0, 1000), modelo: v("gn-modelo") });
+        try { localStorage.setItem(OPC_TR, JSON.stringify(nuevo)); } catch (er) {}
+        const bt = e.currentTarget; bt.disabled = true; bt.textContent = tx("generando");
+        let res = null, err = "";
+        try {
+          const r = await J.sb.functions.invoke("traducir", { body: { ref: g.ref, prueba: true, modelo: nuevo.modelo, opciones: { tr: tipo === "tr" ? [LC] : [], ex: tipo === "ex" ? [LC] : [], frases: false, estilo: nuevo.estilo, largo: nuevo.largo, nivel: nuevo.nivel, translit: nuevo.translit, abrev: nuevo.abrev, extra: nuevo.extra } } });
+          if (r.error) { let d = null; try { d = await r.error.context.json(); } catch (er) { d = null; } err = (d && d.error) || "error"; }
+          else res = r.data && r.data.resultado;
+        } catch (er) { err = "error"; }
+        const campoG = tipo === "tr" ? "traduccion" : "explicacion", texto = res && res[tipo] && res[tipo][LC];
+        if (!texto) { aviso(tx(err === "falta_clave" ? "faltaClave" : err === "sin_permiso" ? "sinPermiso" : "errGen")); bt.disabled = false; bt.textContent = "Generar"; return; }
+        g._prev = g._prev || {};
+        if (!(tipo in g._prev)) g._prev[tipo] = (g[campoG] || {})[LC] || null;   // para poder volver a lo que había
+        g[campoG] = Object.assign({}, g[campoG], { [LC]: texto });
+        g._auto = Object.assign({}, g._auto, { [tipo]: LC });
+        cerrarHoja(); X.repintar();
+      };
+    });
   }
   async function resolverAuto(b) {
     const g = X.segPorRef(b.dataset.ref), tipo = b.dataset.tipo; if (!g || !g._auto || !g._auto[tipo]) return;
@@ -947,8 +991,12 @@ window.LibroInit = function (J) {
       const r = await J.sb.from("segmentos").update({ [campo]: g[campo] }).eq("ref", g.ref);
       if (r.error) { aviso(tx("errGen")); b.disabled = false; return; }
       aviso(tx("guardada"));
-    } else { const c = Object.assign({}, g[campo]); delete c[lc]; g[campo] = Object.keys(c).length ? c : null; }
-    delete g._auto[tipo];
+    } else {
+      const c = Object.assign({}, g[campo]), ant = g._prev && g._prev[tipo];
+      if (ant) c[lc] = ant; else delete c[lc];
+      g[campo] = Object.keys(c).length ? c : null;
+    }
+    delete g._auto[tipo]; if (g._prev) delete g._prev[tipo];
     X.repintar();
   }
 
@@ -1140,5 +1188,5 @@ window.LibroInit = function (J) {
     if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
 
   window.Libro = { activo, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
-    marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
+    marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, htmlRehacer, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
 };

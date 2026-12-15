@@ -1311,7 +1311,7 @@
     const dir = b.lang === "he" ? "rtl" : "ltr";
     const Lb = window.Libro;
     const cuerpo = b.falta ? `<em>${esc(t("capaNoDisp"))}</em>${Lb ? Lb.htmlFalta(b) : ""}`
-      : palabras(b.txt, lec.q, Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (b.auto && Lb ? Lb.htmlAuto(b) : "");
+      : palabras(b.txt, lec.q, Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (Lb ? (b.auto ? Lb.htmlAuto(b) : (Lb.htmlRehacer ? Lb.htmlRehacer(b) : "")) : "");
     if (b.tipo === "orig") return `<div class="original-caja"><p class="original" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p></div>`;
     if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
     if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
