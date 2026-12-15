@@ -2017,6 +2017,7 @@
       ${grupo(TA[0])}
       <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
       <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema)}</div>
+      <label class="ajuste aj-switch"><span><b>${esc({ es: "Intro al abrir", en: "Intro on launch", he: "פתיח בכניסה" }[prefs.idiomaApp])}</b><small>${esc({ es: "La animación del logo al entrar", en: "The logo animation when opening", he: "אנימציית הלוגו בפתיחה" }[prefs.idiomaApp])}</small></span><input type="checkbox" class="d-switch" id="aj-intro" ${prefs.intro !== false ? "checked" : ""}></label>
       <label class="ajuste aj-switch"><span><b>${esc(TA[2])}</b><small>${esc(TA[3])}</small></span><input type="checkbox" class="d-switch" id="aj-son" ${prefs.sonidos !== false ? "checked" : ""}></label>
       ${grupo(TA[1])}
       ${window.Libro ? window.Libro.htmlAjustes() : ""}
@@ -2045,6 +2046,7 @@
       $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
       const bv = $("#b-voz"); if (bv) bv.onclick = abrirAjustesVoz;
+      const bin = $("#aj-intro"); if (bin) bin.onchange = () => { prefs.intro = bin.checked; guardarPrefs(); };
       const bson = $("#aj-son"); if (bson) bson.onchange = () => { prefs.sonidos = bson.checked; guardarPrefs(); };
       $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); if (window.Libro) window.Libro.reacomodar(); };
     });
