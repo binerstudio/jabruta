@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jabruta · pago</title>
+<style>html,body{margin:0;padding:0;background:transparent;font-family:system-ui,sans-serif}#b{padding:2px}.f + .f{margin-top:8px}</style>
+</head><body><div id="b"></div>
+<script>
+// Botones de PayPal en su propia página: así se pueden recargar al cambiar de moneda sin chocar entre sí.
+(function () {
+  var q = new URLSearchParams(location.search), mon = q.get("c") || "USD", loc = q.get("l") || "es_ES", id = q.get("id");
+  var monto = q.get("v") || "18", origen = location.origin;
+  function avisar(m) { try { parent.postMessage(Object.assign({ jabrutaPP: 1 }, m), origen); } catch (e) {} }
+  addEventListener("message", function (e) { if (e.origin === origen && e.data && e.data.monto) monto = String(e.data.monto); });
+  new ResizeObserver(function () { avisar({ alto: document.documentElement.scrollHeight }); }).observe(document.body);
+  var s = document.createElement("script");
+  s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(id) + "&currency=" + mon + "&intent=capture&components=buttons&enable-funding=card&disable-funding=paylater,venmo,credit&locale=" + loc;
+  s.onerror = function () { avisar({ error: "carga" }); };
+  s.onload = function () {
+    var hubo = 0;
+    [paypal.FUNDING.CARD, paypal.FUNDING.PAYPAL].forEach(function (f) {
+      var b = paypal.Buttons({
+        fundingSource: f,
+        style: { layout: "vertical", shape: "pill", color: f === paypal.FUNDING.CARD ? "black" : "gold", height: 48 },
+        createOrder: function (d, a) {
+          return a.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { value: monto, currency_code: mon }, description: "Donación a Jabruta" }],
+            application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" } });
+        },
+        onApprove: function (d, a) { return a.order.capture().then(function () { avisar({ ok: 1 }); }); },
+        onError: function () { avisar({ error: "pago" }); }
+      });
+      if (b.isEligible()) { var el = document.createElement("div"); el.className = "f"; document.getElementById("b").appendChild(el); b.render(el); hubo++; }
+    });
+    if (!hubo) avisar({ error: "carga" });
+    avisar({ listo: 1 });
+  };
+  document.head.appendChild(s);
+})();
+</script></body></html>

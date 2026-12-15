@@ -62,8 +62,8 @@ window.Donar = (() => {
       </section>
       <section class="dn-caja">
         <div class="dn-fila-tit"><h2>${esc(T.monto)}</h2>
-          <div class="dn-monedas" role="radiogroup">${Object.keys(MONTOS).map((m) => `<button role="radio" data-mon="${m}" aria-checked="${m === est.moneda}">${m === "ARS" ? "🇦🇷 ARS" : SIMB[m] + " " + m}</button>`).join("")}</div></div>
-        <div class="dn-montos">${MONTOS[est.moneda].map((v) => `<button data-monto="${v}" aria-pressed="${v === +est.monto}"><b>${SIMB[est.moneda]}${v.toLocaleString("es-AR")}</b>${est.moneda !== "ARS" && (v === 18 || v === 36 || v === 54 || v === 180 || v === 360) ? `<small lang="he">${{ 18: "חי", 36: "ב״פ חי", 54: "ג״פ חי", 180: "י״פ חי", 360: "כ״פ חי" }[v]}</small>` : ""}</button>`).join("")}
+          <div class="dn-monedas" role="radiogroup">${Object.keys(MONTOS).map((m) => `<button role="radio" data-mon="${m}" aria-checked="${m === est.moneda}">${m === "ARS" ? "$ ARS" : SIMB[m] + " " + m}</button>`).join("")}</div></div>
+        <div class="dn-montos">${MONTOS[est.moneda].map((v) => `<button data-monto="${v}" aria-pressed="${v === +est.monto}"><b>${SIMB[est.moneda]}${v.toLocaleString("es-AR")}</b></button>`).join("")}
           <label class="dn-otro ${MONTOS[est.moneda].includes(+est.monto) ? "" : "activo"}"><span>${SIMB[est.moneda]}</span><input type="number" inputmode="decimal" min="1" step="1" placeholder="${esc(T.otro)}" value="${MONTOS[est.moneda].includes(+est.monto) ? "" : esc(est.monto)}"></label>
         </div>
       </section>
@@ -75,7 +75,7 @@ window.Donar = (() => {
       <p class="dn-seguro">🔒 ${esc(T.seguro)}</p>`;
     el.querySelectorAll("[data-mon]").forEach((b) => b.onclick = () => { est.moneda = b.dataset.mon; est.monto = MONTOS[est.moneda][est.moneda === "ARS" ? 0 : 1]; guardar(); render(el); });
     el.querySelectorAll("[data-monto]").forEach((b) => b.onclick = () => {
-      est.monto = +b.dataset.monto;
+      est.monto = +b.dataset.monto; avisarMonto();
       el.querySelectorAll("[data-monto]").forEach((x) => x.setAttribute("aria-pressed", x === b));
       const o = el.querySelector(".dn-otro"); o.classList.remove("activo"); o.querySelector("input").value = "";
     });
@@ -83,7 +83,7 @@ window.Donar = (() => {
     inp.oninput = () => {
       const v = parseFloat(inp.value);
       el.querySelector(".dn-otro").classList.toggle("activo", v > 0);
-      if (v > 0) { est.monto = Math.round(v * 100) / 100; el.querySelectorAll("[data-monto]").forEach((x) => x.setAttribute("aria-pressed", "false")); }
+      if (v > 0) { est.monto = Math.round(v * 100) / 100; avisarMonto(); el.querySelectorAll("[data-monto]").forEach((x) => x.setAttribute("aria-pressed", "false")); }
     };
     el.querySelectorAll("[data-met]").forEach((b) => b.onclick = () => {
       est.metodo = b.dataset.met; guardar();
@@ -148,41 +148,24 @@ window.Donar = (() => {
     })).catch(() => raiz.querySelectorAll("[data-qr]").forEach((d) => d.remove()));
   }
 
-  // ---------- Tarjeta con PayPal, dentro de la página ----------
-  let sdk = null, sdkMoneda = null;
-  function cargarSdk() {
-    if (sdk && sdkMoneda === est.moneda) return sdk;
-    document.querySelectorAll("script[data-dn-pp]").forEach((s) => s.remove()); delete window.paypal;
-    sdkMoneda = est.moneda;
-    const loc = { es: "es_ES", en: "en_US", he: "he_IL" }[lang()];
-    return (sdk = new Promise((ok, mal) => {
-      const s = document.createElement("script"); s.dataset.dnPp = "1";
-      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(CONFIG.paypalClientId)}&currency=${est.moneda}&intent=capture&components=buttons&enable-funding=card&disable-funding=paylater,venmo,credit&locale=${loc}`;
-      s.onload = ok; s.onerror = () => { sdk = null; mal(); }; document.head.appendChild(s);
-    }));
-  }
+  // ---------- Tarjeta con PayPal (en un marco propio, se puede recargar al cambiar de moneda) ----------
+  let oyendo = false;
   function montarPayPal() {
-    const T = TX[lang()];
-    cargarSdk().then(() => {
-      const caja = raiz && raiz.querySelector("#dn-paypal"); if (!caja || !window.paypal) return;
-      caja.innerHTML = "";
-      const opts = (fuente) => ({
-        fundingSource: fuente,
-        style: { layout: "vertical", shape: "pill", color: fuente === window.paypal.FUNDING.CARD ? "black" : "gold", label: "donate", height: 48 },
-        createOrder: (d, a) => a.order.create({
-          intent: "CAPTURE",
-          purchase_units: [{ amount: { value: String(est.monto), currency_code: est.moneda }, description: "Donación a Jabruta" }],
-          application_context: { brand_name: CONFIG.nombre, shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" },
-        }),
-        onApprove: (d, a) => a.order.capture().then(gracias),
-        onError: () => { if (window.Jabruta && window.Jabruta.aviso) window.Jabruta.aviso(T.error); else alert(T.error); },
-      });
-      [window.paypal.FUNDING.CARD, window.paypal.FUNDING.PAYPAL].forEach((f) => {
-        const b = window.paypal.Buttons(opts(f));
-        if (b.isEligible()) { const d = document.createElement("div"); d.className = "dn-pp-btn"; caja.appendChild(d); b.render(d); }
-      });
-    }).catch(() => { const c = raiz && raiz.querySelector("#dn-paypal"); if (c) c.innerHTML = `<div class="dn-vacio">${esc(T.error)}</div>`; });
+    const T = TX[lang()], caja = raiz && raiz.querySelector("#dn-paypal"); if (!caja) return;
+    const loc = { es: "es_ES", en: "en_US", he: "he_IL" }[lang()];
+    caja.innerHTML = `<iframe id="dn-pp" title="PayPal" src="pp.html?c=${est.moneda}&l=${loc}&v=${encodeURIComponent(est.monto)}&id=${encodeURIComponent(CONFIG.paypalClientId)}" style="width:100%;height:120px;border:0;display:block;background:transparent" allow="payment"></iframe>`;
+    if (oyendo) return; oyendo = true;
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || !e.data.jabrutaPP) return;
+      const f = document.getElementById("dn-pp"), d = e.data;
+      if (d.alto && f) f.style.height = Math.max(60, d.alto + 4) + "px";
+      if (d.listo && f) f.contentWindow.postMessage({ monto: String(est.monto) }, location.origin);
+      if (d.ok) gracias();
+      if (d.error) avisar(TX[lang()].error);
+    });
   }
+  // El monto puede cambiar después de cargar los botones
+  function avisarMonto() { const f = document.getElementById("dn-pp"); if (f && f.contentWindow) f.contentWindow.postMessage({ monto: String(est.monto) }, location.origin); }
   const avisar = (m) => (window.Jabruta && window.Jabruta.aviso ? window.Jabruta.aviso(m) : alert(m));
   function gracias() {
     const T = TX[lang()];
