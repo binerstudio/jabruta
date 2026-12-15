@@ -7,7 +7,7 @@ window.Donar = (() => {
     paypalClientId: "BAAuuX7IaKBylvB41EtiV-79ua4DUepmUqzJeSxllyRNC68zQdgH379A-qmK2FVAh5wMRjiHSuxDXm_3ts", // Client ID público (sólo sirve para recibir)
     usd: null,                     // { titular, banco, cuenta, routing, tipo }
     ars: null,                     // { titular, cvu, alias, banco }
-    cripto: [],                    // [{ moneda: "USDT", red: "Tron (TRC20)", dir: "..." }]
+    cripto: [{ moneda: "USDC", red: "Polygon", dir: "0x1b1a468f297032b7affd0abc80fb6ed6aaf3f0a5", min: 5 }],
     wallbitTag: "",
   };
   const MONTOS = { ILS: [18, 36, 54, 100, 180, 360], USD: [5, 10, 18, 36, 54, 100] };
@@ -17,19 +17,19 @@ window.Donar = (() => {
       monto: "Elegí un monto", otro: "Otro", como: "¿Cómo querés donar?", tarjeta: "Tarjeta", transf: "Transferencia", cripto: "Cripto",
       tarjetaSub: "Pago seguro procesado por PayPal. No necesitás cuenta.", pronto: "El pago con tarjeta se habilita muy pronto. Mientras tanto podés donar por transferencia.",
       usd: "Desde EE.UU. (dólares · ACH)", ars: "Desde Argentina (pesos)", tag: "Desde Wallbit", titular: "Titular", banco: "Banco", cuenta: "Cuenta", routing: "Routing", tipo: "Tipo", cvu: "CVU", alias: "Alias",
-      red: "Red", dir: "Dirección", aviso: "Mandá sólo {m} por la red {r}. Otra moneda o red se pierde.", copiar: "Copiar", copiado: "Copiado",
+      red: "Red", dir: "Dirección", aviso: "Mandá sólo {m} por la red {r}. Otra moneda o red se pierde.", minimo: "Mínimo {n} dólares.", copiar: "Copiar", copiado: "Copiado",
       sinDatos: "Pronto vas a poder donar por este medio.", gracias: "¡Gracias de corazón!", graciasSub: "Tu donación ayuda a que miles de personas sigan estudiando Torá.", error: "No se pudo completar el pago. No se te cobró nada.", seguro: "Jabruta nunca te va a pedir contraseñas ni códigos." },
     en: { tit: "Support Jabruta", sub: "Jabruta is free and ad-free so anyone can learn. Your donation adds books, translations and audio.",
       monto: "Choose an amount", otro: "Other", como: "How would you like to give?", tarjeta: "Card", transf: "Bank transfer", cripto: "Crypto",
       tarjetaSub: "Secure payment processed by PayPal. No account needed.", pronto: "Card payments are coming very soon. Meanwhile you can give by bank transfer.",
       usd: "From the US (dollars · ACH)", ars: "From Argentina (pesos)", tag: "From Wallbit", titular: "Account holder", banco: "Bank", cuenta: "Account", routing: "Routing", tipo: "Type", cvu: "CVU", alias: "Alias",
-      red: "Network", dir: "Address", aviso: "Send only {m} on the {r} network. Other coins or networks will be lost.", copiar: "Copy", copiado: "Copied",
+      red: "Network", dir: "Address", aviso: "Send only {m} on the {r} network. Other coins or networks will be lost.", minimo: "Minimum {n} dollars.", copiar: "Copy", copiado: "Copied",
       sinDatos: "This option will be available soon.", gracias: "Thank you so much!", graciasSub: "Your donation helps thousands keep learning Torah.", error: "The payment could not be completed. You were not charged.", seguro: "Jabruta will never ask for passwords or codes." },
     he: { tit: "תמכו בחברותא", sub: "חברותא חינמית וללא פרסומות, כדי שכל אחד יוכל ללמוד. התרומה שלכם מוסיפה ספרים, תרגומים ושמע.",
       monto: "בחרו סכום", otro: "אחר", como: "איך תרצו לתרום?", tarjeta: "כרטיס אשראי", transf: "העברה בנקאית", cripto: "קריפטו",
       tarjetaSub: "תשלום מאובטח באמצעות PayPal. אין צורך בחשבון.", pronto: "תשלום בכרטיס יופעל בקרוב. בינתיים אפשר לתרום בהעברה.",
       usd: "מארה״ב (דולר · ACH)", ars: "מארגנטינה (פסו)", tag: "מ-Wallbit", titular: "בעל החשבון", banco: "בנק", cuenta: "חשבון", routing: "Routing", tipo: "סוג", cvu: "CVU", alias: "Alias",
-      red: "רשת", dir: "כתובת", aviso: "שלחו רק {m} ברשת {r}. מטבע או רשת אחרים יאבדו.", copiar: "העתקה", copiado: "הועתק",
+      red: "רשת", dir: "כתובת", aviso: "שלחו רק {m} ברשת {r}. מטבע או רשת אחרים יאבדו.", minimo: "מינימום {n} דולר.", copiar: "העתקה", copiado: "הועתק",
       sinDatos: "אפשרות זו תהיה זמינה בקרוב.", gracias: "תודה מכל הלב!", graciasSub: "התרומה שלכם עוזרת לאלפים להמשיך ללמוד תורה.", error: "לא ניתן היה להשלים את התשלום. לא חויבתם.", seguro: "חברותא לעולם לא תבקש סיסמאות או קודים." },
   };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -105,7 +105,7 @@ window.Donar = (() => {
       p.innerHTML = bloques.join("") || `<div class="dn-vacio">${esc(T.sinDatos)}</div>`;
     } else {
       p.innerHTML = CONFIG.cripto.length ? CONFIG.cripto.map((c, i) => `<div class="dn-bloque dn-cripto"><h3>${esc(c.moneda)} · ${esc(c.red)}</h3>
-          <div class="dn-qr" data-qr="${i}"></div>${filaDato(T.dir, c.dir, true)}<p class="dn-aviso">⚠️ ${esc(T.aviso.replace("{m}", c.moneda).replace("{r}", c.red))}</p></div>`).join("")
+          <div class="dn-qr" data-qr="${i}"></div>${filaDato(T.dir, c.dir, true)}<p class="dn-aviso">⚠️ ${esc(T.aviso.replace("{m}", c.moneda).replace("{r}", c.red))}${c.min ? " " + esc(T.minimo.replace("{n}", c.min)) : ""}</p></div>`).join("")
         : `<div class="dn-vacio">${esc(T.sinDatos)}</div>`;
       if (CONFIG.cripto.length) qrs();
     }
