@@ -93,7 +93,9 @@ window.LibroInit = function (J) {
   const COLORES = ["oro", "verde", "rosa", "azul"];
   const enLector = () => location.hash.startsWith("#/leer/");
   const enObra = () => location.hash.startsWith("#/obra/");
-  const activo = () => prefs.lectura !== "comodo" && enLector() && !lec.tefila;
+  // En el celular se lee siempre desplazando hacia abajo; el libro con hojas es sólo para pantallas grandes
+  const pantallaGrande = () => innerWidth >= 900;
+  const activo = () => pantallaGrande() && prefs.lectura !== "comodo" && enLector() && !lec.tefila;
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cuerpo = document.body;
   const sinPuntos = (n) => gem(n).replace(/[׳״]/g, "");
@@ -434,7 +436,7 @@ window.LibroInit = function (J) {
   /* ---------- Barra: lectura cómoda / libro, índice y herramientas ---------- */
   function htmlBarra(op) {
     const com = prefs.lectura === "comodo";
-    return (op.lector ? `<button class="btn-modo" id="b-lect">${com ? IC.libro : IC.rollo}<span>${esc(tx(com ? "modoLibro" : "comoda"))}</span></button>` : "")
+    return (op.lector && pantallaGrande() ? `<button class="btn-modo" id="b-lect">${com ? IC.libro : IC.rollo}<span>${esc(tx(com ? "modoLibro" : "comoda"))}</span></button>` : "")
       + `<button class="btn-ic" id="b-lado" aria-label="${esc(tx("indiceHerr"))}">${IC.indice}</button>`;
   }
   function atarBarra() {
@@ -453,7 +455,7 @@ window.LibroInit = function (J) {
   }
   function htmlAjustes() {
     const P = tx("papeles");
-    return `<div class="ajuste"><span>${esc(tx("lectura"))}</span><div class="seg" role="group"><button data-lect="libro" aria-pressed="${prefs.lectura !== "comodo"}">${esc(tx("libroOp"))}</button><button data-lect="comodo" aria-pressed="${prefs.lectura === "comodo"}">${esc(tx("comodaOp"))}</button></div></div>
+    return `${pantallaGrande() ? `<div class="ajuste"><span>${esc(tx("lectura"))}</span><div class="seg" role="group"><button data-lect="libro" aria-pressed="${prefs.lectura !== "comodo"}">${esc(tx("libroOp"))}</button><button data-lect="comodo" aria-pressed="${prefs.lectura === "comodo"}">${esc(tx("comodaOp"))}</button></div></div>` : ""}
       <div class="ajuste"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>`;
   }
   function atarAjustes(re) {
@@ -533,7 +535,7 @@ window.LibroInit = function (J) {
     const hayFrases = leyendo && lec.d && (lec.d.segmentos || []).some((g) => Array.isArray(g.frases) && g.frases.length);
     let h = sec(t("buscar"), `${htmlIr()}<a class="h-enlace" href="#/buscar">${I.buscar}<span>${esc(tx("buscarTodo"))}</span></a>`);
     h += sec(tx("vista"), `
-      ${leyendo ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
+      ${leyendo && pantallaGrande() ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
       <div class="h-fila"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>
       <div class="h-fila"><span>${esc(tx("letra"))}</span><div class="seg" role="group"><button data-tam="-1" aria-label="−">א−</button><button data-tam="1" aria-label="+">א+</button></div></div>
       ${leyendo ? `<button class="btn h-ancho" data-foco>${IC.foco}${esc(tx(prefs.concentracion ? "salirFoco" : "foco"))}</button>` : ""}
@@ -998,12 +1000,15 @@ window.LibroInit = function (J) {
   function alRutear() {
     ocultarSel(); clearTimeout(tOcultar);
     if ($lado && !fijo()) { $lado.classList.remove("abierto"); $velo.hidden = true; }
-    const sigueLibro = (enLector() && prefs.lectura !== "comodo") || (enObra() && innerWidth >= 900);
+    const sigueLibro = (enLector() && prefs.lectura !== "comodo" && pantallaGrande()) || (enObra() && pantallaGrande());
     if (!sigueLibro) { cuerpo.classList.remove("modo-libro", "lado-fijo"); if (L.obs) { L.obs.disconnect(); L.obs = null; } L.flujo = L.hojas = L.ml = null; }
     if (!enLector()) cuerpo.classList.remove("ml-foco", "ocultar");
     setTimeout(() => { if (!enLector() && !enObra()) pintarPanel(); }, 0);
   }
-  addEventListener("resize", () => { if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
+  addEventListener("resize", () => {
+    // Si la ventana cruza el tamaño de celular mientras se lee, se pasa de libro a desplazar (o al revés) sin perder el lugar
+    if (enLector() && !lec.tefila && lec.d && !!L.flujo !== activo()) { const ref = refVisible(); X.pintarLector(); if (activo()) irARef(ref, false); else { const el = ref && document.getElementById("s-" + ref); if (el) el.scrollIntoView({ block: "start" }); } return; }
+    if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
 
   window.Libro = { activo, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
     marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, abrir, alRutear, rutaSefaria };
