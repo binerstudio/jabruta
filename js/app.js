@@ -679,25 +679,60 @@
     he: { tit: "עזרו לקיים את חברותא", sub: "חברותא חינמית וללא פרסומות. התרומה שלכם מוסיפה ספרים, תרגומים ושמע לכולם.", btn: "לתרומה", corto: "תמכו בפרויקט", gracias: "הלימוד עזר לכם? עזרו לו להמשיך לגדול.", luego: "לא עכשיו", fiesta: "השלמתם את היום! אם חברותא מלווה אתכם, אפשר לעזור לקיים אותה." } };
   const txDon = () => TX_DON[prefs.idiomaApp] || TX_DON.es;
   const btnDonar = (cls = "") => `<a class="btn-donar ${cls}" href="#/donar" data-donar>${I.corazon || "♥"}<span>${esc(txDon().btn)}</span></a>`;
+  // Quien ya donó no ve más los avisos: mensual para siempre, una vez durante 90 días (en este dispositivo)
+  function esDonante() {
+    try { const d = JSON.parse(localStorage.getItem("jabruta.donante") || "null"); return !!d && (d.mensual || Date.now() - d.t < 90 * 864e5); } catch (e) { return false; }
+  }
   function tarjetaDonar(chica) {
+    if (esDonante()) return "";
     const T = txDon();
     return chica
       ? `<div class="donar-tira"><span>${esc(T.gracias)}</span>${btnDonar()}</div>`
       : `<div class="donar2"><span class="donar2-ic">${I.corazon || "♥"}</span><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span><div class="donar2-cont" data-contador></div>${btnDonar("grande")}</div>`;
   }
   // Aviso suave cada tanto: a la 5.ª visita, y después cada 12 visitas (nunca dos veces en 5 días)
+  const TX_AV = {
+    es: { banner: "Jabruta es gratis gracias a quienes donan. ¿Te sumás?", donar: "Donar", cerrar: "Cerrar" },
+    en: { banner: "Jabruta is free thanks to people who give. Join them?", donar: "Donate", cerrar: "Close" },
+    he: { banner: "חברותא חינמית בזכות התורמים. מצטרפים?", donar: "לתרומה", cerrar: "סגירה" } };
+  const ahora = () => Date.now(), hora = 36e5;
+  const leerN = (k) => +(localStorage.getItem(k) || 0);
+  // Hoja grande al abrir la app (en Inicio): desde la 3.ª visita, cada 3 visitas y nunca dos veces en 30 horas
   function avisoDonar() {
     try {
-      const n = +(localStorage.getItem("jabruta.visitas") || 0) + 1; localStorage.setItem("jabruta.visitas", n);
-      const ult = +(localStorage.getItem("jabruta.donarVisto") || 0);
-      if (n < 5 || (n - 5) % 12 !== 0 || Date.now() - ult < 5 * 864e5) return;
+      const n = leerN("jabruta.visitas") + 1; localStorage.setItem("jabruta.visitas", n);
+      if (esDonante() || n < 3 || n % 3 !== 0 || ahora() - leerN("jabruta.donarVisto") < 30 * hora) return;
       setTimeout(() => {
-        if (location.hash && location.hash !== "#/" ) return;
-        localStorage.setItem("jabruta.donarVisto", Date.now());
+        if (location.hash && location.hash !== "#/") return;
+        if (!$hoja.hidden && !$hoja.classList.contains("fuera")) return;
+        localStorage.setItem("jabruta.donarVisto", ahora());
         const T = txDon();
         abrirHoja(`<div class="donar-hoja"><span class="donar2-ic grande">${I.corazon || "♥"}</span><h2>${esc(T.tit)}</h2><p>${esc(T.sub)}</p>${btnDonar("grande")}<button class="btn" data-cerrar-don>${esc(T.luego)}</button></div>`,
           () => { const c = document.querySelector("[data-cerrar-don]"); if (c) c.onclick = cerrarHoja; const d = document.querySelector("#hoja [data-donar]"); if (d) d.addEventListener("click", () => cerrarHoja()); });
-      }, 5000);
+        addEventListener("hashchange", () => { if (document.querySelector("#hoja .donar-hoja")) cerrarHoja(); }, { once: true });
+      }, 4500);
+    } catch (e) {}
+  }
+  // Cartelito chico al entrar a un libro o a la Biblioteca (nunca leyendo): como mucho cada 8 horas
+  let bannerT = null;
+  function bannerDonar() {
+    try {
+      if (esDonante() || leerN("jabruta.visitas") < 2 || ahora() - leerN("jabruta.bannerVisto") < 8 * hora) return;
+      clearTimeout(bannerT);
+      bannerT = setTimeout(() => {
+        const h = location.hash;
+        if (!(h.startsWith("#/obra/") || h.startsWith("#/biblioteca")) || document.querySelector(".donar-banner")) return;
+        localStorage.setItem("jabruta.bannerVisto", ahora());
+        const T = TX_AV[prefs.idiomaApp] || TX_AV.es, el = document.createElement("div");
+        el.className = "donar-banner"; el.setAttribute("role", "status");
+        el.innerHTML = `<img src="assets/ui/pushke.webp" alt="" width="420" height="412"><span>${esc(T.banner)}</span><a class="btn-donar" href="#/donar" data-donar>${I.corazon || "♥"}<span>${esc(T.donar)}</span></a><button class="donar-banner-x" aria-label="${esc(T.cerrar)}">×</button>`;
+        document.body.appendChild(el);
+        const fuera = () => { el.classList.add("sale"); setTimeout(() => el.remove(), 350); removeEventListener("hashchange", fuera); };
+        el.querySelector(".donar-banner-x").onclick = fuera;
+        el.querySelector("[data-donar]").addEventListener("click", fuera);
+        addEventListener("hashchange", fuera);
+        setTimeout(fuera, 12000);
+      }, 1800);
     } catch (e) {}
   }
   function pieApp() {
@@ -1214,7 +1249,7 @@
       </nav>
       ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
         return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
-      <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}${tarjetaDonar(true)}`, doble);
+      <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}`, doble);
     const jh = $("#jitas-hecho");
     if (jh) jh.onclick = () => {
       const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
@@ -2236,6 +2271,7 @@
     else rutearAhora();
     primera = false;
     setTimeout(contadores, 500);
+    if (/^#\/(obra|biblioteca)/.test(location.hash)) bannerDonar();
   }
   const scripts = {};
   const cargarScript = (src) => scripts[src] || (scripts[src] = new Promise((ok, mal) => {

@@ -251,6 +251,8 @@ window.Donar = (() => {
       ${d.dedic_tipo ? `<p class="dn-g-ded"><img src="assets/ui/dd-${d.dedic_tipo}.webp" alt="" width="300" height="300">${esc(T.tuDed(T.dd[d.dedic_tipo], d.dedic_nombre))}</p>` : ""}
       <p>${esc(mensual ? T.graciasM : T.graciasSub)}</p><a class="btn pri" href="#/">${esc(T.volver)}</a></section>`;
     est.ddTipo = ""; est.ddNombre = ""; mesCache = null;
+    // Quien donó deja de ver los avisos para donar
+    try { const ant = JSON.parse(localStorage.getItem("jabruta.donante") || "null") || {}; localStorage.setItem("jabruta.donante", JSON.stringify({ t: Date.now(), mensual: !!(mensual || ant.mensual) })); } catch (e) {}
     if (window.UI) window.UI.sonar("hoja", 0);
     if (navigator.vibrate) navigator.vibrate([20, 60, 30]);
   }

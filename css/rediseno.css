@@ -536,3 +536,17 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 .d-ded span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .d-ded small { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--laton); }
 .d-ded b { font-size: 16px; color: var(--tinta); }
+
+/* Cartelito para donar (Biblioteca y portada de un libro) */
+.donar-banner { position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(var(--alto-nav, 64px) + 26px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 8px; border-radius: 20px; color: #F1E6C9;
+  background: url(../assets/ui/cuero.webp) center / 240px, var(--cuero);
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,.6), inset 0 0 0 1px rgba(217,181,102,.4); animation: banner-entra .5s cubic-bezier(.2,.9,.3,1.2) both; }
+.donar-banner.sale { animation: banner-sale .35s ease-in forwards; }
+@keyframes banner-entra { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+@keyframes banner-sale { to { opacity: 0; transform: translateY(24px); } }
+.donar-banner img { width: 40px; height: auto; flex: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+.donar-banner > span { flex: 1; font-size: 13px; line-height: 1.35; }
+.donar-banner .btn-donar { height: 36px; padding-inline: 12px 14px; font-size: 13px; }
+.donar-banner-x { width: 28px; height: 28px; flex: none; border-radius: 50%; color: rgba(241,230,201,.7); font-size: 20px; line-height: 1; }
+@media (min-width: 1024px) { .donar-banner { bottom: 24px; } }
