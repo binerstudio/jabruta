@@ -8,7 +8,7 @@ window.Donar = (() => {
     usd: null,                     // { titular, banco, cuenta, routing, tipo }
     ars: null,                     // { titular, cvu, alias, banco }
     cripto: [],                    // [{ moneda: "USDT", red: "Tron (TRC20)", dir: "..." }]
-    wallbitTag: "$sholem-baruj-winer",
+    wallbitTag: "",
   };
   const MONTOS = { ILS: [18, 36, 54, 100, 180, 360], USD: [5, 10, 18, 36, 54, 100] };
   const SIMB = { ILS: "₪", USD: "$" };
@@ -41,10 +41,13 @@ window.Donar = (() => {
   if (!MONTOS[est.moneda]) est.moneda = "ILS";
   const guardar = () => { try { localStorage.setItem("jabruta.donar", JSON.stringify({ moneda: est.moneda, metodo: est.metodo })); } catch (e) {} };
 
+  // Sólo se muestran las formas de donar que tienen datos cargados
+  const metodos = () => ["tarjeta", (CONFIG.usd || CONFIG.ars || CONFIG.wallbitTag) && "transf", CONFIG.cripto.length && "cripto"].filter(Boolean);
   let raiz = null;
   function render(el) {
     raiz = el;
     const T = TX[lang()];
+    if (!metodos().includes(est.metodo)) est.metodo = metodos()[0];
     el.innerHTML = `
       <section class="dn-hero">
         <span class="dn-corazon">${corazon}</span>
@@ -60,7 +63,7 @@ window.Donar = (() => {
       </section>
       <section class="dn-caja">
         <h2>${esc(T.como)}</h2>
-        <div class="dn-metodos" role="tablist">${[["tarjeta", T.tarjeta], ["transf", T.transf], ["cripto", T.cripto]].map(([k, n]) => `<button role="tab" data-met="${k}" aria-selected="${k === est.metodo}">${esc(n)}</button>`).join("")}</div>
+        <div class="dn-metodos" role="tablist" style="grid-template-columns:repeat(${metodos().length},1fr)">${[["tarjeta", T.tarjeta], ["transf", T.transf], ["cripto", T.cripto]].filter(([k]) => metodos().includes(k)).map(([k, n]) => `<button role="tab" data-met="${k}" aria-selected="${k === est.metodo}">${esc(n)}</button>`).join("")}</div>
         <div class="dn-panel" id="dn-panel"></div>
       </section>
       <p class="dn-seguro">🔒 ${esc(T.seguro)}</p>`;
