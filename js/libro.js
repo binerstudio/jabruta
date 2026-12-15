@@ -918,8 +918,7 @@ window.LibroInit = function (J) {
   /* ---------- Traducción automática (revisable) cuando falta ---------- */
   const esAdmin = () => J.sesion && J.sesion.rol === "admin";
   function htmlFalta(b) {
-    // Desactivado: cada toque gastaba crédito de la API. Las traducciones se hacen en lote desde el Panel.
-    return "";
+    if (!esAdmin() || !J.sb || (b.tipo !== "tr" && b.tipo !== "ex")) return "";
     return ` <button class="gen-btn" data-gen="${esc(b.ref)}" data-tipo="${b.tipo}">${esc(tx("generar"))}</button>`;
   }
   function htmlAuto(b) {
