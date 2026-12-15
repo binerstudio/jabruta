@@ -288,10 +288,11 @@
     marcarEstado("sync");
     const [{ data: fila }, { data: perfil }] = await Promise.all([
       sb.from("datos_usuario").select("*").eq("user_id", usuario.id).maybeSingle(),
-      sb.from("perfiles").select("nombre, rol").eq("id", usuario.id).maybeSingle()
+      sb.from("perfiles").select("nombre, rol, premium").eq("id", usuario.id).maybeSingle()
     ]);
     sesionCta.nombre = (perfil && perfil.nombre) || (usuario.user_metadata && usuario.user_metadata.nombre) || "";
     sesionCta.rol = (perfil && perfil.rol) || "usuario";
+    sesionCta.premium = !!(perfil && (perfil.premium || perfil.rol === "admin"));
     const u = unir(datos, fila || {});
     Object.assign(datos, u);
     ["fav", "notas", "cols", "hist", "dias"].forEach((k) => alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias" }[k], datos[k]));
@@ -304,7 +305,7 @@
   }
   async function salir() {
     if (sb) await sb.auth.signOut();
-    sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = ""; sesionCta.rol = "";
+    sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = ""; sesionCta.rol = ""; sesionCta.premium = false;
     // En un dispositivo compartido no deben quedar los datos de la cuenta
     datos.fav = []; datos.notas = {}; datos.cols = []; datos.hist = []; datos.dias = [];
     ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : []));
@@ -605,6 +606,7 @@
             <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}${esc(saludo)}</h1>
           </section>
           ${mesa}
+          ${window.Premium ? window.Premium.tarjetaPlanHoy() : ""}
         </div>
         <div class="bento">
           ${tarjetaJanuca()}
@@ -672,14 +674,14 @@
 
   // Detalle de un día de la semana: qué se estudió
   const TX_PREM = {
-    es: { tit: "Jabruta Premium", sub: "Para estudiar más profundo, sin límites", pron: "Próximamente", items: ["Traducción de todos los libros", "Audio en todos los textos", "Notas y colecciones ilimitadas"], ver: "Conocer más" },
-    en: { tit: "Jabruta Premium", sub: "Go deeper, without limits", pron: "Coming soon", items: ["Translation of every book", "Audio on every text", "Unlimited notes and collections"], ver: "Learn more" },
-    he: { tit: "חברותא פרימיום", sub: "ללמוד לעומק, בלי הגבלות", pron: "בקרוב", items: ["תרגום לכל הספרים", "שמע בכל הטקסטים", "הערות ואוספים ללא הגבלה"], ver: "לפרטים" } };
+    es: { tit: "Jabruta Premium", sub: "Tu compañero de estudio con inteligencia artificial", pron: "Nuevo", activo: "Activo en tu cuenta", items: ["Jabruta IA: preguntale lo que quieras", "Repaso con preguntas", "Estadísticas y racha", "Planes de estudio", "Imprimir y PDF"], ver: "Conocer más" },
+    en: { tit: "Jabruta Premium", sub: "Your AI study partner", pron: "New", activo: "Active on your account", items: ["Jabruta AI: ask it anything", "Review questions", "Statistics and streaks", "Study plans", "Print and PDF"], ver: "Learn more" },
+    he: { tit: "חברותא פרימיום", sub: "חברותא עם בינה מלאכותית", pron: "חדש", activo: "פעיל בחשבון שלך", items: ["חברותא AI: שאלו כל דבר", "שאלות חזרה", "סטטיסטיקה ורצף", "תוכניות לימוד", "הדפסה ו-PDF"], ver: "לפרטים" } };
   function tarjetaPremium(grande) {
     const T = TX_PREM[prefs.idiomaApp] || TX_PREM.es;
     return `<${grande ? "div" : "a href=\"#/premium\""} class="premium2 ${grande ? "grande" : ""}">
       <span class="premium2-sello">${I.sello}</span>
-      <span class="premium2-txt"><em>${esc(T.pron)}</em><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small>
+      <span class="premium2-txt"><em>${esc(window.Premium && window.Premium.esPremium() ? "✓ " + T.activo : T.pron)}</em><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small>
         <span class="premium2-items">${T.items.map((x) => `<i>${I.rombo}${esc(x)}</i>`).join("")}</span>
         ${grande ? "" : `<span class="premium2-ver">${esc(T.ver)} ${flechaAdelante()}</span>`}</span>
     </${grande ? "div" : "a"}>`;
@@ -1226,7 +1228,7 @@
       </nav>
       ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
         return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
-      <p class="fin">${esc(t("finSeccion"))}</p>${tarjetaDonar(true)}`, doble);
+      <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}${tarjetaDonar(true)}`, doble);
     const jh = $("#jitas-hecho");
     if (jh) jh.onclick = () => {
       const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
@@ -2179,6 +2181,7 @@
         <div class="numero"><span class="numero-ic">${I.estudio}</span><b>${diasEstudiadosSemana()}<i>/7</i></b><small>${esc(t("diasEstudio"))}</small></div>
         <div class="numero"><span class="numero-ic">${I.historial}</span><b>${datos.hist.length}</b><small>${esc(t("historial"))}</small></div>
       </div>
+      ${window.Premium ? window.Premium.accesosMiEstudio() : ""}
       <div style="margin-block:14px">${tarjetaDonar()}</div>
       <div class="pestanas" role="tablist">${tabs.map(([id, txt, n]) => `<button role="tab" data-tab="${id}" aria-selected="${pestana === id}">${esc(txt)}<span>${n}</span></button>`).join("")}</div>
       <div id="tab-cont" role="tabpanel"></div>`);
@@ -2233,11 +2236,28 @@
   function pantallaPremium() {
     barra({ titulo: t("premium"), atras: "#/" });
     pintarNav("inicio");
+    const P = window.Premium, es = P && P.esPremium(), PT = P ? P.T() : {}, IC = P ? P.IC : {};
+    const F = { es: [["chispa", "Jabruta IA", "Un compañero de estudio que conoce las fuentes. Tocá cualquier texto → «Preguntar a Jabruta IA», o desde Herramientas preguntá sobre el capítulo entero."],
+        ["preg", "Repaso con preguntas", "Al terminar un capítulo, 5 preguntas para ver si lo entendiste, con la explicación de cada respuesta."],
+        ["graf", "Estadísticas", "Tu racha, los días que estudiaste, capítulos terminados y lo que más estudiás."],
+        ["plan", "Planes de estudio", "Elegí un libro y en cuánto tiempo terminarlo; cada día te dice qué te toca y si vas al día."],
+        ["impr", "Imprimir y PDF", "Cualquier capítulo con su traducción y explicación, listo para imprimir o guardar."]],
+      en: [["chispa", "Jabruta AI", "A study partner who knows the sources. Tap any text → “Ask Jabruta AI”, or ask about the whole chapter from Tools."],
+        ["preg", "Review questions", "After a chapter, 5 questions to check your understanding, with an explanation for each answer."],
+        ["graf", "Statistics", "Your streak, days learned, chapters finished and what you study most."],
+        ["plan", "Study plans", "Pick a book and a deadline; every day it shows what to learn and whether you're on track."],
+        ["impr", "Print and PDF", "Any chapter with its translation and explanation, ready to print or save."]],
+      he: [["chispa", "חברותא AI", "חברותא שמכירה את המקורות. לחצו על כל טקסט ← «לשאול את חברותא AI», או שאלו על כל הפרק מהכלים."],
+        ["preg", "שאלות חזרה", "בסוף פרק, 5 שאלות לבדוק הבנה, עם הסבר לכל תשובה."],
+        ["graf", "סטטיסטיקה", "הרצף שלכם, ימי לימוד, פרקים שהושלמו ומה לומדים הכי הרבה."],
+        ["plan", "תוכניות לימוד", "בחרו ספר ומועד סיום; כל יום תראו מה ללמוד ואם אתם בזמן."],
+        ["impr", "הדפסה ו-PDF", "כל פרק עם התרגום וההסבר, מוכן להדפסה או לשמירה."]] }[prefs.idiomaApp] || [];
+    const ir = { graf: "#/estadisticas", plan: "#/planes" };
     pintar(`
       ${tarjetaPremium(true)}
-      <div style="margin-block:16px">${tarjetaDonar()}</div>
-      <p style="color:var(--tinta-2);margin-block:20px 0">${esc(t("premiumDesc"))}</p>
-      <ul class="premium-lista">${t("premiumItems").map((x) => `<li>${I.rombo}<span>${esc(x)}</span></li>`).join("")}</ul>`);
+      <div class="pr-lista">${F.map(([ic, tit, txt]) => `<${es && ir[ic] ? `a href="${ir[ic]}"` : "div"} class="pr-func"><span class="pr-acc-ic">${IC[ic] || ""}</span><span><b>${esc(tit)}</b><small>${esc(txt)}</small></span>${es ? `<span class="pr-ok">✓</span>` : ""}</${es && ir[ic] ? "a" : "div"}>`).join("")}</div>
+      ${es ? "" : `<p class="pr-nota">${esc({ es: "Muy pronto vas a poder suscribirte. La lectura, traducciones y explicaciones siguen siendo gratis para todos.", en: "Subscriptions are coming very soon. Reading, translations and explanations stay free for everyone.", he: "בקרוב יהיה אפשר להירשם. הקריאה, התרגומים וההסברים נשארים בחינם לכולם." }[prefs.idiomaApp])}</p>`}
+      <div style="margin-block:16px">${tarjetaDonar()}</div>`);
   }
 
   /* =========================================================
@@ -2273,6 +2293,16 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
+      case "estadisticas": case "planes": {
+        const P = window.Premium, T = P ? P.T() : {};
+        const r = p[0];
+        barra({ titulo: r === "planes" ? T.planes : T.estad, atras: "#/mi-estudio" });
+        pintarNav("mi-estudio");
+        pintar(`<div id="pr-raiz" class="pr-pag"></div>`);
+        const el = document.getElementById("pr-raiz");
+        if (P) r === "planes" ? P.pantallaPlanes(el) : P.pantallaEstadisticas(el);
+        return;
+      }
       case "donar": {
         barra({ titulo: { es: "Donar", en: "Donate", he: "תרומה" }[prefs.idiomaApp], atras: "#/" });
         pintarNav("inicio");
@@ -2312,7 +2342,7 @@
   window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
-    voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar };
+    voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };
   if (window.LibroInit) window.LibroInit(window.Jabruta);
   catListo.catch(() => {}).then(() => {
     window.addEventListener("hashchange", rutear);

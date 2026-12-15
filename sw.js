@@ -1,6 +1,6 @@
 // Service worker: la app funciona offline; los textos ya leídos quedan guardados.
-const VERSION = "jabruta-v62";
-const BASE = ["./", "index.html", "css/estilos.css", "css/libro.css", "css/rediseno.css", "js/ui.js", "js/donar.js", "js/i18n.js", "js/datos.js", "js/luach.js", "js/libro.js", "js/app.js", "data/estructura.json", "js/panel.js", "js/diario.js", "manifest.webmanifest", "assets/logo-h.png", "assets/logo-h-oscuro.png", "assets/icon-192.png"];
+const VERSION = "jabruta-v63";
+const BASE = ["./", "index.html", "css/estilos.css", "css/libro.css", "css/rediseno.css", "js/ui.js", "js/premium.js", "js/donar.js", "js/i18n.js", "js/datos.js", "js/luach.js", "js/libro.js", "js/app.js", "data/estructura.json", "js/panel.js", "js/diario.js", "manifest.webmanifest", "assets/logo-h.png", "assets/logo-h-oscuro.png", "assets/icon-192.png"];
 const EXTERNOS = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=David+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&family=Heebo:wght@400;500;600&display=swap"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then(async (c) => {

@@ -570,6 +570,7 @@ window.LibroInit = function (J) {
         <div class="h-fila"><span>${esc(t("velocidad"))}</span><div class="seg" role="group">${[0.75, 1, 1.25, 1.5, 2].map((v) => `<button data-vel="${v}" aria-pressed="${(prefs.velocidad || 1) === v}">${String(v).replace(".", ",")}×</button>`).join("")}</div></div>
         <button class="h-enlace" data-voz>${I.parlante}<span>${esc(t("elegirVoz"))}</span></button>`);
     }
+    if (leyendo && window.Premium) h += window.Premium.seccionHerramientas();
     h += sec(tx("estudio"), `<div class="mesa-barra h-barra"><i style="width:${secs.length ? Math.round((hechas / secs.length) * 100) : 0}%"></i></div><p class="h-nota">${esc(tx("progreso")(hechas, secs.length))}</p>
       ${leyendo ? `<button class="btn h-ancho" data-marc>${IC.cinta}${esc(tx(hayMarc ? "quitarMarc" : "ponerMarc"))}</button>` : ""}
       ${marcs.length ? `<h4>${esc(tx("marcadores"))} · ${marcs.length}</h4>${lista(marcs, "marcadores")}` : ""}
@@ -775,11 +776,12 @@ window.LibroInit = function (J) {
   // Acciones nuevas en la hoja de cada pasaje (resaltar y referencias)
   function htmlAcciones(g, acc) {
     const tiene = resaltados().some((x) => x.ref === g.ref);
-    return `${acc("refs", IC.enlace, tx("refsAcc"))}
+    return `${window.Premium ? acc("ia", window.Premium.IC.chispa, window.Premium.T().preguntar) : ""}${acc("refs", IC.enlace, tx("refsAcc"))}
       <div class="accion acc-res"><span>${IC.lapiz}</span>${esc(tx("resaltar"))}<span class="sel-colores">${COLORES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(tx("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(tx("quitarRes"))}">${I.cerrar}</button>` : ""}</span></div>`;
   }
   function accion(a, g) {
     if (a === "refs") { hojaRefs(g); return true; }
+    if (a === "ia" && window.Premium) { cerrarHoja(); setTimeout(() => window.Premium.chat({ ref: g.ref, titulo: nom(X.lec.obra.titulo) + " · " + g.ref.split(".").slice(1).join(" ") }), 60); return true; }
     return false;
   }
   document.addEventListener("click", (e) => {
