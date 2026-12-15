@@ -360,6 +360,7 @@
      ========================================================= */
   const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
   const I = {
+    corazon: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>'),
     inicio: svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>'),
     biblioteca: svg('<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>'),
     buscar: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>'),
@@ -631,6 +632,7 @@
         </section>` : ""}
       </div>
 
+      <section class="sec">${tarjetaDonar()}</section>
       <section class="sec">${tarjetaPremium()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
@@ -682,6 +684,35 @@
         ${grande ? "" : `<span class="premium2-ver">${esc(T.ver)} ${flechaAdelante()}</span>`}</span>
     </${grande ? "div" : "a"}>`;
   }
+  /* ---------- Donaciones ---------- */
+  const DONAR = "https://paypal.me/SholemWiner";
+  const TX_DON = {
+    es: { tit: "Sumate a sostener Jabruta", sub: "Jabruta es gratis y sin publicidad. Tu donación ayuda a sumar libros, traducciones y audio para todos.", btn: "Donar", corto: "Apoyá el proyecto", gracias: "¿Te sirvió este estudio? Ayudá a que siga creciendo.", luego: "Ahora no", fiesta: "¡Completaste el día! Si Jabruta te acompaña, podés ayudar a sostenerlo." },
+    en: { tit: "Help keep Jabruta going", sub: "Jabruta is free and ad-free. Your donation helps add books, translations and audio for everyone.", btn: "Donate", corto: "Support the project", gracias: "Did this study help you? Help it keep growing.", luego: "Not now", fiesta: "Day complete! If Jabruta is part of your learning, you can help sustain it." },
+    he: { tit: "עזרו לקיים את חברותא", sub: "חברותא חינמית וללא פרסומות. התרומה שלכם מוסיפה ספרים, תרגומים ושמע לכולם.", btn: "לתרומה", corto: "תמכו בפרויקט", gracias: "הלימוד עזר לכם? עזרו לו להמשיך לגדול.", luego: "לא עכשיו", fiesta: "השלמתם את היום! אם חברותא מלווה אתכם, אפשר לעזור לקיים אותה." } };
+  const txDon = () => TX_DON[prefs.idiomaApp] || TX_DON.es;
+  const btnDonar = (cls = "") => `<a class="btn-donar ${cls}" href="${DONAR}" target="_blank" rel="noopener" data-donar>${I.corazon || "♥"}<span>${esc(txDon().btn)}</span></a>`;
+  function tarjetaDonar(chica) {
+    const T = txDon();
+    return chica
+      ? `<div class="donar-tira"><span>${esc(T.gracias)}</span>${btnDonar()}</div>`
+      : `<div class="donar2"><span class="donar2-ic">${I.corazon || "♥"}</span><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span>${btnDonar("grande")}</div>`;
+  }
+  // Aviso suave cada tanto: a la 5.ª visita, y después cada 12 visitas (nunca dos veces en 5 días)
+  function avisoDonar() {
+    try {
+      const n = +(localStorage.getItem("jabruta.visitas") || 0) + 1; localStorage.setItem("jabruta.visitas", n);
+      const ult = +(localStorage.getItem("jabruta.donarVisto") || 0);
+      if (n < 5 || (n - 5) % 12 !== 0 || Date.now() - ult < 5 * 864e5) return;
+      setTimeout(() => {
+        if (location.hash && location.hash !== "#/" ) return;
+        localStorage.setItem("jabruta.donarVisto", Date.now());
+        const T = txDon();
+        abrirHoja(`<div class="donar-hoja"><span class="donar2-ic grande">${I.corazon || "♥"}</span><h2>${esc(T.tit)}</h2><p>${esc(T.sub)}</p>${btnDonar("grande")}<button class="btn" data-cerrar-don>${esc(T.luego)}</button></div>`,
+          () => { const c = document.querySelector("[data-cerrar-don]"); if (c) c.onclick = cerrarHoja; });
+      }, 5000);
+    } catch (e) {}
+  }
   function pieApp() {
     const nSec = OBRAS.reduce((a, o) => a + (o.secciones || []).length, 0);
     const T = { es: ["libros", "secciones", "idiomas", "Creada por", "Hecha con cariño para el estudio de la Torá"], en: ["books", "sections", "languages", "Created by", "Made with care for Torah study"], he: ["ספרים", "סימנים", "שפות", "נוצר על ידי", "נעשה באהבה ללימוד התורה"] }[prefs.idiomaApp] || [];
@@ -692,6 +723,7 @@
       <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0</p>
       <div class="pie2-datos"><span><b>${num(OBRAS.length)}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
       <p class="pie2-frase">${esc(T[4])}</p>
+      ${btnDonar()}
       <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
     </footer>`;
   }
@@ -1195,7 +1227,7 @@
       </nav>
       ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
         return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
-      <p class="fin">${esc(t("finSeccion"))}</p>`, doble);
+      <p class="fin">${esc(t("finSeccion"))}</p>${tarjetaDonar(true)}`, doble);
     const jh = $("#jitas-hecho");
     if (jh) jh.onclick = () => {
       const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
@@ -1980,6 +2012,7 @@
     const TA = { es: ["General", "Lectura", "Sonidos", "Ruiditos al tocar, pasar de página y bajar", "Sin internet"], en: ["General", "Reading", "Sounds", "Little sounds on tap, page turn and scroll", "Offline"], he: ["כללי", "קריאה", "צלילים", "צלילים בלחיצה, בהעברת דף ובגלילה", "ללא אינטרנט"] }[prefs.idiomaApp];
     const grupo = (tit) => `<h3 class="aj-grupo">${esc(tit)}</h3>`;
     abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.ajustes}</span><h2>${esc(t("ajustes"))}</h2></div>
+      ${tarjetaDonar(true)}
       ${grupo(TA[0])}
       <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
       <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema)}</div>
@@ -2147,6 +2180,7 @@
         <div class="numero"><span class="numero-ic">${I.estudio}</span><b>${diasEstudiadosSemana()}<i>/7</i></b><small>${esc(t("diasEstudio"))}</small></div>
         <div class="numero"><span class="numero-ic">${I.historial}</span><b>${datos.hist.length}</b><small>${esc(t("historial"))}</small></div>
       </div>
+      <div style="margin-block:14px">${tarjetaDonar()}</div>
       <div class="pestanas" role="tablist">${tabs.map(([id, txt, n]) => `<button role="tab" data-tab="${id}" aria-selected="${pestana === id}">${esc(txt)}<span>${n}</span></button>`).join("")}</div>
       <div id="tab-cont" role="tabpanel"></div>`);
     const be = $("#b-entrar"); if (be) be.onclick = () => hojaLogin("entrar");
@@ -2202,6 +2236,7 @@
     pintarNav("inicio");
     pintar(`
       ${tarjetaPremium(true)}
+      <div style="margin-block:16px">${tarjetaDonar()}</div>
       <p style="color:var(--tinta-2);margin-block:20px 0">${esc(t("premiumDesc"))}</p>
       <ul class="premium-lista">${t("premiumItems").map((x) => `<li>${I.rombo}<span>${esc(x)}</span></li>`).join("")}</ul>`);
   }
@@ -2271,10 +2306,11 @@
   window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
-    voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS };
+    voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar };
   if (window.LibroInit) window.LibroInit(window.Jabruta);
   catListo.catch(() => {}).then(() => {
     window.addEventListener("hashchange", rutear);
+    avisoDonar();
     rutear();
     // Sin catálogo guardado (primera vez) se espera la descarga; con catálogo, se revisa por detrás
     recargarCatalogo().then((cambio) => {

@@ -254,6 +254,7 @@
     pintar(hero(main) + `
       <div class="d-cards">${tarjetas}</div>
       <button class="d-personalizar" id="d-pers">${I.ajustes}<span>${esc(T2.personalizar)}</span>${J().flechaAdelante()}</button>
+      ${window.Jabruta && window.Jabruta.tarjetaDonar ? `<div style="margin-block:18px 0">${window.Jabruta.tarjetaDonar()}</div>` : ""}
       <p class="pie d-pie">${esc(T.fuente)}</p>`, false);
     // El anillo avanza desde donde estaba
     const circ = document.querySelector(".d-anillo circle:last-child");
