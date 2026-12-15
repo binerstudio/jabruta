@@ -56,15 +56,21 @@ window.Premium = (() => {
   const T = () => TX[lang()];
 
   /* ---------- Acceso ---------- */
-  const esPremium = () => { const s = J() && J().sesion; return !!(s && s.usuario && (s.premium || s.rol === "admin")); };
+  // La IA (que gasta crédito) es sólo para las cuentas habilitadas; lo demás es para todos
+  const puedeIA = () => { const s = J() && J().sesion; return !!(s && s.usuario && (s.premium || s.rol === "admin")); };
+  const esPremium = () => true;
   function exigir() {
+    if (puedeIA()) return true;
+    J().aviso(T().errIA); return false;
+  }
+  function exigirViejo() {
     if (esPremium()) return true;
     const t = T();
     J().abrirHoja(`<div class="pr-pide"><span class="pr-corona">${IC.corona}</span><h2>${esc(t.soloPrem)}</h2><p>${esc(t.soloPremSub)}</p>
       <a class="btn pri" href="#/premium">${esc(t.verPrem)}</a></div>`, () => { const a = document.querySelector("#hoja .pr-pide a"); if (a) a.addEventListener("click", () => J().cerrarHoja()); });
     return false;
   }
-  const insignia = () => `<span class="pr-insignia">${IC.corona}${esc(T().prem)}</span>`;
+  const insignia = () => "";
 
   /* ---------- Jabruta IA (chat) ---------- */
   const charlas = {};   // historial por contexto, mientras la app está abierta
@@ -161,7 +167,6 @@ window.Premium = (() => {
 
   /* ---------- Imprimir / PDF ---------- */
   function imprimir() {
-    if (!exigir()) return;
     const L = X().lec; if (!L || !L.d) return;
     const p = X().prefs, LC = p.idiomaCapas || lang(), c = p.capas || {};
     const segs = L.d.segmentos || [];
@@ -198,7 +203,6 @@ window.Premium = (() => {
   }
   function pantallaEstadisticas(el) {
     const t = T();
-    if (!esPremium()) { el.innerHTML = bloqueo(); return; }
     const D = X().datos, s = diasEstudiados(), { actual, mejor } = rachas(s), hist = D.hist || [];
     const hoy = new Date(); let d30 = 0;
     for (let k = 0; k < 30; k++) { const d = new Date(hoy); d.setDate(d.getDate() - k); if (s.has(isoD(d))) d30++; }
@@ -241,7 +245,6 @@ window.Premium = (() => {
     return { o, total, n, porDia, debe, dif: n - debe, hoyToca, fin };
   }
   function tarjetaPlanHoy() {
-    if (!esPremium()) return "";
     const ps = leerPlanes(); if (!ps.length) return "";
     const t = T();
     return `<section class="sec"><div class="pl-hoy">${ps.slice(0, 2).map((p) => {
@@ -255,7 +258,6 @@ window.Premium = (() => {
   }
   function pantallaPlanes(el) {
     const t = T();
-    if (!esPremium()) { el.innerHTML = bloqueo(); return; }
     const ps = leerPlanes(), obras = (X().obras ? X().obras() : []).filter((o) => (o.secciones || []).length > 1);
     const fmt = (d) => d.toLocaleDateString(lang(), { day: "numeric", month: "long", year: "numeric" });
     el.innerHTML = `<div class="pl">
@@ -288,19 +290,21 @@ window.Premium = (() => {
 
   /* ---------- Accesos en Mi estudio y en el lector ---------- */
   function accesosMiEstudio() {
-    const t = T(), cand = !esPremium() ? `<span class="pr-candado">${IC.corona}</span>` : "";
+    const t = T(), cand = "";
     return `<div class="pr-accesos">
       <a class="pr-acc" href="#/estadisticas"><span class="pr-acc-ic">${IC.graf}</span><span><b>${esc(t.estad)}</b><small>${esc(t.racha)}, ${esc(t.caps.toLowerCase())}…</small></span>${cand}</a>
       <a class="pr-acc" href="#/planes"><span class="pr-acc-ic">${IC.plan}</span><span><b>${esc(t.planes)}</b><small>${esc(t.sinPlanes.split(".")[0])}</small></span>${cand}</a></div>`;
   }
   function seccionHerramientas() {
     const t = T(), L = X().lec; if (!L || !L.obra) return "";
-    return `<section class="h-sec pr-herr"><h3>${IC.chispa}${esc(t.ia)} ${insignia()}</h3>
-      <button class="btn h-ancho pr-btn-ia" data-pr="chat">${IC.chispa}${esc(t.sobreCap)}</button>
-      <button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>
+    const ia = puedeIA();
+    return `<section class="h-sec pr-herr"><h3>${ia ? IC.chispa + esc(t.ia) : IC.impr + esc(t.imprimir.split(" ")[0])}</h3>
+      ${ia ? `<button class="btn h-ancho pr-btn-ia" data-pr="chat">${IC.chispa}${esc(t.sobreCap)}</button>
+      <button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>` : ""}
       <button class="btn h-ancho" data-pr="imprimir">${IC.impr}${esc(t.imprimir)}</button></section>`;
   }
   function botonFinCapitulo() {
+    if (!puedeIA()) return "";
     const t = T();
     return `<div class="pr-fin"><button class="pr-fin-btn" data-pr="repaso">${IC.preg}<span>${esc(t.repasar)}</span></button><button class="pr-fin-btn" data-pr="chat">${IC.chispa}<span>${esc(t.preguntar)}</span></button></div>`;
   }
@@ -314,5 +318,5 @@ window.Premium = (() => {
     else if (b.dataset.pr === "imprimir") imprimir();
   });
 
-  return { esPremium, exigir, chat, repaso, imprimir, pantallaEstadisticas, pantallaPlanes, tarjetaPlanHoy, accesosMiEstudio, seccionHerramientas, botonFinCapitulo, IC, T };
+  return { puedeIA, esPremium, exigir, chat, repaso, imprimir, pantallaEstadisticas, pantallaPlanes, tarjetaPlanHoy, accesosMiEstudio, seccionHerramientas, botonFinCapitulo, IC, T };
 })();

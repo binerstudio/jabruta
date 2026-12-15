@@ -776,7 +776,7 @@ window.LibroInit = function (J) {
   // Acciones nuevas en la hoja de cada pasaje (resaltar y referencias)
   function htmlAcciones(g, acc) {
     const tiene = resaltados().some((x) => x.ref === g.ref);
-    return `${window.Premium ? acc("ia", window.Premium.IC.chispa, window.Premium.T().preguntar) : ""}${acc("refs", IC.enlace, tx("refsAcc"))}
+    return `${window.Premium && window.Premium.puedeIA() ? acc("ia", window.Premium.IC.chispa, window.Premium.T().preguntar) : ""}${acc("refs", IC.enlace, tx("refsAcc"))}
       <div class="accion acc-res"><span>${IC.lapiz}</span>${esc(tx("resaltar"))}<span class="sel-colores">${COLORES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(tx("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(tx("quitarRes"))}">${I.cerrar}</button>` : ""}</span></div>`;
   }
   function accion(a, g) {
