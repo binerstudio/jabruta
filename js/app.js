@@ -685,13 +685,12 @@
     </${grande ? "div" : "a"}>`;
   }
   /* ---------- Donaciones ---------- */
-  const DONAR = "https://paypal.me/SholemWiner";
   const TX_DON = {
     es: { tit: "Sumate a sostener Jabruta", sub: "Jabruta es gratis y sin publicidad. Tu donación ayuda a sumar libros, traducciones y audio para todos.", btn: "Donar", corto: "Apoyá el proyecto", gracias: "¿Te sirvió este estudio? Ayudá a que siga creciendo.", luego: "Ahora no", fiesta: "¡Completaste el día! Si Jabruta te acompaña, podés ayudar a sostenerlo." },
     en: { tit: "Help keep Jabruta going", sub: "Jabruta is free and ad-free. Your donation helps add books, translations and audio for everyone.", btn: "Donate", corto: "Support the project", gracias: "Did this study help you? Help it keep growing.", luego: "Not now", fiesta: "Day complete! If Jabruta is part of your learning, you can help sustain it." },
     he: { tit: "עזרו לקיים את חברותא", sub: "חברותא חינמית וללא פרסומות. התרומה שלכם מוסיפה ספרים, תרגומים ושמע לכולם.", btn: "לתרומה", corto: "תמכו בפרויקט", gracias: "הלימוד עזר לכם? עזרו לו להמשיך לגדול.", luego: "לא עכשיו", fiesta: "השלמתם את היום! אם חברותא מלווה אתכם, אפשר לעזור לקיים אותה." } };
   const txDon = () => TX_DON[prefs.idiomaApp] || TX_DON.es;
-  const btnDonar = (cls = "") => `<a class="btn-donar ${cls}" href="${DONAR}" target="_blank" rel="noopener" data-donar>${I.corazon || "♥"}<span>${esc(txDon().btn)}</span></a>`;
+  const btnDonar = (cls = "") => `<a class="btn-donar ${cls}" href="#/donar" data-donar>${I.corazon || "♥"}<span>${esc(txDon().btn)}</span></a>`;
   function tarjetaDonar(chica) {
     const T = txDon();
     return chica
@@ -709,7 +708,7 @@
         localStorage.setItem("jabruta.donarVisto", Date.now());
         const T = txDon();
         abrirHoja(`<div class="donar-hoja"><span class="donar2-ic grande">${I.corazon || "♥"}</span><h2>${esc(T.tit)}</h2><p>${esc(T.sub)}</p>${btnDonar("grande")}<button class="btn" data-cerrar-don>${esc(T.luego)}</button></div>`,
-          () => { const c = document.querySelector("[data-cerrar-don]"); if (c) c.onclick = cerrarHoja; });
+          () => { const c = document.querySelector("[data-cerrar-don]"); if (c) c.onclick = cerrarHoja; const d = document.querySelector("#hoja [data-donar]"); if (d) d.addEventListener("click", () => cerrarHoja()); });
       }, 5000);
     } catch (e) {}
   }
@@ -2274,6 +2273,13 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": return pantallaPremium();
+      case "donar": {
+        barra({ titulo: { es: "Donar", en: "Donate", he: "תרומה" }[prefs.idiomaApp], atras: "#/" });
+        pintarNav("inicio");
+        pintar(`<div id="donar-raiz" class="donar-pag"><div class="dn-cargando"></div></div>`);
+        const ir = () => { const el = document.getElementById("donar-raiz"); if (el && window.Donar) window.Donar.render(el); };
+        return window.Donar ? ir() : cargarScript("js/donar.js").then(ir);
+      }
       case "tefila": {
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";

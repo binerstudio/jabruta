@@ -291,3 +291,62 @@
 .donar-hoja .btn-donar { width: 100%; max-width: 320px; }
 .pie2 .btn-donar { margin-block-start: 4px; }
 @media (prefers-reduced-motion: reduce) { .btn-donar svg, .donar2-ic svg { animation: none; } }
+
+/* ---------- Página de donación ---------- */
+.donar-pag { max-width: 620px; margin-inline: auto; padding-block-end: calc(var(--alto-nav, 64px) + 40px); }
+.dn-hero { text-align: center; padding: 30px 20px 26px; border-radius: var(--r-l, 26px); color: #F1E6C9;
+  background: url(../assets/ui/cuero.webp) center / 260px, var(--cuero); box-shadow: 0 16px 34px -16px rgba(0,0,0,.6), inset 0 0 0 1px rgba(217,181,102,.35); position: relative; overflow: hidden; }
+.dn-hero::before { content: ""; position: absolute; inset: 5px; border-radius: 22px; border: 1px dashed rgba(217,181,102,.3); pointer-events: none; }
+.dn-hero h1 { margin: 12px 0 6px; color: var(--oro-luz); font-family: "Frank Ruhl Libre", serif; font-size: 28px; }
+.dn-hero p { margin: 0 auto; max-width: 420px; font-size: 14.5px; line-height: 1.55; opacity: .88; }
+.dn-corazon { width: 68px; height: 68px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, #E0806F, #A33F34 70%); box-shadow: 0 4px 0 #6B241D, 0 10px 24px -6px rgba(163,63,52,.8); }
+.dn-corazon svg { width: 34px; height: 34px; animation: latido 2.4s ease-in-out infinite; }
+.dn-corazon.grande { width: 96px; height: 96px; } .dn-corazon.grande svg { width: 48px; height: 48px; }
+.dn-caja { margin-block-start: 14px; padding: 18px; border-radius: 22px; background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1px var(--hilo); }
+.dn-caja h2 { margin: 0 0 12px; font-size: 17px; }
+.dn-fila-tit { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-block-end: 12px; }
+.dn-fila-tit h2 { margin: 0; }
+.dn-monedas { display: flex; padding: 3px; border-radius: 999px; background: var(--fondo, rgba(0,0,0,.05)); box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+.dn-monedas button { padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--tinta-3); }
+.dn-monedas [aria-checked="true"] { background: linear-gradient(180deg, var(--oro-luz), var(--oro)); color: #241B08; box-shadow: 0 2px 0 #7A5B1D; }
+.dn-montos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dn-montos > button, .dn-otro { min-height: 62px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: var(--hoja); box-shadow: inset 0 0 0 1.5px var(--hilo), 0 2px 0 var(--hilo); transition: transform .18s cubic-bezier(.2,.9,.3,1.3), box-shadow .18s, background .18s; }
+.dn-montos > button b { font-size: 19px; color: var(--tinta); letter-spacing: -.01em; }
+.dn-montos > button small { font-size: 11px; color: var(--laton); font-family: "Frank Ruhl Libre", serif; }
+.dn-montos > button:active { transform: translateY(2px) scale(.96); box-shadow: inset 0 0 0 1.5px var(--hilo); }
+.dn-montos > [aria-pressed="true"] { background: linear-gradient(180deg, #FBEFD0, #F1DCA4); box-shadow: inset 0 0 0 2px var(--oro), 0 2px 0 #B8913F; }
+[data-tema="oscuro"] .dn-montos > [aria-pressed="true"] { background: linear-gradient(180deg, #4A3A16, #3A2C0E); }
+[data-tema="oscuro"] .dn-montos > [aria-pressed="true"] b { color: var(--oro-luz); }
+.dn-otro { grid-column: 1 / -1; flex-direction: row; gap: 6px; padding-inline: 16px; min-height: 52px; }
+.dn-otro span { font-weight: 700; color: var(--tinta-3); }
+.dn-otro input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 700; color: var(--tinta); outline: none; }
+.dn-otro.activo { box-shadow: inset 0 0 0 2px var(--oro), 0 2px 0 #B8913F; }
+.dn-metodos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.05); box-shadow: inset 0 1px 3px rgba(0,0,0,.12); margin-block-end: 14px; }
+.dn-metodos button { padding: 10px 4px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: var(--tinta-3); transition: all .2s; }
+.dn-metodos [aria-selected="true"] { background: var(--hoja); color: var(--tinta); box-shadow: 0 2px 6px rgba(0,0,0,.12), inset 0 0 0 1px var(--hilo); }
+.dn-panel { animation: mi-item .3s both; }
+.dn-nota { margin: 0 0 12px; font-size: 13px; color: var(--tinta-3); text-align: center; }
+.dn-paypal { min-height: 60px; }
+.dn-pp-btn + .dn-pp-btn { margin-block-start: 8px; }
+.dn-vacio { padding: 18px; text-align: center; font-size: 14px; color: var(--tinta-3); border-radius: 14px; border: 1.5px dashed var(--hilo-2, var(--hilo)); }
+.dn-bloque { padding: 14px; border-radius: 16px; background: var(--hoja); box-shadow: inset 0 0 0 1px var(--hilo); }
+.dn-bloque + .dn-bloque { margin-block-start: 10px; }
+.dn-bloque h3 { margin: 0 0 8px; font-size: 14.5px; }
+.dn-dato { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "e b" "v b"; align-items: center; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--hilo); }
+.dn-dato small { grid-area: e; font-size: 11.5px; color: var(--tinta-3); }
+.dn-dato > span { grid-area: v; font-size: 14.5px; font-weight: 600; color: var(--tinta); word-break: break-all; }
+.dn-dato .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; letter-spacing: .02em; }
+.dn-copiar { grid-area: b; display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--verde-vivo); background: var(--verde-suave); transition: all .2s; }
+.dn-copiar svg { width: 15px; height: 15px; } .dn-copiar i { font-style: normal; }
+.dn-copiar.ok { background: linear-gradient(180deg, var(--oro-luz), var(--oro)); color: #241B08; }
+.dn-copiar:active { transform: scale(.94); }
+.dn-qr { width: 170px; height: 170px; margin: 4px auto 10px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--hilo); }
+.dn-qr svg { width: 100%; height: 100%; display: block; }
+.dn-aviso { margin: 8px 0 0; font-size: 12.5px; color: #8A3B32; }
+.dn-seguro { text-align: center; font-size: 12.5px; color: var(--tinta-3); margin-block: 16px 0; }
+.dn-cargando { height: 48px; border-radius: 999px; background: linear-gradient(90deg, var(--hilo), transparent, var(--hilo)); background-size: 200% 100%; animation: brillo-carga 1.2s linear infinite; }
+@keyframes brillo-carga { to { background-position: -200% 0; } }
+.dn-gracias { text-align: center; padding: 50px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; animation: mi-item .5s both; }
+.dn-gracias h1 { margin: 10px 0 0; font-family: "Frank Ruhl Libre", serif; }
+.dn-gracias p { margin: 0 0 12px; color: var(--tinta-3); max-width: 340px; }
