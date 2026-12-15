@@ -2232,7 +2232,7 @@
   }
   addEventListener("hashchange", () => setTimeout(contadores, 400));
   function rutear() {
-    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(rutearAhora);
+    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(rutearAhora); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }
     else rutearAhora();
     primera = false;
     setTimeout(contadores, 500);

@@ -273,14 +273,14 @@
 .btn-donar { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding-inline: 16px 18px; border-radius: 999px; font-weight: 700; font-size: 14px; flex: none;
   color: #fff; background: linear-gradient(180deg, #C2574A, #9A3A30); box-shadow: 0 2px 0 #6B241D, 0 6px 14px -6px rgba(154,58,48,.7), inset 0 1px 0 rgba(255,255,255,.3);
   transition: transform .18s cubic-bezier(.2,.9,.3,1.2), box-shadow .18s; }
-.btn-donar svg { width: 17px; height: 17px; fill: currentColor; animation: latido 2.4s ease-in-out infinite; }
+.btn-donar svg { width: 17px; height: 17px; fill: currentColor; animation: latido 2.4s ease-in-out 3; }
 @keyframes latido { 0%, 40%, 100% { transform: scale(1); } 10%, 30% { transform: scale(1.18); } 20% { transform: scale(.95); } }
 .btn-donar:active { transform: translateY(2px) scale(.96); box-shadow: 0 0 0 #6B241D, inset 0 2px 6px rgba(0,0,0,.3); }
 .btn-donar.grande { height: 46px; padding-inline: 20px 22px; font-size: 15px; }
 .donar2 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 18px; border-radius: var(--r-l, 26px);
   background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1.5px color-mix(in srgb, #C2574A 35%, transparent); }
 .donar2-ic { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(180deg, #D06A5C, #9A3A30); box-shadow: 0 3px 0 #6B241D; }
-.donar2-ic svg { width: 22px; height: 22px; fill: currentColor; animation: latido 2.4s ease-in-out infinite; }
+.donar2-ic svg { width: 22px; height: 22px; fill: currentColor; animation: latido 2.4s ease-in-out 3; }
 .donar2-ic.grande { width: 72px; height: 72px; } .donar2-ic.grande svg { width: 34px; height: 34px; }
 .donar2-txt { flex: 1 1 200px; display: flex; flex-direction: column; gap: 3px; }
 .donar2-txt b { font-size: 16.5px; color: var(--tinta); } .donar2-txt small { font-size: 13px; color: var(--tinta-3); line-height: 1.45; }
@@ -300,7 +300,7 @@
 .dn-hero h1 { margin: 12px 0 6px; color: var(--oro-luz); font-family: "Frank Ruhl Libre", serif; font-size: 28px; }
 .dn-hero p { margin: 0 auto; max-width: 420px; font-size: 14.5px; line-height: 1.55; opacity: .88; }
 .dn-corazon { width: 68px; height: 68px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, #E0806F, #A33F34 70%); box-shadow: 0 4px 0 #6B241D, 0 10px 24px -6px rgba(163,63,52,.8); }
-.dn-corazon svg { width: 34px; height: 34px; animation: latido 2.4s ease-in-out infinite; }
+.dn-corazon svg { width: 34px; height: 34px; animation: latido 2.4s ease-in-out 3; }
 .dn-corazon.grande { width: 96px; height: 96px; } .dn-corazon.grande svg { width: 48px; height: 48px; }
 .dn-caja { margin-block-start: 14px; padding: 18px; border-radius: 22px; background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1px var(--hilo); }
 .dn-caja h2 { margin: 0 0 12px; font-size: 17px; }
@@ -426,7 +426,7 @@ a.pr-acc:active, a.pr-func:active { transform: translateY(2px) scale(.99); }
 .st-hero { display: flex; align-items: center; gap: 14px; padding: 20px; border-radius: 24px; color: #F1E6C9; background: url(../assets/ui/diario-fondo.webp) center / cover, #10230C; box-shadow: inset 0 0 0 1px rgba(217,181,102,.35), var(--sombra); }
 .st-hero > div { flex: 1; } .st-hero b { display: block; font-size: 44px; line-height: 1; color: var(--oro-luz); } .st-hero small { opacity: .85; }
 .st-fuego { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #FFB347; background: rgba(0,0,0,.3); box-shadow: inset 0 0 0 2px var(--oro); }
-.st-fuego svg { width: 30px; height: 30px; animation: latido 2s ease-in-out infinite; }
+.st-fuego svg { width: 30px; height: 30px; animation: latido 2s ease-in-out 3; }
 .st-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-block: 12px; }
 @media (min-width: 600px) { .st-grid { grid-template-columns: repeat(4, 1fr); } }
 .st-tarj { display: flex; flex-direction: column; gap: 3px; padding: 14px; border-radius: 18px; background: url(../assets/ui/papel.webp) center / 300px, var(--hoja); box-shadow: var(--sombra), inset 0 0 0 1px var(--hilo); }
