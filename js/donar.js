@@ -7,9 +7,9 @@ window.Donar = (() => {
     paypalClientId: "BAAuuX7IaKBylvB41EtiV-79ua4DUepmUqzJeSxllyRNC68zQdgH379A-qmK2FVAh5wMRjiHSuxDXm_3ts", // Client ID público (sólo sirve para recibir)
     usd: null,                     // { titular, banco, cuenta, routing, tipo }
     ars: null,                     // { titular, cvu, alias, banco }
-    cripto: [{ moneda: "USDT", red: "Tron (TRC20)", dir: "TAg3S5xauEj5UCy8Pdf15qz5VxABk4JTXE", min: 25 },
-             { moneda: "USDC", red: "Solana", dir: "12AZRe79UkZPZFst7JJz3DeRs9HMX9UceB46TEE4vdW3", min: 5 },
-             { moneda: "USDC", red: "Polygon", dir: "0x1b1a468f297032b7affd0abc80fb6ed6aaf3f0a5", min: 5 }],
+    cripto: [{ moneda: "USDC", red: "Solana", dir: "12AZRe79UkZPZFst7JJz3DeRs9HMX9UceB46TEE4vdW3", min: 5 },
+             { moneda: "USDC", red: "Polygon", dir: "0x1b1a468f297032b7affd0abc80fb6ed6aaf3f0a5", min: 5 },
+             { moneda: "USDT", red: "Tron (TRC20)", dir: "TAg3S5xauEj5UCy8Pdf15qz5VxABk4JTXE", min: 25 }],
     wallbitTag: "",
   };
   const MONTOS = { ILS: [18, 36, 54, 100, 180, 360], USD: [5, 10, 18, 36, 54, 100] };
