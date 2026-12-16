@@ -793,10 +793,17 @@
     const [a, b] = String(o.titulo.he || nom(o.titulo)).split(/\s*[·(]\s*/);
     return { a, b: b || "", sub: prefs.idiomaApp !== "he" && o.titulo.he ? nom(o.titulo) : "" };
   }
+  // En la biblioteca, la categoría Tefilá muestra las tres tefilot (cada una abre el cartel para elegir la costumbre)
+  const obrasDeCat = (id) => id === "tefila"
+    ? TEF_LISTA.map(([tid, he, nm]) => ({ id: "tef-" + tid, tef: tid, categoria: "tefila", titulo: Object.assign({}, nm, { he }) })).concat(OBRAS.filter((o) => o.categoria === "tefila" && !/^sidur-/.test(o.id)))
+    : OBRAS.filter((o) => o.categoria === id);
   function libro(o) {
     const tapa = tapaDe(o), p = partesTitulo(o);
+    if (o.tef) return `<a class="lib ${TAPAS_CLARAS[tapa] || ""} ${tamTitulo(p.a)}" href="#/tefila/${o.tef}" data-tapa="${tapa}" aria-label="${esc(nom(o.titulo))}">
+      <img src="assets/tapas/${tapa}.webp" alt="" loading="lazy" width="400" height="600">
+      <span class="lib-tit"><b lang="he">${esc(p.a)}</b>${p.sub ? `<i></i><small>${esc(p.sub)}</small>` : ""}</span></a>`;
     const leyendo = datos.hist.length && datos.hist[0].obra === o.id;
-    return `<a class="lib ${TAPAS_CLARAS[tapa] || ""} ${tamTitulo(p.a)}" href="#/obra/${esc(o.id)}" ${o.id === "sidur-jabad" ? "" : "data-abre"} data-tapa="${tapa}" aria-label="${esc(nom(o.titulo))}">
+    return `<a class="lib ${TAPAS_CLARAS[tapa] || ""} ${tamTitulo(p.a)}" href="#/obra/${esc(o.id)}" ${/^sidur-/.test(o.id) ? "" : "data-abre"} data-tapa="${tapa}" aria-label="${esc(nom(o.titulo))}">
       <img src="assets/tapas/${tapa}.webp" alt="" loading="lazy" width="400" height="600">
       <span class="lib-tit"><b lang="he">${esc(p.a)}</b>${p.b ? `<em lang="he">${esc(p.b)}</em>` : ""}${p.sub ? `<i></i><small>${esc(p.sub)}</small>` : ""}</span>${leyendo ? '<i class="lib-cinta"></i>' : ""}</a>`;
   }
@@ -812,7 +819,7 @@
   const librosPorFila = () => Math.max(3, Math.min(8, Math.floor((Math.min(innerWidth, 1100) - 30) / 118)));
   function pantallaBiblioteca(catId) {
     const cat = catPorId(catId);
-    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(OBRAS.filter((o) => !cat || o.categoria === cat.id).length, "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
+    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(cat ? obrasDeCat(cat.id).length : CATEGORIAS.reduce((n, c) => n + obrasDeCat(c.id).length, 0), "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
     pintarNav("biblioteca");
     const chips = `<div class="chips" role="group">
       <a class="chip" href="#/biblioteca" aria-pressed="${!cat}">${esc(t("todo"))}</a>
@@ -820,7 +827,7 @@
     </div>`;
     if (cat) {
       // Una categoría: todos sus libros, estante por estante
-      const obras = OBRAS.filter((o) => o.categoria === cat.id), n = librosPorFila(), filas = [];
+      const obras = obrasDeCat(cat.id), n = librosPorFila(), filas = [];
       for (let i = 0; i < obras.length; i += n) filas.push(obras.slice(i, i + n));
       pintar(`${chips}<div class="estanteria">${obras.length
         ? filas.map((f) => `<div class="est"><div class="est-fila fija" style="--n:${n}">${f.map(libro).join("")}</div><div class="est-tabla"></div></div>`).join("")
@@ -829,7 +836,7 @@
     }
     // Toda la biblioteca: un estante por categoría, que se desliza de costado
     pintar(`${chips}<div class="estanteria">${CATEGORIAS.map((c) => {
-      const obras = OBRAS.filter((o) => o.categoria === c.id); if (!obras.length) return "";
+      const obras = obrasDeCat(c.id); if (!obras.length) return "";
       const ver = obras.slice(0, 10), resto = obras.length - ver.length;
       return `<section class="est">
         <div class="est-cab"><h2>${esc(nom(c.nombre))}<small>${obras.length}</small></h2><a href="#/biblioteca/${c.id}">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
@@ -840,7 +847,7 @@
 
   // ---------- Obra: el libro abierto, con portada e índice (js/libro.js) ----------
   function pantallaObra(obraId) {
-    if (obraId === "sidur-jabad") { location.replace("#/tefila/shajarit"); return; }
+    if (/^sidur-/.test(obraId)) { location.replace("#/"); elegirTefila(); return; }
     const o = obraPorId(obraId);
     pintarNav("biblioteca");
     if (!o || !window.Libro) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
@@ -967,19 +974,100 @@
   // ---------- Tefilá continua (sidur) ----------
   const TEF_DE = (id) => id.startsWith("minja-") ? "minja" : id.startsWith("maariv-") ? "maariv" : "shajarit";
   const sinPrefijo = (h) => String(h || "").replace(/^(שחרית|מנחה|ערבית) · /, "");
+  // Costumbres (nusajim) del sidur
+  const NUSAJIM = [
+    { id: "jabad", obra: "sidur-jabad", he: "נוסח האריז״ל", es: "Jabad", en: "Chabad", d: { es: "Nusaj Arizal", en: "Nusach Ari", he: "חב״ד" } },
+    { id: "ashkenaz", obra: "sidur-ashkenaz", he: "נוסח אשכנז", es: "Ashkenaz", en: "Ashkenaz", d: { es: "Ashkenazí", en: "Ashkenazi", he: "אשכנז" } },
+    { id: "sefard", obra: "sidur-sefard", he: "נוסח ספרד", es: "Sefard", en: "Sefard", d: { es: "Jasídico", en: "Chassidic", he: "חסידי" } },
+    { id: "edot", obra: "sidur-edot", he: "עדות המזרח", es: "Edot HaMizraj", en: "Edot HaMizrach", d: { es: "Sefaradí", en: "Sephardi", he: "ספרדי" } }];
+  const nusajimDisp = () => NUSAJIM.filter((n) => n.id === "jabad" || obraPorId(n.obra));
+  const nusajActual = () => nusajimDisp().find((n) => n.id === prefs.nusaj) || NUSAJIM[0];
+  const TEF_LISTA = [["shajarit", "שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }, "manana"], ["minja", "מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }, "tarde"], ["maariv", "ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }, "noche"]];
+  function tefilaDeAhora() { const a = new Date(), z = zmanim(a); return a >= z.alot && a < z.jatzot ? 0 : a >= z.jatzot && a < z.shkia ? 1 : 2; }
+  // Cartel en el medio de la pantalla: qué tefilá y con qué costumbre
+  function elegirTefila(inicial) {
+    const lg = prefs.idiomaApp, ahoraI = tefilaDeAhora();
+    let cual = inicial || TEF_LISTA[ahoraI][0], nus = nusajActual().id;
+    const viejo = document.getElementById("tef-modal"); if (viejo) viejo.remove();
+    const foco = document.activeElement;
+    const el = document.createElement("div");
+    el.id = "tef-modal"; el.className = "tm-fondo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    const T = { tit: { es: "¿Qué vas a rezar?", en: "What are you praying?", he: "מה מתפללים?" }, nus: { es: "¿Con qué costumbre?", en: "Which nusach?", he: "באיזה נוסח?" },
+      ir: { es: "Empezar a rezar", en: "Start praying", he: "להתחיל להתפלל" }, ahora: { es: "Ahora", en: "Now", he: "עכשיו" },
+      nota: { es: "La app recuerda la costumbre que elegiste.", en: "The app remembers your choice.", he: "האפליקציה זוכרת את הבחירה." } };
+    el.innerHTML = `<div class="tm-caja" tabindex="-1">
+      <button class="tm-cerrar btn-ic" type="button" aria-label="${esc(t("cerrar"))}">${I.cerrar}</button>
+      <h2>${esc(T.tit[lg])}</h2>
+      <div class="tm-tefs">${TEF_LISTA.map(([id, he, nm, foto], i) => `<button type="button" class="tm-tef" data-tef="${id}" data-foto="${foto}" aria-pressed="${id === cual}">
+        ${i === ahoraI ? `<em>${esc(T.ahora[lg])}</em>` : ""}<b lang="he">${he}</b><small>${esc(nm[lg])}</small></button>`).join("")}</div>
+      <h3>${esc(T.nus[lg])}</h3>
+      <div class="tm-nusajim">${nusajimDisp().map((n) => `<button type="button" class="tm-nus" data-nus="${n.id}" aria-pressed="${n.id === nus}">
+        <span class="tm-check" aria-hidden="true">${I.check}</span><b lang="he">${esc(n.he)}</b><small>${esc((n[lg] || n.es) + " · " + n.d[lg])}</small></button>`).join("")}</div>
+      <button type="button" class="btn pri tm-ir">${esc(T.ir[lg])}</button>
+      <p class="tm-nota">${esc(T.nota[lg])}</p></div>`;
+    document.body.appendChild(el);
+    if (window.UI && window.UI.sonido) try { window.UI.sonido("abrir"); } catch (e) { /* sin sonido */ }
+    const cerrar = () => { el.classList.add("sale"); document.removeEventListener("keydown", tecla); setTimeout(() => el.remove(), 220); if (foco && foco.focus) try { foco.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
+    const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); cerrar(); } };
+    document.addEventListener("keydown", tecla);
+    el.onclick = (e) => { if (e.target === el) cerrar(); };
+    el.querySelector(".tm-cerrar").onclick = cerrar;
+    el.querySelectorAll(".tm-tef").forEach((b) => b.onclick = () => { cual = b.dataset.tef; el.querySelectorAll(".tm-tef").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+    el.querySelectorAll(".tm-nus").forEach((b) => b.onclick = () => { nus = b.dataset.nus; el.querySelectorAll(".tm-nus").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+    el.querySelector(".tm-ir").onclick = () => {
+      prefs.nusaj = nus; guardarPrefs(); cerrar();
+      const h = "#/tefila/" + cual;
+      if (location.hash === h) rutear(); else location.hash = h;
+    };
+    requestAnimationFrame(() => el.querySelector(".tm-caja").focus({ preventScroll: true }));
+  }
+  // Cualquier enlace a una tefilá (inicio, biblioteca, búsqueda) abre primero el cartel
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/tefila/"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); elegirTefila(a.getAttribute("href").split("/")[2]);
+  });
+  // Qué secciones (de los sidurim que no son de Jabad) corresponden hoy, según la etiqueta de cada sección
+  function tocaHoy(tag, L, cual) {
+    if (!tag || !L) return true;
+    switch (tag) {
+      case "tajanun": return !(cual === "minja" ? L.sinTajanunMinja : L.sinTajanun);
+      case "lunesjueves": return !!L.lunesJueves && !L.sinTajanun;
+      case "tora": return !!L.toira;
+      case "avinu": return !!L.avinuMalkenu;
+      case "ayt": return !!L.ayt;
+      case "rj": return !!L.rj;
+      case "motzash": return !!L.motzaeiShabat;
+      default: return true;
+    }
+  }
   async function pantallaTefila(o, cual, nomT) {
     const secs = (o.secciones || []).filter((x) => TEF_DE(x.id) === cual);
     barra({ titulo: nomT, sub: nom(o.titulo), atras: "#/", lector: true });
     if (!secs.length) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
     const hashAhora = location.hash;
     let partes = [];
-    try { partes = await Promise.all(secs.map((x) => cargarSeccion(o.id, x.id))); } catch (e) { partes = []; }
+    // Todo el texto de la tefilá queda guardado en el teléfono: la primera vez se baja de una sola vez, y después abre al instante
+    const claves = secs.map((x) => "sec:" + o.id + "/" + x.id);
+    let guardadas = await Promise.all(claves.map((k) => idb.get(k)));
+    const faltan = secs.filter((x, i) => !(guardadas[i] && guardadas[i].segmentos && guardadas[i].segmentos.length)).map((x) => x.id);
+    if (faltan.length) {
+      pintar(`<div class="tef-cargando"><div class="tef-cargando-luz"></div><b lang="he">${esc(nomT)}</b><small>${esc(nom(o.titulo))}</small></div>`);
+      try { await descargarSecciones(o, faltan); } catch (e) { /* se piden de a una abajo */ }
+      if (location.hash !== hashAhora) return;
+      guardadas = await Promise.all(claves.map((k) => idb.get(k)));
+    } else if (enLinea() && Date.now() - alm.get("tefRev:" + o.id, 0) > 86400000) {
+      alm.set("tefRev:" + o.id, Date.now());
+      setTimeout(() => descargarSecciones(o, secs.map((x) => x.id)).catch(() => {}), 4000); // se actualiza por detrás una vez por día
+    }
+    try { partes = await Promise.all(secs.map((x, i) => guardadas[i] && guardadas[i].segmentos && guardadas[i].segmentos.length ? guardadas[i] : cargarSeccion(o.id, x.id, { fondo: false }))); } catch (e) { partes = []; }
     if (location.hash !== hashAhora) return;
     if (!partes.length || partes.some((x) => !x)) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
     // Lo que corresponde decir hoy (Tajanún, Torá, Halel, Iaalé veIavó, Al HaNisim, etc.)
     const LU = window.Luach, L = LU ? LU.paraTefila(cual) : null;
-    let bloques = secs.map((x, i) => ({ id: x.id, he: sinPrefijo(x.titulo.he || nom(x.titulo)),
-      segs: (partes[i].segmentos || []).filter((g) => !L || LU.filtrar(x.id, g, L, cual))
+    const esJabad = o.id === "sidur-jabad";
+    let bloques = secs.filter((x) => esJabad || tocaHoy(x.titulo && x.titulo.tag, L, cual)).map((x) => ({ x, p: partes[secs.indexOf(x)] })).map(({ x, p }) => ({ id: x.id, he: sinPrefijo(x.titulo.he || nom(x.titulo)),
+      segs: (p.segmentos || []).filter((g) => !L || !esJabad || LU.filtrar(x.id, g, L, cual))
         .map((g) => L ? Object.assign({}, g, { nikud: LU.texto(g.nikud, L), original: LU.texto(g.original, L) }) : g) }));
     if (L && L.halel && cual === "shajarit") {
       try {
@@ -988,21 +1076,21 @@
         const medio = L.halel === "medio", segsH = [];
         const brajaA = "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו, וְצִוָּנוּ לִגְמוֹר אֶת הַהַלֵּל:";
         const brajaB = "יְהַלְלוּךָ יְיָ אֱלֹהֵינוּ כָּל מַעֲשֶׂיךָ, וַחֲסִידֶיךָ צַדִּיקִים עוֹשֵׂי רְצוֹנֶךָ, וְכָל עַמְּךָ בֵּית יִשְׂרָאֵל בְּרִנָּה יוֹדוּ וִיבָרְכוּ וִישַׁבְּחוּ וִיפָאֲרוּ וִירוֹמְמוּ וְיַעֲרִיצוּ וְיַקְדִּישׁוּ וְיַמְלִיכוּ אֶת שִׁמְךָ מַלְכֵּנוּ, כִּי לְךָ טוֹב לְהוֹדוֹת וּלְשִׁמְךָ נָאֶה לְזַמֵּר, כִּי מֵעוֹלָם וְעַד עוֹלָם אַתָּה אֵל. בָּרוּךְ אַתָּה יְיָ, מֶלֶךְ מְהֻלָּל בַּתִּשְׁבָּחוֹת:";
-        const add = (nik, tr) => segsH.push({ ref: "sidur-jabad.shajarit-halel." + (segsH.length + 1), num: "", orden: segsH.length + 1, nikud: nik, original: sinNikud(nik), traduccion: tr || {}, explicacion: {} });
+        const add = (nik, tr) => segsH.push({ ref: o.id + ".shajarit-halel." + (segsH.length + 1), num: "", orden: segsH.length + 1, nikud: nik, original: sinNikud(nik), traduccion: tr || {}, explicacion: {} });
         add(brajaA);
         caps.forEach((c, i) => (c && c.segmentos || []).forEach((g) => {
           if (medio && (i === 2 || i === 3) && g.orden <= 11) return; // medio Halel: sin תהלים קט״ו א-יא ni קט״ז א-יא
           add(g.nikud || g.original, g.traduccion);
         }));
         add(brajaB);
-        const iA = bloques.findIndex((b) => b.id === "shajarit-amida");
+        const iA = esJabad ? bloques.findIndex((b) => b.id === "shajarit-amida") : (() => { let k = -1; bloques.forEach((b, i) => { if (/amid|concluding-passage/.test(b.id)) k = i; }); return k; })();
         if (segsH.length > 2 && iA >= 0) bloques.splice(iA + 1, 0, { id: "shajarit-halel", he: L.halel === "medio" ? "חצי הלל" : "הלל", segs: segsH });
       } catch (e) { /* sin Halel si no se pudo cargar Tehilim */ }
     }
     bloques = bloques.filter((b) => b.segs.length);
     const segmentos = [].concat(...bloques.map((b) => b.segs));
     Object.assign(lec, { obra: o, seccion: { id: "tefila-" + cual, titulo: { es: nomT, en: nomT, he: nomT } }, d: { titulo: { he: nomT }, segmentos }, q: "",
-      tefila: { cual, dia: L, secs: bloques.map((b) => ({ id: b.id, he: b.he })) } });
+      tefila: { cual, dia: L, obraId: o.id, nusaj: nusajActual(), secs: bloques.map((b) => ({ id: b.id, he: b.he })) } });
     marcarDia();
     pintarLector();
   }
@@ -1013,9 +1101,17 @@
     maariv: [["ברכו","maariv-vehu-rajum","ברכו"],["קריאת שמע","maariv-kriat-shema"],["שמונה עשרה","maariv-amida"],["עלינו","maariv-aleinu","עלינו"]]
   };
   const AMIDA = { shajarit: "shajarit-amida", minja: "minja-amida", maariv: "maariv-amida" };
+  // En los otros nusajim, las partes importantes se buscan por el nombre de la sección
+  const HITOS_GEN = [["ברכות השחר", /ברכות השחר/], ["קרבנות", /קרבנות|תמיד|הקטורת/], ["הודו", /^הודו/], ["ברוך שאמר", /ברוך שאמר|פסוקי/], ["ישתבח", /ישתבח/], ["ברכו", /^ברכו/],
+    ["קריאת שמע", /^שמע|ק"ש|קריאת שמע/], ["שמונה עשרה", /עמידה|^אבות$/], ["תחנון", /תחנון|וידוי|נפילת/], ["קריאת התורה", /קריאת התורה|ספר תורה|ויהי בנסוע/], ["אשרי", /^אשרי/], ["עלינו", /^עלינו/]];
+  function hitosGen(T) {
+    const out = []; let desde = 0;
+    HITOS_GEN.forEach(([et, re]) => { const i = T.secs.findIndex((s, k) => k >= desde && re.test(s.he)); if (i >= 0) { out.push([et, T.secs[i].id]); desde = i + 1; } });
+    return out;
+  }
   function elemHito(vista, sec, empieza) {
     if (!empieza) return document.getElementById("tc-" + sec);
-    const arts = vista.querySelectorAll(`article.seif[data-ref^="sidur-jabad.${sec}."]`);
+    const arts = vista.querySelectorAll(`article.seif[data-ref^="${(lec.tefila && lec.tefila.obraId) || "sidur-jabad"}.${sec}."]`);
     for (const a of arts) if (sinNikud(a.textContent).trim().replace(/\s+/g, " ").startsWith(empieza)) return a;
     return document.getElementById("tc-" + sec);
   }
@@ -1029,16 +1125,20 @@
       const L = T.dia, et = window.Luach.etiquetas(L), lg = prefs.idiomaApp;
       const aviso = L.shabat || L.iomTov ? { es: "Hoy es Shabat o Iom Tov: este sidur es el de entre semana.", en: "Today is Shabbat or Yom Tov: this is the weekday siddur.", he: "היום שבת או יום טוב: זה סידור של חול." }[lg]
         : (L.rj || L.jolHamoed) && T.cual === "shajarit" ? { es: "Después de Halel se reza Musaf (todavía no está en la app).", en: "Musaf follows Hallel (not in the app yet).", he: "אחרי ההלל מתפללים מוסף (עדיין לא באפליקציה)." }[lg] : "";
-      const html = `<div class="tef-dia"><span class="heb" lang="he">${esc(fechaHebrea(new Date()))}</span>${et.map((x) => `<span class="chip">${esc(x[lg] || x.es)}</span>`).join("")}${aviso ? `<p>${esc(aviso)}</p>` : ""}</div>`;
+      const html = `<div class="tef-dia"><button type="button" class="tef-nusaj" id="tef-nusaj"><b lang="he">${esc(T.nusaj ? T.nusaj.he : "")}</b><small>${esc({ es: "Cambiar", en: "Change", he: "שינוי" }[lg])}</small></button><span class="heb" lang="he">${esc(fechaHebrea(new Date()))}</span>${et.map((x) => `<span class="chip">${esc(x[lg] || x.es)}</span>`).join("")}${aviso ? `<p>${esc(aviso)}</p>` : ""}</div>`;
       const ref = lc || vista.firstElementChild; if (ref) ref.insertAdjacentHTML("afterbegin", html);
+      const bn = document.getElementById("tef-nusaj"); if (bn) bn.onclick = () => elegirTefila(T.cual);
     }
     T.secs.forEach((x) => {
-      const art = vista.querySelector(`article.seif[data-ref^="sidur-jabad.${x.id}."]`);
+      const art = vista.querySelector(`article.seif[data-ref^="${T.obraId}.${x.id}."]`);
       if (art) art.insertAdjacentHTML("beforebegin", `<h2 class="tef-cab" id="tc-${esc(x.id)}" lang="he" dir="rtl">${esc(x.he)}</h2>`);
     });
-    T.hitos = (HITOS[T.cual] || []).map(([et, sec, emp]) => ({ et, el: elemHito(vista, sec, emp) })).filter((h) => h.el);
-    T.amida = document.getElementById("tc-" + AMIDA[T.cual]);
-    const amidaFin = (() => { const i = T.secs.findIndex((x) => x.id === AMIDA[T.cual]); return i >= 0 && T.secs[i + 1] ? document.getElementById("tc-" + T.secs[i + 1].id) : null; })();
+    const jab = T.obraId === "sidur-jabad";
+    T.hitos = (jab ? HITOS[T.cual] || [] : hitosGen(T)).map(([et, sec, emp]) => ({ et, el: elemHito(vista, sec, emp) })).filter((h) => h.el);
+    const iAm = jab ? T.secs.findIndex((x) => x.id === AMIDA[T.cual]) : T.secs.findIndex((x) => /amid|patriarchs/.test(x.id));
+    let iFin = iAm; if (!jab) T.secs.forEach((x, i) => { if (i >= iAm && /amid|patriarchs|divine-might|holiness|kedus|knowledge|repentance|forgiveness|redemption|healing|prosperity|exiles|justice|enemies|righteous|jerusalem|david|response|temple-service|thanksgiving|birkat-kohanim|peace|concluding-passage/.test(x.id)) iFin = i; });
+    T.amida = iAm >= 0 ? document.getElementById("tc-" + T.secs[iAm].id) : null;
+    const amidaFin = iFin >= 0 && T.secs[iFin + 1] ? document.getElementById("tc-" + T.secs[iFin + 1].id) : null;
     T.amidaFin = amidaFin;
     // botón arriba a la derecha
     const b = $("#b-ajustes");
@@ -2318,7 +2418,7 @@
       case "tefila": {
         pintarNav("inicio");
         const nomT = { shajarit: "שחרית", minja: "מנחה", maariv: "ערבית" }[p[1]] || "תפילה";
-        const sid = obraPorId("sidur-jabad");
+        const sid = obraPorId(nusajActual().obra) || obraPorId("sidur-jabad");
         if (sid && nomT !== "תפילה") return pantallaTefila(sid, p[1], nomT);
         barra({ titulo: nomT, atras: "#/" });
         return pintar(vacio(I.estudio, { es: "El sidur está en preparación", en: "The siddur is being prepared", he: "הסידור בהכנה" }[prefs.idiomaApp], { es: "Muy pronto vas a poder rezar desde acá, en todos los nusajim.", en: "Soon you'll be able to pray from here, in every nusach.", he: "בקרוב תוכל להתפלל מכאן, בכל הנוסחים." }[prefs.idiomaApp]));

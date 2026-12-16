@@ -120,7 +120,7 @@
   // Fuera de los Diez Días de Teshuvá se sacan las aclaraciones "(בעשי״ת: …)"
   function texto(s, L) {
     if (!s || L.ayt) return s;
-    return s.replace(/\s*\((?:[֑-ׇ]|[^)])*?ב[֑-ׇ]*ע[֑-ׇ]*ש[֑-ׇ]*י[֑-ׇ]*[״"][֑-ׇ]*ת[^)]*\)/g, "")
+    return s.replace(/\s*\([^)]*?ב[֑-ׇ]*ע[֑-ׇ]*ש[֑-ׇ]*י[֑-ׇ]*[״"][֑-ׇ]*ת[^)]*\)/g, "")
       .replace(/\s*\(בעשרת ימי תשובה[^)]*\)/g, "");
   }
 

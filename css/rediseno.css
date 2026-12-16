@@ -550,3 +550,55 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 .donar-banner .btn-donar { height: 36px; padding-inline: 12px 14px; font-size: 13px; }
 .donar-banner-x { width: 28px; height: 28px; flex: none; border-radius: 50%; color: rgba(241,230,201,.7); font-size: 20px; line-height: 1; }
 @media (min-width: 1024px) { .donar-banner { bottom: 24px; } }
+
+/* ---------- Cartel para elegir tefilá y costumbre ---------- */
+.tm-fondo { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 18px; background: rgba(10, 14, 12, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: tm-in .22s ease-out both; }
+.tm-fondo.sale { animation: tm-out .2s ease-in both; }
+.tm-caja { position: relative; width: min(100%, 440px); max-height: calc(100dvh - 36px); overflow-y: auto; overscroll-behavior: contain; padding: 22px 18px 16px; border-radius: 26px; background: var(--hoja); color: var(--tinta); box-shadow: 0 24px 70px rgba(0, 0, 0, .35), inset 0 0 0 1px var(--hilo); animation: tm-caja .32s cubic-bezier(.2, .9, .25, 1.1) both; outline: none; }
+.tm-fondo.sale .tm-caja { animation: tm-caja-out .2s ease-in both; }
+.tm-caja h2 { margin: 0 40px 14px 0; font-size: 21px; line-height: 1.2; }
+[dir="rtl"] .tm-caja h2 { margin: 0 0 14px 40px; }
+.tm-caja h3 { margin: 18px 0 10px; font-size: 15px; color: var(--tinta-2); }
+.tm-cerrar { position: absolute; top: 12px; inset-inline-end: 12px; }
+.tm-tefs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tm-tef { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; height: 104px; padding: 8px 4px 10px; border-radius: 18px; color: #fff; background: #1B2347 center 72% / cover no-repeat; box-shadow: 0 0 0 0 transparent; transition: transform .18s, box-shadow .18s; }
+.tm-tef[data-foto="manana"] { background-image: url("../assets/cielo-manana.webp"); }
+.tm-tef[data-foto="tarde"] { background-image: url("../assets/cielo-tarde.webp"); }
+.tm-tef[data-foto="noche"] { background-image: url("../assets/cielo-noche.webp"); }
+.tm-tef::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(14, 18, 44, .1), rgba(14, 18, 44, .62)); }
+.tm-tef b { font-family: "Frank Ruhl Libre", serif; font-size: 24px; font-weight: 700; line-height: 1; text-shadow: 0 1px 10px rgba(8, 10, 30, .7); }
+.tm-tef small { font-size: 12px; opacity: .95; text-shadow: 0 1px 8px rgba(8, 10, 30, .7); }
+.tm-tef em { position: absolute; top: 7px; inset-inline-start: 7px; font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 10px; color: #2B2310; background: #F6DF9C; }
+.tm-tef[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--hoja), 0 0 0 5px #C9A24E; transform: translateY(-2px); }
+.tm-tef:active { transform: scale(.96); }
+.tm-nusajim { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tm-nus { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 12px; border-radius: 16px; text-align: start; background: var(--hoja-2); box-shadow: inset 0 0 0 1px var(--hilo); transition: box-shadow .18s, background .18s, transform .15s; }
+.tm-nus b { font-family: "Frank Ruhl Libre", serif; font-size: 17px; font-weight: 700; line-height: 1.15; }
+.tm-nus small { font-size: 12px; color: var(--tinta-3); line-height: 1.25; }
+.tm-nus .tm-check { position: absolute; top: 8px; inset-inline-end: 8px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--verde-vivo); opacity: 0; transform: scale(.5); transition: opacity .18s, transform .2s; }
+.tm-nus .tm-check svg { width: 13px; height: 13px; }
+.tm-nus[aria-pressed="true"] { background: var(--verde-suave); box-shadow: inset 0 0 0 2px var(--verde-vivo); }
+.tm-nus[aria-pressed="true"] .tm-check { opacity: 1; transform: none; }
+.tm-nus:active { transform: scale(.97); }
+.tm-ir { width: 100%; height: 52px; margin-top: 18px; border-radius: 26px; font-size: 16px; }
+.tm-nota { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--tinta-3); }
+@keyframes tm-in { from { opacity: 0; } }
+@keyframes tm-out { to { opacity: 0; } }
+@keyframes tm-caja { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+@keyframes tm-caja-out { to { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .tm-fondo, .tm-caja { animation-duration: .01s !important; } }
+
+/* Dentro de la tefilá: botón de la costumbre */
+.tef-nusaj { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 16px; background: var(--verde-suave); color: var(--verde-vivo); }
+.tef-nusaj b { font-size: 14px; font-weight: 700; color: var(--tinta); }
+.tef-nusaj small { font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Mientras se baja la tefilá la primera vez */
+.tef-cargando { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.tef-cargando b { font-family: "Frank Ruhl Libre", serif; font-size: 38px; }
+.tef-cargando small { color: var(--tinta-3); }
+.tef-cargando-luz { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--hilo); border-top-color: #C9A24E; animation: tm-gira .9s linear infinite; margin-bottom: 8px; }
+@keyframes tm-gira { to { transform: rotate(360deg); } }
+
+/* Tefilot largas: el navegador sólo dibuja lo que está cerca de la pantalla */
+.en-tefila .lector .seif { content-visibility: auto; contain-intrinsic-size: auto 160px; }
