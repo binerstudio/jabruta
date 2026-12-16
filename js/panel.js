@@ -470,7 +470,7 @@
       ${nueva ? "" : `<section class="sec">
         <div class="sec-cab"><h2>Secciones</h2></div>
         ${secs.length ? `<ul class="lista pn-secs">${secs.map((s, k) => `<li class="pn-sec"><a class="fila" href="#/panel/seccion/${j.esc(o.id)}/${j.esc(s.id)}">
-          <span class="fila-ic heb" lang="he">${j.esc(s.id)}</span><span class="fila-txt"><b>${j.esc(s.titulo.es || s.titulo.he || s.id)}</b><small lang="he">${j.esc(s.titulo.he || "")}</small></span>${sello(s.estado)}</a>
+          <span class="pn-sec-n">${k + 1}</span><span class="fila-txt"><b>${j.esc(s.titulo.es || s.titulo.he || s.id)}</b><small><span lang="he" dir="rtl">${j.esc(s.titulo.he || "")}</span> · ${j.esc(s.id)}</small></span>${sello(s.estado)}</a>
           <span class="mover"><button class="btn-ic" data-msec="-1" data-k="${k}" aria-label="Subir" ${k ? "" : "disabled"}>↑</button><button class="btn-ic" data-msec="1" data-k="${k}" aria-label="Bajar" ${k < secs.length - 1 ? "" : "disabled"}>↓</button></span></li>`).join("")}</ul>` : ""}
         <details class="tile pn-varias" style="margin-top:12px"><summary><b>Crear varias secciones de una vez</b><small>Ej.: capítulos 1 a 50</small></summary>
           <div class="panel-form" style="margin-top:12px">

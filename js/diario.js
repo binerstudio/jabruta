@@ -251,6 +251,66 @@
     return out;
   }
 
+  /* ---------- Traducción al español desde la biblioteca de Jabruta ----------
+     Los textos del Jitas vienen de Sefaria; si esa misma porción ya está traducida en la biblioteca,
+     se toma el español de ahí (se busca por el texto hebreo). Lo que todavía no está, sigue en inglés. */
+  const OBRAS_ES = {
+    jumash: ["tanaj-01", "tanaj-02", "tanaj-03", "tanaj-04", "tanaj-05"], rashi: ["rashi-t-01", "rashi-t-02", "rashi-t-03", "rashi-t-04", "rashi-t-05"],
+    tehilim: ["tanaj-27"], tania: ["jasidut-tania"], sm: ["halaja-sefer-hamitzvot"],
+    r3: Array.from({ length: 14 }, (_, i) => "rambam-" + String(i + 1).padStart(2, "0"))
+  };
+  OBRAS_ES.r1 = OBRAS_ES.r3;
+  const letras = (t) => String(t || "").replace(/[^א-ת]|[וי]/g, "");
+  const cacheEs = new Map();
+  async function espanol(clave, textos) {
+    const obras = OBRAS_ES[clave], out = textos.map(() => "");
+    if (!obras || !textos.length || !J().sb) return out;
+    const ks = textos.map(letras), faltan = [];
+    ks.forEach((k, i) => { const c = cacheEs.get(clave + ":" + k); if (c !== undefined) out[i] = c; else if (k.length >= 6) faltan.push(i); });
+    for (let a = 0; a < faltan.length; a += 150) {
+      const lote = faltan.slice(a, a + 150);
+      try {
+        const { data, error } = await J().sb.rpc("trad_por_texto", { p_obras: obras, p_textos: lote.map((i) => ks[i]) });
+        if (error) throw error;
+        const r = new Map((data || []).map((x) => [x.i, x.es || ""]));
+        lote.forEach((i, n) => { out[i] = r.get(n) || ""; cacheEs.set(clave + ":" + ks[i], out[i]); });
+      } catch (e) { /* sin conexión: queda el inglés */ }
+    }
+    return out;
+  }
+  // Jumash y Tehilim: por libro, capítulo y versículo (las ediciones a veces difieren en una letra)
+  const LIBRO_TANAJ = { Genesis: "01", Exodus: "02", Leviticus: "03", Numbers: "04", Deuteronomy: "05", Psalms: "27" };
+  async function espanolPorRef(refs) {
+    const out = refs.map(() => ""), validas = [...new Set(refs.filter(Boolean))];
+    if (!validas.length || !J().sb) return out;
+    const m = new Map();
+    try {
+      for (let a = 0; a < validas.length; a += 120) {
+        const { data, error } = await J().sb.from("segmentos").select("ref, traduccion").in("ref", validas.slice(a, a + 120));
+        if (error) throw error;
+        (data || []).forEach((x) => m.set(x.ref, (x.traduccion || {}).es || ""));
+      }
+    } catch (e) { /* sin conexión: queda el inglés */ }
+    return refs.map((r) => (r && m.get(r)) || "");
+  }
+  // Une las unidades de todas las partes con su español (y el de Rashi en el Jumash)
+  async function conEspanol(clave, it, partes, rashiR) {
+    const grupos = partes.map((r, ip) => unid(r, ip, it));
+    const todas = [].concat(...grupos), heDe = (u) => u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
+    const rashi = {};
+    (rashiR || []).forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
+    const rashiLista = [];
+    todas.forEach((u) => { const ra = rashi[u.cap + ":" + u.num]; if (ra) ra.he.forEach((x) => rashiLista.push(limpio(x, true))); });
+    const libroDe = (r) => LIBRO_TANAJ[String((r && (r.book || r.indexTitle || r.ref)) || "").replace(/\s.*$/, "")];
+    const refsT = [].concat(...grupos.map((g, ip) => { const lb = libroDe(partes[ip]); return g.map((u) => (lb && u.cap && u.num ? `tanaj-${lb}.${u.cap}.${u.num}` : "")); }));
+    const porRef = clave === "jumash" || clave === "tehilim";
+    const [es, esR] = await Promise.all([porRef ? espanolPorRef(refsT) : espanol(clave, todas.map(heDe)), clave === "jumash" ? espanol("rashi", rashiLista) : Promise.resolve([])]);
+    todas.forEach((u, k) => (u.es = es[k]));
+    let n = 0;
+    todas.forEach((u) => { const ra = rashi[u.cap + ":" + u.num]; if (ra) { u.rashi = ra; u.rashiEs = ra.he.map(() => esR[n++] || ""); } });
+    return grupos;
+  }
+
   /* ---------- Pantallas ---------- */
   async function render(p, params) {
     const d = desdeIso(params.get("d")) || new Date();
@@ -414,11 +474,10 @@
     } catch (e) { pintar(vacio(I.info, T.error)); return; }
     if (location.hash !== hashAhora) return;
     barra({ titulo: T[clave], sub: it.muestra, atras });
-    const pr = prefs(), conTr = pr.tr && document.documentElement.lang !== "he";
-
-    // Rashi por versículo
-    const rashi = {};
-    (partes.rashi || []).forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
+    const pr = prefs(), conTr = pr.tr && document.documentElement.lang !== "he", esES = document.documentElement.lang === "es";
+    const grupos = await conEspanol(clave, it, partes, partes.rashi);
+    if (location.hash !== hashAhora) return;
+    let faltaEs = false;
 
     let html = "", capPrev = null;
     partes.forEach((r, ip) => {
@@ -426,7 +485,7 @@
       if (clave === "sm" || varias) html += `<h3 class="diario-cap diario-hilja" lang="he">${esc((it.he || "").split(" · ")[ip] || r.heRef || r.ref || "")}</h3>`;
       if (varias) capPrev = null;
       const multiCap = clave !== "sm" && (r.isSpanning || clave === "tehilim" || (/Mishneh Torah/.test(r.ref || "") && !/Positive Mitzvot|Negative Mitzvot|Transmission of the Oral Law/.test(r.ref || "")));
-      unid(r, ip, it).forEach((u) => {
+      grupos[ip].forEach((u) => {
         if (multiCap && u.cap !== capPrev) {
           const nombreCap = clave === "tehilim" ? `${T.tehilim} ${J().gem(u.cap)}` : `${T.perek} ${J().gem(u.cap)}`;
           html += `<h3 class="diario-cap" lang="he">${esc(nombreCap)}</h3>`;
@@ -436,18 +495,19 @@
         const en = u.en.map((x) => limpio(x)).filter(Boolean).join(" ");
         if (!he) return;
         html += `<div class="seif diario-u"><div class="original-caja"><p class="original" lang="he" dir="rtl"><span class="diario-num">${esc(J().gem(u.num || 1).replace(/[׳״]/g, ""))}</span> ${esc(he)}</p></div>`;
-        if (conTr && en) html += `<div class="capa traduccion" lang="en" dir="ltr"><span class="capa-etq">${esc(T.traduccion)} · EN</span><span>${esc(en)}</span></div>`;
-        const ra = rashi[u.cap + ":" + u.num];
+        if (conTr && esES && u.es) html += `<div class="capa traduccion" lang="es" dir="ltr"><span class="capa-etq">${esc(T.traduccion)} · ES</span><span>${esc(u.es)}</span></div>`;
+        else if (conTr && en) { if (esES) faltaEs = true; html += `<div class="capa traduccion" lang="en" dir="ltr"><span class="capa-etq">${esc(T.traduccion)} · EN</span><span>${esc(en)}</span></div>`; }
+        const ra = u.rashi;
         if (ra) {
-          const rhe = ra.he.map((x) => limpio(x, true)).filter(Boolean);
-          if (rhe.length) html += `<div class="rashi" lang="he" dir="rtl"><span class="capa-etq">${esc(T.rashi)}</span>${rhe.map((x) => `<p>${esc(x)}</p>`).join("")}</div>`;
+          const rhe = ra.he.map((x) => limpio(x, true)), res = u.rashiEs || [];
+          if (rhe.some(Boolean)) html += `<div class="rashi" lang="he" dir="rtl"><span class="capa-etq">${esc(T.rashi)}</span>${rhe.map((x, k) => x ? `<p>${esc(x)}</p>${conTr && esES && res[k] ? `<p class="rashi-es" lang="es" dir="ltr">${esc(res[k])}</p>` : ""}` : "").join("")}</div>`;
         }
         html += `</div>`;
       });
     });
     const hecho = hechos(iso(d)).includes(clave);
     pintar(`
-      ${document.documentElement.lang !== "he" ? `<div class="chips"><button class="chip" id="d-tr" aria-pressed="${pr.tr}">${esc(T.traduccion)}</button></div>${conTr && document.documentElement.lang === "es" ? `<p class="diario-nota">${esc(T.enIngles)}</p>` : ""}` : ""}
+      ${document.documentElement.lang !== "he" ? `<div class="chips"><button class="chip" id="d-tr" aria-pressed="${pr.tr}">${esc(T.traduccion)}</button></div>${conTr && faltaEs ? `<p class="diario-nota">${esc(T.enIngles)}</p>` : ""}` : ""}
       <div class="diario-texto">${html}</div>
       <div style="margin-block:24px"><button class="btn pri" id="d-hecho" aria-pressed="${hecho}">${hecho ? I.check + " " + esc(T.hecho) : esc(T.marcar)}</button></div>
       <p class="pie">${esc(T.fuente)}</p>`);
@@ -478,26 +538,26 @@
     if (!it) throw new Error("sin item");
     const partes = await Promise.all(it.refs.map((r) => texto(r)));
     const rashiR = clave === "jumash" ? await Promise.all(it.refs.map((r) => texto("Rashi on " + r).catch(() => null))) : [];
-    const rashi = {};
-    rashiR.forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
+    const grupos = await conEspanol(clave, it, partes, rashiR);
     const g = (n) => J().gem(+n || 1).replace(/[׳״]/g, "");
     const segmentos = [];
     partes.forEach((r, ip) => {
       const multi = clave !== "sm" && (r.isSpanning || clave === "tehilim" || (/Mishneh Torah/.test(r.ref || "") && !/Positive Mitzvot|Negative Mitzvot|Transmission of the Oral Law/.test(r.ref || "")));
       const pre = clave === "sm" || it.refs.length > 1 ? ip + "-" : "";
       let primero = (clave === "sm" || it.refs.length > 1) && ((it.he || "").split(" · ")[ip] || "");
-      unid(r, ip, it).forEach((u) => {
+      grupos[ip].forEach((u) => {
         const nikud = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
         if (!nikud) return;
         const en = u.en.map((x) => limpio(x)).filter(Boolean).join(" ");
-        const ra = rashi[u.cap + ":" + u.num];
+        const ra = u.rashi;
         const rhe = ra ? ra.he.map((x) => limpio(x, true)).filter(Boolean).join(" ◆ ") : "";
+        const res = ra && (u.rashiEs || []).some(Boolean) ? ra.he.map((x, k) => (limpio(x, true) ? (u.rashiEs[k] || "…") : "")).filter(Boolean).join(" ◆ ") : "";
         segmentos.push({
           ref: `jitas-${clave}-${isoD}-${pre}${u.cap || 0}-${u.num || 0}`,
           num: multi ? `${g(u.cap)}:${g(u.num)}` : g(u.num),
           nikud, original: nikud.replace(/[\u05B0-\u05C7]/g, ""),
-          traduccion: en ? { en } : {},
-          explicacion: rhe ? { he: rhe } : {},
+          traduccion: Object.assign({}, en ? { en } : {}, u.es ? { es: u.es } : {}),
+          explicacion: Object.assign({}, rhe ? { he: rhe } : {}, res ? { es: res } : {}),
           ...(primero ? { encabezado: primero } : {})
         });
         primero = "";

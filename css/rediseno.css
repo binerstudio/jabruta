@@ -849,3 +849,19 @@ article.seif { position: relative; }
   .guardar-fijo kbd { display: none; }
 }
 .pn-rep-pie select { height: 42px; line-height: 1.2; }
+
+.pn-secs { padding: 6px; }
+.pn-sec { gap: 4px; border-bottom: 1px solid var(--hilo); padding-inline-end: 4px; }
+.pn-sec:last-child { border-bottom: 0; }
+.pn-sec .fila { gap: 12px; padding-block: 10px; }
+.pn-sec-n { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--verde-suave); color: var(--verde-vivo); }
+.pn-sec .fila-txt { min-width: 0; }
+.pn-sec .fila-txt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-sec .fila-txt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tinta-3); }
+.pn-sec .estado { font-size: 10.5px; padding: 3px 8px; }
+.pn-sec .mover { display: flex; gap: 2px; flex: none; }
+.pn-sec .mover .btn-ic { width: 32px; height: 32px; border-radius: 10px; font-size: 15px; }
+.pn-sec .mover .btn-ic:disabled { opacity: .25; }
+@media (max-width: 480px) { .pn-sec .estado { display: none; } }
+
+.rashi .rashi-es { font-family: var(--f-serif); font-size: 16px; line-height: 1.55; color: var(--tinta-2); margin: -2px 0 12px; text-align: start; }

@@ -561,7 +561,7 @@
         <div class="jitas-est ${claves.length > 3 ? "muchos" : ""}" style="--n:${claves.length}">
           ${claves.map((k) => `<a class="lib ${TAPAS_CLARAS[tapaJ(k)] || ""}" href="${hrefJ(k)}" aria-label="${esc(nomJ(k))}"><img src="assets/tapas/${tapaJ(k)}.webp" alt="" width="400" height="600"><span class="lib-tit"><b lang="he">${esc(k[0] === "r" ? "רמב״ם" : D.HEB[k])}</b><i></i><small>${esc(nomJ(k))}</small></span>${hoyH.includes(k) ? `<span class="lib-hecho">${I.check}</span>` : ""}</a>`).join("")}
           <div class="est-tabla"></div>
-          ${claves.map((k) => `<a class="jitas-pie ${hoyH.includes(k) ? "hecho" : ""}" href="${hrefJ(k)}" data-clave="${k}"><b>${esc(nomJ(k))}</b><small class="jitas-ref">&nbsp;</small></a>`).join("")}
+          ${claves.map((k) => `<a class="jitas-pie ${hoyH.includes(k) ? "hecho" : ""}" href="${hrefJ(k)}" data-clave="${k}"><b>${esc(nomJ(k))}</b></a>`).join("")}
         </div></section>` : "";
 
     // La mesa: el libro abierto donde quedaste
@@ -649,7 +649,7 @@
       c.classList.remove("cambia"); void c.offsetWidth; c.classList.add("cambia");
     }));
     if (D) D.plan(ahora).then((items) => {
-      items.forEach((it) => { const el = document.querySelector(`.jitas-pie[data-clave="${it.clave}"] .jitas-ref`); if (el) el.textContent = it.muestra || ""; });
+
     }).catch(() => {});
   }
 
