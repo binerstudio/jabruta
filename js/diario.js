@@ -102,7 +102,7 @@
     if ((m === 8 || m === 9) && h.d === 29 && window.Luach.heb(masDias(d, 1)).d === 1) dias.push(30); // Jeshván/Kislev de 29 días: se suma el 30
     const ls = dias.map((n) => tablaTania[`${pre}${m}-${n}`]).filter(Boolean);
     if (!ls.length) return null;
-    const corto = (r) => r.replace(/^Tanya, /, "").replace(/^Part [IV]+; /, "").replace(/^Likkutei Amarim, /, "").replace(/Likkutei Amarim/, "Likutei Amarim").replace(/\s(\d+):[\d-]+$/, ", cap. $1").replace(/\s[\d-]+$/, "");
+    const corto = (r) => r.replace(/^Tanya, /, "").replace(/^Part [IV]+; /, "").replace(/^Likkutei Amarim, /, "").replace(/Likkutei Amarim/, "Likutei Amarim").replace(/\s[\d-]+$/, "").replace(/\s(\d+):[\d-]+$/, ", cap. $1");
     const heDe = (r) => { const x = SECC_HE.find(([re]) => re.test(r)); const c = /\s(\d+):/.exec(r); return (x ? x[1] : "") + (c ? ` ${x && /אגרת הקודש|קונטרס/.test(x[1]) ? "" : "פרק "}${J().gem(+c[1])}` : ""); };
     return { clave: "tania", refs: ls.map((x) => x[0]), cortes: ls.map((x) => [x[1], x[2]]), muestra: ls.map((x) => corto(x[0])).join(" · "), he: ls.map((x) => heDe(x[0])).join(" · ") };
   }
