@@ -602,3 +602,15 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 
 /* Tefilot largas: el navegador sólo dibuja lo que está cerca de la pantalla */
 .en-tefila .lector .seif { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+
+/* Tarjetas de costumbre con foto */
+.tm-nus { isolation: isolate; overflow: hidden; justify-content: flex-end; min-height: 92px; color: #fff; background: #3A2A18 75% 55% / cover no-repeat; box-shadow: none; }
+.tm-nus[data-nus="jabad"] { background-image: url("../assets/ui/nusaj-jabad.webp"); background-position: 92% 70%; }
+.tm-nus[data-nus="ashkenaz"] { background-image: url("../assets/ui/nusaj-ashkenaz.webp"); }
+.tm-nus[data-nus="sefard"] { background-image: url("../assets/ui/nusaj-sefard.webp"); }
+.tm-nus[data-nus="edot"] { background-image: url("../assets/ui/nusaj-edot.webp"); }
+.tm-nus::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(20, 12, 4, .05) 20%, rgba(20, 12, 4, .78)); }
+.tm-nus b, .tm-nus small { text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.tm-nus small { color: rgba(255, 255, 255, .9); }
+.tm-nus[aria-pressed="true"] { background-color: #3A2A18; box-shadow: 0 0 0 3px var(--hoja), 0 0 0 5px #C9A24E; }
+.tm-nus .tm-check { background: #C9A24E; color: #2B2310; }
