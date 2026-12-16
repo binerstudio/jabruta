@@ -5,7 +5,7 @@
   const J = window.Jabruta, X = J.x, esc = J.esc;
   const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
-  const VERSION_DIC = 4;
+  const VERSION_DIC = 5;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -136,11 +136,50 @@
   // después separando prefijos (ו, ד, ה, ב, ל, מ, כ, ש) y tomando el primer significado del diccionario
   const PRE_ES = { "ו": "y", "ד": "que", "ה": "el", "ב": "en", "ל": "a", "מ": "de", "כ": "como", "ש": "que" };
   const primerSentido = (e) => /^\s*(→|ver\s)/i.test(String(e[2] || "")) ? "" : String(e[2] || "").replace(/^(Pa|Af|Itpa|Itpe|Pe|Hif|Nif|Piel|Pual|Hitp)\.?:\s*/i, "").split(/[;:,]/)[0].replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  // Participios (אוכל, כותבין, הולכת…): raíz del verbo + conjugación en presente ("come", "comen")
+  const IRREG = { ser: ["es", "son"], ir: ["va", "van"], estar: ["está", "están"], tener: ["tiene", "tienen"], poder: ["puede", "pueden"], decir: ["dice", "dicen"],
+    venir: ["viene", "vienen"], querer: ["quiere", "quieren"], saber: ["sabe", "saben"], dar: ["da", "dan"], ver: ["ve", "ven"], oír: ["oye", "oyen"],
+    dormir: ["duerme", "duermen"], pensar: ["piensa", "piensan"], volver: ["vuelve", "vuelven"], pedir: ["pide", "piden"], encontrar: ["encuentra", "encuentran"],
+    contar: ["cuenta", "cuentan"], servir: ["sirve", "sirven"], seguir: ["sigue", "siguen"], salir: ["sale", "salen"], poner: ["pone", "ponen"], traer: ["trae", "traen"],
+    caer: ["cae", "caen"], morir: ["muere", "mueren"], perder: ["pierde", "pierden"], cerrar: ["cierra", "cierran"], sentir: ["siente", "sienten"], elegir: ["elige", "eligen"],
+    vestir: ["viste", "visten"], sentarse: ["se sienta", "se sientan"], acostarse: ["se acuesta", "se acuestan"], recordar: ["recuerda", "recuerdan"], mostrar: ["muestra", "muestran"],
+    entender: ["entiende", "entienden"], empezar: ["empieza", "empiezan"], comenzar: ["comienza", "comienzan"], probar: ["prueba", "prueban"], soltar: ["suelta", "sueltan"],
+    medir: ["mide", "miden"], repetir: ["repite", "repiten"], despertar: ["despierta", "despiertan"], mover: ["mueve", "mueven"], llover: ["llueve", "llueven"], oler: ["huele", "huelen"],
+    hacer: ["hace", "hacen"], cocer: ["cuece", "cuecen"], torcer: ["tuerce", "tuercen"], colgar: ["cuelga", "cuelgan"], rogar: ["ruega", "ruegan"], volar: ["vuela", "vuelan"] };
+  function conjugar(inf, pl) {
+    let r = String(inf).trim().toLowerCase(), se = false;
+    if (/se$/.test(r) && /(ar|er|ir|ír)se$/.test(r) && !IRREG[r]) { se = true; r = r.slice(0, -2); }
+    if (IRREG[r]) return (se ? "se " : "") + IRREG[r][pl ? 1 : 0];
+    const m = /^(.+?)(ar|er|ir|ír)$/.exec(r); if (!m) return "";
+    const f = m[2] === "ar" ? (pl ? "an" : "a") : (pl ? "en" : "e");
+    return (se ? "se " : "") + m[1] + f;
+  }
+  function participio(k) {
+    for (let n = 0; n <= 2; n++) {
+      const pre = k.slice(0, n), resto = k.slice(n);
+      if (n && ![...pre].every((c) => PRE_ES[c])) break;
+      for (const [suf, pl] of [["ין", 1], ["ים", 1], ["ות", 1], ["ת", 0], ["ה", 0], ["", 0]]) {
+        if (!resto.endsWith(suf)) continue;
+        const st = suf ? resto.slice(0, -suf.length) : resto;
+        if (st.length !== 4 || st[1] !== "ו") continue;
+        const raiz = st[0] + st[2] + st[3];
+        const ents = (idx.get(norm(raiz).replace(/ /g, "")) || []).map((i) => dic.e[i]);
+        let inf = "";
+        for (const e of ents) { const p = primerSentido(e).split(" ")[0]; if (/^[a-záéíóúñ]+(ar|er|ir|ír)(se)?$/i.test(p)) { inf = p; break; } }
+        if (!inf) continue;
+        const v = conjugar(inf, pl); if (!v) continue;
+        const pr = [...pre].map((c) => (c === "ש" || c === "ד" ? "que" : c === "ה" ? (pl ? "los que" : "el que") : PRE_ES[c])).join(" ");
+        return (pr ? pr + " " : "") + v;
+      }
+    }
+    return "";
+  }
   function literal(w) {
     const k = X.sinNikud(w).replace(/[^א-ת]/g, ""); if (!k) return "";
     const lit = dic.lit || {};
     if (lit[k]) return lit[k].split(";")[0].trim();
-    for (let n = 1; n <= 3 && n < k.length - 1; n++) {
+    const pt0 = participio(k); if (pt0) return pt0;
+    for (let n = 1; n <= 3 && n < k.length - 2; n++) {
       const pre = k.slice(0, n), resto = k.slice(n);
       if (![...pre].every((c) => PRE_ES[c])) break;
       const p = [...pre].map((c) => PRE_ES[c]).join(" ");
