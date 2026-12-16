@@ -1307,7 +1307,8 @@
       B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
       // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
       // Si la capa no está en el idioma elegido pero sí en otro, se muestra la que hay
-      const pick = (obj) => (!obj ? null : obj[LC] ? [obj[LC], LC] : obj.es ? [obj.es, "es"] : obj.en ? [obj.en, "en"] : obj.he ? [obj.he, "he"] : null);
+      // En español o inglés se muestra sólo ese idioma (si falta, se avisa); en hebreo se muestra la que haya
+      const pick = (obj) => (!obj ? null : obj[LC] ? [obj[LC], LC] : LC !== "he" ? null : obj.es ? [obj.es, "es"] : obj.en ? [obj.en, "en"] : null);
       const tr = pick(g.traduccion), ex = pick(g.explicacion);
       if (c.traduccion && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
       if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });

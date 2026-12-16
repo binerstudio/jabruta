@@ -688,7 +688,7 @@ window.LibroInit = function (J) {
     const c = prefs.capas, LC = prefs.idiomaCapas;
     const he = c.nikud && x.nikud ? x.nikud : (x.original || X.sinNikud(x.nikud || ""));
     const corte = he.search(/\s[–-]\s|[.:](\s|$)/), hayDh = corte > 0 && corte < 90;
-    const pick = (obj) => (!obj ? null : obj[LC] || obj.es || obj.en || obj.he || null);
+    const pick = (obj) => (!obj ? null : obj[LC] || (LC === "he" ? obj.es || obj.en || null : null));
     const tr = pick(x.traduccion), ex = pick(x.explicacion);
     return `<article class="cm-seg ${marcado ? "elegido" : ""}" id="cm-${esc(x.ref)}">
       <span class="cm-n" lang="he">${esc(x.num || "")}</span>
