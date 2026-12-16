@@ -5,7 +5,7 @@
   const J = window.Jabruta, X = J.x, esc = J.esc;
   const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
-  const VERSION_DIC = 3;
+  const VERSION_DIC = 4;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -26,6 +26,7 @@
     sinNik: { es: "No encontré cómo vocalizar esta palabra.", en: "Couldn't find the vowels for this word.", he: "לא נמצא ניקוד למילה." },
     sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },
     expr: { es: "Expresión", en: "Expression", he: "ביטוי" },
+    abrev: { es: "Abreviatura", en: "Abbreviation", he: "ראשי תיבות" },
     lit: { es: "Traducción literal", en: "Literal translation", he: "תרגום מילולי" },
     mas: { es: "Más significados", en: "More meanings", he: "עוד פירושים" }
   });
@@ -155,6 +156,18 @@
     const p = pre.length && pre.every((c) => PRE_ES[c]) ? pre.map((c) => PRE_ES[c]).join(" ") + " " : "";
     return p + primerSentido(e);
   }
+  // Abreviaturas (ראשי תיבות): ז״ל, רמב״ם, וכו׳… también con prefijos (והרמב״ם, דרש״י)
+  function abreviatura(w) {
+    const ab = dic.ab || {};
+    const k = X.sinNikud(w).replace(/[״“”]/g, '"').replace(/[׳‘’`]/g, "'").replace(/[.,:;!?()[\]]+$/g, "").replace(/^[("[]+/, "").replace(/[^א-ת"']/g, "");
+    if (!/["']/.test(k)) return null;
+    for (let n = 0; n <= 2; n++) {
+      const pre = k.slice(0, n), resto = k.slice(n);
+      if (n && ![...pre].every((c) => "והדבלכשמ".includes(c))) break;
+      if (ab[resto]) return { k: resto, he: ab[resto][0], es: ab[resto][1], pre: n ? [...pre].map((c) => ({ "ו": "y", "ה": "", "ד": "de", "ב": "en", "ל": "a", "כ": "como", "ש": "que", "מ": "de" })[c]).filter(Boolean).join(" ") : "" };
+    }
+    return null;
+  }
   function buscarFrase(ws) {
     const out = [];
     for (const n of [3, 2]) {
@@ -215,9 +228,11 @@
     const textos = her.map((x) => x.textContent);
     const fr = buscarFrase(textos.slice(pos, pos + 3)) || (pos > 0 ? buscarFrase(textos.slice(pos - 1, pos + 2)) : null);
     const htmlFrase = fr ? `<div class="dic-frase"><div class="dic-h"><b lang="he" dir="rtl">${esc(fr.frase.replace(/[.,:;!?״"׳'()[\]]+$/g, ""))}</b><small>${esc(tx("expr"))}</small></div>${fr.e.map((e) => `<p>${esc(e[2])}</p>`).join("")}</div>` : "";
-    const lt = literal(limpia);
+    const ab = abreviatura(palabra);
+    const htmlAb = ab ? `<div class="dic-ab"><small>${esc(tx("abrev"))}</small><b lang="he" dir="rtl">${esc(ab.he)}</b><span>${esc((ab.pre ? ab.pre + " " : "") + ab.es)}</span></div>` : "";
+    const lt = ab ? "" : literal(limpia);
     const htmlLit = lt ? `<div class="dic-lit"><small>${esc(tx("lit"))}</small><b>${esc(lt)}</b></div>` : "";
-    $pop.innerHTML = cab + htmlLit + htmlFrase + (res.length ? `<details class="dic-mas"${lt ? "" : " open"}><summary>${esc(tx("mas"))}</summary><ol class="dic-lista">${res.map((e) => {
+    $pop.innerHTML = cab + htmlAb + htmlLit + htmlFrase + (res.length ? `<details class="dic-mas"${lt ? "" : " open"}><summary>${esc(tx("mas"))}</summary><ol class="dic-lista">${res.map((e) => {
       const s = significado(e);
       return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${esc(fuente(e[3]))}</small></div>
         <p>${s.ver ? `<span class="dic-ver">${esc(tx("ver"))} <b lang="he">${esc(s.ver)}</b></span>${s.s ? " · " : ""}` : ""}${esc(s.s)}</p></li>`;
