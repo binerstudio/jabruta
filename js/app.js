@@ -2037,29 +2037,38 @@
   addEventListener("resize", pedirCentro);
   setInterval(() => { if (location.hash.startsWith("#/leer/") && !document.hidden) pedirCentro(); }, 900);
   let filaY = 0;
-  // Mantener apretado un seif abre sus opciones (antes de que el teléfono empiece a seleccionar texto)
-  let lp = null;
+  // Deslizar un seif hacia la derecha abre sus opciones
+  let ds = null;
   document.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
+    if (e.button || e.pointerType === "mouse") return;
     const art = e.target.closest && e.target.closest("article.seif");
-    if (!art || !location.hash.startsWith("#/leer/") || e.target.closest("button, a, input, textarea, .seif-fila")) return;
-    lp = { x: e.clientX, y: e.clientY, art, hecho: false };
-    lp.t = setTimeout(() => {
-      if (!lp) return;
-      lp.hecho = true; ignorarClic = Date.now();
-      document.body.classList.add("sin-sel");
-      try { getSelection().removeAllRanges(); } catch (er) { /* nada */ }
-      if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) { /* nada */ }
-      abrirFilaSeif(art.dataset.ref);
-    }, 430);
+    if (!art || !location.hash.startsWith("#/leer/") || e.clientX < 22 || e.target.closest("button, a, input, textarea, .seif-fila")) return;
+    ds = { x: e.clientX, y: e.clientY, art, modo: null, dx: 0 };
   }, { passive: true });
-  document.addEventListener("pointermove", (e) => { if (lp && !lp.hecho && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } }, { passive: true });
-  const finApretar = () => { if (!lp) return; clearTimeout(lp.t); if (lp.hecho) { ignorarClic = Date.now(); setTimeout(() => document.body.classList.remove("sin-sel"), 400); } lp = null; };
-  document.addEventListener("pointerup", finApretar, { passive: true });
-  document.addEventListener("pointercancel", finApretar, { passive: true });
-  document.addEventListener("contextmenu", (e) => {
-    if (e.target.closest && (e.target.closest("article.seif") && document.body.classList.contains("sin-sel") || e.target.tagName === "IMG")) e.preventDefault();
-  });
+  document.addEventListener("pointermove", (e) => {
+    if (!ds) return;
+    const dx = e.clientX - ds.x, dy = e.clientY - ds.y;
+    if (!ds.modo) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      ds.modo = dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.4 ? "h" : "v";
+      if (ds.modo === "h") { ds.art.style.transition = "none"; ds.art.classList.add("deslizando"); }
+    }
+    if (ds.modo !== "h") return;
+    ds.dx = Math.max(0, dx);
+    ds.art.style.transform = `translateX(${Math.min(96, ds.dx * 0.6)}px)`;
+    ds.art.classList.toggle("listo-abrir", ds.dx > 70);
+  }, { passive: true });
+  const finDesliz = () => {
+    if (!ds) return;
+    const d = ds; ds = null;
+    if (d.modo !== "h") return;
+    d.art.style.transition = "transform .28s cubic-bezier(.2, .9, .3, 1.1)"; d.art.style.transform = "";
+    d.art.classList.remove("deslizando", "listo-abrir");
+    setTimeout(() => { d.art.style.transition = ""; }, 320);
+    if (d.dx > 70) { ignorarClic = Date.now(); if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) { /* nada */ } abrirFilaSeif(d.art.dataset.ref); }
+  };
+  document.addEventListener("pointerup", finDesliz, { passive: true });
+  document.addEventListener("pointercancel", finDesliz, { passive: true });
   document.addEventListener("click", (e) => {
     const med = e.target.closest && e.target.closest("[data-med]");
     if (med) { e.preventDefault(); e.stopPropagation(); abrirFilaSeif(med.dataset.med); return; }

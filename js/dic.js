@@ -5,7 +5,7 @@
   const J = window.Jabruta, X = J.x, esc = J.esc;
   const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
-  const VERSION_DIC = 2;
+  const VERSION_DIC = 3;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -25,7 +25,9 @@
     aprox: { es: "nekudot aproximadas", en: "approximate vowels", he: "ניקוד משוער" },
     sinNik: { es: "No encontré cómo vocalizar esta palabra.", en: "Couldn't find the vowels for this word.", he: "לא נמצא ניקוד למילה." },
     sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },
-    expr: { es: "Expresión", en: "Expression", he: "ביטוי" }
+    expr: { es: "Expresión", en: "Expression", he: "ביטוי" },
+    lit: { es: "Traducción literal", en: "Literal translation", he: "תרגום מילולי" },
+    mas: { es: "Más significados", en: "More meanings", he: "עוד פירושים" }
   });
 
   // ---------- Normalización y búsqueda ----------
@@ -106,6 +108,9 @@
     PREF.forEach((p) => { if (base.startsWith(p) && base.length - p.length >= 2) sinPref.push([base.slice(p.length), p.length]); });
     sinPref.forEach(([b, c]) => {
       add(b, c);
+      // estado constructo y plural femenino: קריאת → קריאה, ברכות → ברכה
+      if (b.length > 3 && b.endsWith("ת")) add(b.slice(0, -1) + "ה", c + 0.6);
+      if (b.length > 4 && b.endsWith("ות")) add(b.slice(0, -2) + "ה", c + 0.9);
       SUFN.forEach((s) => { if (b.endsWith(s) && b.length - s.length >= 2) add(b.slice(0, -s.length), c + (COSTO_SUF[s] || s.length + 0.5)); });
     });
     return [...out.entries()].sort((a, b) => a[1] - b[1]);
@@ -125,6 +130,30 @@
     if (vq) res.forEach((r) => { const ve = vocales(dic.e[r.i][0]); if (ve === vq) r.costo -= 0.6; else if (ve.length > 2 && vq.endsWith(ve)) r.costo -= 0.4; });
     res.sort((a, b) => a.costo - b.costo || ((dic.e[a.i][3] === "J") !== (dic.e[b.i][3] === "J") ? ((dic.e[a.i][3] === "J") === aram ? -1 : 1) : 0));
     return res.slice(0, 4).map((r) => dic.e[r.i]);
+  }
+  // Traducción literal de la palabra tal como aparece: primero la lista de formas de la Guemará,
+  // después separando prefijos (ו, ד, ה, ב, ל, מ, כ, ש) y tomando el primer significado del diccionario
+  const PRE_ES = { "ו": "y", "ד": "que", "ה": "el", "ב": "en", "ל": "a", "מ": "de", "כ": "como", "ש": "que" };
+  const primerSentido = (e) => /^\s*(→|ver\s)/i.test(String(e[2] || "")) ? "" : String(e[2] || "").replace(/^(Pa|Af|Itpa|Itpe|Pe|Hif|Nif|Piel|Pual|Hitp)\.?:\s*/i, "").split(/[;:,]/)[0].replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  function literal(w) {
+    const k = X.sinNikud(w).replace(/[^א-ת]/g, ""); if (!k) return "";
+    const lit = dic.lit || {};
+    if (lit[k]) return lit[k].split(";")[0].trim();
+    for (let n = 1; n <= 3 && n < k.length - 1; n++) {
+      const pre = k.slice(0, n), resto = k.slice(n);
+      if (![...pre].every((c) => PRE_ES[c])) break;
+      const p = [...pre].map((c) => PRE_ES[c]).join(" ");
+      if (lit[resto]) return p + " " + lit[resto].split(";")[0].trim();
+    }
+    const r = buscar(w), vq = /[\u05B0-\u05BB]/.test(w) ? vocales(w) : "";
+    const e = (vq && r.find((x) => primerSentido(x) && vq.endsWith(vocales(x[0])) && vocales(x[0]).length > 2)) || r.find((x) => primerSentido(x));
+    if (!e) return "";
+    // si el diccionario encontró la palabra sacando prefijos, se agregan sus traducciones
+    const kk = norm(e[1].split("|")[0]).replace(/ /g, ""), kn = norm(k).replace(/ /g, "");
+    let i = kn.indexOf(kk); if (i < 0 && kk.length > 2) i = kn.indexOf(kk.slice(0, -1));
+    const pre = i > 0 && i <= 3 ? [...kn.slice(0, i)] : [];
+    const p = pre.length && pre.every((c) => PRE_ES[c]) ? pre.map((c) => PRE_ES[c]).join(" ") + " " : "";
+    return p + primerSentido(e);
   }
   function buscarFrase(ws) {
     const out = [];
@@ -163,7 +192,7 @@
     const palabra = w.textContent.trim(); if (!/[א-ת]/.test(palabra)) return;
     w.classList.add("dic-sel");
     $pop = document.createElement("div"); $pop.className = "dic-pop"; $pop.setAttribute("role", "dialog");
-    const limpia = palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, "").replace(/^[("'[]+/, "");
+    const limpia = palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, "").replace(/^[("'[״׳“”]+/, "");
     const conNik = /[\u05B0-\u05BB]/.test(limpia);
     const cab = `<div class="dic-cab"><b lang="he" dir="rtl" class="dic-pal">${esc(limpia)}</b><span class="dic-beta">${esc(tx("beta"))}</span></div>
       <div class="dic-herr"><button class="dic-oir" type="button">${OIR}<span>${esc(tx("oir"))}</span></button>${conNik ? "" : `<button class="dic-gen" type="button">${NIK}<span>${esc(tx("gen"))}</span></button>`}<small class="dic-aprox" hidden>${esc(tx("aprox"))}</small></div>`;
@@ -186,11 +215,13 @@
     const textos = her.map((x) => x.textContent);
     const fr = buscarFrase(textos.slice(pos, pos + 3)) || (pos > 0 ? buscarFrase(textos.slice(pos - 1, pos + 2)) : null);
     const htmlFrase = fr ? `<div class="dic-frase"><div class="dic-h"><b lang="he" dir="rtl">${esc(fr.frase.replace(/[.,:;!?״"׳'()[\]]+$/g, ""))}</b><small>${esc(tx("expr"))}</small></div>${fr.e.map((e) => `<p>${esc(e[2])}</p>`).join("")}</div>` : "";
-    $pop.innerHTML = cab + htmlFrase + (res.length ? `<ol class="dic-lista">${res.map((e) => {
+    const lt = literal(limpia);
+    const htmlLit = lt ? `<div class="dic-lit"><small>${esc(tx("lit"))}</small><b>${esc(lt)}</b></div>` : "";
+    $pop.innerHTML = cab + htmlLit + htmlFrase + (res.length ? `<details class="dic-mas"${lt ? "" : " open"}><summary>${esc(tx("mas"))}</summary><ol class="dic-lista">${res.map((e) => {
       const s = significado(e);
       return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${esc(fuente(e[3]))}</small></div>
         <p>${s.ver ? `<span class="dic-ver">${esc(tx("ver"))} <b lang="he">${esc(s.ver)}</b></span>${s.s ? " · " : ""}` : ""}${esc(s.s)}</p></li>`;
-    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p>` : fr ? "" : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
+    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p></details>` : fr || lt ? "" : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
     ubicar(w);
     let paraOir = limpia;
     $pop.querySelector(".dic-oir").onclick = () => pronunciar(paraOir);
@@ -207,14 +238,31 @@
   }
   // Activo sólo para la cuenta del dueño mientras está en prueba
   const habilitado = () => !!(window.Premium && window.Premium.puedeIA());
-  document.addEventListener("click", (e) => {
-    if ($pop && !e.target.closest(".dic-pop")) { const w0 = e.target.closest && e.target.closest(".original .w"); cerrar(); if (!w0) return; }
-    if (!habilitado() || !location.hash.startsWith("#/leer/")) return;
+  let lp = null, recien = 0;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button || !habilitado() || !location.hash.startsWith("#/leer/")) return;
     const w = e.target.closest && e.target.closest(".original .w");
-    if (!w || e.target.closest("a, button") || String(getSelection()).trim()) return;
-    if (document.body.classList.contains("sin-sel")) return; // venía de mantener apretado
-    abrir(w);
-  });
+    if (!w || e.target.closest("a, button")) return;
+    lp = { x: e.clientX, y: e.clientY, w };
+    lp.t = setTimeout(() => {
+      if (!lp) return;
+      lp.hecho = true; recien = Date.now();
+      document.body.classList.add("sin-sel");
+      try { getSelection().removeAllRanges(); } catch (er) { /* nada */ }
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) { /* nada */ }
+      abrir(w);
+    }, 420);
+  }, { passive: true });
+  document.addEventListener("pointermove", (e) => { if (lp && !lp.hecho && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } }, { passive: true });
+  const finApretar = () => { if (!lp) return; clearTimeout(lp.t); if (lp.hecho) { recien = Date.now(); setTimeout(() => document.body.classList.remove("sin-sel"), 400); } lp = null; };
+  document.addEventListener("pointerup", finApretar, { passive: true });
+  document.addEventListener("pointercancel", finApretar, { passive: true });
+  document.addEventListener("contextmenu", (e) => { if (Date.now() - recien < 1500 && e.target.closest && e.target.closest(".original")) e.preventDefault(); });
+  document.addEventListener("click", (e) => {
+    if (!$pop || e.target.closest(".dic-pop")) return;
+    if (Date.now() - recien < 450) { e.preventDefault(); e.stopPropagation(); return; } // el clic de soltar el dedo
+    cerrar();
+  }, true);
   addEventListener("scroll", () => { if ($pop) cerrar(); }, { passive: true, capture: true });
   addEventListener("hashchange", cerrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
