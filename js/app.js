@@ -886,12 +886,14 @@
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
     pintarLector();
     if (o && !esJitas) { const ss = o.secciones || [], i = ss.findIndex((x) => x.id === seccionId); if (i >= 0 && ss[i + 1]) precargar(o.id, ss[i + 1].id); }
-    if (window.Libro && window.Libro.activo()) { window.Libro.alAbrir(params); return; }
+    enlazarReferencias();
+    if (window.Libro && window.Libro.activo()) { window.Libro.alAbrir(params); setTimeout(() => marcarDestino(params), 200); return; }
     const destino = params.get("s");
     if (destino) {
       const el = document.getElementById("s-" + destino);
       if (el) { setTimeout(() => { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("destello"); }, 120); }
     }
+    marcarDestino(params);
   }
 
   function resaltar(textoEsc, q, hebreo) {
@@ -1258,10 +1260,10 @@
       const ref = art.dataset.ref, b = base[ref]; if (!b || art.querySelector(".coment-cab")) return;
       const g = segs[ref] || {}, k = g.num || gem(+ref.split(".")[2]);
       const orig = sinNikud(g.original || ""), m = orig.match(/^(.+?)(\s[–-]\s|[.:](\s|$))/), dh = m ? m[1] : orig.split(" ").slice(0, 6).join(" ");
-      const ir = `#/leer/${esc(o.comenta)}/${esc(s.id)}?s=${encodeURIComponent(b)}`;
+      const ir = `#/leer/${esc(o.comenta)}/${esc(s.id)}?s=${encodeURIComponent(b)}&m=${encodeURIComponent(dh)}`;
       const txt = esSA ? (CAB[L] || CAB.es)(k, gem(+b.split(".")[2]))
         : (CAB2[L] || CAB2.es)(nom(etiquetaDe(o)), k, gem(+b.split(".")[2]), obB ? nom(obB.titulo) + " " + nom(s.titulo) : "");
-      art.insertAdjacentHTML("afterbegin", `<a class="coment-cab" href="${ir}"><span>${esc(txt)}</span><b lang="he" dir="rtl">${esc(dh)}</b></a>`);
+      art.insertAdjacentHTML("afterbegin", `<a class="coment-cab" data-salto href="${ir}"><span>${esc(txt)}</span><b lang="he" dir="rtl">${esc(dh)}</b></a>`);
     });
     document.querySelectorAll(".coment-cab").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
   }
@@ -1281,7 +1283,7 @@
     Object.values(mapa).forEach((m) => Object.values(m).forEach((l) => l.sort((a, b) => +a.split(".")[2] - +b.split(".")[2])));
     document.querySelectorAll("article.seif").forEach((art) => {
       const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
-      const btns = disp.filter((c) => m[c.id]).flatMap((cm) => m[cm.id].map((c) => `<a class="coment-btn" href="#/leer/${cm.id}/${esc(s.id)}?s=${encodeURIComponent(c)}&v=${encodeURIComponent(art.dataset.ref)}">${esc(nom(etiquetaDe(cm)))} <span lang="he">${gem(+c.split(".")[2])}</span></a>`)).join("");
+      const btns = disp.filter((c) => m[c.id]).flatMap((cm) => m[cm.id].map((c) => `<a class="coment-btn" data-salto href="#/leer/${cm.id}/${esc(s.id)}?s=${encodeURIComponent(c)}&v=${encodeURIComponent(art.dataset.ref)}">${esc(nom(etiquetaDe(cm)))} <span lang="he">${gem(+c.split(".")[2])}</span></a>`)).join("");
       if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
     });
     document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
@@ -1314,6 +1316,7 @@
       <div class="capas-flotante" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
         ${capaBtn("nikud")}${capaBtn("traduccion")}${capaBtn("explicacion")}
         <span class="sep" aria-hidden="true"></span>
+        <button class="lc-btn mas-btn" id="mas-btn" aria-label="${esc(OPC.mas[prefs.idiomaApp] || OPC.mas.es)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg></button>
         <button class="lc-btn" id="lc-ciclo" aria-haspopup="menu" aria-label="${esc(t("idiomaCapas"))}: ${LC}">${I.mundo}<b ${LC === "he" ? 'lang="he"' : ""}>${LC === "he" ? "עב" : LC.toUpperCase()}</b><span class="flechita" aria-hidden="true"></span></button>
       </div>
       <header class="lector-cab">
@@ -1337,6 +1340,7 @@
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
             ${g.num ? `<span class="${g.num.length > 4 ? "seif-etiqueta" : "seif-num"}" lang="he" dir="rtl">${esc(g.num)}</span>` : ""}
+            <button class="seif-med" data-med="${esc(g.ref)}" aria-label="${esc(OPC.tit[prefs.idiomaApp] || OPC.tit.es)}"><i></i><i></i><i></i></button>
           </div>
           ${bloquesSeif(g, k).map(htmlBloque).join("")}
           ${nota ? `<div class="nota-pegada"><small>${esc(t("notas"))}</small>${esc(nota.texto)}</div>` : ""}
@@ -1361,6 +1365,7 @@
       prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
       guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
     });
+    $("#mas-btn").onclick = () => hojaResaltarMas();
     $("#lc-ciclo").onclick = (e) => {
       const elegir = (l) => {
         prefs.idiomaCapas = l;
@@ -1383,8 +1388,7 @@
     };
     marcarVoz();
     $app.querySelectorAll(".seif").forEach((el) => {
-      el.onclick = (e) => { if (e.target.closest("button, a") || String(getSelection()).trim()) return; abrirAcciones(el.dataset.ref); };
-      el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirAcciones(el.dataset.ref); } };
+      el.onkeydown = (e) => { if (e.target === el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirFilaSeif(el.dataset.ref); } };
     });
     observarLectura();
     alScroll();
@@ -1949,6 +1953,238 @@
   $hoja.addEventListener("pointerup", soltarHoja);
   $hoja.addEventListener("pointercancel", soltarHoja);
 
+  /* =========================================================
+     Opciones de cada seif: medallón en el seif que se está leyendo + mantener apretado
+     ========================================================= */
+  const OPC = {
+    tit: { es: "Opciones del texto", en: "Text options", he: "אפשרויות" },
+    mas: { es: "Resaltar y más", en: "Highlight and more", he: "הדגשה ועוד" },
+    traducir: { es: "Traducir", en: "Translate", he: "תרגום" },
+    refs: { es: "Referencias", en: "References", he: "מקורות" },
+    guardar: { es: "Guardar", en: "Save", he: "שמירה" },
+    nota: { es: "Nota", en: "Note", he: "הערה" },
+    col: { es: "Colección", en: "Collection", he: "אוסף" },
+    volver: { es: "Volver", en: "Back", he: "חזרה" },
+    resaltar: { es: "Resaltar", en: "Highlight", he: "הדגשה" },
+    quitar: { es: "Quitar resaltado", en: "Remove highlight", he: "הסר הדגשה" },
+    sobre: { es: "Sobre el texto que estás leyendo", en: "On the passage you're reading", he: "על הקטע שאתה קורא" },
+    ia: { es: "Preguntar a Jabruta IA", en: "Ask Jabruta AI", he: "לשאול את ג׳ברותא AI" }
+  };
+  const opc = (k) => OPC[k][prefs.idiomaApp] || OPC[k].es;
+  const COLORES_RES = ["oro", "verde", "rosa", "azul"];
+  let $fila = null, filaRef = null, ignorarClic = 0;
+  function cerrarFilaSeif() {
+    if (!$fila) return;
+    const f = $fila; $fila = null; filaRef = null;
+    f.classList.add("sale"); setTimeout(() => f.remove(), 180);
+    document.querySelectorAll(".seif.fila-abierta").forEach((x) => x.classList.remove("fila-abierta"));
+  }
+  function abrirFilaSeif(ref) {
+    const g = segPorRef(ref), art = document.getElementById("s-" + ref); if (!g || !art) return;
+    if ($fila && filaRef === ref) { cerrarFilaSeif(); return; }
+    cerrarFilaSeif();
+    const esFav = datos.fav.some((f) => f.ref === ref), tieneNota = !!datos.notas[ref];
+    const items = [
+      ["escuchar", "escuchar", t("escuchar")], ["compartir", "compartir", t("compartir")],
+      ["fav", "guardar", esFav ? t("quitarFav") : opc("guardar"), esFav], ["nota", "nota", opc("nota"), tieneNota],
+      ["col", "coleccion", opc("col")], ["traducir", "traducir", opc("traducir")],
+      ["refs", "referencias", opc("refs")], ["reportar", "reportar", t("reportar")]
+    ];
+    const f = document.createElement("div");
+    f.className = "seif-fila"; f.setAttribute("role", "menu"); f.setAttribute("aria-label", opc("tit"));
+    f.innerHTML = items.map(([a, ic, txt, on]) => `<button role="menuitem" data-fa="${a}" class="${on ? "on" : ""}"><img src="assets/ui/acc-${ic}.webp" alt="" width="44" height="44" draggable="false"><span>${esc(txt)}</span></button>`).join("");
+    document.body.appendChild(f);
+    $fila = f; filaRef = ref; art.classList.add("fila-abierta"); filaY = art.getBoundingClientRect().top;
+    // arriba del seif si entra; si no, abajo del encabezado del seif
+    const cab = art.querySelector(".seif-cab") || art, rc = cab.getBoundingClientRect(), alto = f.offsetHeight, ancho = f.offsetWidth;
+    const arriba = rc.top - alto - 10 > 70;
+    f.style.top = (arriba ? rc.top - alto - 8 : Math.min(innerHeight - alto - 90, rc.bottom + 8)) + "px";
+    f.style.left = Math.max(10, Math.min(innerWidth - ancho - 10, innerWidth / 2 - ancho / 2)) + "px";
+    f.classList.toggle("abajo", !arriba);
+    f.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fa]"); if (!b) return;
+      const a = b.dataset.fa; cerrarFilaSeif();
+      if (window.UI && window.UI.sonido) try { window.UI.sonido("toque"); } catch (er) { /* sin sonido */ }
+      if (a === "traducir") hojaTraducir(g);
+      else if (a === "refs") { if (window.Libro) window.Libro.accion("refs", g); }
+      else accion(a, g, b);
+    });
+    const p0 = f.querySelector("button"); if (p0) p0.focus({ preventScroll: true });
+  }
+  // Traducir: muestra la traducción y la explicación de ese texto, aunque estén apagadas en la barra
+  function hojaTraducir(g) {
+    const LC = prefs.idiomaCapas === "he" ? (prefs.idiomaApp === "he" ? "es" : prefs.idiomaApp) : prefs.idiomaCapas;
+    const tr = g.traduccion && g.traduccion[LC], ex = g.explicacion && g.explicacion[LC], dir = LC === "he" ? "rtl" : "ltr";
+    abrirHoja(`<h2>${esc(opc("traducir"))}</h2><div class="cita" lang="he">${esc(extracto(g))}…</div>
+      ${tr ? `<div class="capa traduccion" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas === "he" ? LC : prefs.idiomaCapas].traduccion)}</span>${esc(tr)}</div>` : `<p class="h-nota">${esc(t("capaNoDisp"))}</p>`}
+      ${ex ? `<div class="capa explicacion" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas === "he" ? LC : prefs.idiomaCapas].explicacion)}</span>${esc(ex)}</div>` : ""}`);
+  }
+  // El seif que está en el centro de la pantalla muestra su medallón
+  let tCentro = 0;
+  function marcarCentro() {
+    tCentro = 0;
+    if (!location.hash.startsWith("#/leer/")) return;
+    const el = document.elementFromPoint(innerWidth / 2, innerHeight * 0.42), art = el && el.closest && el.closest("article.seif");
+    document.querySelectorAll("article.seif.centro").forEach((x) => { if (x !== art) x.classList.remove("centro"); });
+    if (art) art.classList.add("centro");
+  }
+  const pedirCentro = () => { if (!tCentro) tCentro = requestAnimationFrame(marcarCentro); };
+  // (en modo libro el texto se desplaza dentro de un contenedor: por eso se escucha en captura)
+  document.addEventListener("scroll", () => {
+    pedirCentro();
+    if ($fila && filaRef) { const a = document.getElementById("s-" + filaRef); if (!a || Math.abs(a.getBoundingClientRect().top - filaY) > 60) cerrarFilaSeif(); }
+  }, { passive: true, capture: true });
+  addEventListener("resize", pedirCentro);
+  setInterval(() => { if (location.hash.startsWith("#/leer/") && !document.hidden) pedirCentro(); }, 900);
+  let filaY = 0;
+  // Mantener apretado un seif abre sus opciones (antes de que el teléfono empiece a seleccionar texto)
+  let lp = null;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    const art = e.target.closest && e.target.closest("article.seif");
+    if (!art || !location.hash.startsWith("#/leer/") || e.target.closest("button, a, input, textarea, .seif-fila")) return;
+    lp = { x: e.clientX, y: e.clientY, art, hecho: false };
+    lp.t = setTimeout(() => {
+      if (!lp) return;
+      lp.hecho = true; ignorarClic = Date.now();
+      document.body.classList.add("sin-sel");
+      try { getSelection().removeAllRanges(); } catch (er) { /* nada */ }
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) { /* nada */ }
+      abrirFilaSeif(art.dataset.ref);
+    }, 430);
+  }, { passive: true });
+  document.addEventListener("pointermove", (e) => { if (lp && !lp.hecho && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } }, { passive: true });
+  const finApretar = () => { if (!lp) return; clearTimeout(lp.t); if (lp.hecho) { ignorarClic = Date.now(); setTimeout(() => document.body.classList.remove("sin-sel"), 400); } lp = null; };
+  document.addEventListener("pointerup", finApretar, { passive: true });
+  document.addEventListener("pointercancel", finApretar, { passive: true });
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target.closest && (e.target.closest("article.seif") && document.body.classList.contains("sin-sel") || e.target.tagName === "IMG")) e.preventDefault();
+  });
+  document.addEventListener("click", (e) => {
+    const med = e.target.closest && e.target.closest("[data-med]");
+    if (med) { e.preventDefault(); e.stopPropagation(); abrirFilaSeif(med.dataset.med); return; }
+    if ($fila && !e.target.closest(".seif-fila")) { if (Date.now() - ignorarClic < 350) { e.preventDefault(); e.stopPropagation(); return; } cerrarFilaSeif(); }
+  }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $fila) cerrarFilaSeif(); });
+
+  // Botón "Resaltar y más" (barra de abajo): actúa sobre el seif que se está leyendo
+  function hojaResaltarMas() {
+    marcarCentro();
+    const art = document.querySelector("article.seif.centro") || document.querySelector("article.seif");
+    const g = art && segPorRef(art.dataset.ref); if (!g) return;
+    document.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo")); art.classList.add("activo");
+    const tiene = (datos.cols.find((x) => x.id === "resaltados") || { items: [] }).items.some((x) => x.ref === g.ref);
+    const acc = (id, ic, txt) => `<button class="accion" data-a="${id}"><span>${ic}</span>${esc(txt)}</button>`;
+    abrirHoja(`<h2>${esc(opc("mas"))}</h2><p class="h-nota">${esc(opc("sobre"))}</p>
+      <div class="cita" lang="he">${esc(extracto(g))}…</div>
+      <div class="acciones">
+        <div class="accion acc-res"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg></span>${esc(opc("resaltar"))}<span class="sel-colores">${COLORES_RES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(opc("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(opc("quitar"))}">${I.cerrar}</button>` : ""}</span></div>
+        ${acc("copiar", I.copiar, t("copiar"))}
+        ${window.Premium && window.Premium.puedeIA() ? acc("ia", window.Premium.IC.chispa, opc("ia")) : ""}
+      </div>`, () => { $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b)); });
+  }
+
+  /* =========================================================
+     Saltos dentro de la biblioteca: "como vimos en…", palabras verdes de los comentaristas
+     El lugar de destino queda marcado en verde y arriba a la izquierda aparece "Volver"
+     ========================================================= */
+  const VUELTA = "jabruta.vuelta";
+  const leerVuelta = () => { try { return JSON.parse(sessionStorage.getItem(VUELTA) || "[]"); } catch (e) { return []; } };
+  const guardarVuelta = (v) => { try { sessionStorage.setItem(VUELTA, JSON.stringify(v.slice(-12))); } catch (e) { /* nada */ } };
+  const rutaDe = (h) => String(h || "").replace(/^#/, "").split("?")[0];
+  function saltar(href, desde) {
+    const v = leerVuelta(), ref = desde && desde.closest && desde.closest("article.seif");
+    const vuelta = location.hash.split("?")[0] + (ref ? "?s=" + encodeURIComponent(ref.dataset.ref) : "");
+    v.push({ vuelta, destino: rutaDe(href) }); guardarVuelta(v);
+    location.hash = href;
+  }
+  function revisarVuelta(ruta) {
+    const v = leerVuelta(); let b = document.getElementById("volver-flota");
+    const ultimo = v[v.length - 1];
+    if (!ultimo || ultimo.destino !== ruta) {
+      // se fue a otro lado (o volvió): el botón ya no corresponde
+      if (ultimo && rutaDe(ultimo.vuelta) === ruta) v.pop(); else if (ultimo) v.length = 0;
+      guardarVuelta(v);
+      if (b) b.remove();
+      return;
+    }
+    if (!b) {
+      b = document.createElement("button"); b.id = "volver-flota"; b.className = "volver-flota";
+      b.innerHTML = `<span class="espejo">${I.atras}</span><span>${esc(opc("volver"))}</span>`;
+      b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) location.hash = u.vuelta; };
+      document.body.appendChild(b);
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-salto]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation(); saltar(a.getAttribute("href"), a);
+  }, true);
+  const soloLetras = (w) => sinNikud(w).replace(/[^א-ת]/g, "");
+  // Marca en verde las palabras citadas (m) dentro del seif de destino, o todo el seif si es una referencia (x)
+  function marcarDestino(params) {
+    const ref = params.get("s"), m = params.get("m"), x = params.get("x");
+    if (!ref || (!m && !x)) return;
+    const art = document.getElementById("s-" + ref); if (!art) return;
+    art.querySelectorAll(".cita-v").forEach((w) => w.classList.remove("cita-v"));
+    let hecho = false;
+    if (m) {
+      const ws = [...art.querySelectorAll(".original .w")];
+      const pal = sinNikud(m).split(/\s+/).map(soloLetras).filter((w) => w && !/^ו?כו$|^וגו$|^וכו$/.test(w));
+      let cat = ""; const ini = ws.map((w) => { const o = cat.length; cat += soloLetras(w.textContent); return o; });
+      for (const n of [Math.min(8, pal.length), 4, 3, 2]) {
+        if (n < 2 && pal.length >= 2) continue;
+        const q = pal.slice(0, Math.max(1, n)).join(""); if (!q) continue;
+        const k = cat.indexOf(q); if (k < 0) continue;
+        let i = 0; while (i + 1 < ini.length && ini[i + 1] <= k) i++;
+        let j = i; while (j + 1 < ini.length && ini[j + 1] < k + q.length) j++;
+        for (let z = i; z <= j; z++) ws[z].classList.add("cita-v");
+        hecho = true; break;
+      }
+    }
+    if (!hecho) art.classList.add("cita-seif");
+    setTimeout(() => { const el = art.querySelector(".cita-v") || art; el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 160);
+  }
+  // Convierte "como vimos en el siman 32, seif 3", "לעיל סי׳ ל״ב סעיף ג׳", "ס״ק ד׳"… en links a ese lugar de la misma obra
+  const valorHeb = (s) => { const v = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ך: 20, ל: 30, מ: 40, ם: 40, נ: 50, ן: 50, ס: 60, ע: 70, פ: 80, ף: 80, צ: 90, ץ: 90, ק: 100, ר: 200, ש: 300, ת: 400 }; return [...String(s)].reduce((n, c) => n + (v[c] || 0), 0); };
+  const NUM_H = `([א-ת]{1,3}(?:["״'׳][א-ת]?)?)`;
+  const RE_HE = new RegExp(`(?:לעיל|לקמן|ועיין|עיין|כדלעיל|כדלקמן|כמ["״]ש|כמש["״]כ|כמו שנתבאר|כמו שכתבתי|כמבואר|כנ["״]ל)\\s+(?:ב|ל)?(?:(?:סי(?:מן|['׳]))\\s*${NUM_H}\\s*)?(?:(?:סעיף|סעי['׳]|ס["״]ק|סק['׳])\\s*${NUM_H})?`, "g");
+  const RE_ES = /(?:como (?:vimos|dijimos|se explicó|se dijo|explicamos|mencionamos|está escrito|escribimos|se mencionó)|(?:ver|véase|vea|mirá)\b)[^.;:()«»\d]{0,24}?(?:(?:siman|simán|capítulo)\s+(\d{1,3})(?:\s*,?\s*(?:y\s+|en\s+)?(?:el\s+)?(?:seif|se'if|párrafo|inciso)(?:\s+katan)?\s+(\d{1,3}))?|(?:seif|se'if|párrafo|inciso)(?:\s+katan)?\s+(\d{1,3}))/gi;
+  function enlazarReferencias() {
+    const o = lec.obra, s = lec.seccion; if (!o || !s || lec.tefila || o.id === "jitas") return;
+    const secs = o.secciones || [];
+    const destino = (sim, seif) => {
+      const sec = sim ? secs.find((x) => x.id === String(sim)) : s; if (!sec) return null;
+      return { href: `#/leer/${o.id}/${encodeURIComponent(sec.id)}` + (seif ? `?s=${encodeURIComponent(`${o.id}.${sec.id}.${seif}`)}&x=1` : ""), mismo: sec.id === s.id && !seif };
+    };
+    document.querySelectorAll(".lector article.seif").forEach((art) => {
+      art.querySelectorAll(".original, .capa > span[id]").forEach((bl) => {
+        if (bl.querySelector(".xref")) return;
+        const ws = [...bl.querySelectorAll(":scope > .w")]; if (!ws.length) return;
+        const he = bl.classList.contains("original");
+        let txt = ""; const ini = ws.map((w) => { const o0 = txt.length; txt += (he ? sinNikud(w.textContent) : w.textContent) + " "; return o0; });
+        const re = he ? RE_HE : RE_ES; re.lastIndex = 0;
+        const hallados = []; let m;
+        while ((m = re.exec(txt))) {
+          const nSeif = m[2] || m[3];
+          if (!m[1] && !nSeif) { if (m.index === re.lastIndex) re.lastIndex++; continue; }
+          const sim = m[1] ? (he ? valorHeb(m[1]) : +m[1]) : 0, seif = nSeif ? (he ? valorHeb(nSeif) : +nSeif) : 0;
+          const d = destino(sim, seif); if (!d || d.mismo) continue;
+          hallados.push({ a: m.index, z: m.index + m[0].trimEnd().length, href: d.href });
+        }
+        hallados.reverse().forEach(({ a, z, href }) => {
+          let i = 0; while (i + 1 < ini.length && ini[i + 1] <= a) i++;
+          let j = i; while (j + 1 < ini.length && ini[j + 1] < z) j++;
+          try {
+            const r = document.createRange(); r.setStartBefore(ws[i]); r.setEndAfter(ws[j]);
+            const link = document.createElement("a"); link.className = "xref"; link.href = href; link.setAttribute("data-salto", "");
+            r.surroundContents(link);
+          } catch (e) { /* no se pudo envolver: se deja como texto */ }
+        });
+      });
+    });
+  }
+
   function abrirAcciones(ref) {
     const g = segPorRef(ref); if (!g) return;
     $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
@@ -2387,6 +2623,8 @@
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");
+    revisarVuelta(ruta);
+    cerrarFilaSeif();
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
     const params = new URLSearchParams(qs || "");
     if (ruta !== rutaAnterior) window.scrollTo(0, 0);
