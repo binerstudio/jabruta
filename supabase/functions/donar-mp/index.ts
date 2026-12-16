@@ -7,9 +7,12 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-const SITIO = "https://jabruta.pages.dev/";
+// Vuelve al mismo sitio desde el que se donó (jabruta.com o la dirección vieja)
+const SITIOS = ["https://jabruta.com", "https://www.jabruta.com", "https://jabruta.pages.dev"];
 
 Deno.serve(async (req) => {
+  const org = req.headers.get("origin") || "";
+  const SITIO = (SITIOS.includes(org) ? org : "https://jabruta.com") + "/";
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const { monto } = await req.json();

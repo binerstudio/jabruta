@@ -177,7 +177,7 @@ window.Premium = (() => {
         ${c.traduccion !== false && g.traduccion && g.traduccion[LC] ? `<p class="imp-tr" ${LC === "he" ? 'dir="rtl"' : ""}>${esc(g.traduccion[LC])}</p>` : ""}
         ${c.explicacion && g.explicacion && g.explicacion[LC] ? `<p class="imp-ex" ${LC === "he" ? 'dir="rtl"' : ""}>${esc(g.explicacion[LC])}</p>` : ""}
       </section>`).join("")}
-      <footer>Jabruta · jabruta.pages.dev</footer></div>`;
+      <footer>Jabruta · jabruta.com</footer></div>`;
     document.getElementById("impresion")?.remove();
     document.body.insertAdjacentHTML("beforeend", html);
     document.body.classList.add("imprimiendo");
