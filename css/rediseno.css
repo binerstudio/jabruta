@@ -745,3 +745,4 @@ article.seif { position: relative; }
 /* Encabezado de hiljá dentro del lector (Rambam que cruza de una hiljá a otra, Sefer HaMitzvot) */
 .seif-encab { grid-column: 1 / -1; font-family: var(--f-heb); font-size: 21px; font-weight: 600; text-align: center; margin: 26px 0 8px; color: var(--laton-claro, var(--tinta-2)); }
 .seif-encab::after { content: ""; display: block; width: 46px; height: 1px; margin: 8px auto 0; background: currentColor; opacity: .45; }
+.dic-lit.aprox { background: color-mix(in srgb, var(--tinta-2, #888) 8%, transparent); } .dic-lit.aprox small { color: var(--tinta-2, #777); }

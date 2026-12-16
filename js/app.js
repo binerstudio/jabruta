@@ -1362,6 +1362,7 @@
     };
 
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
+      if (window.UI && window.UI.sonido) try { window.UI.sonido("cambio"); } catch (er) { /* sin sonido */ }
       prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
       guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
     });
@@ -1917,6 +1918,7 @@
   }
   function cerrarHoja() {
     if ($hoja.hidden || $hoja.classList.contains("fuera")) return;
+    if (window.UI && window.UI.sonido) try { window.UI.sonido("cerrar"); } catch (er) { /* sin sonido */ }
     // Sale por el mismo borde por el que entró
     $hoja.style.transitionDuration = "300ms"; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
     $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
@@ -1982,6 +1984,7 @@
   function abrirFilaSeif(ref) {
     const g = segPorRef(ref), art = document.getElementById("s-" + ref); if (!g || !art) return;
     if ($fila && filaRef === ref) { cerrarFilaSeif(); return; }
+    if (window.UI && window.UI.sonido) try { window.UI.sonido("desliz"); } catch (er) { /* sin sonido */ }
     cerrarFilaSeif();
     const esFav = datos.fav.some((f) => f.ref === ref), tieneNota = !!datos.notas[ref];
     const items = [
@@ -2004,7 +2007,7 @@
     f.addEventListener("click", (e) => {
       const b = e.target.closest("[data-fa]"); if (!b) return;
       const a = b.dataset.fa; cerrarFilaSeif();
-      if (window.UI && window.UI.sonido) try { window.UI.sonido("toque"); } catch (er) { /* sin sonido */ }
+      if (window.UI && window.UI.sonido) try { window.UI.sonido(a === "fav" ? "marcar" : "toque"); } catch (er) { /* sin sonido */ }
       if (a === "traducir") hojaTraducir(g);
       else if (a === "refs") { if (window.Libro) window.Libro.accion("refs", g); }
       else accion(a, g, b);

@@ -5,7 +5,7 @@
   const J = window.Jabruta, X = J.x, esc = J.esc;
   const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
-  const VERSION_DIC = 5;
+  const VERSION_DIC = 6;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -28,6 +28,7 @@
     expr: { es: "Expresión", en: "Expression", he: "ביטוי" },
     abrev: { es: "Abreviatura", en: "Abbreviation", he: "ראשי תיבות" },
     lit: { es: "Traducción literal", en: "Literal translation", he: "תרגום מילולי" },
+    aprox: { es: "Significado aproximado", en: "Approximate meaning", he: "משמעות משוערת" },
     mas: { es: "Más significados", en: "More meanings", he: "עוד פירושים" }
   });
 
@@ -126,7 +127,8 @@
     }
     // En Guemará, Zohar y Midrash conviene Jastrow primero; en lo demás, Klein
     const o = X.lec.obra, aram = o && /guemara|zohar|midrash|ein-iaakov/.test((o.categoria || "") + " " + o.id + " " + (o.comenta || ""));
-    res.forEach((r) => { if (dic.e[r.i][3] === "G") r.costo -= 0.8; });
+    const bib = biblico();
+    res.forEach((r) => { if (dic.e[r.i][3] === "G") r.costo += bib ? 1.5 : -0.8; else if (bib && dic.e[r.i][3] === "J") r.costo += 0.3; });
     const vq = /[\u05B0-\u05BB]/.test(w) ? vocales(w) : "";
     if (vq) res.forEach((r) => { const ve = vocales(dic.e[r.i][0]); if (ve === vq) r.costo -= 0.6; else if (ve.length > 2 && vq.endsWith(ve)) r.costo -= 0.4; });
     res.sort((a, b) => a.costo - b.costo || ((dic.e[a.i][3] === "J") !== (dic.e[b.i][3] === "J") ? ((dic.e[a.i][3] === "J") === aram ? -1 : 1) : 0));
@@ -134,8 +136,10 @@
   }
   // Traducción literal de la palabra tal como aparece: primero la lista de formas de la Guemará,
   // después separando prefijos (ו, ד, ה, ב, ל, מ, כ, ש) y tomando el primer significado del diccionario
+  // Tanaj, sidur y Jitas (Jumash, Tehilim) están en lashon hakodesh: ahí no se usan las formas de la Guemará ni el glosario arameo
+  const biblico = () => { const o = X.lec.obra, s = X.lec.seccion; return !!o && (/^(tanaj-|sidur-|tefila)/.test(o.id) || (o.id === "jitas" && /^(jumash|tehilim)_/.test((s && s.id) || ""))); };
   const PRE_ES = { "ו": "y", "ד": "que", "ה": "el", "ב": "en", "ל": "a", "מ": "de", "כ": "como", "ש": "que" };
-  const primerSentido = (e) => /^\s*(→|ver\s)/i.test(String(e[2] || "")) ? "" : String(e[2] || "").replace(/^(Pa|Af|Itpa|Itpe|Pe|Hif|Nif|Piel|Pual|Hitp)\.?:\s*/i, "").split(/[;:,]/)[0].replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  const primerSentido = (e) => /^\s*(→|ver\s)/i.test(String(e[2] || "")) ? "" : String(e[2] || "").replace(/^\s*((n|adj|adv|v|vb|m|f|pl|pr|part|prep|conj|interj|Pa|Af|Itpa|Itpe|Pe|Hif|Nif|Piel|Pual|Hitp|Pi|Pu|Hof|Hit|Ithpa|Ithpe|Nithpa|Kal|Qal)\.?\s*)+:\s*/i, "").replace(/^\s*n\.\s*pr\.?\s*/i, "").split(/[;:,]/)[0].replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
   // Participios (אוכל, כותבין, הולכת…): raíz del verbo + conjugación en presente ("come", "comen")
   const IRREG = { ser: ["es", "son"], ir: ["va", "van"], estar: ["está", "están"], tener: ["tiene", "tienen"], poder: ["puede", "pueden"], decir: ["dice", "dicen"],
     venir: ["viene", "vienen"], querer: ["quiere", "quieren"], saber: ["sabe", "saben"], dar: ["da", "dan"], ver: ["ve", "ven"], oír: ["oye", "oyen"],
@@ -174,27 +178,65 @@
     }
     return "";
   }
+  // Letras con sus signos: [[letra, signos], …]
+  const letrasDe = (w) => { const out = []; for (const ch of String(w)) { if (/[א-ת]/.test(ch)) out.push([ch, ""]); else if (out.length) out[out.length - 1][1] += ch; } return out; };
+  // Vocales simplificadas para comparar (formas en pausa y con dagesh cuentan como iguales)
+  const vocS = (w) => letrasDe(w).map(([l, m]) => /[\u05B7\u05B8\u05B6\u05B5\u05B2\u05B3\u05B1]/.test(m) ? "a" : /\u05B4/.test(m) ? "i" : /[\u05B9\u05BA\u05BB]/.test(m) || (l === "ו" && m.replace(/[\u0591-\u05AF\u05BD]/g, "") === "\u05BC") ? "o" : "").join("");
+  // ¿Puede ser prefijo esta letra con esta vocal? (שׂ con punto a la izquierda nunca es «que»)
+  const VOC_PRE = { "ו": /[\u05B0\u05BC\u05B7\u05B8\u05B4]|^$/, "ש": /^(?!.*\u05C2).*[\u05B6\u05B7\u05B8]/, "ד": /[\u05B0\u05B4\u05B7]/, "ב": /[\u05B0\u05B7\u05B8\u05B4\u05B5\u05B6]/, "ל": /[\u05B0\u05B7\u05B8\u05B4\u05B5\u05B6]/, "כ": /[\u05B0\u05B7\u05B8\u05B4\u05B5\u05B6]/, "מ": /[\u05B4\u05B5]/, "ה": /[\u05B7\u05B8\u05B6]/ };
+  const prefijoValido = (pre, w) => { if (!/[\u05B0-\u05BB]/.test(w)) return true; const ls = letrasDe(w); return [...pre].every((c, i) => ls[i] && ls[i][0] === c && VOC_PRE[c].test(ls[i][1])); };
+  const FEM = /^(luz|paz|voz|nariz|raíz|cruz|sangre|tarde|noche|carne|nube|miel|piel|ley|mujer|madre|mano|fuente|leche|sal|imagen|orden|mies|hambre|sed|tierra|vid|red|pared|cárcel|señal|serpiente)$/i;
+  function articulo(gl) {
+    const w = String(gl).trim().split(/[\s(]/)[0].toLowerCase();
+    if (!w || /^(el|la|los|las|un|una|mi|tu|su|sus|mis|tus|nuestro|nuestra|este|esta|estos|estas|aquel|todo|toda|a|de|en|y|que|como|sobre|hasta|entre)$/.test(w) || /^[A-ZÁÉÍÓÚ]/.test(String(gl).trim())) return "";
+    const pl = /[^aeiouáéíóú]s$|[aeo]s$/.test(w) && !/^(dios|mes|tres|seis|diez|lunes|análisis|país)$/.test(w);
+    const base = pl ? w.replace(/(es|s)$/, "") : w;
+    const fem = (FEM.test(w) || FEM.test(base) || /(a|ión|dad|tad|tud|umbre)$/.test(base)) && !/^(día|mapa|agua|alma|hacha)$/.test(base);
+    if (/^(agua|alma|hacha|águila)$/.test(w)) return "el";
+    return pl ? (fem ? "las" : "los") : fem ? "la" : "el";
+  }
+  // Une los prefijos (ו, ש/ד, ב/ל/כ/מ, ה) con la palabra en castellano, con artículo cuando corresponde
+  const PRE_OK = /^ו?[שד]?[בלכמ]?ה?$/;
+  function componer(pre, gl, w) {
+    const ls = letrasDe(w), partes = [];
+    let art = false;
+    [...pre].forEach((c, i) => {
+      if (c === "ה") { art = true; return; }
+      if ("בלכ".includes(c) && i === pre.length - 1 && ls[i] && /[\u05B7\u05B8]/.test(ls[i][1])) art = true; // בַּ / לַ / כַּ = con artículo
+      partes.push(PRE_ES[c]);
+    });
+    let g = gl;
+    if (art) { const a = articulo(gl); if (a) g = a + " " + gl; }
+    let out = (partes.join(" ") + " " + g).trim();
+    return out.replace(/\ba el\b/g, "al").replace(/\bde el\b/g, "del");
+  }
+  let aprox = false; // true cuando la traducción sale del diccionario general y no de la lista revisada
   function literal(w) {
+    aprox = false;
+    // Palabras unidas con makaf (אֶל־כָּל־יִשְׂרָאֵל): cada parte por separado; la marca del objeto directo no se traduce
+    if (/[־-]/.test(w)) { const ps = w.split(/[־-]/).filter((x) => /[א-ת]/.test(x)); if (ps.length > 1) { let ap = false; const r = ps.map((x) => { const t = literal(x); ap = ap || aprox; return t || X.sinNikud(x); }).map((x) => x.replace(/^(y )?\(?(marca del )?objeto directo\)?$|\(marca del objeto directo\)\s*/g, "$1").trim()).filter(Boolean).join(" "); aprox = ap; return r; } }
     const k = X.sinNikud(w).replace(/[^א-ת]/g, ""); if (!k) return "";
-    const lit = dic.lit || {};
-    if (lit[k]) return lit[k].split(";")[0].trim();
+    const bib = biblico(), lit = bib ? dic.bib || {} : dic.lit || {}, conNik = /[\u05B0-\u05BB]/.test(w);
+    // En el Tanaj se controla que las vocales coincidan (בֹּקֶר «mañana» no es בָּקָר «ganado»)
+    const coincide = (clave, palabra) => !bib || !conNik || !dic.bibv || !dic.bibv[clave] || vocS(dic.bibv[clave]) === vocS(palabra);
+    if (lit[k] && coincide(k, w)) return lit[k].split(";")[0].trim();
     const pt0 = participio(k); if (pt0) return pt0;
-    for (let n = 1; n <= 3 && n < k.length - 2; n++) {
+    for (let n = 1; n <= 3 && n < k.length - 1; n++) {
       const pre = k.slice(0, n), resto = k.slice(n);
-      if (![...pre].every((c) => PRE_ES[c])) break;
-      const p = [...pre].map((c) => PRE_ES[c]).join(" ");
-      if (lit[resto]) return p + " " + lit[resto].split(";")[0].trim();
+      if (!PRE_OK.test(pre) || !prefijoValido(pre, w)) break;
+      if (lit[resto] && coincide(resto, letrasDe(w).slice(n).map(([l, m]) => l + m).join(""))) return componer(pre, lit[resto].split(";")[0].trim(), w);
     }
-    const r = buscar(w), vq = /[\u05B0-\u05BB]/.test(w) ? vocales(w) : "";
+    const r = buscar(w), vq = conNik ? vocales(w) : "";
+    aprox = true;
     const e = (vq && r.find((x) => primerSentido(x) && vq.endsWith(vocales(x[0])) && vocales(x[0]).length > 2)) || r.find((x) => primerSentido(x));
     if (!e) return "";
     // si el diccionario encontró la palabra sacando prefijos, se agregan sus traducciones
     const kk = norm(e[1].split("|")[0]).replace(/ /g, ""), kn = norm(k).replace(/ /g, "");
     let i = kn.indexOf(kk); if (i < 0 && kk.length > 2) i = kn.indexOf(kk.slice(0, -1));
-    const pre = i > 0 && i <= 3 ? [...kn.slice(0, i)] : [];
-    const p = pre.length && pre.every((c) => PRE_ES[c]) ? pre.map((c) => PRE_ES[c]).join(" ") + " " : "";
-    return p + primerSentido(e);
+    const pre = i > 0 && i <= 3 ? kn.slice(0, i) : "";
+    return pre && PRE_OK.test(pre) && prefijoValido(pre, w) ? componer(pre, primerSentido(e), w) : primerSentido(e);
   }
+
   // Abreviaturas (ראשי תיבות): ז״ל, רמב״ם, וכו׳… también con prefijos (והרמב״ם, דרש״י)
   function abreviatura(w) {
     const ab = dic.ab || {};
@@ -232,7 +274,7 @@
   const NIK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h14M7 8v8M17 8v8"/><circle cx="9" cy="19.5" r="1" fill="currentColor"/><circle cx="15" cy="19.5" r="1" fill="currentColor"/><path d="M11 19.5h2"/></svg>`;
   // ---------- Ventanita ----------
   let $pop = null;
-  function cerrar() { if ($pop) { const p = $pop; $pop = null; p.classList.add("sale"); setTimeout(() => p.remove(), 160); } document.querySelectorAll(".w.dic-sel").forEach((x) => x.classList.remove("dic-sel")); }
+  function cerrar() { if ($pop) { if (window.UI && window.UI.sonido) try { window.UI.sonido("cerrar"); } catch (e) { /* sin sonido */ } const p = $pop; $pop = null; p.classList.add("sale"); setTimeout(() => p.remove(), 160); } document.querySelectorAll(".w.dic-sel").forEach((x) => x.classList.remove("dic-sel")); }
   function ubicar(w) {
     const r = w.getBoundingClientRect(), alto = $pop.offsetHeight, ancho = $pop.offsetWidth;
     const abajo = r.bottom + alto + 16 < innerHeight - 80;
@@ -271,7 +313,7 @@
     const ab = abreviatura(palabra);
     const htmlAb = ab ? `<div class="dic-ab"><small>${esc(tx("abrev"))}</small><b lang="he" dir="rtl">${esc(ab.he)}</b><span>${esc((ab.pre ? ab.pre + " " : "") + ab.es)}</span></div>` : "";
     const lt = ab ? "" : literal(limpia);
-    const htmlLit = lt ? `<div class="dic-lit"><small>${esc(tx("lit"))}</small><b>${esc(lt)}</b></div>` : "";
+    const htmlLit = lt ? `<div class="dic-lit${aprox ? " aprox" : ""}"><small>${esc(tx(aprox ? "aprox" : "lit"))}</small><b>${esc(lt)}</b></div>` : "";
     $pop.innerHTML = cab + htmlAb + htmlLit + htmlFrase + (res.length ? `<details class="dic-mas"${lt ? "" : " open"}><summary>${esc(tx("mas"))}</summary><ol class="dic-lista">${res.map((e) => {
       const s = significado(e);
       return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${esc(fuente(e[3]))}</small></div>
@@ -321,5 +363,5 @@
   addEventListener("scroll", () => { if ($pop) cerrar(); }, { passive: true, capture: true });
   addEventListener("hashchange", cerrar);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
-  window.Dic = { abrir, cargar, descargar, buscar: (w) => (dic ? buscar(w) : []), habilitado };
+  window.Dic = { abrir, cargar, descargar, buscar: (w) => (dic ? buscar(w) : []), literal: (w) => (dic ? literal(w) : ""), habilitado };
 })();

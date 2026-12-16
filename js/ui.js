@@ -5,8 +5,8 @@ window.UI = (() => {
   const conSonido = () => leerPrefs().sonidos !== false;
 
   /* ---------- Sonidos (Web Audio: sin demora y sin cortar la música del teléfono) ---------- */
-  const SRC = { clic: "assets/sonidos/clic.mp3", papel: "assets/sonidos/papel.mp3", hoja: "assets/sonidos/hoja.mp3", toque: "assets/sonidos/toque.mp3", abrir: "assets/sonidos/abrir.mp3", logro: "assets/sonidos/logro.mp3" };
-  const VOL = { clic: 0.26, papel: 0.14, hoja: 0.42, toque: 0.3, abrir: 0.34, logro: 0.4 };
+  const SRC = {}, VOL = { clic: 0.17, papel: 0.08, hoja: 0.28, toque: 0.2, abrir: 0.22, logro: 0.28, desliz: 0.14, cerrar: 0.16, marcar: 0.2, cambio: 0.18 };
+  Object.keys(VOL).forEach((k) => (SRC[k] = `assets/sonidos/${k}.mp3`));
   let ctx = null; const buf = {}, ult = {};
   function preparar() {
     if (ctx || !conSonido()) return;
@@ -30,7 +30,8 @@ window.UI = (() => {
   // Clic suave al apretar botones y enlaces
   document.addEventListener("pointerdown", (e) => {
     const b = e.target.closest && e.target.closest("button, a[href], summary, label, [role=button], input[type=checkbox], input[type=range]");
-    if (b && !b.disabled && !b.closest(".ml-hojas") && !b.matches("[data-fa], #d-hecho, #jitas-hecho, .d-check")) sonar("clic", 50);
+    if (b && b.matches("input[type=checkbox], .aj-switch, .aj-switch *")) { sonar("cambio", 50); return; }
+    if (b && !b.disabled && !b.closest(".ml-hojas") && !b.matches("[data-fa], [data-capa], #d-hecho, #jitas-hecho, .d-check")) sonar("clic", 50);
   }, { passive: true });
   // Al ir bajando mientras se estudia, el roce del papel (suave y no muy seguido)
   let acum = 0, ultY = scrollY;
