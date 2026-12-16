@@ -37,13 +37,55 @@
   }
 
   /* ---------- Inicio del panel ---------- */
+  const ICO = {
+    contenido: '<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>',
+    reportes: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    categorias: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    nikud: '<path d="M7 7h10M7 12h10M7 17h6"/><circle cx="18" cy="18" r="1.4"/>',
+    traducir: '<path d="M4 6h8M8 4v2c0 4-2 7-4 8"/><path d="M6 10c1 2 3 4 6 5"/><path d="m13 20 4-9 4 9M14.5 17h5"/>'
+  };
+  const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ""}</svg>`;
+  let progreso = null, progresoAt = 0;
+  async function cargarProgreso(forzar) {
+    if (!forzar && progreso && Date.now() - progresoAt < 60000) return progreso;
+    const { data, error: e } = await J().sb.rpc("panel_progreso");
+    if (e) throw e;
+    progreso = {}; (data || []).forEach((r) => (progreso[r.obra_id] = { total: +r.total, es: +r.es, en: +r.en }));
+    progresoAt = Date.now(); return progreso;
+  }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const fmt = (n) => Number(n || 0).toLocaleString("es");
   function inicio() {
     const j = J();
     j.barra({ titulo: "Panel", sub: j.sesion.usuario.email });
-    const tabs = [["contenido", "Contenido"], ["categorias", "Categorías"], ["reportes", "Reportes"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
-    j.pintar(`<div class="pestanas" role="tablist" style="margin-block-start:6px">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${txt}</button>`).join("")}</div><div id="pn"></div>`);
+    const tabs = [["contenido", "Contenido"], ["reportes", "Reportes"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
+    j.pintar(`<section class="pn-hero">
+        <div class="pn-hero-txt"><small>Panel de Jabruta</small><h1>Tu biblioteca, de un vistazo</h1></div>
+        <div class="pn-stats" id="pn-stats">${["Obras", "Textos", "En español", "Reportes nuevos"].map((t) => `<div class="pn-stat cargando"><b>—</b><span>${t}</span></div>`).join("")}</div>
+      </section>
+      <nav class="pn-tabs" role="tablist">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${ic(id)}<span>${txt}</span><i class="pn-badge" data-badge="${id}" hidden></i></button>`).join("")}</nav>
+      <div id="pn"></div>`);
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
     ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
+    pintarResumen();
+  }
+  async function pintarResumen() {
+    const j = J();
+    try {
+      const [pg, ro, rr] = await Promise.all([
+        cargarProgreso(),
+        j.sb.from("obras").select("id", { count: "exact", head: true }),
+        j.sb.from("reportes").select("id", { count: "exact", head: true }).eq("estado", "nuevo")
+      ]);
+      const vals = Object.values(pg), total = vals.reduce((a, x) => a + x.total, 0), es = vals.reduce((a, x) => a + x.es, 0);
+      const $s = document.getElementById("pn-stats"); if (!$s) return;
+      const nuevos = rr.count || 0;
+      $s.innerHTML = `<div class="pn-stat"><b>${fmt(ro.count)}</b><span>Obras</span></div>
+        <div class="pn-stat"><b>${fmt(total)}</b><span>Textos</span></div>
+        <div class="pn-stat pn-stat-es"><b>${pct(es, total)}%</b><span>En español</span><i class="pn-barra"><i style="width:${pct(es, total)}%"></i></i></div>
+        <div class="pn-stat ${nuevos ? "alerta" : ""}"><b>${fmt(nuevos)}</b><span>Reportes nuevos</span></div>`;
+      const bd = document.querySelector('[data-badge="reportes"]'); if (bd && nuevos) { bd.hidden = false; bd.textContent = nuevos; }
+    } catch (e) { /* el resumen es opcional */ }
   }
 
   /* ---------- Traducción y explicación con la API de Anthropic (función "traducir" en Supabase) ---------- */
@@ -282,16 +324,53 @@
     };
   }
 
+  let filtroC = { q: "", cat: "", est: "" };
   async function tabContenido() {
     const j = J(), $pn = j.$("#pn");
     $pn.innerHTML = `<p class="contador">Cargando…</p>`;
-    const { data, error: e } = await j.sb.from("obras").select("id, titulo, estado, categoria, orden, secciones(id)").order("orden");
+    const [{ data, error: e }, rc] = await Promise.all([
+      j.sb.from("obras").select("id, titulo, estado, categoria, orden, comenta, secciones(id)").order("orden"),
+      j.sb.from("categorias").select("id, nombre").order("orden")
+    ]);
     if (e) { $pn.innerHTML = j.vacio(j.I.info, "No se pudo cargar", e.message); return; }
-    $pn.innerHTML = `<a class="btn pri" href="#/panel/obra/nueva" style="margin-block-end:14px">${j.I.mas}Nueva obra</a>
-      ${data.length ? `<ul class="lista">${data.map((o) => `<li><a class="fila" href="#/panel/obra/${j.esc(o.id)}">
-        <span class="fila-ic heb" lang="he">${j.esc((o.titulo.he || "?").charAt(0))}</span>
-        <span class="fila-txt"><b>${j.esc(o.titulo.es || o.titulo.he || o.id)}</b><small>${o.secciones.length} secciones · ${j.esc(o.categoria)}</small></span>
-        ${sello(o.estado)}</a></li>`).join("")}</ul>` : j.vacio(j.I.biblioteca, "Todavía no hay obras", "Creá la primera con el botón de arriba.")}`;
+    let pg = {}; try { pg = await cargarProgreso(); } catch (er) { /* sin progreso */ }
+    const cats = rc.data || [];
+    const chip = (grupo, v, txt) => `<button class="chip" data-f="${grupo}" data-v="${v}" aria-pressed="${filtroC[grupo] === v}">${txt}</button>`;
+    $pn.innerHTML = `<div class="pn-barra-herr">
+        <label class="pn-busca">${j.I.buscar}<input class="entrada" id="c-q" placeholder="Buscar obra…" value="${j.esc(filtroC.q)}" autocomplete="off"></label>
+        <a class="btn pri" href="#/panel/obra/nueva">${j.I.mas}Nueva obra</a>
+      </div>
+      <div class="chips pn-chips">${chip("cat", "", "Todas")}${cats.map((c) => chip("cat", c.id, j.esc(c.nombre.es || c.id))).join("")}</div>
+      <div class="chips pn-chips">${chip("est", "", "Cualquier avance")}${chip("est", "sin", "Sin traducir")}${chip("est", "medias", "A medias")}${chip("est", "lista", "En español")}</div>
+      <div class="pn-obras" id="c-lista"></div>`;
+    const pintarLista = () => {
+      const q = filtroC.q.toLowerCase();
+      const lista = data.filter((o) => {
+        const p = pg[o.id] || { total: 0, es: 0 }, por = pct(p.es, p.total);
+        if (filtroC.cat && o.categoria !== filtroC.cat) return false;
+        if (filtroC.est === "sin" && p.es > 0) return false;
+        if (filtroC.est === "medias" && (p.es === 0 || por >= 100)) return false;
+        if (filtroC.est === "lista" && (por < 100 || !p.total)) return false;
+        return !q || [o.id, o.titulo.es, o.titulo.en, o.titulo.he].some((x) => String(x || "").toLowerCase().includes(q));
+      });
+      j.$("#c-lista").innerHTML = lista.length ? lista.map((o) => {
+        const p = pg[o.id] || { total: 0, es: 0 }, por = pct(p.es, p.total);
+        return `<a class="pn-obra" href="#/panel/obra/${j.esc(o.id)}">
+          <img src="assets/tapas/${j.x.tapaDe(o)}.webp" alt="" loading="lazy" width="400" height="600">
+          <span class="pn-obra-txt"><b>${j.esc(o.titulo.es || o.titulo.he || o.id)}</b><small lang="he">${j.esc(o.titulo.he || "")}</small>
+            <small>${o.secciones.length} secciones · ${fmt(p.total)} textos${o.comenta ? " · comentario" : ""}</small>
+            <span class="pn-prog ${por >= 100 ? "completo" : por ? "" : "cero"}"><i style="width:${por}%"></i></span>
+            <small class="pn-prog-txt">${por >= 100 ? "Todo en español" : por ? `${por}% en español · faltan ${fmt(p.total - p.es)}` : "Sin traducir"}</small>
+          </span>${sello(o.estado)}</a>`;
+      }).join("") : j.vacio(j.I.biblioteca, "Nada con ese filtro", "Probá con otra búsqueda o sacá los filtros.");
+    };
+    pintarLista();
+    j.$("#c-q").oninput = (ev) => { filtroC.q = ev.target.value; pintarLista(); };
+    $pn.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => {
+      filtroC[b.dataset.f] = b.dataset.v;
+      $pn.querySelectorAll(`[data-f="${b.dataset.f}"]`).forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === b.dataset.v));
+      pintarLista();
+    });
   }
 
   async function tabCategorias() {
@@ -326,19 +405,28 @@
     }));
   }
 
+  let filtroR = "nuevo";
   async function tabReportes() {
     const j = J(), $pn = j.$("#pn");
-    const { data, error: e } = await j.sb.from("reportes").select("*").order("creado", { ascending: false }).limit(200);
+    let qy = j.sb.from("reportes").select("*").order("creado", { ascending: false }).limit(200);
+    if (filtroR) qy = qy.eq("estado", filtroR);
+    const { data, error: e } = await qy;
     if (e) { $pn.innerHTML = j.vacio(j.I.info, "No se pudo cargar", e.message); return; }
-    if (!data.length) { $pn.innerHTML = j.vacio(j.I.reportar, "Sin reportes", "Cuando un usuario reporte un error en un texto, aparece acá."); return; }
-    $pn.innerHTML = `<div style="display:grid;gap:10px">${data.map((r) => `<div class="tile">
-      <div class="resultado-ref"><a href="#/leer/${j.esc(r.obra)}/${j.esc(r.seccion)}?s=${encodeURIComponent(r.ref)}"><b>${j.esc(r.ref)}</b></a><span>${new Date(r.creado).toLocaleString("es")}</span></div>
-      <p style="margin:6px 0 12px;white-space:pre-wrap">${j.esc(r.texto)}</p>
-      <select class="entrada" data-rep="${r.id}" style="max-width:220px">${["nuevo", "aceptado", "rechazado", "corregido"].map((s) => `<option ${s === r.estado ? "selected" : ""} value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select>
-    </div>`).join("")}</div>`;
+    const EST = [["nuevo", "Nuevos"], ["aceptado", "Aceptados"], ["corregido", "Corregidos"], ["rechazado", "Rechazados"], ["", "Todos"]];
+    $pn.innerHTML = `<div class="chips pn-chips">${EST.map(([v, t]) => `<button class="chip" data-fr="${v}" aria-pressed="${filtroR === v}">${t}</button>`).join("")}</div>
+      ${data.length ? `<div class="pn-reportes">${data.map((r) => `<div class="tile pn-rep pn-rep-${j.esc(r.estado)}">
+        <div class="resultado-ref"><b>${j.esc(r.ref)}</b><span>${new Date(r.creado).toLocaleString("es")}</span></div>
+        <p class="pn-rep-txt">${j.esc(r.texto)}</p>
+        <div class="pn-rep-pie">
+          <select class="entrada" data-rep="${r.id}">${["nuevo", "aceptado", "rechazado", "corregido"].map((s) => `<option ${s === r.estado ? "selected" : ""} value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select>
+          <a class="btn" href="#/leer/${j.esc(r.obra)}/${j.esc(r.seccion)}?s=${encodeURIComponent(r.ref)}">Ver</a>
+          <a class="btn pri" href="#/panel/seccion/${j.esc(r.obra)}/${j.esc(r.seccion)}?s=${encodeURIComponent(r.ref)}">${ic("nikud")}Corregir</a>
+        </div></div>`).join("")}</div>` : j.vacio(j.I.reportar, filtroR === "nuevo" ? "No hay reportes nuevos" : "Sin reportes", "Cuando alguien reporte un error en un texto, aparece acá.")}`;
+    $pn.querySelectorAll("[data-fr]").forEach((b) => b.onclick = () => { filtroR = b.dataset.fr; tabReportes(); });
     $pn.querySelectorAll("[data-rep]").forEach((s) => s.onchange = async () => {
       const r = await j.sb.from("reportes").update({ estado: s.value }).eq("id", +s.dataset.rep);
-      r.error ? error(r.error) : j.aviso("Actualizado");
+      if (r.error) return error(r.error);
+      j.aviso("Actualizado"); s.closest(".pn-rep").className = "tile pn-rep pn-rep-" + s.value;
     });
   }
 
@@ -381,8 +469,15 @@
       </form>
       ${nueva ? "" : `<section class="sec">
         <div class="sec-cab"><h2>Secciones</h2></div>
-        ${secs.length ? `<ul class="lista">${secs.map((s) => `<li><a class="fila" href="#/panel/seccion/${j.esc(o.id)}/${j.esc(s.id)}">
-          <span class="fila-ic heb" lang="he">${j.esc(s.id)}</span><span class="fila-txt"><b>${j.esc(s.titulo.es || s.titulo.he || s.id)}</b><small lang="he">${j.esc(s.titulo.he || "")}</small></span>${sello(s.estado)}</a></li>`).join("")}</ul>` : ""}
+        ${secs.length ? `<ul class="lista pn-secs">${secs.map((s, k) => `<li class="pn-sec"><a class="fila" href="#/panel/seccion/${j.esc(o.id)}/${j.esc(s.id)}">
+          <span class="fila-ic heb" lang="he">${j.esc(s.id)}</span><span class="fila-txt"><b>${j.esc(s.titulo.es || s.titulo.he || s.id)}</b><small lang="he">${j.esc(s.titulo.he || "")}</small></span>${sello(s.estado)}</a>
+          <span class="mover"><button class="btn-ic" data-msec="-1" data-k="${k}" aria-label="Subir" ${k ? "" : "disabled"}>↑</button><button class="btn-ic" data-msec="1" data-k="${k}" aria-label="Bajar" ${k < secs.length - 1 ? "" : "disabled"}>↓</button></span></li>`).join("")}</ul>` : ""}
+        <details class="tile pn-varias" style="margin-top:12px"><summary><b>Crear varias secciones de una vez</b><small>Ej.: capítulos 1 a 50</small></summary>
+          <div class="panel-form" style="margin-top:12px">
+            <div class="fila-form">${campo("Desde", `<input class="entrada" id="v-desde" type="number" min="1" value="${secs.length + 1}" style="width:90px">`)}${campo("Hasta", `<input class="entrada" id="v-hasta" type="number" min="1" value="${secs.length + 10}" style="width:90px">`)}</div>
+            <div class="fila-form">${campo("Nombre en español", `<input class="entrada" id="v-es" value="Capítulo">`)}${campo("En inglés", `<input class="entrada" id="v-en" value="Chapter">`)}${campo("En hebreo", `<input class="entrada" id="v-he" dir="rtl" lang="he" value="פרק">`)}</div>
+            <button type="button" class="btn pri" id="v-crear">${j.I.mas}Crear</button>
+          </div></details>
         <form class="tile panel-form" id="f-nueva-sec" style="margin-top:12px">
           <h3 class="panel-sub" style="margin:0">Nueva sección</h3>
           ${triple("s-titulo", "Título (ej: Capítulo 1 / Chapter 1 / פרק א)", {})}
@@ -418,6 +513,28 @@
         if (r.error) return error(r.error);
         j.aviso("Obra borrada"); j.recargarCatalogo(); location.hash = "#/panel";
       });
+      document.querySelectorAll("[data-msec]").forEach((b) => b.onclick = async () => {
+        const k = +b.dataset.k, d = +b.dataset.msec, a = secs[k], c = secs[k + d]; if (!a || !c) return;
+        b.disabled = true;
+        const r1 = await j.sb.from("secciones").update({ orden: c.orden }).eq("obra_id", o.id).eq("id", a.id);
+        const r2 = await j.sb.from("secciones").update({ orden: a.orden }).eq("obra_id", o.id).eq("id", c.id);
+        if (r1.error || r2.error) return error(r1.error || r2.error);
+        j.recargarCatalogo(); editarObra(o.id);
+      });
+      j.$("#v-crear").onclick = async () => {
+        const desde = +val("v-desde"), hasta = +val("v-hasta");
+        if (!desde || !hasta || hasta < desde || hasta - desde > 500) { j.aviso("Revisá los números (máximo 500 de una vez)"); return; }
+        const usados = new Set(secs.map((x) => x.id)), filas = [];
+        for (let n = desde; n <= hasta; n++) {
+          if (usados.has(String(n))) continue;
+          const t = {}; if (val("v-es")) t.es = `${val("v-es")} ${n}`; if (val("v-en")) t.en = `${val("v-en")} ${n}`; if (val("v-he")) t.he = `${val("v-he")} ${j.gem(n)}`;
+          filas.push({ obra_id: o.id, id: String(n), titulo: t, orden: secs.length + filas.length + 1 });
+        }
+        if (!filas.length) { j.aviso("Esas secciones ya existen"); return; }
+        const r = await j.sb.from("secciones").insert(filas);
+        if (r.error) return error(r.error);
+        j.aviso(`${filas.length} secciones creadas`); j.recargarCatalogo(); editarObra(o.id);
+      };
       j.$("#f-nueva-sec").onsubmit = async (ev) => {
         ev.preventDefault();
         const sid = slug(val("s-id"));
@@ -430,7 +547,20 @@
   }
 
   /* ---------- Sección y sus textos ---------- */
-  let segs = [], borrados = [], ctx = null;
+  let segs = [], borrados = [], ctx = null, sucio = false, tBorrador = 0, verFaltan = false, buscarSeg = "";
+  const claveBorrador = () => `jabruta.panel.borrador.${ctx.obraId}.${ctx.secId}`;
+  // Cambios sin guardar: aviso arriba, copia local por si se cierra la pestaña y advertencia al salir
+  function marcarSucio() {
+    if (!ctx) return;
+    sucio = true; const $p = document.getElementById("pn-sucio"); if ($p) $p.hidden = false;
+    clearTimeout(tBorrador);
+    tBorrador = setTimeout(() => { try { leerSegs(); localStorage.setItem(claveBorrador(), JSON.stringify({ at: Date.now(), segs, borrados, titulo: leerTriple("sec-titulo") })); } catch (e) { /* sin lugar */ } }, 800);
+  }
+  function limpiarSucio() { sucio = false; clearTimeout(tBorrador); try { localStorage.removeItem(claveBorrador()); } catch (e) { /* nada */ } const $p = document.getElementById("pn-sucio"); if ($p) $p.hidden = true; }
+  addEventListener("beforeunload", (e) => { if (sucio && location.hash.startsWith("#/panel/seccion/")) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && location.hash.startsWith("#/panel/seccion/") && document.getElementById("b-guardar")) { e.preventDefault(); guardarTodo(); }
+  });
 
   async function editarSeccion(obraId, secId) {
     const j = J();
@@ -443,8 +573,22 @@
     if (!rs.data) { j.pintar(j.vacio(j.I.info, "No existe esa sección")); return; }
     ctx = { obraId, secId, s: rs.data };
     segs = (rg.data || []).map((g) => Object.assign({}, g));
-    borrados = [];
-    pintarSeccion();
+    borrados = []; sucio = false; buscarSeg = ""; verFaltan = false;
+    let borrador = null; try { borrador = JSON.parse(localStorage.getItem(claveBorrador()) || "null"); } catch (e) { /* nada */ }
+    const ref = new URLSearchParams(location.hash.split("?")[1] || "").get("s");
+    const iRef = ref ? segs.findIndex((g) => g.ref === ref) : -1;
+    pintarSeccion(iRef >= 0 ? iRef : undefined);
+    if (iRef >= 0) {
+      const det = document.querySelector(`#segs details[data-i="${iRef}"]`);
+      if (det) { det.classList.add("pn-destacado"); setTimeout(() => det.scrollIntoView({ block: "center" }), 60); }
+    }
+    if (borrador && borrador.segs) {
+      const $b = document.getElementById("pn-recuperar"); if (!$b) return;
+      $b.hidden = false;
+      $b.querySelector("small").textContent = `Del ${new Date(borrador.at).toLocaleString("es")}`;
+      $b.querySelector("[data-rec='si']").onclick = () => { segs = borrador.segs; borrados = borrador.borrados || []; if (borrador.titulo) ctx.s.titulo = borrador.titulo; pintarSeccion(); marcarSucio(); j.aviso("Cambios recuperados · tocá «Guardar todo»"); };
+      $b.querySelector("[data-rec='no']").onclick = () => { limpiarSucio(); $b.hidden = true; };
+    }
   }
 
   function pintarSeccion(abrir) {
@@ -460,11 +604,44 @@
         </div>
         <div class="hoja-botones"><button type="button" class="btn" id="sec-borrar">${j.I.basura}Borrar sección</button><a class="btn" href="#/leer/${j.esc(ctx.obraId)}/${j.esc(ctx.secId)}">Ver</a></div>
       </form>
-      <div class="sec-cab" style="margin-top:26px"><h2>Textos (${segs.length})</h2><button class="btn" id="b-importar" style="height:40px">Importar JSON</button></div>
+      <div class="pn-aviso" id="pn-recuperar" hidden><span><b>Hay cambios que no se guardaron</b><small></small></span><button class="btn" data-rec="no">Descartar</button><button class="btn pri" data-rec="si">Recuperar</button></div>
+      <div class="sec-cab" style="margin-top:26px"><h2>Textos (${segs.length})</h2>
+        <span class="pn-cuenta">${(() => { const c = segs.filter((g) => (g.traduccion || {}).es).length; return `${c}/${segs.length} en español`; })()}</span></div>
+      <div class="pn-herr">
+        <label class="pn-busca">${j.I.buscar}<input class="entrada" id="sg-q" placeholder="Buscar en los textos…" value="${j.esc(buscarSeg)}" autocomplete="off"></label>
+        <button class="chip" id="sg-faltan" aria-pressed="${verFaltan}">Solo sin español</button>
+        <button class="btn" id="b-reemplazar">Buscar y reemplazar</button>
+        <button class="btn" id="b-importar">Importar</button>
+        <button class="btn" id="b-exportar">Exportar</button>
+      </div>
       <div id="segs" style="display:grid;gap:10px">${segs.map(tarjetaSeg).join("")}</div>
       <button class="btn" id="b-agregar" style="width:100%;margin-top:12px">${j.I.mas}Agregar seif</button>
-      <div class="guardar-fijo"><button class="btn pri" id="b-guardar">Guardar todo</button></div>`);
-    j.$("#b-agregar").onclick = () => { leerSegs(); segs.push({ num: "", nikud: "", original: "", traduccion: {}, explicacion: {} }); pintarSeccion(); abrirUltimo(); };
+      <div class="guardar-fijo"><span class="pn-sucio" id="pn-sucio" ${sucio ? "" : "hidden"}>Cambios sin guardar</span><button class="btn pri" id="b-guardar">Guardar todo <kbd>⌘S</kbd></button></div>`);
+    const filtrar = () => {
+      const q = buscarSeg.trim().toLowerCase(), qn = q.replace(/[\u0591-\u05C7]/g, "");
+      document.querySelectorAll("#segs details.seg-ed").forEach((d) => {
+        const g = segs[+d.dataset.i] || {};
+        const txt = [g.num, g.nikud, g.original, ...Object.values(g.traduccion || {}), ...Object.values(g.explicacion || {})].join(" ").toLowerCase().replace(/[\u0591-\u05C7]/g, "");
+        d.hidden = (verFaltan && (g.traduccion || {}).es) || (qn && !txt.includes(qn));
+      });
+    };
+    filtrar();
+    j.$("#sg-q").oninput = (ev) => { leerSegs(); buscarSeg = ev.target.value; filtrar(); };
+    j.$("#sg-faltan").onclick = (ev) => { leerSegs(); verFaltan = !verFaltan; ev.currentTarget.setAttribute("aria-pressed", verFaltan); filtrar(); };
+    j.$("#b-reemplazar").onclick = reemplazar;
+    j.$("#b-exportar").onclick = exportar;
+    document.querySelectorAll("#segs, #f-sec").forEach((x) => x.addEventListener("input", marcarSucio));
+    document.querySelectorAll("[data-duplicar]").forEach((b) => b.onclick = (e) => {
+      e.preventDefault(); leerSegs(); const i = +b.dataset.duplicar, g = segs[i];
+      const copia = JSON.parse(JSON.stringify(g)); delete copia.id; delete copia.ref;
+      segs.splice(i + 1, 0, copia); pintarSeccion(i + 1); marcarSucio();
+    });
+    document.querySelectorAll("[data-insertar]").forEach((b) => b.onclick = (e) => {
+      e.preventDefault(); leerSegs(); const i = +b.dataset.insertar;
+      segs.splice(i + 1, 0, { num: "", nikud: "", original: "", traduccion: {}, explicacion: {} }); pintarSeccion(i + 1); marcarSucio();
+      const d = document.querySelector(`#segs details[data-i="${i + 1}"]`); if (d) d.scrollIntoView({ block: "center" });
+    });
+    j.$("#b-agregar").onclick = () => { leerSegs(); segs.push({ num: "", nikud: "", original: "", traduccion: {}, explicacion: {} }); pintarSeccion(); marcarSucio(); abrirUltimo(); };
     j.$("#b-guardar").onclick = guardarTodo;
     j.$("#b-importar").onclick = importar;
     j.$("#f-sec").onsubmit = (e) => { e.preventDefault(); guardarTodo(); };
@@ -493,14 +670,14 @@
       e.preventDefault(); leerSegs();
       const i = +b.dataset.i, d = +b.dataset.mover, k = i + d;
       if (k < 0 || k >= segs.length) return;
-      [segs[i], segs[k]] = [segs[k], segs[i]]; pintarSeccion();
+      [segs[i], segs[k]] = [segs[k], segs[i]]; pintarSeccion(); marcarSucio();
       const det = document.querySelectorAll("#segs details")[k]; if (det) { det.open = true; det.scrollIntoView({ block: "center" }); }
     });
     document.querySelectorAll("[data-quitar]").forEach((b) => b.onclick = (e) => {
       e.preventDefault(); leerSegs();
       const g = segs.splice(+b.dataset.quitar, 1)[0];
       if (g && g.id) borrados.push(g.id);
-      pintarSeccion();
+      pintarSeccion(); marcarSucio();
     });
   }
   function abrirUltimo() { const d = document.querySelectorAll("#segs details"); const u = d[d.length - 1]; if (u) { u.open = true; u.scrollIntoView({ block: "center" }); } }
@@ -510,11 +687,12 @@
     const resumen = (g.nikud || g.original || "").replace(/[֑-ׇ]/g, "").slice(0, 60);
     const area = (k, etq, v, rtl, filas = 3) => `<label class="campo"><span>${etq}</span><textarea class="entrada" data-k="${k}" rows="${filas}" ${rtl ? 'dir="rtl" lang="he"' : ""}>${e(v || "")}</textarea></label>`;
     return `<details class="tile seg-ed" data-i="${i}">
-      <summary><span class="seif-num" lang="he">${e(g.num || "·")}</span><span class="seg-resumen" lang="he">${e(resumen) || "<i>(vacío)</i>"}</span></summary>
+      <summary><span class="seif-num" lang="he">${e(g.num || "·")}</span><span class="seg-resumen"><span lang="he" dir="rtl">${e(resumen) || "<i>(vacío)</i>"}</span>${(g.traduccion || {}).es ? `<small>${e(String(g.traduccion.es).slice(0, 80))}</small>` : ""}</span>
+        <span class="pn-tags">${["es", "en"].map((l) => `<i class="pn-tag ${(g.traduccion || {})[l] ? "si" : "no"}">${l.toUpperCase()}</i>`).join("")}${Object.keys(g.explicacion || {}).length ? '<i class="pn-tag si">EXP</i>' : ""}</span></summary>
       <div class="panel-form" style="margin-top:12px">
         <div class="fila-form">
           ${campo("Número (ej: א)", `<input class="entrada" data-k="num" value="${e(g.num || "")}" dir="rtl" style="width:100px">`)}
-          <div class="mover"><button class="btn-ic" data-mover="-1" data-i="${i}" aria-label="Subir">↑</button><button class="btn-ic" data-mover="1" data-i="${i}" aria-label="Bajar">↓</button><button class="btn-ic" data-quitar="${i}" aria-label="Quitar" style="color:var(--rojo)">${j.I.basura}</button></div>
+          <div class="mover"><button class="btn-ic" data-insertar="${i}" aria-label="Insertar seif abajo" title="Insertar abajo">＋</button><button class="btn-ic" data-duplicar="${i}" aria-label="Duplicar" title="Duplicar">⧉</button><button class="btn-ic" data-mover="-1" data-i="${i}" aria-label="Subir">↑</button><button class="btn-ic" data-mover="1" data-i="${i}" aria-label="Bajar">↓</button><button class="btn-ic" data-quitar="${i}" aria-label="Quitar" style="color:var(--rojo)">${j.I.basura}</button></div>
         </div>
         ${area("nikud", "Texto con nikud", g.nikud, true, 4)}
         ${area("original", "Texto sin nikud (opcional: si queda vacío se genera solo)", g.original, true, 3)}
@@ -588,9 +766,51 @@
         r.data.forEach((x) => { const g = segs.find((y) => y.ref === x.ref); if (g) g.id = x.id; });
       }
       ctx.s.estado = val("sec-estado");
+      limpiarSucio(); progreso = null;
       j.aviso("Guardado"); j.recargarCatalogo();
     } catch (e) { error(e); }
     $b.disabled = false; $b.textContent = "Guardar todo";
+  }
+
+  // Buscar y reemplazar en toda la sección (hebreo, traducciones y explicaciones)
+  function reemplazar() {
+    const j = J(); leerSegs();
+    j.abrirHoja(`<h2>Buscar y reemplazar</h2><p>Se cambia en todos los textos de esta sección. Después revisá y tocá «Guardar todo».</p>
+      <div class="panel-form">
+        ${campo("Buscar", `<input class="entrada" id="rp-a" autocomplete="off">`)}
+        ${campo("Reemplazar por", `<input class="entrada" id="rp-b" autocomplete="off">`)}
+        <div class="fila-form">${[["he", "Hebreo"], ["es", "Español"], ["en", "Inglés"], ["ex", "Explicaciones"]].map(([k, n]) => `<label class="check"><input type="checkbox" data-rp="${k}" ${k === "es" ? "checked" : ""}> ${n}</label>`).join("")}</div>
+        <p class="contador" id="rp-n"></p>
+      </div>
+      <div class="hoja-botones"><button class="btn" id="rp-no">Cancelar</button><button class="btn pri" id="rp-si">Reemplazar</button></div>`, () => {
+      const donde = () => Object.fromEntries([...document.querySelectorAll("[data-rp]")].map((c) => [c.dataset.rp, c.checked]));
+      const contar = (a, txt) => (a && txt ? String(txt).split(a).length - 1 : 0);
+      const recorrer = (fn) => {
+        const d = donde(); let n = 0;
+        segs.forEach((g) => {
+          if (d.he) { n += fn(g, "nikud"); n += fn(g, "original"); }
+          ["es", "en"].forEach((l) => { if (d[l] && g.traduccion) n += fn(g.traduccion, l); });
+          if (d.ex && g.explicacion) Object.keys(g.explicacion).forEach((l) => (n += fn(g.explicacion, l)));
+        });
+        return n;
+      };
+      const previa = () => { const a = val("rp-a"); j.$("#rp-n").textContent = a ? `${recorrer((o, k) => contar(a, o[k]))} coincidencias` : ""; };
+      j.$("#rp-a").oninput = previa; document.querySelectorAll("[data-rp]").forEach((c) => (c.onchange = previa));
+      j.$("#rp-no").onclick = j.cerrarHoja;
+      j.$("#rp-si").onclick = () => {
+        const a = val("rp-a"), b = j.$("#rp-b").value; if (!a) return;
+        const n = recorrer((o, k) => { const c = contar(a, o[k]); if (c) o[k] = String(o[k]).split(a).join(b); return c; });
+        j.cerrarHoja(); pintarSeccion(); if (n) marcarSucio();
+        j.aviso(n ? `${n} cambios · revisá y guardá` : "No se encontró");
+      };
+    });
+  }
+  function exportar() {
+    leerSegs();
+    const datos = { titulo: leerTriple("sec-titulo"), segmentos: segs.map((g) => ({ num: g.num, nikud: g.nikud, original: g.original, traduccion: g.traduccion, explicacion: g.explicacion, frases: g.frases || [] })) };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" }));
+    a.download = `${ctx.obraId}-${ctx.secId}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
   function importar() {
@@ -622,7 +842,7 @@
         }));
         if (reemplazar) { segs.forEach((g) => { if (g.id) borrados.push(g.id); }); segs = conv; }
         else segs = segs.concat(conv);
-        j.cerrarHoja(); pintarSeccion();
+        j.cerrarHoja(); pintarSeccion(); marcarSucio();
         j.aviso(`${conv.length} textos listos · tocá «Guardar todo»`);
       };
       j.$("#imp-agregar").onclick = () => hacer(false);

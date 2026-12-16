@@ -2093,6 +2093,7 @@
         <div class="accion acc-res"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg></span>${esc(opc("resaltar"))}<span class="sel-colores">${COLORES_RES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(opc("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(opc("quitar"))}">${I.cerrar}</button>` : ""}</span></div>
         ${acc("copiar", I.copiar, t("copiar"))}
         ${window.Premium && window.Premium.puedeIA() ? acc("ia", window.Premium.IC.chispa, opc("ia")) : ""}
+        ${sesionCta.rol === "admin" && lec.obra && lec.obra.id !== "jitas" ? acc("editar", I.nota, "Editar en el panel") : ""}
       </div>`, () => { $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b)); });
   }
 
@@ -2238,6 +2239,7 @@
   async function accion(a, g, boton) {
     if (a === "escuchar") { cerrarHoja(); empezarVoz(g.ref, false); return; }
     if (window.Libro && window.Libro.accion(a, g, boton)) return;
+    if (a === "editar") { cerrarHoja(); location.hash = `#/panel/seccion/${encodeURIComponent(lec.obra.id)}/${encodeURIComponent(lec.seccion.id)}?s=${encodeURIComponent(g.ref)}`; return; }
     if (a === "copiar") { if (await copiarTexto(textoParaCopiar(g))) aviso(t("copiado")); cerrarHoja(); }
     else if (a === "compartir") {
       const url = enlaceDe(g);
