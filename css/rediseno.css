@@ -698,3 +698,23 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -
   .mas-btn { width: 40px; min-width: 40px; }
   .capas-flotante .sep { display: none; }
 }
+
+/* ---------- Diccionario (beta) ---------- */
+.w.dic-sel { background: color-mix(in srgb, #C9A24E 28%, transparent); border-radius: 4px; }
+.dic-pop { position: fixed; z-index: 460; width: min(340px, calc(100vw - 20px)); max-height: min(52vh, 420px); overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 10px;
+  border-radius: 20px; background: var(--hoja); color: var(--tinta); box-shadow: 0 18px 44px rgba(20, 16, 8, .3), inset 0 0 0 1px var(--hilo); animation: fila-in .22s cubic-bezier(.2, .9, .3, 1.15) both; }
+.dic-pop.sale { animation: fila-out .15s ease-in both; }
+.dic-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.dic-cab b { font-family: "Frank Ruhl Libre", serif; font-size: 24px; line-height: 1.2; }
+.dic-beta { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .03em; padding: 3px 8px; border-radius: 10px; color: #2B2310; background: #F0D98F; }
+.dic-lista { list-style: none; margin: 0; padding: 0; }
+.dic-lista li { padding: 9px 0; border-top: 1px solid var(--hilo); }
+.dic-lista li:first-child { border-top: 0; }
+.dic-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dic-h b { font-family: "Frank Ruhl Libre", serif; font-size: 18px; }
+.dic-h small { font-size: 11px; color: var(--tinta-3); }
+.dic-lista p { margin: 3px 0 0; font-size: 15px; line-height: 1.45; }
+.dic-ver { color: var(--tinta-3); }
+.dic-sub { margin: 6px 0 12px; font-size: 14px; color: var(--tinta-2); line-height: 1.45; }
+.dic-bajar { width: 100%; }
+.dic-nota { margin: 8px 0 2px; font-size: 11.5px; color: var(--tinta-3); }
