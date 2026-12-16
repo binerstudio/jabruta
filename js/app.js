@@ -2373,6 +2373,12 @@
   }
 
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}));
+    // Cuando llega una versión nueva, se recarga sola en el próximo cambio de pantalla (nunca en medio de la lectura)
+    const habiaSW = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!habiaSW) return;
+      addEventListener("hashchange", () => location.reload(), { once: true });
+    });
   }
 })();
