@@ -243,12 +243,14 @@ window.Donar = (() => {
       const f = document.getElementById("dn-pp"), d = e.data, T = TX[lang()];
       const resp = (n, x) => f && f.contentWindow.postMessage(Object.assign({ resp: n }, x), location.origin);
       if (d.alto && f) f.style.height = Math.max(60, d.alto + 4) + "px";
+      if ("grande" in d && f) { f.classList.toggle("dn-pp-grande", !!d.grande); document.body.classList.toggle("pp-abierto", !!d.grande); }
       if (d.listo) avisarMonto();
       if (d.pide === "plan") {
         try { const r = await llamar(Object.assign({ accion: "pp_plan", monto: +est.monto, moneda: est.moneda }, ded())); resp(d.n, { plan: r.plan, custom: r.custom }); }
         catch (er) { resp(d.n, { error: 1 }); avisar(er.message === "falta_clave" ? T.mensualPronto : T.error); }
       }
       if (d.ok) {
+        document.body.classList.remove("pp-abierto");
         gracias(!!d.subscription_id);
         llamar({ accion: "pp_confirmar", order_id: d.order_id, subscription_id: d.subscription_id }).then(() => { mesCache = null; }).catch(() => {});
       }

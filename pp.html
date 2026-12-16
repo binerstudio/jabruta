@@ -17,6 +17,12 @@
     if (e.data.resp && esperando[e.data.resp]) { var w = esperando[e.data.resp]; delete esperando[e.data.resp]; e.data.error ? w.mal() : w.ok(e.data); }
   });
   new ResizeObserver(function () { avisar({ alto: document.documentElement.scrollHeight }); }).observe(document.body);
+  // Cuando PayPal abre su ventana de pago (tarjeta), pone un cartel encima de todo: la página de afuera agranda este marco a pantalla completa
+  var grande = false;
+  new MutationObserver(function () {
+    var hay = !!document.querySelector('body > [id^="paypal-overlay"], body > .paypal-checkout-sandbox');
+    if (hay !== grande) { grande = hay; avisar({ grande: hay ? 1 : 0 }); }
+  }).observe(document.body, { childList: true });
   var s = document.createElement("script");
   s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(id) + "&currency=" + mon + "&components=buttons&locale=" + loc +
     (sub ? "&vault=true&intent=subscription" : "&intent=capture&enable-funding=card&disable-funding=paylater,venmo,credit");

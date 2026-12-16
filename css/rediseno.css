@@ -647,3 +647,8 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 .mp-seg { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 12px 0 0; font-size: 12px; line-height: 1.4; text-align: center; opacity: .65; }
 .mp-seg svg { flex: none; width: 14px; height: 14px; margin-top: 1px; }
 .dn-metodos[hidden] { display: none; }
+
+/* PayPal: mientras está abierta su ventana de tarjeta, el marco ocupa toda la pantalla */
+#dn-pp.dn-pp-grande { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; z-index: 2000; }
+body.pp-abierto { overflow: hidden; }
+body.pp-abierto .donar-pag, body.pp-abierto .dn-panel, body.pp-abierto .dn-paypal { transform: none !important; animation: none !important; contain: none !important; filter: none !important; }
