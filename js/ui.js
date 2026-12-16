@@ -5,8 +5,8 @@ window.UI = (() => {
   const conSonido = () => leerPrefs().sonidos !== false;
 
   /* ---------- Sonidos (Web Audio: sin demora y sin cortar la música del teléfono) ---------- */
-  const SRC = { clic: "assets/sonidos/clic.mp3", papel: "assets/sonidos/papel.mp3", hoja: "assets/sonidos/hoja.mp3" };
-  const VOL = { clic: 0.28, papel: 0.22, hoja: 0.45 };
+  const SRC = { clic: "assets/sonidos/clic.mp3", papel: "assets/sonidos/papel.mp3", hoja: "assets/sonidos/hoja.mp3", toque: "assets/sonidos/toque.mp3", abrir: "assets/sonidos/abrir.mp3", logro: "assets/sonidos/logro.mp3" };
+  const VOL = { clic: 0.26, papel: 0.14, hoja: 0.42, toque: 0.3, abrir: 0.34, logro: 0.4 };
   let ctx = null; const buf = {}, ult = {};
   function preparar() {
     if (ctx || !conSonido()) return;
@@ -23,14 +23,14 @@ window.UI = (() => {
     const ahora = performance.now(); if (ahora - (ult[k] || 0) < espera) return; ult[k] = ahora;
     try {
       const s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = buf[k]; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = VOL[k];
+      s.buffer = buf[k]; s.playbackRate.value = k === "logro" || k === "abrir" ? 1 : 0.96 + Math.random() * 0.08; g.gain.value = VOL[k];
       s.connect(g); g.connect(ctx.destination); s.start();
     } catch (e) { /* nada */ }
   }
   // Clic suave al apretar botones y enlaces
   document.addEventListener("pointerdown", (e) => {
     const b = e.target.closest && e.target.closest("button, a[href], summary, label, [role=button], input[type=checkbox], input[type=range]");
-    if (b && !b.disabled && !b.closest(".ml-hojas")) sonar("clic", 50);
+    if (b && !b.disabled && !b.closest(".ml-hojas") && !b.matches("[data-fa], #d-hecho, #jitas-hecho, .d-check")) sonar("clic", 50);
   }, { passive: true });
   // Al ir bajando mientras se estudia, el roce del papel (suave y no muy seguido)
   let acum = 0, ultY = scrollY;
@@ -81,5 +81,6 @@ window.UI = (() => {
   addEventListener("hashchange", cerrarMenu);
   addEventListener("resize", cerrarMenu);
 
-  return { sonar, menuIdioma, cerrarMenu, conSonido };
+  const sonido = (k) => sonar(k, 0);
+  return { sonar, sonido, menuIdioma, cerrarMenu, conSonido };
 })();

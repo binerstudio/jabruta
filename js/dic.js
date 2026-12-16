@@ -243,6 +243,7 @@
     cerrar();
     const palabra = w.textContent.trim(); if (!/[א-ת]/.test(palabra)) return;
     w.classList.add("dic-sel");
+    if (window.UI && window.UI.sonido) try { window.UI.sonido("toque"); } catch (e) { /* sin sonido */ }
     $pop = document.createElement("div"); $pop.className = "dic-pop"; $pop.setAttribute("role", "dialog");
     const limpia = palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, "").replace(/^[("'[״׳“”]+/, "");
     const conNik = /[\u05B0-\u05BB]/.test(limpia);

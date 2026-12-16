@@ -30,6 +30,8 @@
     // Solo los últimos 60 días
     Object.keys(h).sort().slice(0, -60).forEach((k) => delete h[k]);
     guardar("hecho", h);
+    // Sonido: campanita al completar el Jitas del día, toque suave al marcar una parte
+    if (window.UI && window.UI.sonido) try { window.UI.sonido(!si ? "clic" : ["jumash", "tehilim", "tania"].every((k) => l.has(k)) ? "logro" : "toque"); } catch (e) { /* sin sonido */ }
   }
 
   /* ---------- Fechas ---------- */
