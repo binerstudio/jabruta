@@ -82,6 +82,50 @@
     const n = nodos.find((x) => norm(x.sharedTitle) === norm(nombre) || (x.titles || []).some((t) => norm(t.text) === norm(nombre)));
     return n ? { refs: n.refs.map((r) => r.replace(/[–—]/g, "-")), he: ((n.titles || []).find((t) => t.lang === "he" && t.primary) || {}).text || "" } : null;
   }
+  // Las tres parashiot donde Jabad divide las aliot distinto que Sefaria (minhag Jabad, como en Chabad.org)
+  const ALIOT_JABAD = {
+    Vayigash: ["Genesis 44:18-44:30", "Genesis 44:31-45:7", "Genesis 45:8-45:27", "Genesis 45:28-46:7", "Genesis 46:8-46:27", "Genesis 46:28-47:10", "Genesis 47:11-47:27"],
+    Nasso: ["Numbers 4:21-4:37", "Numbers 4:38-4:49", "Numbers 5:1-5:10", "Numbers 5:11-6:27", "Numbers 7:1-7:41", "Numbers 7:42-7:83", "Numbers 7:84-7:89"],
+    Devarim: ["Deuteronomy 1:1-1:11", "Deuteronomy 1:12-1:21", "Deuteronomy 1:22-1:38", "Deuteronomy 1:39-2:1", "Deuteronomy 2:2-2:30", "Deuteronomy 2:31-3:14", "Deuteronomy 3:15-3:22"]
+  };
+  // Tania del día según el calendario de Jabad (data/tania.json: dónde empieza y termina cada día, año común "p" o embolismal "m")
+  const MES_N = { Nisan: 1, Iyar: 2, Sivan: 3, Tamuz: 4, Av: 5, Elul: 6, Tishri: 7, Heshvan: 8, Kislev: 9, Tevet: 10, Shevat: 11, Adar: 12, "Adar I": 12, "Adar II": 13 };
+  const SECC_HE = [[/Likkutei Amarim, Title Page/, "שער הספר"], [/Approbation/, "הסכמות"], [/Compiler's Foreword/, "הקדמת המלקט"], [/Chinukh Katan/, "חינוך קטן"], [/Likkutei Amarim/, "לקוטי אמרים"], [/Shaar HaYichud/, "שער היחוד והאמונה"], [/Iggeret HaTeshuvah/, "אגרת התשובה"], [/Iggeret HaKodesh/, "אגרת הקודש"], [/Kuntres Acharon/, "קונטרס אחרון"]];
+  let tablaTania = null;
+  async function taniaDe(d) {
+    if (!window.Luach) return null;
+    const h = window.Luach.heb(d), m = MES_N[h.m]; if (!m) return null;
+    const ciclo = m === 7 || m === 8 || (m === 9 && h.d < 19) ? h.y - 1 : h.y; // el ciclo empieza el 19 de Kislev
+    const pre = (7 * ciclo + 1) % 19 < 7 ? "m" : "p";
+    if (!tablaTania) tablaTania = await fetch("data/tania.json").then((r) => r.json());
+    const dias = [h.d];
+    if ((m === 8 || m === 9) && h.d === 29 && window.Luach.heb(masDias(d, 1)).d === 1) dias.push(30); // Jeshván/Kislev de 29 días: se suma el 30
+    const ls = dias.map((n) => tablaTania[`${pre}${m}-${n}`]).filter(Boolean);
+    if (!ls.length) return null;
+    const corto = (r) => r.replace(/^Tanya, /, "").replace(/^Part [IV]+; /, "").replace(/^Likkutei Amarim, /, "").replace(/Likkutei Amarim/, "Likutei Amarim").replace(/\s(\d+):[\d-]+$/, ", cap. $1").replace(/\s[\d-]+$/, "");
+    const heDe = (r) => { const x = SECC_HE.find(([re]) => re.test(r)); const c = /\s(\d+):/.exec(r); return (x ? x[1] : "") + (c ? ` ${x && /אגרת הקודש|קונטרס/.test(x[1]) ? "" : "פרק "}${J().gem(+c[1])}` : ""); };
+    return { clave: "tania", refs: ls.map((x) => x[0]), cortes: ls.map((x) => [x[1], x[2]]), muestra: ls.map((x) => corto(x[0])).join(" · "), he: ls.map((x) => heDe(x[0])).join(" · ") };
+  }
+  // Recorta el comienzo y el final de la lección dentro de los párrafos de Sefaria (comparando sin nikud ni signos)
+  const sinMarcas = (w) => String(w).normalize("NFKC").replace(/[\u0591-\u05C7]/g, "").replace(/[^א-ת]/g, "");
+  function frase(txt, f) {
+    const toks = txt.split(" "), ini = []; let cat = "";
+    toks.forEach((t) => { ini.push(cat.length); cat += sinMarcas(t); });
+    const q = sinMarcas(f); if (!q) return null;
+    const k = cat.indexOf(q); if (k < 0) return null;
+    const tok = (pos) => { let i = 0; while (i + 1 < ini.length && ini[i + 1] <= pos) i++; return i; };
+    return { toks, a: tok(k), b: tok(k + q.length - 1) };
+  }
+  function unid(r, ip, it) {
+    const us = unidades(r), c = it && it.cortes && it.cortes[ip];
+    if (!c || !us.length) return us;
+    const plano = (u) => u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
+    const pri = us[0], x = c[0] && frase(plano(pri), c[0]);
+    if (x && x.a > 0) pri.he = [x.toks.slice(x.a).join(" ")];
+    const ult = us[us.length - 1], y = c[1] && frase(plano(ult), c[1]);
+    if (y && y.b < y.toks.length - 1) ult.he = [y.toks.slice(0, y.b + 1).join(" ")];
+    return us;
+  }
   const ORD_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי"];
   // Jumash del Jitas: la aliá del día de la parashá de la semana; en parashiot dobles, la aliá de las dos;
   // de Iom Kipur a Simjat Torá, Vezot HaBrajá (en Simjat Torá se termina), y al día siguiente se completa Bereshit hasta ese día
@@ -96,7 +140,9 @@
       desde = 0;
     }
     const nombres = nombre.split("-");
-    if (nombres.length === 1 && nombre === par.displayValue.en && par.extraDetails && par.extraDetails.aliyot && desde === hasta) {
+    if (nombres.length === 1 && ALIOT_JABAD[nombre] && desde === hasta) {
+      partes = [ALIOT_JABAD[nombre].slice(desde, hasta + 1)];
+    } else if (nombres.length === 1 && nombre === par.displayValue.en && par.extraDetails && par.extraDetails.aliyot && desde === hasta) {
       partes = [par.extraDetails.aliyot.slice(desde, hasta + 1)];
     } else {
       const libro = LIBRO[nombre] || String((par.extraDetails && par.extraDetails.aliyot && par.extraDetails.aliyot[0]) || par.ref || "").replace(/\s\d.*$/, "");
@@ -146,7 +192,9 @@
     const th = refTehilim(d);
     if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", "), he: th.map(tehilimHe).join(" · ") });
     const ta = item("Tanya Yomi");
-    if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "").replace(/^Part I; /, ""), he: (ta.heRef || "").replace(/^ספר התניא,?\s*|^תניא,?\s*/, "") });
+    let tj = null; try { tj = await taniaDe(d); } catch (e) {}
+    if (tj) lista.push(tj);
+    else if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "").replace(/^Part I; /, ""), he: (ta.heRef || "").replace(/^ספר התניא,?\s*|^תניא,?\s*/, "") });
     const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
     if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: rambamEs(r3.displayValue.en), he: r3.displayValue.he });
     if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: rambamEs(r1.displayValue.en), he: r1.displayValue.he });
@@ -351,7 +399,7 @@
     partes.forEach((r, ip) => {
       if (clave === "sm") html += `<h3 class="diario-cap" lang="he">${esc((it.he || "").split(" · ")[ip] || r.heRef || r.ref || "")}</h3>`;
       const multiCap = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
-      unidades(r).forEach((u) => {
+      unid(r, ip, it).forEach((u) => {
         if (multiCap && u.cap !== capPrev) {
           const nombreCap = clave === "tehilim" ? `${T.tehilim} ${J().gem(u.cap)}` : `${T.perek} ${J().gem(u.cap)}`;
           html += `<h3 class="diario-cap" lang="he">${esc(nombreCap)}</h3>`;
@@ -409,7 +457,7 @@
     const segmentos = [];
     partes.forEach((r, ip) => {
       const multi = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
-      unidades(r).forEach((u) => {
+      unid(r, ip, it).forEach((u) => {
         const nikud = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
         if (!nikud) return;
         const en = u.en.map((x) => limpio(x)).filter(Boolean).join(" ");
