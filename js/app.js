@@ -1335,7 +1335,7 @@
       <div class="lector ${doble ? "doble" : ""} ${modoFrases ? "frases" : ""}">
       ${segs.map((g, k) => {
         const nota = datos.notas[g.ref];
-        return `<article class="seif ${window.Libro ? window.Libro.claseSeif(g.ref) : ""}" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
+        return `${g.encabezado ? `<h3 class="seif-encab" lang="he" dir="rtl">${esc(g.encabezado)}</h3>` : ""}<article class="seif ${window.Libro ? window.Libro.claseSeif(g.ref) : ""}" id="s-${esc(g.ref)}" data-ref="${esc(g.ref)}" tabindex="0" aria-label="${esc(t("acciones"))} ${esc(g.num || "")}">
           <div class="seif-cab" dir="ltr">
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>

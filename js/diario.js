@@ -174,8 +174,30 @@
     return { clave: "sm", refs, muestra: desc, he: he.join(" · ") };
   }
 
+  // Rambam del día según Hebcal (ciclo de Jabad). Sefaria, cuando los 3 perakim cruzan de una hiljá a otra,
+  // solo da la segunda parte; Hebcal da las dos ("Forbidden Intercourse 21-22, Forbidden Foods 1").
+  const SIN_PEREK = /^(Positive Mitzvot|Negative Mitzvot|Transmission of the Oral Law)$/i;
+  const numHe = (t) => t.replace(/(\d+):\d+-(\d+):\d+/, (m, a, b) => `${gemS(a)}–${gemS(b)}`).replace(/(\d+)-(\d+)/, (m, a, b) => `${gemS(a)}–${gemS(b)}`).replace(/\d+/, (m) => gemS(m));
+  async function rambamDe(d) {
+    const f = iso(d), j = await pedir(`https://www.hebcal.com/hebcal?v=1&cfg=json&dr1=on&dr3=on&start=${f}&end=${f}`), out = {};
+    for (const [cat, clave] of [["dailyRambam3", "r3"], ["dailyRambam1", "r1"]]) {
+      const it = (j.items || []).find((x) => x.category === cat && String(x.date).slice(0, 10) === f); if (!it) continue;
+      const partes = [...String(it.title).matchAll(/(.+?) (\d[\d:\-]*)(?:, |$)/g)].map((m) => ({ nombre: m[1].trim(), nums: m[2] }));
+      if (!partes.length) continue;
+      let heP = String(it.hebrew || "").split(/,\s*/);
+      if (heP.length !== partes.length) heP = partes.map((x) => x.nombre);
+      out[clave] = {
+        clave, refs: partes.map((x) => `Mishneh Torah, ${x.nombre} ${x.nums}`),
+        muestra: partes.map((x) => rambamEs(`${x.nombre} ${SIN_PEREK.test(x.nombre) ? "" : x.nums.replace(/(\d+):\d+-(\d+):\d+/, "$1-$2")}`.trim())).join(" · "),
+        he: heP.map((h, i) => SIN_PEREK.test(partes[i].nombre) ? h.replace(/\s*פרק\s+[\d:\-]+$/, "") : numHe(h.replace(/פרק\s+(\d+):\d+-(\d+):\d+/, "פרקים $1-$2").replace(/פרק\s+(\d+)-/, "פרקים $1-"))).join(" · ")
+      };
+    }
+    return out;
+  }
+
   async function plan(d) {
-    const p = prefs(), cal = await calendario(d, p.fuera);
+    const p = prefs();
+    let cal = {}; try { cal = await calendario(d, p.fuera); } catch (e) {} // si Sefaria no responde, igual se arma lo que no depende de su calendario
     const item = (en) => (cal.calendar_items || []).find((x) => x.title && x.title.en === en);
     let par = item("Parashat Hashavua");
     const dow = d.getDay();
@@ -196,8 +218,9 @@
     if (tj) lista.push(tj);
     else if (ta) lista.push({ clave: "tania", refs: [ta.ref], muestra: ta.ref.replace(/^Tanya, /, "").replace(/^Part I; /, ""), he: (ta.heRef || "").replace(/^ספר התניא,?\s*|^תניא,?\s*/, "") });
     const r3 = item("Daily Rambam (3 Chapters)"), r1 = item("Daily Rambam");
-    if (p.rambam.includes("r3") && r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: rambamEs(r3.displayValue.en), he: r3.displayValue.he });
-    if (p.rambam.includes("r1") && r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: rambamEs(r1.displayValue.en), he: r1.displayValue.he });
+    let rh = {}; if (p.rambam.includes("r3") || p.rambam.includes("r1")) { try { rh = await rambamDe(d); } catch (e) {} }
+    if (p.rambam.includes("r3")) { if (rh.r3) lista.push(rh.r3); else if (r3) lista.push({ clave: "r3", refs: [r3.ref], muestra: rambamEs(r3.displayValue.en), he: r3.displayValue.he }); }
+    if (p.rambam.includes("r1")) { if (rh.r1) lista.push(rh.r1); else if (r1) lista.push({ clave: "r1", refs: [r1.ref], muestra: rambamEs(r1.displayValue.en), he: r1.displayValue.he }); }
     if (p.rambam.includes("sm")) { try { const sm = await seferHamitzvot(d); if (sm) lista.push(sm); } catch (e) {} }
     return lista;
   }
@@ -240,7 +263,7 @@
   };
   const L2 = () => TXT2[document.documentElement.lang] || TXT2.es;
   // Nombres de las hiljot del Rambam en castellano (Sefaria los da en inglés)
-  const HILJOT_ES = [["foundations of the torah","Fundamentos de la Torá"],["human dispositions","Conducta (Deot)"],["torah study","Estudio de la Torá"],["foreign worship","Idolatría y costumbres de las naciones"],["repentance","Teshuvá"],["reading the shema","Lectura del Shemá"],["prayer and the priestly blessing","Plegaria y bendición sacerdotal"],["tefillin","Tefilín, mezuzá y Séfer Torá"],["fringes","Tzitzit"],["blessings","Bendiciones"],["circumcision","Circuncisión"],["the order of prayer","El orden de las plegarias"],["order of prayer","El orden de las plegarias"],["sabbath","Shabat"],["eruvin","Eruvín"],["rest on the tenth of tishrei","El descanso de Iom Kipur"],["rest on a holiday","El descanso en las festividades"],["leavened and unleavened bread","Jametz y matzá"],["shofar","Shofar, sucá y lulav"],["sheqel","El medio shekel"],["shekel","El medio shekel"],["sanctification of the new month","Santificación del mes nuevo"],["fasts","Ayunos"],["scroll of esther","Meguilá y Janucá"],["marriage","Matrimonio"],["divorce","Divorcio"],["levirate","Ibum y jalitzá"],["virgin maiden","La doncella"],["woman suspected","La sotá"],["forbidden intercourse","Relaciones prohibidas"],["forbidden foods","Alimentos prohibidos"],["ritual slaughter","Shejitá"],["oaths","Juramentos"],["vows","Promesas"],["nazarite","Nazareato"],["appraisals","Valuaciones y consagraciones"],["diverse species","Mezclas prohibidas (Kilaim)"],["gifts to the poor","Dádivas a los pobres"],["heave offerings","Terumot"],["tithes","Diezmos"],["second tithes","Segundo diezmo y fruto del cuarto año"],["first fruits","Primicias y regalos a los cohanim"],["sabbatical year","Año sabático y jubileo"],["the chosen temple","El Templo elegido"],["chosen temple","El Templo elegido"],["vessels of the sanctuary","Utensilios del Templo y sus servidores"],["admission into the sanctuary","Ingreso al Templo"],["things forbidden on the altar","Lo prohibido en el altar"],["sacrificial procedure","Procedimiento de las ofrendas"],["daily offerings","Ofrendas diarias y adicionales"],["sacrifices rendered unfit","Ofrendas invalidadas"],["service on the day of atonement","El servicio de Iom Kipur"],["trespass","Meilá"],["paschal offering","La ofrenda de Pésaj"],["festival offering","La ofrenda festiva (Jaguigá)"],["firstlings","Primogénitos"],["offerings for unintentional","Ofrendas por pecados involuntarios"],["offerings for those with incomplete","Ofrendas de expiación incompleta"],["substitution","Temurá (sustitución)"],["defilement by a corpse","Impureza por un muerto"],["red heifer","La vaca roja"],["defilement by leprosy","Impureza de tzaraat"],["those who defile","Quienes impurifican cama y asiento"],["other sources of defilement","Otras fuentes de impureza"],["defilement of foods","Impureza de los alimentos"],["vessels","Utensilios"],["immersion pools","Mikvaot"],["damages to property","Daños a la propiedad"],["theft","Robo (Gueneivá)"],["robbery and lost property","Robo y objetos perdidos"],["one who injures","Quien lastima a una persona o daña bienes"],["murderer","El asesino y la protección de la vida"],["sales","Compraventa"],["ownerless property","Bienes sin dueño y regalos"],["neighbors","Vecinos"],["agents and partners","Agentes y socios"],["slaves","Esclavos"],["hiring","Contratación"],["borrowing and deposit","Préstamo y depósito"],["creditor and debtor","Acreedor y deudor"],["plaintiff and defendant","Demandante y demandado"],["inheritances","Herencias"],["the sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["testimony","Testimonio"],["rebels","Los rebeldes"],["mourning","Duelo"],["kings and wars","Reyes y guerras"],["transmission of the oral law","Transmisión de la Torá oral"],["positive mitzvot","Preceptos positivos"],["negative mitzvot","Preceptos negativos"]];
+  const HILJOT_ES = [["foundations of the torah","Fundamentos de la Torá"],["human dispositions","Conducta (Deot)"],["torah study","Estudio de la Torá"],["foreign worship","Idolatría y costumbres de las naciones"],["repentance","Teshuvá"],["reading the shema","Lectura del Shemá"],["prayer and the priestly blessing","Plegaria y bendición sacerdotal"],["tefillin","Tefilín, mezuzá y Séfer Torá"],["fringes","Tzitzit"],["blessings","Bendiciones"],["circumcision","Circuncisión"],["the order of prayer","El orden de las plegarias"],["order of prayer","El orden de las plegarias"],["sabbath","Shabat"],["eruvin","Eruvín"],["rest on the tenth of tishrei","El descanso de Iom Kipur"],["rest on a holiday","El descanso en las festividades"],["leavened and unleavened bread","Jametz y matzá"],["shofar","Shofar, sucá y lulav"],["sheqel","El medio shekel"],["shekel","El medio shekel"],["sanctification of the new month","Santificación del mes nuevo"],["fasts","Ayunos"],["scroll of esther","Meguilá y Janucá"],["marriage","Matrimonio"],["divorce","Divorcio"],["levirate","Ibum y jalitzá"],["virgin maiden","La doncella"],["woman suspected","La sotá"],["forbidden intercourse","Relaciones prohibidas"],["forbidden foods","Alimentos prohibidos"],["ritual slaughter","Shejitá"],["oaths","Juramentos"],["vows","Promesas"],["nazarite","Nazareato"],["appraisals","Valuaciones y consagraciones"],["diverse species","Mezclas prohibidas (Kilaim)"],["gifts to the poor","Dádivas a los pobres"],["heave offerings","Terumot"],["tithes","Diezmos"],["second tithes","Segundo diezmo y fruto del cuarto año"],["first fruits","Primicias y regalos a los cohanim"],["sabbatical year","Año sabático y jubileo"],["the chosen temple","El Templo elegido"],["chosen temple","El Templo elegido"],["vessels of the sanctuary","Utensilios del Templo y sus servidores"],["admission into the sanctuary","Ingreso al Templo"],["things forbidden on the altar","Lo prohibido en el altar"],["sacrificial procedure","Procedimiento de las ofrendas"],["daily offerings","Ofrendas diarias y adicionales"],["sacrifices rendered unfit","Ofrendas invalidadas"],["service on the day of atonement","El servicio de Iom Kipur"],["trespass","Meilá"],["paschal offering","La ofrenda de Pésaj"],["festival offering","La ofrenda festiva (Jaguigá)"],["firstlings","Primogénitos"],["offerings for unintentional","Ofrendas por pecados involuntarios"],["offerings for those with incomplete","Ofrendas de expiación incompleta"],["substitution","Temurá (sustitución)"],["defilement by a corpse","Impureza por un muerto"],["red heifer","La vaca roja"],["defilement by leprosy","Impureza de tzaraat"],["those who defile","Quienes impurifican cama y asiento"],["other sources of defilement","Otras fuentes de impureza"],["defilement of foods","Impureza de los alimentos"],["vessels","Utensilios"],["immersion pools","Mikvaot"],["damages to property","Daños a la propiedad"],["theft","Robo (Gueneivá)"],["robbery and lost property","Robo y objetos perdidos"],["one who injures","Quien lastima a una persona o daña bienes"],["murderer","El asesino y la protección de la vida"],["sales","Compraventa"],["ownerless property","Bienes sin dueño y regalos"],["neighbors","Vecinos"],["agents and partners","Agentes y socios"],["slaves","Esclavos"],["hiring","Contratación"],["borrowing and deposit","Préstamo y depósito"],["creditor and debtor","Acreedor y deudor"],["plaintiff and defendant","Demandante y demandado"],["inheritances","Herencias"],["the sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["sanhedrin","El Sanedrín y las penas bajo su jurisdicción"],["testimony","Testimonio"],["rebels","Los rebeldes"],["mourning","Duelo"],["kings and wars","Reyes y guerras"],["transmission of the oral law","Transmisión de la Torá oral"],["positive mitzvot","Preceptos positivos"],["overview of mishneh torah contents","Índice del Mishné Torá"],["rest on the tenth of tishrei","El descanso de Iom Kipur"],["negative mitzvot","Preceptos negativos"]];
   function rambamEs(en) {
     if (document.documentElement.lang !== "es" || !en) return en;
     const m = String(en).match(/^(.*?)[\s,]*([\d][\d\s\-–.:,]*)?$/), base = (m ? m[1] : en).toLowerCase().replace(/^(laws|hilchot|hilkhot) (of )?/, "").replace(/^the /, "").trim();
@@ -397,8 +420,10 @@
 
     let html = "", capPrev = null;
     partes.forEach((r, ip) => {
-      if (clave === "sm") html += `<h3 class="diario-cap" lang="he">${esc((it.he || "").split(" · ")[ip] || r.heRef || r.ref || "")}</h3>`;
-      const multiCap = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
+      const varias = (clave === "r3" || clave === "r1") && it.refs.length > 1;
+      if (clave === "sm" || varias) html += `<h3 class="diario-cap diario-hilja" lang="he">${esc((it.he || "").split(" · ")[ip] || r.heRef || r.ref || "")}</h3>`;
+      if (varias) capPrev = null;
+      const multiCap = clave !== "sm" && (r.isSpanning || clave === "tehilim" || (/Mishneh Torah/.test(r.ref || "") && !/Positive Mitzvot|Negative Mitzvot|Transmission of the Oral Law/.test(r.ref || "")));
       unid(r, ip, it).forEach((u) => {
         if (multiCap && u.cap !== capPrev) {
           const nombreCap = clave === "tehilim" ? `${T.tehilim} ${J().gem(u.cap)}` : `${T.perek} ${J().gem(u.cap)}`;
@@ -456,7 +481,9 @@
     const g = (n) => J().gem(+n || 1).replace(/[׳״]/g, "");
     const segmentos = [];
     partes.forEach((r, ip) => {
-      const multi = clave !== "sm" && (r.isSpanning || clave === "tehilim" || /Mishneh Torah/.test(r.ref || ""));
+      const multi = clave !== "sm" && (r.isSpanning || clave === "tehilim" || (/Mishneh Torah/.test(r.ref || "") && !/Positive Mitzvot|Negative Mitzvot|Transmission of the Oral Law/.test(r.ref || "")));
+      const pre = clave === "sm" || it.refs.length > 1 ? ip + "-" : "";
+      let primero = (clave === "sm" || it.refs.length > 1) && ((it.he || "").split(" · ")[ip] || "");
       unid(r, ip, it).forEach((u) => {
         const nikud = u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
         if (!nikud) return;
@@ -464,12 +491,14 @@
         const ra = rashi[u.cap + ":" + u.num];
         const rhe = ra ? ra.he.map((x) => limpio(x, true)).filter(Boolean).join(" ◆ ") : "";
         segmentos.push({
-          ref: `jitas-${clave}-${isoD}-${clave === "sm" ? ip + "-" : ""}${u.cap || 0}-${u.num || 0}`,
+          ref: `jitas-${clave}-${isoD}-${pre}${u.cap || 0}-${u.num || 0}`,
           num: multi ? `${g(u.cap)}:${g(u.num)}` : g(u.num),
           nikud, original: nikud.replace(/[\u05B0-\u05C7]/g, ""),
           traduccion: en ? { en } : {},
-          explicacion: rhe ? { he: rhe } : {}
+          explicacion: rhe ? { he: rhe } : {},
+          ...(primero ? { encabezado: primero } : {})
         });
+        primero = "";
       });
     });
     const tit = (x) => ({ es: T.es[x.clave] + " · " + (x.muestra || ""), en: T.en[x.clave] + " · " + (x.muestra || ""), he: x.he || NOMBRE_HE[x.clave] });
