@@ -40,7 +40,9 @@
     #intro .in-logo{position:relative;width:min(64vw,330px);aspect-ratio:800/553}
     #intro .in-logo img{position:absolute;left:0;width:100%;height:auto;display:block}
     #intro .in-arco{top:0;-webkit-mask:conic-gradient(from -95deg at 50% 100%,#000 var(--a),transparent calc(var(--a) + 2deg));mask:conic-gradient(from -95deg at 50% 100%,#000 var(--a),transparent calc(var(--a) + 2deg));
-      --a:0deg;animation:in-arco 1s .85s cubic-bezier(.5,0,.2,1) forwards;filter:drop-shadow(0 0 10px rgba(233,196,106,.8))}
+      --a:0deg;animation:in-arco 1s .85s cubic-bezier(.5,0,.2,1) forwards}
+    #intro .in-arco-g{position:absolute;left:0;top:0;width:100%;aspect-ratio:800/170;filter:drop-shadow(0 0 10px rgba(233,196,106,.8))}
+    #intro .in-arco-g img{top:0}
     #intro .in-libro{top:30.74%;opacity:0;transform-origin:50% 100%;animation:in-libro 1s .2s cubic-bezier(.2,.9,.25,1.15) forwards}
     #intro .in-texto{top:61.84%;opacity:0;animation:in-texto 1s 1.45s cubic-bezier(.2,.8,.2,1) forwards}
     #intro .in-brillo{position:absolute;left:0;top:58%;width:100%;height:42%;pointer-events:none;
@@ -66,7 +68,7 @@
   <div id="intro" aria-hidden="true">
     <div class="in-rayos"></div><div class="in-luz"></div>
     <div class="in-logo">
-      <img class="in-arco" src="assets/ui/intro-arco.webp" alt="" width="800" height="170">
+      <span class="in-arco-g"><img class="in-arco" src="assets/ui/intro-arco.webp" alt="" width="800" height="170"></span>
       <img class="in-libro" src="assets/ui/intro-libro.webp" alt="" width="800" height="172">
       <img class="in-texto" src="assets/ui/intro-texto.webp" alt="" width="800" height="211">
       <div class="in-brillo"></div>
@@ -95,6 +97,41 @@
         setTimeout(function () { el.remove(); var c = document.getElementById("intro-css"); if (c) c.remove(); }, 800);
       }
       el.addEventListener("click", salir);
+      // Sonido de la intro, hecho con el sintetizador del navegador (sin archivos). Si el teléfono no deja
+      // sonar antes de tocar la pantalla, simplemente no suena. Se apaga con "Sonidos" en Ajustes.
+      if (p.sonidos !== false) try {
+        var AC = window.AudioContext || window.webkitAudioContext, ac = AC && new AC();
+        var sonar = function () {
+          if (!ac || ac.state !== "running") return;
+          var t0 = ac.currentTime + 0.05, mx = ac.createGain(); mx.gain.value = 0.55; mx.connect(ac.destination);
+          var eco = ac.createDelay(1); eco.delayTime.value = 0.23; var ret = ac.createGain(); ret.gain.value = 0.28;
+          eco.connect(ret); ret.connect(eco); ret.connect(mx);
+          // soplido grave mientras aparece el libro
+          var n = ac.createBuffer(1, ac.sampleRate * 1.6, ac.sampleRate), d = n.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
+          var ns = ac.createBufferSource(); ns.buffer = n; var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8;
+          bp.frequency.setValueAtTime(180, t0 + 0.1); bp.frequency.exponentialRampToValueAtTime(1400, t0 + 1.2);
+          var gn = ac.createGain(); gn.gain.setValueAtTime(0, t0 + 0.1); gn.gain.linearRampToValueAtTime(0.16, t0 + 0.6); gn.gain.exponentialRampToValueAtTime(0.001, t0 + 1.6);
+          ns.connect(bp); bp.connect(gn); gn.connect(mx); ns.start(t0 + 0.1); ns.stop(t0 + 1.7);
+          // acorde cálido que crece con el arco
+          [146.83, 220, 293.66, 369.99].forEach(function (f, k) {
+            var o = ac.createOscillator(), g = ac.createGain(); o.type = k ? "sine" : "triangle"; o.frequency.value = f;
+            g.gain.setValueAtTime(0, t0 + 0.8); g.gain.linearRampToValueAtTime(0.07 / (k ? 1.3 : 1), t0 + 1.6); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 3.6);
+            o.connect(g); g.connect(mx); o.start(t0 + 0.8); o.stop(t0 + 3.7);
+          });
+          // campanitas cuando aparece "Jabruta" y cuando pasa el brillo
+          function campana(f, t, v) {
+            [1, 2.76, 5.4].forEach(function (m, k) {
+              var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * m;
+              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v / (k * 2.5 + 1), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t + 1.6 / (k + 1));
+              o.connect(g); g.connect(mx); g.connect(eco); o.start(t); o.stop(t + 1.7);
+            });
+          }
+          campana(587.33, t0 + 1.45, 0.09); campana(880, t0 + 1.62, 0.06); campana(1174.66, t0 + 2.3, 0.05); campana(1760, t0 + 2.42, 0.035);
+          setTimeout(function () { try { ac.close(); } catch (e) {} }, 4500);
+        };
+        if (ac) { if (ac.state === "running") sonar(); else ac.resume().then(sonar).catch(function () {}); }
+      } catch (e) {}
       setTimeout(salir, matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 3300);
     })();
   </script>
