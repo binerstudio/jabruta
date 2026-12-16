@@ -2615,6 +2615,27 @@
     (window.Donar ? Promise.resolve() : cargarScript("js/donar.js")).then(() => els.forEach((el) => window.Donar.pintarContador(el, true)));
   }
   addEventListener("hashchange", () => setTimeout(contadores, 400));
+  // Animación al abrir un libro: la tapa (con su lomo a la derecha, como los sefarim) se abre, pasan dos hojas,
+  // las páginas se iluminan y la cámara entra en el libro. Se saltea tocando; no se muestra con «reducir movimiento».
+  function abrirLibroAnim(obraId, secId) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".abre-libro")) return;
+    const o = obraPorId(obraId);
+    if (o && o.comenta) return;
+    const JT = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "rambam" };
+    const tapa = obraId === "jitas" ? JT[String(secId).split("_")[0]] || "jumash" : o ? tapaDe(o) : "guemara";
+    const el = document.createElement("div");
+    el.className = "abre-libro"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<div class="al-escena"><div class="al-libro">
+      <div class="al-paginas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="al-hoja h2"></div><div class="al-hoja h1"></div>
+      <div class="al-tapa"><div class="al-cara"><img src="assets/tapas/${tapa}.webp" alt=""></div><div class="al-cara al-dorso"></div></div>
+      <div class="al-brillo"></div></div></div>`;
+    document.body.appendChild(el);
+    const fin = () => { if (!el.isConnected) return; el.classList.add("sale"); setTimeout(() => el.remove(), 380); };
+    el.addEventListener("pointerdown", fin);
+    setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 260);
+    setTimeout(fin, 1750);
+  }
   function rutear() {
     if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(rutearAhora); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }
     else rutearAhora();
@@ -2640,6 +2661,7 @@
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
     const params = new URLSearchParams(qs || "");
     if (ruta !== rutaAnterior) window.scrollTo(0, 0);
+    if (p[0] === "leer" && rutaAnterior && !rutaAnterior.startsWith("/leer/") && !primera) abrirLibroAnim(p[1], p[2]);
     rutaAnterior = ruta;
     switch (p[0]) {
       case "biblioteca": return pantallaBiblioteca(p[1]);
