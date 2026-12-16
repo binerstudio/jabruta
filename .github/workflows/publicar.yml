@@ -6,6 +6,7 @@ name: Publicar en Cloudflare Pages
 
 on:
   push:
+    paths-ignore: ["trad/**", "tools/**"]
   workflow_dispatch:
 
 concurrency:
@@ -24,7 +25,7 @@ jobs:
       - name: Preparar carpeta del sitio
         run: |
           mkdir _sitio
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_sitio' --exclude '*.md' --exclude 'LEEME.txt' ./ _sitio/
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_sitio' --exclude '*.md' --exclude 'LEEME.txt' --exclude 'trad' --exclude 'tools' ./ _sitio/
 
       - name: Crear proyecto en Cloudflare si no existe
         uses: cloudflare/wrangler-action@v3

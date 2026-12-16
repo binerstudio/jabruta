@@ -1,0 +1,24 @@
+# Cuando se suben traducciones a trad/listo/ (desde cualquier rama), se cargan en la base.
+name: Importar traducciones
+on:
+  push:
+    paths: ["trad/listo/**"]
+concurrency:
+  group: traducciones-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Importar
+        env:
+          ANTES: ${{ github.event.before }}
+        run: node tools/trad/importar.mjs
