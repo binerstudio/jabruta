@@ -3,8 +3,9 @@
 // Los significados en español se generaron una sola vez; el archivo se descarga y queda en el teléfono.
 (function () {
   const J = window.Jabruta, X = J.x, esc = J.esc;
-  const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es";
+  const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
+  const VERSION_DIC = 2;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -16,13 +17,54 @@
     nota: { es: "Significados posibles: el sentido exacto depende del contexto.", en: "Possible meanings: the exact sense depends on context.", he: "פירושים אפשריים: המשמעות המדויקת תלויה בהקשר." }
   };
   const tx = (k) => TX[k][L()] || TX[k].es;
-  const FUENTE = { K: "Klein", J: "Jastrow" };
+  const FUENTE = { K: "Klein", J: "Jastrow", G: { es: "Guemará", en: "Gemara", he: "גמרא" } };
+  const fuente = (f) => typeof FUENTE[f] === "object" ? FUENTE[f][L()] || FUENTE[f].es : FUENTE[f] || "";
+  Object.assign(TX, {
+    oir: { es: "Escuchar", en: "Listen", he: "להשמיע" },
+    gen: { es: "Generar nekudot", en: "Add vowels", he: "הוסף ניקוד" },
+    aprox: { es: "nekudot aproximadas", en: "approximate vowels", he: "ניקוד משוער" },
+    sinNik: { es: "No encontré cómo vocalizar esta palabra.", en: "Couldn't find the vowels for this word.", he: "לא נמצא ניקוד למילה." },
+    sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },
+    expr: { es: "Expresión", en: "Expression", he: "ביטוי" }
+  });
 
   // ---------- Normalización y búsqueda ----------
   const FINALES = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
   const norm = (s) => X.sinNikud(String(s || "")).replace(/[־]/g, " ").replace(/[^א-ת ]/g, "").replace(/[ךםןףץ]/g, (c) => FINALES[c]).trim();
   const defectiva = (s) => s.length > 2 ? s[0] + s.slice(1).replace(/[וי]/g, "") : s;
-  let dic = null, idx = null, idxDef = null, cargando = null;
+  let dic = null, idx = null, idxDef = null, cargando = null, nikTexto = null, nikMapa = null;
+  // Nekudot: la forma vocalizada más común de cada palabra en los textos con nikud de la biblioteca
+  async function mapaNik() {
+    if (nikMapa) return nikMapa;
+    if (!nikTexto) nikTexto = await X.idb.get(CLAVE_NIK);
+    if (!nikTexto) { try { const r = await fetch(ARCH_NIK); if (r.ok) { nikTexto = await r.text(); X.idb.set(CLAVE_NIK, nikTexto); } } catch (e) { /* sin internet */ } }
+    if (!nikTexto) return null;
+    nikMapa = new Map();
+    for (const f of nikTexto.split(" ")) { const k = f.replace(/[^א-ת]/g, ""); if (k && !nikMapa.has(k)) nikMapa.set(k, f); }
+    return nikMapa;
+  }
+  const VOC_PREF = { "ו": "וְ", "ה": "הַ", "ב": "בְּ", "כ": "כְּ", "ל": "לְ", "מ": "מִ", "ש": "שֶׁ", "ד": "דְּ" };
+  async function generarNik(w) {
+    const m = await mapaNik(); if (!m) return null;
+    const k = X.sinNikud(w).replace(/[^א-ת]/g, "");
+    if (m.has(k)) return { f: m.get(k), aprox: false };
+    // con prefijos (ו, ה, ב, כ, ל, מ, ש, ד): se vocaliza el resto y se agregan los prefijos
+    for (let n = 1; n <= 3 && n < k.length - 1; n++) {
+      const pre = k.slice(0, n), resto = k.slice(n);
+      if (![...pre].every((c) => VOC_PREF[c])) break;
+      if (m.has(resto)) return { f: [...pre].map((c) => VOC_PREF[c]).join("") + m.get(resto), aprox: true };
+    }
+    return null;
+  }
+  // Pronunciación con la voz en hebreo del teléfono (funciona sin internet si el teléfono la tiene)
+  function pronunciar(txt) {
+    if (!("speechSynthesis" in window)) { J.aviso(tx("sinVoz")); return; }
+    const voces = speechSynthesis.getVoices(), v = voces.find((x) => /^he/i.test(x.lang)) || voces.find((x) => /^iw/i.test(x.lang));
+    if (!v && voces.length) { J.aviso(tx("sinVoz")); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt); u.lang = v ? v.lang : "he-IL"; if (v) u.voice = v; u.rate = 0.8;
+    speechSynthesis.speak(u);
+  }
   function indexar(d) {
     idx = new Map(); idxDef = new Map();
     const poner = (m, k, i) => { if (!k) return; const l = m.get(k); if (l) { if (!l.includes(i)) l.push(i); } else m.set(k, [i]); };
@@ -34,6 +76,8 @@
     cargando = (async () => {
       let d = await X.idb.get(CLAVE_IDB);
       if (!d) return null;
+      // versión vieja del diccionario: se actualiza sola si hay internet
+      if ((d.v || 1) < VERSION_DIC && navigator.onLine) { try { d = await descargar(); } catch (e) { /* se usa la que hay */ } }
       dic = d; indexar(d); return d;
     })();
     const r = await cargando; cargando = null; return r;
@@ -42,6 +86,8 @@
     const r = await fetch(ARCHIVO, { cache: "no-cache" });
     if (!r.ok) throw new Error("http " + r.status);
     const d = await r.json();
+    const rn = await fetch(ARCH_NIK, { cache: "no-cache" });
+    if (rn.ok) { const tn = await rn.text(); await X.idb.set(CLAVE_NIK, tn); nikTexto = tn; nikMapa = null; }
     await X.idb.set(CLAVE_IDB, d);
     dic = d; indexar(d); return d;
   }
@@ -74,10 +120,21 @@
     }
     // En Guemará, Zohar y Midrash conviene Jastrow primero; en lo demás, Klein
     const o = X.lec.obra, aram = o && /guemara|zohar|midrash|ein-iaakov/.test((o.categoria || "") + " " + o.id + " " + (o.comenta || ""));
+    res.forEach((r) => { if (dic.e[r.i][3] === "G") r.costo -= 0.8; });
     const vq = /[\u05B0-\u05BB]/.test(w) ? vocales(w) : "";
     if (vq) res.forEach((r) => { const ve = vocales(dic.e[r.i][0]); if (ve === vq) r.costo -= 0.6; else if (ve.length > 2 && vq.endsWith(ve)) r.costo -= 0.4; });
     res.sort((a, b) => a.costo - b.costo || ((dic.e[a.i][3] === "J") !== (dic.e[b.i][3] === "J") ? ((dic.e[a.i][3] === "J") === aram ? -1 : 1) : 0));
     return res.slice(0, 4).map((r) => dic.e[r.i]);
+  }
+  function buscarFrase(ws) {
+    const out = [];
+    for (const n of [3, 2]) {
+      if (ws.length < n) continue;
+      const k = ws.slice(0, n).map((x) => norm(x).replace(/ /g, "")).join("");
+      (idx.get(k) || []).forEach((i) => { if (!out.some((e) => e === dic.e[i])) out.push(dic.e[i]); });
+      if (out.length) return { frase: ws.slice(0, n).join(" "), e: out.slice(0, 2) };
+    }
+    return null;
   }
   // "ver X": muestra también el significado de la palabra a la que remite
   function significado(e, prof) {
@@ -90,6 +147,8 @@
     return { s };
   }
 
+  const OIR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
+  const NIK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8h14M7 8v8M17 8v8"/><circle cx="9" cy="19.5" r="1" fill="currentColor"/><circle cx="15" cy="19.5" r="1" fill="currentColor"/><path d="M11 19.5h2"/></svg>`;
   // ---------- Ventanita ----------
   let $pop = null;
   function cerrar() { if ($pop) { const p = $pop; $pop = null; p.classList.add("sale"); setTimeout(() => p.remove(), 160); } document.querySelectorAll(".w.dic-sel").forEach((x) => x.classList.remove("dic-sel")); }
@@ -104,7 +163,10 @@
     const palabra = w.textContent.trim(); if (!/[א-ת]/.test(palabra)) return;
     w.classList.add("dic-sel");
     $pop = document.createElement("div"); $pop.className = "dic-pop"; $pop.setAttribute("role", "dialog");
-    const cab = `<div class="dic-cab"><b lang="he" dir="rtl">${esc(palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, ""))}</b><span class="dic-beta">${esc(tx("beta"))}</span></div>`;
+    const limpia = palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, "").replace(/^[("'[]+/, "");
+    const conNik = /[\u05B0-\u05BB]/.test(limpia);
+    const cab = `<div class="dic-cab"><b lang="he" dir="rtl" class="dic-pal">${esc(limpia)}</b><span class="dic-beta">${esc(tx("beta"))}</span></div>
+      <div class="dic-herr"><button class="dic-oir" type="button">${OIR}<span>${esc(tx("oir"))}</span></button>${conNik ? "" : `<button class="dic-gen" type="button">${NIK}<span>${esc(tx("gen"))}</span></button>`}<small class="dic-aprox" hidden>${esc(tx("aprox"))}</small></div>`;
     document.body.appendChild($pop);
     const d = await cargar();
     if (!$pop) return;
@@ -119,12 +181,29 @@
       return;
     }
     const res = buscar(palabra);
-    $pop.innerHTML = cab + (res.length ? `<ol class="dic-lista">${res.map((e) => {
+    // expresiones: la palabra tocada con las que siguen (o con la anterior)
+    const her = [...w.parentNode.querySelectorAll(":scope > .w")], pos = her.indexOf(w);
+    const textos = her.map((x) => x.textContent);
+    const fr = buscarFrase(textos.slice(pos, pos + 3)) || (pos > 0 ? buscarFrase(textos.slice(pos - 1, pos + 2)) : null);
+    const htmlFrase = fr ? `<div class="dic-frase"><div class="dic-h"><b lang="he" dir="rtl">${esc(fr.frase.replace(/[.,:;!?״"׳'()[\]]+$/g, ""))}</b><small>${esc(tx("expr"))}</small></div>${fr.e.map((e) => `<p>${esc(e[2])}</p>`).join("")}</div>` : "";
+    $pop.innerHTML = cab + htmlFrase + (res.length ? `<ol class="dic-lista">${res.map((e) => {
       const s = significado(e);
-      return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${FUENTE[e[3]] || ""}</small></div>
+      return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${esc(fuente(e[3]))}</small></div>
         <p>${s.ver ? `<span class="dic-ver">${esc(tx("ver"))} <b lang="he">${esc(s.ver)}</b></span>${s.s ? " · " : ""}` : ""}${esc(s.s)}</p></li>`;
-    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p>` : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
+    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p>` : fr ? "" : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
     ubicar(w);
+    let paraOir = limpia;
+    $pop.querySelector(".dic-oir").onclick = () => pronunciar(paraOir);
+    const bg = $pop.querySelector(".dic-gen");
+    if (bg) bg.onclick = async () => {
+      bg.disabled = true;
+      const g = await generarNik(limpia);
+      if (!$pop) return;
+      if (!g) { bg.disabled = false; J.aviso(tx("sinNik")); return; }
+      paraOir = g.f;
+      const b = $pop.querySelector(".dic-pal"); b.textContent = g.f; b.classList.add("vocalizada");
+      bg.remove(); if (g.aprox) $pop.querySelector(".dic-aprox").hidden = false;
+    };
   }
   // Activo sólo para la cuenta del dueño mientras está en prueba
   const habilitado = () => !!(window.Premium && window.Premium.puedeIA());
