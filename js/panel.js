@@ -4,7 +4,7 @@
   const J = () => window.Jabruta;
   const ESTADOS = { borrador: "Borrador", revision: "En revisión", publicado: "Publicado" };
   const IDIOMAS = [["es", "ES"], ["en", "EN"], ["he", "עב"]];
-  let pestana = "contenido";
+  let pestana = "estadisticas";
 
   const slug = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
@@ -38,6 +38,7 @@
 
   /* ---------- Inicio del panel ---------- */
   const ICO = {
+    estadisticas: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     contenido: '<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>',
     reportes: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     categorias: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -58,7 +59,7 @@
   function inicio() {
     const j = J();
     j.barra({ titulo: "Panel", sub: j.sesion.usuario.email });
-    const tabs = [["contenido", "Contenido"], ["reportes", "Reportes"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
+    const tabs = [["estadisticas", "Estadísticas"], ["contenido", "Contenido"], ["reportes", "Reportes"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
     j.pintar(`<section class="pn-hero">
         <div class="pn-hero-txt"><small>Panel de Jabruta</small><h1>Tu biblioteca, de un vistazo</h1></div>
         <div class="pn-stats" id="pn-stats">${["Obras", "Textos", "En español", "Reportes nuevos"].map((t) => `<div class="pn-stat cargando"><b>—</b><span>${t}</span></div>`).join("")}</div>
@@ -66,7 +67,7 @@
       <nav class="pn-tabs" role="tablist">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${ic(id)}<span>${txt}</span><i class="pn-badge" data-badge="${id}" hidden></i></button>`).join("")}</nav>
       <div id="pn"></div>`);
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
-    ({ contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
+    ({ estadisticas: tabEstadisticas, contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
     pintarResumen();
   }
   async function pintarResumen() {
@@ -322,6 +323,99 @@
       } catch (e) { fallo(e); log(`Se guardaron ${hechos} textos antes del error. Apretá de nuevo para seguir desde ahí.`); }
       corriendo = false;
     };
+  }
+
+  /* ---------- Estadísticas ---------- */
+  let rangoE = "7d", tEnVivo = 0;
+  const RANGOS = [["hoy", "Hoy"], ["24h", "24 h"], ["7d", "7 días"], ["30d", "30 días"], ["90d", "90 días"], ["mes", "Este mes"], ["año", "Este año"]];
+  function rangoFechas(k) {
+    const ahora = new Date(), h0 = new Date(ahora); h0.setHours(0, 0, 0, 0);
+    const d = (n) => new Date(ahora.getTime() - n * 864e5);
+    switch (k) {
+      case "hoy": return [h0, ahora, "hour"];
+      case "24h": return [d(1), ahora, "hour"];
+      case "30d": return [d(30), ahora, "day"];
+      case "90d": return [d(90), ahora, "week"];
+      case "mes": return [new Date(ahora.getFullYear(), ahora.getMonth(), 1), ahora, "day"];
+      case "año": return [new Date(ahora.getFullYear(), 0, 1), ahora, "month"];
+      default: return [d(7), ahora, "day"];
+    }
+  }
+  const dur = (s) => { s = Math.round(s || 0); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} m ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} m`; };
+  function delta(a, b, menosEsMejor) {
+    if (b == null || !b) return a ? '<i class="pe-d nuevo">nuevo</i>' : "";
+    const p = Math.round(((a - b) / b) * 100); if (!p) return '<i class="pe-d">=</i>';
+    const bien = menosEsMejor ? p < 0 : p > 0;
+    return `<i class="pe-d ${bien ? "sube" : "baja"}">${p > 0 ? "▲" : "▼"} ${Math.abs(p)}%</i>`;
+  }
+  function graficoSerie(serie, paso, desde, hasta) {
+    // completa los huecos para que se vean los días/horas sin visitas
+    const pasoMs = { hour: 36e5, day: 864e5, week: 7 * 864e5, month: 30 * 864e5 }[paso];
+    const mapa = new Map(serie.map((x) => [String(x.t).slice(0, paso === "hour" ? 13 : 10), x]));
+    const pts = [];
+    const ini = new Date(desde); if (paso === "hour") ini.setMinutes(0, 0, 0); else ini.setHours(0, 0, 0, 0);
+    if (paso === "month") { for (let m = new Date(ini.getFullYear(), ini.getMonth(), 1); m <= hasta; m.setMonth(m.getMonth() + 1)) { const k = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}-01`; pts.push({ k, f: m.toLocaleDateString("es", { month: "short" }), ...(mapa.get(k) || { visitantes: 0, vistas: 0 }) }); } }
+    else if (paso === "week") { serie.forEach((x) => pts.push({ k: x.t, f: new Date(x.t).toLocaleDateString("es", { day: "numeric", month: "short" }), visitantes: x.visitantes, vistas: x.vistas })); }
+    else for (let t = ini.getTime(); t <= hasta.getTime() && pts.length < 400; t += pasoMs) {
+      const f = new Date(t), loc = new Date(f.getTime() - f.getTimezoneOffset() * 6e4).toISOString();
+      const k = paso === "hour" ? loc.slice(0, 13) : loc.slice(0, 10);
+      pts.push({ k, f: paso === "hour" ? `${f.getHours()} h` : f.toLocaleDateString("es", { day: "numeric", month: "short" }), ...(mapa.get(k) || { visitantes: 0, vistas: 0 }) });
+    }
+    if (!pts.length) return '<p class="contador">Sin datos todavía.</p>';
+    const max = Math.max(1, ...pts.map((x) => x.vistas)), n = pts.length, cada = Math.ceil(n / 8);
+    return `<div class="pe-graf" style="--n:${n}">${pts.map((x, i) => `<div class="pe-col" title="${x.f}: ${x.visitantes} visitantes · ${x.vistas} vistas">
+        <span class="pe-b vistas" style="height:${(x.vistas / max) * 100}%"></span><span class="pe-b visit" style="height:${(x.visitantes / max) * 100}%"></span>
+        <small>${i % cada === 0 ? x.f : ""}</small></div>`).join("")}</div>
+      <div class="pe-ley"><span><i class="visit"></i>Visitantes</span><span><i class="vistas"></i>Vistas</span></div>`;
+  }
+  function tablaE(tit, filas, nombre, total) {
+    const j = J(), max = Math.max(1, ...filas.map((f) => f.n));
+    return `<div class="tile pe-tabla"><div class="pe-tabla-cab"><b>${tit}</b><small>Visitantes</small></div>
+      ${filas.length ? filas.slice(0, 12).map((f) => `<div class="pe-fila"><i style="width:${(f.n / max) * 100}%"></i><span>${j.esc(nombre ? nombre(f.k) : f.k)}</span><b>${fmt(f.n)}</b>${total ? `<small>${pct(f.n, total)}%</small>` : ""}</div>`).join("") : '<p class="contador">Sin datos</p>'}</div>`;
+  }
+  async function tabEstadisticas() {
+    const j = J(), $pn = j.$("#pn");
+    clearInterval(tEnVivo);
+    const [desde, hasta, paso] = rangoFechas(rangoE);
+    $pn.innerHTML = `<div class="chips pn-chips">${RANGOS.map(([k, t]) => `<button class="chip" data-rg="${k}" aria-pressed="${rangoE === k}">${t}</button>`).join("")}</div><p class="contador">Cargando…</p>`;
+    $pn.querySelectorAll("[data-rg]").forEach((b) => (b.onclick = () => { rangoE = b.dataset.rg; tabEstadisticas(); }));
+    const { data: d, error: e } = await j.sb.rpc("panel_estadisticas", { desde: desde.toISOString(), hasta: hasta.toISOString(), paso, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jerusalem" });
+    if (!document.getElementById("pn")) return;
+    if (e || !d) { $pn.querySelector(".contador").textContent = "No se pudo cargar: " + ((e && e.message) || ""); return; }
+    const a = d.antes || {}, obras = Object.fromEntries((j.x.obras ? j.x.obras() : []).map((o) => [o.id, o.titulo.es || o.titulo.he || o.id]));
+    const nomRuta = (r) => ({ "/": "Inicio", "/biblioteca": "Biblioteca", "/leer": "Leyendo un libro", "/buscar": "Búsqueda", "/mi-estudio": "Mi estudio", "/donar": "Donar", "/tefila": "Tefilot", "/dedicaciones": "Dedicaciones", "/ajustes": "Ajustes" }[r] || r);
+    const nomObra = (k) => (k === "tefila" ? "Tefilot" : k === "jitas" ? "Jitas diario" : obras[k] || k);
+    const tarjeta = (tit, val, dl) => `<div class="pe-kpi"><small>${tit}</small><b>${val}</b>${dl || ""}</div>`;
+    $pn.querySelector(".contador").remove();
+    $pn.insertAdjacentHTML("beforeend", `
+      <div class="pe-vivo"><i></i><b id="pe-vivo">${fmt(d.envivo)}</b> ${d.envivo === 1 ? "persona usando la app ahora" : "personas usando la app ahora"}</div>
+      <div class="pe-kpis">
+        ${tarjeta("Visitantes", fmt(d.visitantes), delta(d.visitantes, a.visitantes))}
+        ${tarjeta("Visitas", fmt(d.visitas), delta(d.visitas, a.visitas))}
+        ${tarjeta("Vistas", fmt(d.vistas), delta(d.vistas, a.vistas))}
+        ${tarjeta("Rebote", d.rebote == null ? "—" : d.rebote + "%", delta(d.rebote, a.rebote, true))}
+        ${tarjeta("Duración media", d.duracion == null ? "—" : dur(d.duracion), delta(d.duracion, a.duracion))}
+      </div>
+      <div class="tile pe-graf-caja">${graficoSerie(d.serie || [], paso, desde, hasta)}</div>
+      <div class="pe-grilla">
+        ${tablaE("Pantallas", d.paginas || [], nomRuta, d.visitantes)}
+        ${tablaE("Libros más leídos", d.obras || [], nomObra)}
+        ${tablaE("De dónde llegan", d.referentes || [], (k) => k)}
+        ${tablaE("Países", d.paises || [], (k) => k === "?" ? "Desconocido" : k, d.visitantes)}
+        ${tablaE("Zona horaria / ciudad", d.zonas || [], (k) => k, d.visitantes)}
+        ${tablaE("Dispositivos", d.dispositivos || [], (k) => k, d.visitantes)}
+        ${tablaE("Sistemas", d.sistemas || [], (k) => k, d.visitantes)}
+        ${tablaE("Navegadores", d.navegadores || [], (k) => k, d.visitantes)}
+        ${tablaE("Idioma de la app", d.idiomas || [], (k) => ({ es: "Español", en: "Inglés", he: "Hebreo" }[k] || k), d.visitantes)}
+        ${tablaE("App instalada", d.instalada || [], (k) => k, d.visitantes)}
+        ${tablaE("Tamaño de pantalla", d.pantallas || [], (k) => k, d.visitantes)}
+      </div>
+      <p class="contador pe-nota">Visitante = un navegador distinto · Visita = una sesión (se corta tras 30 min sin uso) · Vista = cada pantalla abierta · Rebote = visitas de una sola pantalla. Vos (admin) no contás.</p>`);
+    tEnVivo = setInterval(async () => {
+      const el = document.getElementById("pe-vivo"); if (!el) { clearInterval(tEnVivo); return; }
+      const r = await j.sb.rpc("panel_estadisticas", { desde: new Date(Date.now() - 6e4).toISOString(), hasta: new Date().toISOString(), paso: "hour" });
+      if (r.data) el.textContent = fmt(r.data.envivo);
+    }, 30000);
   }
 
   let filtroC = { q: "", cat: "", est: "" };

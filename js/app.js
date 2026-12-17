@@ -292,6 +292,7 @@
     ]);
     sesionCta.nombre = (perfil && perfil.nombre) || (usuario.user_metadata && usuario.user_metadata.nombre) || "";
     sesionCta.rol = (perfil && perfil.rol) || "usuario";
+    if (sesionCta.rol === "admin") try { localStorage.setItem("jabruta.noMedir", "1"); } catch (e) { /* nada */ }
     sesionCta.premium = !!(perfil && (perfil.premium || perfil.rol === "admin"));
     const u = unir(datos, fila || {});
     Object.assign(datos, u);
@@ -2701,6 +2702,52 @@
   const cargarScript = (src) => scripts[src] || (scripts[src] = new Promise((ok, mal) => {
     const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => { delete scripts[src]; mal(); }; document.head.appendChild(el);
   }));
+  /* ---------- Estadísticas propias (sin cookies ni terceros) ----------
+     Un número al azar identifica al navegador, no a la persona. Se guarda qué pantalla se abrió, de qué país
+     (según Cloudflare), el tipo de dispositivo y de dónde llegó. El administrador no se cuenta. */
+  let medidaPrev = "", paisMed = null;
+  function idMedida(clave, almacen, vida) {
+    try {
+      const ahora = Date.now(), g = JSON.parse(almacen.getItem(clave) || "null");
+      if (g && g.id && (!vida || ahora - g.t < vida)) { g.t = ahora; almacen.setItem(clave, JSON.stringify(g)); return g.id; }
+      const id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + ahora).slice(0, 36);
+      almacen.setItem(clave, JSON.stringify({ id, t: ahora })); return id;
+    } catch (e) { return "sin-almacen-" + Math.random().toString(36).slice(2, 10); }
+  }
+  async function paisMedida() {
+    if (paisMed !== null) return paisMed;
+    try { const c = sessionStorage.getItem("jabruta.pais"); if (c !== null) return (paisMed = c); } catch (e) { /* nada */ }
+    let cod = "";
+    try { const r = await fetch("/cdn-cgi/trace", { cache: "no-store" }); const m = /loc=([A-Z]{2})/.exec(await r.text()); if (m) cod = m[1]; } catch (e) { /* sin Cloudflare */ }
+    let nom = cod;
+    try { if (cod) nom = new Intl.DisplayNames(["es"], { type: "region" }).of(cod) || cod; } catch (e) { /* nombre en código */ }
+    paisMed = nom || "";
+    try { sessionStorage.setItem("jabruta.pais", paisMed); } catch (e) { /* nada */ }
+    return paisMed;
+  }
+  function medir(p) {
+    try {
+      if (sesionCta.rol === "admin" || p[0] === "panel" || localStorage.getItem("jabruta.noMedir") === "1" || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
+      const ruta = "/" + (p[0] || ""), obra = p[0] === "leer" ? p[1] || "" : p[0] === "tefila" ? "tefila" : "";
+      const clave = ruta + "|" + obra + "|" + (p[2] || "");
+      if (clave === medidaPrev) return; medidaPrev = clave;
+      const nueva = !sessionStorage.getItem("jabruta.med.ses");
+      const sesion = idMedida("jabruta.med.ses", sessionStorage, 30 * 60000), visitante = idMedida("jabruta.med.id", localStorage, 0);
+      const ua = navigator.userAgent, ancho = Math.min(screen.width, screen.height);
+      const dispositivo = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) ? "Tablet" : /Mobi|iPhone|Android/i.test(ua) ? "Celular" : "Computadora";
+      const so = /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Otro";
+      const navegador = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Otro";
+      let referente = "";
+      if (nueva && document.referrer) { try { const h = new URL(document.referrer).hostname.replace(/^www\./, ""); if (!/jabruta\.(com|pages\.dev)$/.test(h)) referente = h; } catch (e) { /* sin referente */ } }
+      const zona = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/").pop().replace(/_/g, " ");
+      paisMedida().then((pais) => sb.rpc("registrar_visita", { v: {
+        visitante, sesion, ruta, obra, referente, pais, zona, dispositivo, so, navegador,
+        idioma: prefs.idiomaApp || (navigator.language || "").slice(0, 2), pantalla: `${ancho < 400 ? "Chica" : ancho < 800 ? "Mediana" : "Grande"} (${screen.width}×${screen.height})`,
+        instalada: matchMedia("(display-mode: standalone)").matches || navigator.standalone === true
+      } })).catch(() => {});
+    } catch (e) { /* medir nunca rompe la app */ }
+  }
+
   function rutearAhora() {
     cerrarHoja();
     if (window.Libro) window.Libro.alRutear();
@@ -2714,6 +2761,7 @@
     cerrarFilaSeif();
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
     const params = new URLSearchParams(qs || "");
+    medir(p);
     if (ruta !== rutaAnterior) window.scrollTo(0, 0);
     if (p[0] === "leer" && rutaAnterior && !rutaAnterior.startsWith("/leer/") && !primera) abrirLibroAnim(p[1], p[2]);
     rutaAnterior = ruta;
