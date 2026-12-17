@@ -635,6 +635,7 @@
       </div>
 
       <section class="sec">${tarjetaDonar()}</section>
+      <section class="sec">${tarjetaDedicaciones()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
     const $tef = $(".tefila");
@@ -683,6 +684,57 @@
   function esDonante() {
     try { const d = JSON.parse(localStorage.getItem("jabruta.donante") || "null"); return !!d && (d.mensual || Date.now() - d.t < 90 * 864e5); } catch (e) { return false; }
   }
+  /* ---------- Dedicaciones (Leilui nishmat, Refuá shlemá, Hatzlajá, En honor de) ---------- */
+  const DD = ["nishmat", "refua", "hatzlaja", "honor"];
+  const TXD = {
+    es: { tit: "Dedicaciones", sub: "El estudio en Jabruta se dedica a la memoria, la salud y el éxito de nuestros seres queridos.", dd: { nishmat: "Leilui nishmat", refua: "Refuá shlemá", hatzlaja: "Hatzlajá", honor: "En honor de" }, vacio: "Todavía no hay nombres. Podés ser el primero en dedicar.", dedicar: "Dedicar una donación", nombres: (n) => (n === 1 ? "1 nombre" : `${n} nombres`) },
+    en: { tit: "Dedications", sub: "Learning on Jabruta is dedicated to the memory, health and success of our loved ones.", dd: { nishmat: "In memory of", refua: "For the healing of", hatzlaja: "For the success of", honor: "In honor of" }, vacio: "No names yet. You can be the first to dedicate.", dedicar: "Dedicate a donation", nombres: (n) => (n === 1 ? "1 name" : `${n} names`) },
+    he: { tit: "הקדשות", sub: "הלימוד בחברותא מוקדש לזכר, לבריאות ולהצלחת יקירינו.", dd: { nishmat: "לעילוי נשמת", refua: "לרפואה שלמה", hatzlaja: "להצלחת", honor: "לכבוד" }, vacio: "עדיין אין שמות. אפשר להיות הראשונים להקדיש.", dedicar: "הקדשת תרומה", nombres: (n) => `${n} שמות` }
+  };
+  const txDed = () => TXD[prefs.idiomaApp] || TXD.es;
+  let dedCache = null, dedAt = 0;
+  async function cargarDedicaciones() {
+    if (dedCache && Date.now() - dedAt < 300000) return dedCache;
+    try {
+      const { data, error } = await sb.rpc("dedicaciones_lista");
+      if (error) throw error;
+      dedCache = data || []; dedAt = Date.now();
+      try { localStorage.setItem("jabruta.dedicaciones", JSON.stringify(dedCache)); } catch (e) { /* sin lugar */ }
+    } catch (e) { try { dedCache = JSON.parse(localStorage.getItem("jabruta.dedicaciones") || "[]"); } catch (er) { dedCache = []; } }
+    return dedCache;
+  }
+  function tarjetaDedicaciones() {
+    const T = txDed();
+    setTimeout(async () => {
+      const l = await cargarDedicaciones();
+      DD.forEach((k) => { const el = document.querySelector(`.dd-home [data-ddn="${k}"]`); const n = l.filter((x) => x.tipo === k).length; if (el) el.textContent = n ? T.nombres(n) : ""; });
+    });
+    return `<div class="dd-home">
+      <div class="dd-home-cab"><h2>${esc(T.tit)}</h2><p>${esc(T.sub)}</p></div>
+      <div class="dn-dd dd-home-op">${DD.map((k) => `<a href="#/dedicaciones?t=${k}" data-dd-ir="${k}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300" loading="lazy"><span>${esc(T.dd[k])}</span><small data-ddn="${k}"></small></a>`).join("")}</div>
+    </div>`;
+  }
+  async function pantallaDedicaciones(tipo) {
+    const T = txDed();
+    if (!DD.includes(tipo)) tipo = "nishmat";
+    barra({ titulo: T.tit, atras: "#/" });
+    pintarNav("inicio");
+    const pintarLista = (l) => {
+      const ns = l.filter((x) => x.tipo === tipo);
+      const $l = document.getElementById("dd-lista"); if (!$l) return;
+      $l.innerHTML = ns.length ? ns.map((x) => `<li><img src="assets/ui/dd-${tipo}.webp" alt="" width="300" height="300"><span><small>${esc(T.dd[tipo])}</small><b>${esc(x.nombre)}</b></span></li>`).join("") : `<li class="dd-vacio">${esc(T.vacio)}</li>`;
+    };
+    pintar(`<div class="dd-pag">
+      <p class="dd-pag-sub">${esc(T.sub)}</p>
+      <div class="dn-dd dd-tabs" role="tablist">${DD.map((k) => `<button role="tab" data-ddt="${k}" aria-pressed="${k === tipo}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300"><span>${esc(T.dd[k])}</span></button>`).join("")}</div>
+      <ul class="dd-lista" id="dd-lista"><li class="dd-vacio">…</li></ul>
+      <a class="btn-donar dd-dedicar" href="#/donar?dd=${tipo}" data-donar>${I.corazon || "♥"}<span>${esc(T.dedicar)}</span></a>
+    </div>`);
+    $app.querySelectorAll("[data-ddt]").forEach((b) => (b.onclick = () => { history.replaceState(null, "", `#/dedicaciones?t=${b.dataset.ddt}`); pantallaDedicaciones(b.dataset.ddt); }));
+    pintarLista(dedCache || []);
+    pintarLista(await cargarDedicaciones());
+  }
+
   function tarjetaDonar(chica) {
     if (esDonante()) return "";
     const T = txDon();
@@ -2682,6 +2734,7 @@
         if (P) r === "planes" ? P.pantallaPlanes(el) : P.pantallaEstadisticas(el);
         return;
       }
+      case "dedicaciones": return pantallaDedicaciones(new URLSearchParams(location.hash.split("?")[1] || "").get("t"));
       case "donar": {
         barra({ titulo: { es: "Donar", en: "Donate", he: "תרומה" }[prefs.idiomaApp], atras: "#/" });
         pintarNav("inicio");

@@ -97,6 +97,9 @@ window.Donar = (() => {
 
   let raiz = null;
   function render(el) {
+    // #/donar?dd=nishmat → deja elegida la dedicación
+    const qd = new URLSearchParams(location.hash.split("?")[1] || "").get("dd");
+    if (qd && ["nishmat", "refua", "hatzlaja", "honor"].includes(qd) && est.ddTipo !== qd && !el.dataset.dd) { est.ddTipo = qd; el.dataset.dd = "1"; }
     raiz = el;
     const T = TX[lang()];
     // Vuelta desde Mercado Pago
