@@ -729,7 +729,7 @@
       <p class="dd-pag-sub">${esc(T.sub)}</p>
       <div class="dn-dd dd-tabs" role="tablist">${DD.map((k) => `<button role="tab" data-ddt="${k}" aria-pressed="${k === tipo}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300"><span>${esc(T.dd[k])}</span></button>`).join("")}</div>
       <ul class="dd-lista" id="dd-lista"><li class="dd-vacio">…</li></ul>
-      <a class="btn-donar dd-dedicar" href="#/donar?dd=${tipo}" data-donar>${I.corazon || "♥"}<span>${esc(T.dedicar)}</span></a>
+      <a class="btn-donar dd-dedicar" href="#/dedicar?t=${tipo}">${I.corazon || "♥"}<span>${esc(T.dedicar)}</span></a>
     </div>`);
     $app.querySelectorAll("[data-ddt]").forEach((b) => (b.onclick = () => { history.replaceState(null, "", `#/dedicaciones?t=${b.dataset.ddt}`); pantallaDedicaciones(b.dataset.ddt); }));
     pintarLista(dedCache || []);
@@ -911,7 +911,27 @@
   // ---------- Lector ----------
   const lec = { obra: null, seccion: null, d: null, q: "", obs: null };
 
+  // Dedicaciones de este libro: se muestran arriba de cada apartado mientras estén vigentes
+  const dedObra = {};
+  async function llenarDedLec(obraId) {
+    let l = dedObra[obraId];
+    if (!l || Date.now() - l.t > 600000) {
+      try { const { data } = await sb.rpc("dedicaciones_obra", { p_obra: obraId }); l = dedObra[obraId] = { t: Date.now(), d: data || [] }; } catch (e) { return; }
+    }
+    for (let i = 0; i < 30; i++) {
+      const el = document.getElementById("ded-lec");
+      if (el) {
+        if (!l.d.length) return;
+        const T = txDed(), HE = TXD.he.dd;
+        el.innerHTML = `<small>${esc({ es: "Este estudio está dedicado", en: "This learning is dedicated", he: "לימוד זה מוקדש" }[prefs.idiomaApp] || "Este estudio está dedicado")}</small>` +
+          l.d.map((x) => `<p><span lang="he">${esc(HE[x.tipo] || "")}</span><b>${esc(x.nombre)}</b>${prefs.idiomaApp !== "he" ? `<i>${esc(T.dd[x.tipo] || "")}</i>` : ""}</p>`).join("");
+        el.hidden = false; return;
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
   async function pantallaLector(obraId, seccionId, params) {
+    llenarDedLec(obraId);
     let o = obraPorId(obraId);
     pintarNav("biblioteca");
     const esJitas = obraId === "jitas", atrasJ = "#/diario?d=" + String(seccionId).split("_")[1];
@@ -1377,6 +1397,7 @@
         <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
         <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
+        <div class="ded-lec" id="ded-lec" hidden></div>
         <div class="lector-acciones">
           ${hayVoz ? `<button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button>` : ""}
           ${hayFrases ? `<div class="seg" role="group" aria-label="${esc(t("modoLectura"))}">
@@ -2783,6 +2804,15 @@
         return;
       }
       case "dedicaciones": return pantallaDedicaciones(new URLSearchParams(location.hash.split("?")[1] || "").get("t"));
+      case "dedicar":
+      case "recibo": {
+        const T = { dedicar: { es: "Dedicar", en: "Dedicate", he: "הקדשה" }, recibo: { es: "Comprobante", en: "Receipt", he: "אישור" } }[p[0]];
+        barra({ titulo: T[prefs.idiomaApp] || T.es, atras: p[0] === "recibo" ? "#/dedicaciones" : "#/dedicaciones" });
+        pintarNav("inicio");
+        pintar(`<div id="donar-raiz" class="donar-pag"><div class="dn-cargando"></div></div>`);
+        const ir = () => { const el = document.getElementById("donar-raiz"); if (el && window.Donar) p[0] === "recibo" ? window.Donar.renderRecibo(el, p[1]) : window.Donar.renderDedicar(el); };
+        return window.Donar ? ir() : cargarScript("js/donar.js").then(ir);
+      }
       case "donar": {
         barra({ titulo: { es: "Donar", en: "Donate", he: "תרומה" }[prefs.idiomaApp], atras: "#/" });
         pintarNav("inicio");

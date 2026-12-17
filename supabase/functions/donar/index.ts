@@ -28,6 +28,64 @@ async function anotar(fila: Record<string, unknown>) {
   return !error;
 }
 
+/* ---------- Dedicaciones pagas: precio según lugar y duración, igual en todas las monedas ---------- */
+const MONEDAS = ["USD", "ILS", "ARS"];
+async function tasas() {
+  const { data } = await srv.from("fx").select("moneda, por_usd, actualizado");
+  const m: Record<string, number> = { USD: 1 };
+  let viejo = true;
+  (data || []).forEach((x) => { m[x.moneda] = Number(x.por_usd); if (x.moneda === "ILS" && Date.now() - new Date(x.actualizado).getTime() < 6 * 3600e3) viejo = false; });
+  if (viejo) {
+    try {
+      const r = await fetch("https://open.er-api.com/v6/latest/USD"); const d = await r.json();
+      if (d?.rates?.ILS && d?.rates?.ARS) {
+        m.ILS = Number(d.rates.ILS); m.ARS = Number(d.rates.ARS);
+        await srv.from("fx").upsert([{ moneda: "ILS", por_usd: m.ILS, actualizado: new Date().toISOString() }, { moneda: "ARS", por_usd: m.ARS, actualizado: new Date().toISOString() }]);
+      }
+    } catch (_) { /* queda la última cotización guardada */ }
+  }
+  return m;
+}
+// Redondeo «lindo» e igual al de la app: dólares y shekels enteros, pesos de a 100
+const redondear = (v: number, mon: string) => (mon === "ARS" ? Math.max(1000, Math.round(v / 100) * 100) : Math.max(1, Math.round(v)));
+async function tarifas() {
+  const { data: cfg } = await srv.from("ded_config").select("*").eq("id", 1).single();
+  return { cfg, fx: await tasas() };
+}
+async function nivelDe(lugar: string, cfg: { nivel_a: string[]; nivel_b_cat: string[] }) {
+  if (lugar === "general") return { nivel: "general", titulo: "Página de dedicaciones" };
+  if (lugar === "jitas") return { nivel: "a", titulo: "Jitas diario" };
+  if (lugar === "tefila") return { nivel: "a", titulo: "Tefilot" };
+  const { data: o } = await srv.from("obras").select("id, titulo, categoria, estado").eq("id", lugar).maybeSingle();
+  if (!o) return null;
+  const titulo = o.titulo?.es || o.titulo?.he || o.id;
+  if (cfg.nivel_a.includes(o.id)) return { nivel: "a", titulo };
+  if (cfg.nivel_b_cat.includes(o.categoria)) return { nivel: "b", titulo };
+  return { nivel: "c", titulo };
+}
+function precio(cfg: { por_mes: Record<string, number>; duraciones: { meses: number | null; x: number }[] }, nivel: string, meses: number | null, fx: Record<string, number>) {
+  const dur = cfg.duraciones.find((d) => d.meses === meses); if (!dur) return null;
+  const usd = Math.round(Number(cfg.por_mes[nivel]) * Number(dur.x));
+  const eq: Record<string, number> = {};
+  MONEDAS.forEach((m) => (eq[m] = m === "USD" ? usd : redondear(usd * (fx[m] || 0), m)));
+  return { usd, eq };
+}
+async function dedActivar(id: string, proveedor: string, ref: string, pagado: number, moneda: string) {
+  const { data: p } = await srv.from("ded_pedidos").select("*").eq("id", id).maybeSingle();
+  if (!p) return null;
+  if (p.estado === "pagado") return p;
+  if (moneda !== p.moneda || pagado + 0.01 < Number(p.monto)) return null; // se pagó menos de lo cotizado: no se activa
+  const { data: n } = await srv.rpc("recibo_siguiente");
+  const ahora = new Date();
+  const { data: up, error } = await srv.from("ded_pedidos").update({ estado: "pagado", pagado: ahora.toISOString(), recibo: n, proveedor, ref_externa: ref })
+    .eq("id", id).eq("estado", "pendiente").select().maybeSingle();
+  if (error || !up) { const { data: otra } = await srv.from("ded_pedidos").select("*").eq("id", id).maybeSingle(); return otra?.estado === "pagado" ? otra : null; }
+  const hasta = p.meses ? new Date(new Date(ahora).setMonth(ahora.getMonth() + p.meses)).toISOString() : null;
+  await srv.from("dedicaciones_fijas").insert({ tipo: p.tipo, nombre: p.nombre, obra: p.lugar === "general" ? null : p.lugar, hasta, pedido: p.id });
+  await anotar({ proveedor, ref_externa: "ded:" + ref, monto: p.monto, moneda: p.moneda, mensual: false });
+  return up;
+}
+
 /* ---------- Mercado Pago ---------- */
 async function mpLlave() { const { data } = await srv.rpc("clave_mp"); return data ? String(data) : ""; }
 async function mp(ruta: string, op: RequestInit = {}) {
@@ -36,6 +94,10 @@ async function mp(ruta: string, op: RequestInit = {}) {
 }
 async function mpConfirmarPago(id: string) {
   const { ok, d } = await mp("/v1/payments/" + encodeURIComponent(id));
+  if (ok && String(d.external_reference || "").startsWith("jabruta-ded:")) {
+    if (d.status !== "approved") return false;
+    return !!(await dedActivar(String(d.external_reference).slice(12), "mp", "mp:" + d.id, Number(d.transaction_amount), d.currency_id));
+  }
   if (!ok || d.status !== "approved" || !String(d.external_reference || "").startsWith("jabruta")) return false;
   const de = dedic(d.metadata?.dedic_tipo, d.metadata?.dedic_nombre);
   return anotar({ proveedor: "mp", ref_externa: "mp:" + d.id, monto: d.transaction_amount, moneda: d.currency_id, mensual: !!d.metadata?.mensual, ...de });
@@ -111,6 +173,53 @@ Deno.serve(async (req) => {
     const b = await req.json();
     const de = dedic(b.dedic_tipo, b.dedic_nombre);
     switch (b.accion) {
+      case "ded_tarifas": {
+        const { cfg, fx } = await tarifas();
+        return json({ ok: true, por_mes: cfg.por_mes, duraciones: cfg.duraciones, nivel_a: cfg.nivel_a, nivel_b_cat: cfg.nivel_b_cat, fx });
+      }
+      case "ded_cotizar": {
+        const tipo = String(b.tipo), nombre = limpiarNombre(b.nombre), lugar = String(b.lugar || "general").slice(0, 60);
+        const meses = b.meses === null || b.meses === "inf" ? null : Number(b.meses), moneda = MONEDAS.includes(b.moneda) ? b.moneda : "USD";
+        if (!TIPOS.includes(tipo) || !nombre) return json({ error: "datos" }, 400);
+        const { cfg, fx } = await tarifas();
+        const nv = await nivelDe(lugar, cfg); if (!nv) return json({ error: "lugar" }, 400);
+        const pr = precio(cfg, nv.nivel, meses, fx); if (!pr) return json({ error: "duracion" }, 400);
+        const { data: p, error } = await srv.from("ded_pedidos").insert({ tipo, nombre, lugar, lugar_titulo: nv.titulo, nivel: nv.nivel, meses, moneda, monto: pr.eq[moneda], usd: pr.usd, equivalentes: pr.eq }).select().single();
+        if (error) return json({ error: "error" }, 500);
+        return json({ ok: true, id: p.id, monto: p.monto, moneda, usd: pr.usd, equivalentes: pr.eq, lugar_titulo: nv.titulo, nivel: nv.nivel, expira: p.expira });
+      }
+      case "ded_pp_orden": {
+        const { data: p } = await srv.from("ded_pedidos").select("*").eq("id", String(b.id)).maybeSingle();
+        if (!p || p.estado !== "pendiente" || new Date(p.expira).getTime() < Date.now() || !["USD", "ILS"].includes(p.moneda)) return json({ error: "pedido" }, 400);
+        const r = await pp("/v2/checkout/orders", { method: "POST", body: JSON.stringify({ intent: "CAPTURE",
+          purchase_units: [{ amount: { value: Number(p.monto).toFixed(2), currency_code: p.moneda }, description: "Dedicación en Jabruta", custom_id: "ded:" + p.id }],
+          application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" } }) });
+        if (!r.ok || !r.d.id) return json({ error: "paypal" }, 502);
+        return json({ ok: true, order: r.d.id });
+      }
+      case "ded_mp": {
+        const { data: p } = await srv.from("ded_pedidos").select("*").eq("id", String(b.id)).maybeSingle();
+        if (!p || p.estado !== "pendiente" || new Date(p.expira).getTime() < Date.now() || p.moneda !== "ARS") return json({ error: "pedido" }, 400);
+        const { ok, d } = await mp("/checkout/preferences", { method: "POST", headers: { "X-Idempotency-Key": crypto.randomUUID() }, body: JSON.stringify({
+          items: [{ id: "dedicacion", title: "Dedicación en Jabruta", quantity: 1, unit_price: Number(p.monto), currency_id: "ARS", category_id: "donations" }],
+          back_urls: { success: SITIO + "?ded=" + p.id + "&mp=ok", failure: SITIO + "?ded=" + p.id + "&mp=error", pending: SITIO + "?ded=" + p.id + "&mp=pendiente" },
+          auto_return: "approved", statement_descriptor: "JABRUTA", external_reference: "jabruta-ded:" + p.id,
+          notification_url: Deno.env.get("SUPABASE_URL") + "/functions/v1/donar?webhook=mp",
+        }) });
+        if (!ok || !d.init_point) return json({ error: "mp", detalle: d?.message }, 502);
+        return json({ ok: true, url: d.init_point });
+      }
+      case "ded_confirmar": {
+        const id = String(b.id || "");
+        if (b.order_id) {
+          const { ok, d } = await pp("/v2/checkout/orders/" + encodeURIComponent(String(b.order_id)));
+          const u = d?.purchase_units?.[0] || {}, cap = u.payments?.captures?.[0];
+          if (ok && d.status === "COMPLETED" && cap?.status === "COMPLETED" && u.custom_id === "ded:" + id)
+            await dedActivar(id, "paypal", "pp:" + d.id, Number(cap.amount.value), cap.amount.currency_code);
+        } else if (b.payment_id) await mpConfirmarPago(String(b.payment_id));
+        const { data: rec } = await srv.rpc("ded_recibo", { p_id: id });
+        return json({ ok: !!rec, recibo: rec });
+      }
       case "mp_crear": {
         const monto = Math.round(Number(b.monto));
         if (!(monto >= 1000 && monto <= 5000000)) return json({ error: "monto" }, 400);

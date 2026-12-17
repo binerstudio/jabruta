@@ -97,9 +97,7 @@ window.Donar = (() => {
 
   let raiz = null;
   function render(el) {
-    // #/donar?dd=nishmat → deja elegida la dedicación
-    const qd = new URLSearchParams(location.hash.split("?")[1] || "").get("dd");
-    if (qd && ["nishmat", "refua", "hatzlaja", "honor"].includes(qd) && est.ddTipo !== qd && !el.dataset.dd) { est.ddTipo = qd; el.dataset.dd = "1"; }
+    est.ddTipo = ""; est.ddNombre = ""; // las dedicaciones ahora se compran aparte (#/dedicar)
     raiz = el;
     const T = TX[lang()];
     // Vuelta desde Mercado Pago
@@ -124,8 +122,7 @@ window.Donar = (() => {
       </section>
       <section class="dn-caja">
         <h2>${esc(T.dedicar)} <small class="dn-opc">${esc(T.opcional)}</small></h2>
-        <div class="dn-dd">${Object.keys(T.dd).map((k) => `<button data-dd="${k}" aria-pressed="${est.ddTipo === k}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300"><span>${esc(T.dd[k])}</span></button>`).join("")}</div>
-        <div class="dn-dd-campo" ${est.ddTipo ? "" : "hidden"}><input id="dn-dd-nom" maxlength="80" autocomplete="off" placeholder="${esc(T.ddPh[est.ddTipo] || "")}" value="${esc(est.ddNombre)}"><small>${esc(T.ddNota)}</small></div>
+        <div class="dn-dd">${Object.keys(T.dd).map((k) => `<a href="#/dedicar?t=${k}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300"><span>${esc(T.dd[k])}</span></a>`).join("")}</div>
       </section>
       <section class="dn-caja">
         <h2>${esc(T.como)}</h2>
@@ -278,5 +275,234 @@ window.Donar = (() => {
   async function dedicacionHoy() { try { const { data } = await sb().rpc("dedicacion_hoy"); return data && data.tipo ? data : null; } catch (e) { return null; } }
   const textoDedicacion = (d) => { const T = TX[lang()]; return d ? (T.dd[d.tipo] || "") + " " + d.nombre : ""; };
 
-  return { render, CONFIG, pintarContador, dedicacionHoy, textoDedicacion };
+  /* ================= Dedicaciones pagas (#/dedicar) y comprobante (#/recibo/<id>) ================= */
+  const TD = {
+    es: { tit: "Dedicá el estudio", sub: "Tu dedicación acompaña a cada persona que estudia. Elegí dónde aparece y por cuánto tiempo.",
+      p1: "¿Qué dedicación?", p2: "Nombre", p3: "¿Dónde aparece?", p4: "¿Por cuánto tiempo?", p5: "Moneda",
+      ph: { nishmat: "Ej.: Batía bat Rajel", refua: "Ej.: Moshé ben Sará", hatzlaja: "Ej.: familia Cohen", honor: "Ej.: mis padres" },
+      general: "Solo en la página de Dedicaciones", generalSub: "Aparece en la lista de dedicaciones de Jabruta.",
+      libro: "En un libro", libroSub: "Aparece arriba de cada capítulo del libro que elijas, además de la página de Dedicaciones.",
+      buscar: "Buscar libro…", masLeidos: "Los más leídos", todos: "Todos los libros", porMes: "/ mes", elegido: "Elegido",
+      dur: { 1: "1 mes", 3: "3 meses", 6: "6 meses", 12: "1 año", 36: "3 años", inf: "Para siempre" }, ahorras: (p) => `ahorrás ${p}%`,
+      resumen: "Resumen", dedicacion: "Dedicación", donde: "Dónde", tiempo: "Duración", hasta: "hasta el", siempre: "sin vencimiento", total: "Total",
+      equiv: "Equivale a", cotiz: "Cotización del día: el mismo valor en todas las monedas.", continuar: "Continuar al pago", pagar: "Pagá de forma segura",
+      faltaNombre: "Escribí el nombre para la dedicación.", faltaLibro: "Elegí un libro.", procesando: "Confirmando el pago…", error: "No se pudo completar. No se te cobró.",
+      vence: "Este precio se mantiene por 45 minutos.", cambiar: "Cambiar", pend: "El pago quedó pendiente. Cuando se acredite, la dedicación aparece sola.",
+      comp: "Comprobante", num: "N.º", fecha: "Fecha", medio: "Medio de pago", ref: "Referencia", vigencia: "Vigencia", desde: "desde",
+      gracias: "¡Gracias! Tu dedicación ya está en Jabruta.", imprimir: "Imprimir o guardar PDF", compartir: "Compartir", ver: "Ver dedicaciones", inicio: "Volver al inicio",
+      noFiscal: "Comprobante de pago de una dedicación en Jabruta. No es una factura fiscal.", noEncontrado: "No encontramos este comprobante." },
+    en: { tit: "Dedicate the learning", sub: "Your dedication accompanies everyone who learns. Choose where it appears and for how long.",
+      p1: "Which dedication?", p2: "Name", p3: "Where does it appear?", p4: "For how long?", p5: "Currency",
+      ph: { nishmat: "e.g. Batya bat Rachel", refua: "e.g. Moshe ben Sarah", hatzlaja: "e.g. the Cohen family", honor: "e.g. my parents" },
+      general: "Only on the Dedications page", generalSub: "Appears in Jabruta's list of dedications.",
+      libro: "In a book", libroSub: "Appears above every chapter of the book you choose, plus the Dedications page.",
+      buscar: "Search a book…", masLeidos: "Most read", todos: "All books", porMes: "/ month", elegido: "Selected",
+      dur: { 1: "1 month", 3: "3 months", 6: "6 months", 12: "1 year", 36: "3 years", inf: "Forever" }, ahorras: (p) => `save ${p}%`,
+      resumen: "Summary", dedicacion: "Dedication", donde: "Where", tiempo: "Duration", hasta: "until", siempre: "no expiry", total: "Total",
+      equiv: "Equals", cotiz: "Today's rate: the same value in every currency.", continuar: "Continue to payment", pagar: "Pay securely",
+      faltaNombre: "Write the name for the dedication.", faltaLibro: "Choose a book.", procesando: "Confirming payment…", error: "Couldn't complete. You weren't charged.",
+      vence: "This price is held for 45 minutes.", cambiar: "Change", pend: "Payment is pending. The dedication will appear once it clears.",
+      comp: "Receipt", num: "No.", fecha: "Date", medio: "Payment method", ref: "Reference", vigencia: "Valid", desde: "from",
+      gracias: "Thank you! Your dedication is now on Jabruta.", imprimir: "Print or save PDF", compartir: "Share", ver: "See dedications", inicio: "Back home",
+      noFiscal: "Payment receipt for a dedication on Jabruta. Not a tax invoice.", noEncontrado: "Receipt not found." },
+    he: { tit: "הקדשת הלימוד", sub: "ההקדשה שלכם מלווה כל מי שלומד. בחרו היכן תופיע ולכמה זמן.",
+      p1: "איזו הקדשה?", p2: "שם", p3: "היכן תופיע?", p4: "לכמה זמן?", p5: "מטבע",
+      ph: { nishmat: "לדוגמה: בתיה בת רחל", refua: "לדוגמה: משה בן שרה", hatzlaja: "לדוגמה: משפחת כהן", honor: "לדוגמה: הוריי" },
+      general: "רק בעמוד ההקדשות", generalSub: "מופיעה ברשימת ההקדשות של חברותא.",
+      libro: "בספר", libroSub: "מופיעה מעל כל פרק בספר שתבחרו, וגם בעמוד ההקדשות.",
+      buscar: "חיפוש ספר…", masLeidos: "הנלמדים ביותר", todos: "כל הספרים", porMes: "/ חודש", elegido: "נבחר",
+      dur: { 1: "חודש", 3: "3 חודשים", 6: "6 חודשים", 12: "שנה", 36: "3 שנים", inf: "לתמיד" }, ahorras: (p) => `חיסכון ${p}%`,
+      resumen: "סיכום", dedicacion: "הקדשה", donde: "היכן", tiempo: "משך", hasta: "עד", siempre: "ללא הגבלה", total: "סה״כ",
+      equiv: "שווה ל", cotiz: "שער היום: אותו ערך בכל מטבע.", continuar: "המשך לתשלום", pagar: "תשלום מאובטח",
+      faltaNombre: "כתבו את השם להקדשה.", faltaLibro: "בחרו ספר.", procesando: "מאשרים את התשלום…", error: "לא ניתן היה להשלים. לא חויבתם.",
+      vence: "המחיר שמור ל־45 דקות.", cambiar: "שינוי", pend: "התשלום ממתין. ההקדשה תופיע כשיאושר.",
+      comp: "אישור תשלום", num: "מס׳", fecha: "תאריך", medio: "אמצעי תשלום", ref: "אסמכתא", vigencia: "תוקף", desde: "מ־",
+      gracias: "תודה! ההקדשה שלכם כבר בחברותא.", imprimir: "הדפסה או שמירה כ־PDF", compartir: "שיתוף", ver: "לראות הקדשות", inicio: "חזרה לדף הבית",
+      noFiscal: "אישור תשלום על הקדשה בחברותא. אינו חשבונית מס.", noEncontrado: "האישור לא נמצא." }
+  };
+  const td = () => TD[lang()] || TD.es;
+  const ded2 = { tipo: "nishmat", nombre: "", lugar: "general", meses: 12, moneda: "ILS", q: "", modo: "general" };
+  try { Object.assign(ded2, JSON.parse(sessionStorage.getItem("jabruta.dedicar") || "{}")); } catch (e) {}
+  const guardarDed = () => { try { sessionStorage.setItem("jabruta.dedicar", JSON.stringify(ded2)); } catch (e) {} };
+  let tarif = null;
+  const redondearC = (v, m) => (m === "ARS" ? Math.max(1000, Math.round(v / 100) * 100) : Math.max(1, Math.round(v)));
+  const fmtM = (v, m) => (m === "ARS" ? "$ " + Number(v).toLocaleString("es-AR") + " ARS" : (m === "ILS" ? "₪" : "US$ ") + Number(v).toLocaleString("en-US"));
+  const obrasCat = () => (window.Jabruta && window.Jabruta.x && window.Jabruta.x.obras ? window.Jabruta.x.obras() : []);
+  function nivelC(lugar) {
+    if (!tarif) return "general";
+    if (lugar === "general") return "general";
+    if (lugar === "jitas" || lugar === "tefila" || tarif.nivel_a.includes(lugar)) return "a";
+    const o = obrasCat().find((x) => x.id === lugar);
+    return o && tarif.nivel_b_cat.includes(o.categoria) ? "b" : "c";
+  }
+  function precioC(nivel, meses, moneda) {
+    const d = tarif.duraciones.find((x) => x.meses === meses); if (!d) return null;
+    const usd = Math.round(tarif.por_mes[nivel] * d.x);
+    return moneda === "USD" ? usd : redondearC(usd * tarif.fx[moneda], moneda);
+  }
+  const tituloLugar = (l) => (l === "general" ? td().general : l === "jitas" ? "Jitas diario" : l === "tefila" ? "Tefilot" : ((obrasCat().find((x) => x.id === l) || {}).titulo || {})[lang()] || ((obrasCat().find((x) => x.id === l) || {}).titulo || {}).es || l);
+  const fechaFin = (meses) => { if (!meses) return null; const d = new Date(); d.setMonth(d.getMonth() + meses); return d; };
+  const fechaTxt = (d) => new Date(d).toLocaleDateString({ es: "es-AR", en: "en-US", he: "he-IL" }[lang()], { day: "numeric", month: "long", year: "numeric" });
+
+  async function renderDedicar(el) {
+    raiz = el;
+    const T = td(), TT = TX[lang()];
+    const qs = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (qs.get("t") && TT.dd[qs.get("t")]) ded2.tipo = qs.get("t");
+    // Vuelta desde Mercado Pago
+    let vuelta = null; try { vuelta = JSON.parse(sessionStorage.getItem("jabruta.mpvuelta") || "null"); sessionStorage.removeItem("jabruta.mpvuelta"); } catch (e) {}
+    const pedido = qs.get("pedido");
+    if (pedido) {
+      el.innerHTML = `<div class="dc-espera"><div class="dn-cargando"></div><p>${esc(T.procesando)}</p></div>`;
+      if (vuelta && vuelta.mp && vuelta.mp !== "ok") { el.innerHTML = `<div class="dc-espera"><p>${esc(vuelta.mp === "pendiente" ? T.pend : T.error)}</p><a class="btn" href="#/dedicar">${esc(T.cambiar)}</a></div>`; return; }
+      try {
+        const r = await llamar({ accion: "ded_confirmar", id: pedido, payment_id: vuelta && vuelta.payment_id });
+        if (r && r.recibo) { location.replace(`#/recibo/${pedido}`); return; }
+      } catch (e) { /* abajo */ }
+      el.innerHTML = `<div class="dc-espera"><p>${esc(T.pend)}</p><a class="btn" href="#/recibo/${esc(pedido)}">${esc(T.comp)}</a></div>`;
+      return;
+    }
+    if (!tarif) {
+      el.innerHTML = `<div class="dn-cargando"></div>`;
+      try { tarif = await llamar({ accion: "ded_tarifas" }); } catch (e) { el.innerHTML = `<div class="dn-vacio">${esc(T.error)}</div>`; return; }
+      if (raiz !== el || !document.body.contains(el)) return;
+    }
+    pintarDedicar();
+  }
+  function pintarDedicar() {
+    const el = raiz, T = td(), TT = TX[lang()];
+    const nivel = nivelC(ded2.lugar), m = ded2.moneda;
+    const obras = obrasCat().filter((o) => !o.comenta || true);
+    const top = ["jitas", ...tarif.nivel_a.filter((id) => id !== "jitas" && id !== "tefila" && obras.some((o) => o.id === id))];
+    const q = ded2.q.trim().toLowerCase();
+    const lista = q ? obras.filter((o) => [o.id, o.titulo.es, o.titulo.en, o.titulo.he].some((x) => String(x || "").toLowerCase().includes(q))).slice(0, 25) : [];
+    const filaLibro = (id) => { const n = nivelC(id); return `<button class="dc-libro" data-lugar="${esc(id)}" aria-pressed="${ded2.lugar === id}"><span>${esc(tituloLugar(id))}</span><small>${esc(fmtM(precioC(n, 1, m), m))} ${esc(T.porMes)}</small></button>`; };
+    const durs = tarif.duraciones.map((d) => {
+      const p = precioC(nivel, d.meses, m), base = d.meses ? precioC(nivel, 1, m) * d.meses : null, ah = base ? Math.round((1 - p / base) * 100) : 0;
+      const k = d.meses || "inf";
+      return `<button class="dc-dur" data-meses="${k}" aria-pressed="${ded2.meses === d.meses}"><b>${d.meses ? esc(T.dur[k]) : "♾️ " + esc(T.dur.inf)}</b><span>${esc(fmtM(p, m))}</span>${ah > 0 ? `<small>${esc(T.ahorras(ah))}</small>` : "<small>&nbsp;</small>"}</button>`;
+    }).join("");
+    const total = precioC(nivel, ded2.meses, m), fin = fechaFin(ded2.meses);
+    const eq = ["USD", "ILS", "ARS"].filter((x) => x !== m).map((x) => fmtM(precioC(nivel, ded2.meses, x), x)).join(" · ");
+    el.innerHTML = `
+      <section class="dn-hero2"><div class="dn-hero2-txt"><h1>${esc(T.tit)}</h1><p>${esc(T.sub)}</p></div></section>
+      <section class="dn-caja"><h2><i class="dc-n">1</i>${esc(T.p1)}</h2>
+        <div class="dn-dd">${Object.keys(TT.dd).map((k) => `<button data-tipo="${k}" aria-pressed="${ded2.tipo === k}"><img src="assets/ui/dd-${k}.webp" alt="" width="300" height="300"><span>${esc(TT.dd[k])}</span></button>`).join("")}</div></section>
+      <section class="dn-caja"><h2><i class="dc-n">2</i>${esc(T.p2)}</h2>
+        <label class="dc-nombre"><span>${esc(TT.dd[ded2.tipo])}</span><input id="dc-nom" maxlength="80" autocomplete="off" placeholder="${esc(T.ph[ded2.tipo])}" value="${esc(ded2.nombre)}"></label></section>
+      <section class="dn-caja"><h2><i class="dc-n">3</i>${esc(T.p3)}</h2>
+        <div class="dc-lugares">
+          <button class="dc-lugar" data-modo="general" aria-pressed="${ded2.modo === "general"}"><b>${esc(T.general)}</b><small>${esc(T.generalSub)}</small><span>${esc(fmtM(precioC("general", 1, m), m))} ${esc(T.porMes)}</span></button>
+          <button class="dc-lugar" data-modo="libro" aria-pressed="${ded2.modo === "libro"}"><b>${esc(T.libro)}</b><small>${esc(T.libroSub)}</small><span>${esc(fmtM(precioC("c", 1, m), m))}–${esc(fmtM(precioC("a", 1, m), m))} ${esc(T.porMes)}</span></button>
+        </div>
+        ${ded2.modo === "libro" ? `<div class="dc-libros">
+          <label class="pn-busca dc-busca"><input class="entrada" id="dc-q" placeholder="${esc(T.buscar)}" value="${esc(ded2.q)}" autocomplete="off"></label>
+          ${q ? `<div class="dc-grupo">${lista.map((o) => filaLibro(o.id)).join("") || `<p class="contador">—</p>`}</div>` : `<small class="dc-etq">${esc(T.masLeidos)}</small><div class="dc-grupo">${top.map(filaLibro).join("")}</div>`}
+        </div>` : ""}</section>
+      <section class="dn-caja"><h2><i class="dc-n">4</i>${esc(T.p4)}</h2><div class="dc-durs">${durs}</div></section>
+      <section class="dn-caja"><h2><i class="dc-n">5</i>${esc(T.p5)}</h2>
+        <div class="dn-monedas dc-monedas" role="radiogroup">${[["ILS", "₪ ILS"], ["USD", "$ USD"], ["ARS", "$ ARS"]].map(([k, n]) => `<button role="radio" data-mon2="${k}" aria-checked="${k === m}">${n}</button>`).join("")}</div></section>
+      <section class="dc-resumen">
+        <h2>${esc(T.resumen)}</h2>
+        <dl>
+          <div><dt>${esc(T.dedicacion)}</dt><dd>${esc(TT.dd[ded2.tipo])} <b>${esc(ded2.nombre || "—")}</b></dd></div>
+          <div><dt>${esc(T.donde)}</dt><dd>${esc(ded2.modo === "general" ? T.general : ded2.lugar === "general" ? "—" : tituloLugar(ded2.lugar))}</dd></div>
+          <div><dt>${esc(T.tiempo)}</dt><dd>${esc(ded2.meses ? T.dur[ded2.meses] : T.dur.inf)} · ${esc(fin ? `${T.hasta} ${fechaTxt(fin)}` : T.siempre)}</dd></div>
+        </dl>
+        <div class="dc-total"><span>${esc(T.total)}</span><b>${esc(fmtM(total, m))}</b></div>
+        <p class="dc-eq">${esc(T.equiv)} ${esc(eq)}<br><small>${esc(T.cotiz)}</small></p>
+        <div id="dc-pago"><button class="btn-donar dc-seguir" id="dc-seguir">${corazon}<span>${esc(T.continuar)}</span></button></div>
+      </section>`;
+    const re = () => { guardarDed(); pintarDedicar(); };
+    el.querySelectorAll("[data-tipo]").forEach((b) => (b.onclick = () => { ded2.tipo = b.dataset.tipo; re(); }));
+    el.querySelector("#dc-nom").oninput = (e) => { ded2.nombre = e.target.value; guardarDed(); const dd = el.querySelector(".dc-resumen dd b"); if (dd) dd.textContent = ded2.nombre || "—"; };
+    el.querySelectorAll("[data-modo]").forEach((b) => (b.onclick = () => { ded2.modo = b.dataset.modo; ded2.lugar = ded2.modo === "general" ? "general" : ded2.lugar === "general" ? "jitas" : ded2.lugar; re(); }));
+    el.querySelectorAll("[data-lugar]").forEach((b) => (b.onclick = () => { ded2.lugar = b.dataset.lugar; re(); }));
+    const iq = el.querySelector("#dc-q"); if (iq) iq.oninput = (e) => { ded2.q = e.target.value; const pos = e.target.selectionStart; re(); const n = raiz.querySelector("#dc-q"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+    el.querySelectorAll("[data-meses]").forEach((b) => (b.onclick = () => { ded2.meses = b.dataset.meses === "inf" ? null : +b.dataset.meses; re(); }));
+    el.querySelectorAll("[data-mon2]").forEach((b) => (b.onclick = () => { ded2.moneda = b.dataset.mon2; re(); }));
+    el.querySelector("#dc-seguir").onclick = cotizarYPagar;
+  }
+  async function cotizarYPagar() {
+    const T = td(), b = raiz.querySelector("#dc-seguir");
+    if (!ded2.nombre.trim()) { avisar(T.faltaNombre); raiz.querySelector("#dc-nom").focus(); return; }
+    if (ded2.modo === "libro" && ded2.lugar === "general") { avisar(T.faltaLibro); return; }
+    b.disabled = true;
+    let c;
+    try { c = await llamar({ accion: "ded_cotizar", tipo: ded2.tipo, nombre: ded2.nombre.trim(), lugar: ded2.lugar, meses: ded2.meses === null ? "inf" : ded2.meses, moneda: ded2.moneda }); }
+    catch (e) { b.disabled = false; avisar(T.error); return; }
+    // el resumen muestra exactamente lo que se va a cobrar
+    raiz.querySelector(".dc-total b").textContent = fmtM(c.monto, c.moneda);
+    raiz.querySelectorAll(".dn-caja").forEach((x) => x.classList.add("dc-bloq"));
+    const caja = raiz.querySelector("#dc-pago");
+    caja.innerHTML = `<p class="dc-vence">${esc(T.vence)} <button class="dc-cambiar" id="dc-cambiar">${esc(T.cambiar)}</button></p><h3 class="dc-pagar">${CANDADO}${esc(T.pagar)}</h3><div id="dc-medio"></div>`;
+    caja.querySelector("#dc-cambiar").onclick = () => pintarDedicar();
+    const medio = caja.querySelector("#dc-medio");
+    if (c.moneda === "ARS") {
+      medio.innerHTML = `<button class="dn-mp" id="dc-mp"><span class="dn-mp-logo">${MP_LOGO}</span><span>Mercado Pago · ${esc(fmtM(c.monto, "ARS"))}</span></button>`;
+      medio.querySelector("#dc-mp").onclick = async (e) => {
+        e.currentTarget.disabled = true;
+        try { const r = await llamar({ accion: "ded_mp", id: c.id }); location.href = r.url; } catch (er) { e.currentTarget.disabled = false; avisar(T.error); }
+      };
+    } else {
+      const loc = { es: "es_ES", en: "en_US", he: "he_IL" }[lang()];
+      medio.innerHTML = `<iframe id="dc-pp" title="PayPal" src="pp.html?c=${c.moneda}&l=${loc}&s=0&o=1&id=${encodeURIComponent(CONFIG.paypalClientId)}" style="width:100%;height:120px;border:0;display:block;background:transparent" allow="payment"></iframe>`;
+      ppDed = c.id;
+      if (!oyendoDed) {
+        oyendoDed = true;
+        addEventListener("message", async (e) => {
+          const f = document.getElementById("dc-pp"); if (!f || e.origin !== location.origin || !e.data || !e.data.jabrutaPP) return;
+          const d = e.data, resp = (n, x) => f.contentWindow.postMessage(Object.assign({ resp: n }, x), location.origin);
+          if (d.alto) f.style.height = Math.max(60, d.alto + 4) + "px";
+          if ("grande" in d) { f.classList.toggle("dn-pp-grande", !!d.grande); document.body.classList.toggle("pp-abierto", !!d.grande); }
+          if (d.pide === "orden") { try { const r = await llamar({ accion: "ded_pp_orden", id: ppDed }); resp(d.n, { order: r.order }); } catch (er) { resp(d.n, { error: 1 }); avisar(td().error); } }
+          if (d.ok && d.order_id) {
+            document.body.classList.remove("pp-abierto");
+            raiz.innerHTML = `<div class="dc-espera"><div class="dn-cargando"></div><p>${esc(td().procesando)}</p></div>`;
+            try { const r = await llamar({ accion: "ded_confirmar", id: ppDed, order_id: d.order_id }); if (r && r.recibo) { location.hash = `#/recibo/${ppDed}`; return; } } catch (er) { /* abajo */ }
+            raiz.innerHTML = `<div class="dc-espera"><p>${esc(td().pend)}</p><a class="btn" href="#/recibo/${esc(ppDed)}">${esc(td().comp)}</a></div>`;
+          }
+          if (d.error) avisar(td().error);
+        });
+      }
+    }
+    caja.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  let ppDed = null, oyendoDed = false;
+
+  async function renderRecibo(el, id) {
+    const T = td(), TT = TX[lang()];
+    el.innerHTML = `<div class="dn-cargando"></div>`;
+    let r = null; try { const { data } = await sb().rpc("ded_recibo", { p_id: id }); r = data; } catch (e) {}
+    if (!r) { el.innerHTML = `<div class="dc-espera"><p>${esc(T.noEncontrado)}</p><a class="btn" href="#/">${esc(T.inicio)}</a></div>`; return; }
+    try { const g = JSON.parse(localStorage.getItem("jabruta.recibos") || "[]"); if (!g.includes(id)) { g.unshift(id); localStorage.setItem("jabruta.recibos", JSON.stringify(g.slice(0, 50))); } } catch (e) {}
+    const fila = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+    el.innerHTML = `<section class="dn-gracias dc-ok"><img src="assets/ui/dd-${esc(r.tipo)}.webp" alt="" width="300" height="300"><h1>${esc(T.gracias)}</h1></section>
+      <article class="recibo" id="recibo">
+        <header><img src="assets/logo.png" alt="Jabruta" width="160"><div><b>${esc(T.comp)}</b><span>${esc(T.num)} ${String(r.recibo).padStart(6, "0")}</span></div></header>
+        <dl>
+          ${fila(T.fecha, esc(fechaTxt(r.pagado)))}
+          ${fila(T.dedicacion, `${esc(TT.dd[r.tipo])} <b>${esc(r.nombre)}</b>`)}
+          ${fila(T.donde, esc(r.lugar === "general" ? T.general : r.lugar_titulo || r.lugar))}
+          ${fila(T.vigencia, esc(`${T.desde} ${fechaTxt(r.pagado)} · ${r.hasta ? `${T.hasta} ${fechaTxt(r.hasta)}` : T.siempre}`))}
+          ${fila(T.medio, esc(r.proveedor === "mp" ? "Mercado Pago" : "PayPal"))}
+          ${fila(T.ref, `<span class="mono">${esc(r.ref || "")}</span>`)}
+        </dl>
+        <div class="recibo-total"><span>${esc(T.total)}</span><b>${esc(fmtM(r.monto, r.moneda))}</b></div>
+        <footer>${esc(T.noFiscal)}<br>jabruta.com</footer>
+      </article>
+      <div class="recibo-acc">
+        <button class="btn pri" id="rc-print">${esc(T.imprimir)}</button>
+        <button class="btn" id="rc-share">${esc(T.compartir)}</button>
+        <a class="btn" href="#/dedicaciones?t=${esc(r.tipo)}">${esc(T.ver)}</a>
+      </div>`;
+    el.querySelector("#rc-print").onclick = () => window.print();
+    el.querySelector("#rc-share").onclick = async () => {
+      const url = `${location.origin}/#/recibo/${id}`, txt = `${TT.dd[r.tipo]} ${r.nombre} · Jabruta`;
+      try { if (navigator.share) await navigator.share({ title: "Jabruta", text: txt, url }); else { await navigator.clipboard.writeText(url); avisar(TX[lang()].copiado); } } catch (e) {}
+    };
+    if (window.UI) window.UI.sonar("logro", 0);
+  }
+
+  return { render, renderDedicar, renderRecibo, CONFIG, pintarContador, dedicacionHoy, textoDedicacion };
 })();

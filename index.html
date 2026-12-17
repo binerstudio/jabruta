@@ -84,8 +84,8 @@
     (function () {
       var q = new URLSearchParams(location.search);
       if (q.get("mp")) {
-        try { sessionStorage.setItem("jabruta.mpvuelta", JSON.stringify({ mp: q.get("mp"), mensual: q.get("mensual") === "1", payment_id: q.get("payment_id") || q.get("collection_id"), preapproval_id: q.get("preapproval_id") })); sessionStorage.setItem("jabruta.intro", "1"); } catch (e) {}
-        history.replaceState(null, "", location.pathname + "#/donar");
+        try { sessionStorage.setItem("jabruta.mpvuelta", JSON.stringify({ ded: q.get("ded"), mp: q.get("mp"), mensual: q.get("mensual") === "1", payment_id: q.get("payment_id") || q.get("collection_id"), preapproval_id: q.get("preapproval_id") })); sessionStorage.setItem("jabruta.intro", "1"); } catch (e) {}
+        history.replaceState(null, "", location.pathname + (q.get("ded") ? "#/dedicar?pedido=" + encodeURIComponent(q.get("ded")) : "#/donar"));
       }
     })();
   </script>

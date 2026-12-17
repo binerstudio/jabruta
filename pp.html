@@ -39,7 +39,8 @@
         op.createSubscription = function (d, a) { return pedir("plan").then(function (r) { return a.subscription.create({ plan_id: r.plan, custom_id: r.custom || undefined, application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING" } }); }); };
         op.onApprove = function (d) { avisar({ ok: 1, subscription_id: d.subscriptionID }); };
       } else {
-        op.createOrder = function (d, a) {
+        if (q.get("o") === "1") op.createOrder = function () { return pedir("orden").then(function (r) { return r.order; }); };
+        else op.createOrder = function (d, a) {
           return a.order.create({ intent: "CAPTURE", purchase_units: [{ amount: { value: monto, currency_code: mon }, description: "Donación a Jabruta", custom_id: custom || undefined }],
             application_context: { brand_name: "Jabruta", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" } });
         };
