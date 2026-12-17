@@ -818,7 +818,7 @@ html:not([lang="he"]) .d-card-ref { text-align: left; }
 .lector.tef-unico .seif-cab { min-height: 0; margin: 0 0 6px; }
 .lector.tef-unico .seif-cab:not(:has(.seif-etiqueta, .seif-num, .seif-marcas svg)) { display: none; }
 .lector.tef-unico .tef-cab:first-child { margin-top: 20px; }
-body.en-tefila #nav, body.en-tefila .capas-flotante { display: none !important; }
+body.en-tefila #nav { display: none !important; }
 body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .tef-sigue { flex: none; height: 36px; padding-inline: 14px; border-radius: 999px; background: var(--verde); color: var(--sobre-verde); font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 16px; white-space: nowrap; }
 .tef-sigue[hidden] { display: none; }

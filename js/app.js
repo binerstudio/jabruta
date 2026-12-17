@@ -1260,11 +1260,26 @@
     actualizarTefila();
   }
   // Menú con todas las partes de la tefilá: las importantes arriba y, debajo, cada sección
+  // Lleva un elemento a cierta altura de la pantalla y lo sostiene ahí mientras los párrafos de alrededor
+  // terminan de medirse (en el sidur se dibujan recién al acercarse y cambian de alto)
+  let fijarTm = 0;
+  function fijarScroll(dameEl, off) {
+    clearTimeout(fijarTm);
+    let n = 0, quieto = 0;
+    const paso = () => {
+      const el = dameEl(); if (!el) return;
+      const d = el.getBoundingClientRect().top - off;
+      if (Math.abs(d) > 1.5) { window.scrollTo({ top: scrollY + d, behavior: "instant" }); quieto = 0; } else quieto++;
+      if (++n < 40 && (n < 24 || quieto < 4)) fijarTm = setTimeout(paso, 50);
+    };
+    paso();
+    // si la persona toca o mueve la pantalla, se deja de corregir
+    const soltar = () => { clearTimeout(fijarTm); removeEventListener("touchstart", soltar); removeEventListener("wheel", soltar); };
+    addEventListener("touchstart", soltar, { once: true, passive: true }); addEventListener("wheel", soltar, { once: true, passive: true });
+  }
   function irAElemento(el) {
     if (!el) return;
-    // Salto directo y dos correcciones: las secciones de abajo se miden recién al acercarse
-    const ir = () => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 84, behavior: "auto" });
-    ir(); setTimeout(ir, 120); setTimeout(ir, 400);
+    fijarScroll(() => el, 84);
   }
   function menuPartes(T) {
     const lg = prefs.idiomaApp, vista = document.querySelector("#app .vista");
@@ -1279,7 +1294,7 @@
       <ol class="tef-menu-lista">${T.secs.map((x, i) => `<li><button data-sec="${i}" lang="he" dir="rtl" ${i === actual ? 'aria-current="true"' : ""}>${esc(x.he)}</button></li>`).join("")}</ol>`;
     document.body.appendChild(m);
     const cerrar = () => { m.remove(); document.removeEventListener("pointerdown", fuera, true); };
-    const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue")) cerrar(); };
+    const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue, #b-lado")) cerrar(); };
     setTimeout(() => document.addEventListener("pointerdown", fuera, true), 0);
     m.querySelectorAll("[data-hito]").forEach((b) => (b.onclick = () => { cerrar(); const h = T.hitos[+b.dataset.hito]; if (h) irAElemento(h.el); }));
     m.querySelectorAll("[data-sec]").forEach((b) => (b.onclick = () => { cerrar(); irAElemento(document.getElementById("tc-" + T.secs[+b.dataset.sec].id)); }));
@@ -1543,8 +1558,8 @@
 
   // Fonética: en el sidur, el Jitas (Jumash, Tehilim, Tania, Rambam) y el Tanaj
   const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila")));
-  // Pronunciación: la que se eligió, o según el nusaj (Jabad y Ashkenaz: ashkenazí; los demás: sefaradí)
-  const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && /jabad|ashkenaz/.test(lec.tefila.obraId || "")));
+  // Pronunciación: la que se eligió, o según el nusaj (Jabad, Ashkenaz y Sefard jasídico: ashkenazí; Edot HaMizraj: sefaradí)
+  const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && !/edot/.test(lec.tefila.obraId || "")));
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
   function bloquesSeif(g, k) {
     const c = prefs.capas, LC = prefs.idiomaCapas, en = (obj) => obj && obj[LC];
@@ -2927,7 +2942,7 @@
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
-  window.Jabruta.x = { lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

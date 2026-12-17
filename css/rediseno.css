@@ -1008,3 +1008,12 @@ button.donar2-ic { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight
 .tef-dia .tef-chip { cursor: pointer; transition: background .15s, transform .15s; }
 .tef-dia .tef-chip::after { content: " ›"; opacity: .55; }
 .tef-dia .tef-chip:active { transform: scale(.96); }
+/* Sidur en compu: sin la columna del menú lateral (está oculto), el texto ocupa todo el ancho */
+@media (min-width: 1024px) {
+  body.en-tefila .marco { grid-template-columns: minmax(0, 1fr); }
+  body.en-tefila .capas-flotante { inset-inline-start: 0; }
+}
+@media (min-width: 900px) { body.en-tefila #b-lect { display: none; } }
+/* En el celular, el botón de lectura queda solo con el ícono para que se lea el título */
+@media (max-width: 520px) { body.en-tefila #b-lect span { display: none; } body.en-tefila #b-lect { padding-inline: 10px; } }
+@media (min-width: 1024px) { body.en-tefila .lector.tef-unico .seif, body.en-tefila .tef-cab, body.en-tefila .tef-dia { max-width: 820px; margin-inline: auto; } }

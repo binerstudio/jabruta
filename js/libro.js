@@ -460,6 +460,14 @@ window.LibroInit = function (J) {
     const ref = enLector() ? refVisible() : null;
     prefs.lectura = m; X.guardarPrefs();
     const b = $("#b-lect"); if (b) b.innerHTML = `${m === "comodo" ? IC.libro : IC.rollo}<span>${esc(tx(m === "comodo" ? "modoLibro" : "comoda"))}</span>`;
+    if (enTefila()) {
+      // Se queda en el mismo párrafo, a la misma altura de la pantalla
+      const v0 = [...document.querySelectorAll("#app article.seif")].find((el) => el.getBoundingClientRect().bottom > 140);
+      const ref0 = v0 && v0.dataset.ref, off = v0 ? v0.getBoundingClientRect().top : 0;
+      X.pintarLector(); X.$app.firstElementChild.classList.add("sin-anim");
+      if (ref0) X.fijarScroll(() => document.getElementById("s-" + ref0), off); else scrollTo(0, 0);
+      aviso(tx(m === "comodo" ? "comoda" : "modoLibro")); return;
+    }
     if (!enLector() || lec.tefila) { pintarPanel(); return; }
     X.pintarLector(); X.$app.firstElementChild.classList.add("sin-anim");
     if (activo()) irARef(ref, false);
@@ -483,7 +491,10 @@ window.LibroInit = function (J) {
   let $lado = null, $velo = null, pest = prefs.panel === "herr" ? "herr" : "indice", obraPanel = null;
   const puedeFijo = () => innerWidth >= 1100 && cuerpo.classList.contains("modo-libro");
   const fijo = () => puedeFijo() && prefs.panelAbierto !== false && !prefs.concentracion;
+  const enTefila = () => !!lec.tefila && location.hash.startsWith("#/tefila/");
   function abrirPanel(si) {
+    // En el sidur el índice es el menú de partes de la tefilá (el panel lateral es de los libros)
+    if (enTefila()) { if (si !== false && X.menuTefila) X.menuTefila(); return; }
     if (!$lado) pintarPanel();
     if (puedeFijo()) {
       if (prefs.concentracion) { concentrar(false); return; }
