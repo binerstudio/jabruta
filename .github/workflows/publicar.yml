@@ -8,6 +8,8 @@ on:
   push:
     paths-ignore: ["trad/**", "tools/**"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *" # todos los días: así los libros nuevos aparecen solos en Google
 
 concurrency:
   group: publicar-${{ github.ref }}
@@ -26,6 +28,9 @@ jobs:
         run: |
           mkdir _sitio
           rsync -a --exclude '.git' --exclude '.github' --exclude '_sitio' --exclude '*.md' --exclude 'LEEME.txt' --exclude 'trad' --exclude 'tools' ./ _sitio/
+
+      - name: Páginas para buscadores e IA (una por libro, sitemap y llms.txt)
+        run: node tools/seo/generar.mjs _sitio || echo "No se pudieron generar las páginas; se publica igual"
 
       - name: Crear proyecto en Cloudflare si no existe
         uses: cloudflare/wrangler-action@v3
