@@ -5,7 +5,7 @@ window.UI = (() => {
   const conSonido = () => leerPrefs().sonidos !== false;
 
   /* ---------- Sonidos (Web Audio: sin demora y sin cortar la música del teléfono) ---------- */
-  const SRC = {}, VOL = { clic: 0.17, papel: 0.08, hoja: 0.28, toque: 0.2, abrir: 0.22, logro: 0.28, desliz: 0.14, cerrar: 0.16, marcar: 0.2, cambio: 0.18 };
+  const SRC = {}, VOL = { clic: 0.17, papel: 0.08, hoja: 0.28, toque: 0.2, abrir: 0.22, logro: 0.28, desliz: 0.14, cerrar: 0.16, marcar: 0.2, cambio: 0.18, latido: 0.55 };
   Object.keys(VOL).forEach((k) => (SRC[k] = `assets/sonidos/${k}.mp3`));
   let ctx = null; const buf = {}, ult = {};
   function preparar() {
@@ -23,7 +23,7 @@ window.UI = (() => {
     const ahora = performance.now(); if (ahora - (ult[k] || 0) < espera) return; ult[k] = ahora;
     try {
       const s = ctx.createBufferSource(), g = ctx.createGain();
-      s.buffer = buf[k]; s.playbackRate.value = k === "logro" || k === "abrir" ? 1 : 0.96 + Math.random() * 0.08; g.gain.value = VOL[k];
+      s.buffer = buf[k]; s.playbackRate.value = k === "logro" || k === "abrir" || k === "latido" ? 1 : 0.96 + Math.random() * 0.08; g.gain.value = VOL[k];
       s.connect(g); g.connect(ctx.destination); s.start();
     } catch (e) { /* nada */ }
   }

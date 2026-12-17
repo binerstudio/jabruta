@@ -736,12 +736,34 @@
     pintarLista(await cargarDedicaciones());
   }
 
+  // Corazones que suben al tocar el corazón de la tarjeta de donar
+  function tirarCorazones(btn) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const COL = ["#c0564b", "#e07a6e", "#d4a64a", "#b8423a", "#f0a59b"];
+    for (let i = 0; i < 16; i++) {
+      const h = document.createElement("span");
+      h.className = "corazon-vuela"; h.textContent = "♥";
+      const dx = (Math.random() - .5) * 160, sube = 160 + Math.random() * 220, tam = 14 + Math.random() * 20, dur = 1100 + Math.random() * 900, giro = (Math.random() - .5) * 60;
+      h.style.cssText = `left:${cx}px;top:${cy}px;font-size:${tam}px;color:${COL[i % COL.length]}`;
+      document.body.appendChild(h);
+      h.animate([
+        { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * .3}px), calc(-50% - ${sube * .25}px)) scale(1) rotate(${giro * .3}deg)`, opacity: 1, offset: .2 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% - ${sube}px)) scale(.9) rotate(${giro}deg)`, opacity: 0 }
+      ], { duration: dur, delay: i * 35, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => h.remove();
+    }
+    btn.animate([{ transform: "scale(1)" }, { transform: "scale(.86)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+    if (window.UI && window.UI.sonido) try { window.UI.sonido("latido"); } catch (e) { /* sin sonido */ }
+    if (navigator.vibrate) navigator.vibrate([30, 120, 20, 330, 30, 120, 20]);
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-corazones]"); if (b) tirarCorazones(b); });
   function tarjetaDonar(chica) {
     if (esDonante()) return "";
     const T = txDon();
     return chica
       ? `<div class="donar-tira"><span>${esc(T.gracias)}</span>${btnDonar()}</div>`
-      : `<div class="donar2"><span class="donar2-ic">${I.corazon || "♥"}</span><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span><div class="donar2-cont" data-contador></div>${btnDonar("grande")}</div>`;
+      : `<div class="donar2"><button type="button" class="donar2-ic" data-corazones aria-label="♥">${I.corazon || "♥"}</button><span class="donar2-txt"><b>${esc(T.tit)}</b><small>${esc(T.sub)}</small></span><div class="donar2-cont" data-contador></div>${btnDonar("grande")}</div>`;
   }
   // Aviso suave cada tanto: a la 5.ª visita, y después cada 12 visitas (nunca dos veces en 5 días)
   const TX_AV = {
