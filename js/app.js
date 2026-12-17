@@ -741,21 +741,21 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const COL = ["#c0564b", "#e07a6e", "#d4a64a", "#b8423a", "#f0a59b"];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 3; i++) {
       const h = document.createElement("span");
       h.className = "corazon-vuela"; h.textContent = "♥";
-      const dx = (Math.random() - .5) * 160, sube = 160 + Math.random() * 220, tam = 14 + Math.random() * 20, dur = 1100 + Math.random() * 900, giro = (Math.random() - .5) * 60;
-      h.style.cssText = `left:${cx}px;top:${cy}px;font-size:${tam}px;color:${COL[i % COL.length]}`;
+      const dx = (i - 1) * 16 + (Math.random() - .5) * 8, sube = 46 + Math.random() * 22, tam = 12 + Math.random() * 5;
+      h.style.cssText = `left:${cx}px;top:${r.top}px;font-size:${tam}px;color:${COL[i]}`;
       document.body.appendChild(h);
       h.animate([
-        { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
-        { transform: `translate(calc(-50% + ${dx * .3}px), calc(-50% - ${sube * .25}px)) scale(1) rotate(${giro * .3}deg)`, opacity: 1, offset: .2 },
-        { transform: `translate(calc(-50% + ${dx}px), calc(-50% - ${sube}px)) scale(.9) rotate(${giro}deg)`, opacity: 0 }
-      ], { duration: dur, delay: i * 35, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => h.remove();
+        { transform: "translate(-50%,-50%) scale(.4)", opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * .4}px), calc(-50% - ${sube * .35}px)) scale(1)`, opacity: .95, offset: .3 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% - ${sube}px)) scale(.85)`, opacity: 0 }
+      ], { duration: 1300, delay: i * 140, easing: "ease-out", fill: "both" }).onfinish = () => h.remove();
     }
-    btn.animate([{ transform: "scale(1)" }, { transform: "scale(.86)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+    btn.animate([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1.03)" }, { transform: "scale(1)" }], { duration: 400, easing: "ease-out" });
     if (window.UI && window.UI.sonido) try { window.UI.sonido("latido"); } catch (e) { /* sin sonido */ }
-    if (navigator.vibrate) navigator.vibrate([30, 120, 20, 330, 30, 120, 20]);
+    if (navigator.vibrate) navigator.vibrate([20, 110, 15]);
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-corazones]"); if (b) tirarCorazones(b); });
   function tarjetaDonar(chica) {

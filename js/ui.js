@@ -27,8 +27,8 @@ window.UI = (() => {
       s.connect(g); g.connect(ctx.destination); s.start();
     } catch (e) { /* nada */ }
   }
-  // Clic suave al apretar botones y enlaces
-  document.addEventListener("pointerdown", (e) => {
+  // Clic suave al tocar botones y enlaces: solo con un toque de verdad (no al apoyar el dedo para bajar)
+  document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("button, a[href], summary, label, [role=button], input[type=checkbox], input[type=range]");
     if (b && b.matches("input[type=checkbox], .aj-switch, .aj-switch *")) { sonar("cambio", 50); return; }
     if (b && !b.disabled && !b.closest(".ml-hojas") && !b.matches("[data-fa], [data-capa], #d-hecho, #jitas-hecho, .d-check")) sonar("clic", 50);
