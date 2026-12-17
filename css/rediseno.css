@@ -977,7 +977,7 @@ article.seif { position: relative; }
 .recibo footer { margin-top: 14px; font-size: 11.5px; color: #6b6555; text-align: center; line-height: 1.5; }
 .recibo-acc { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
 @media print {
-  body * { visibility: hidden !important; }
+  body:has(.recibo):not(.pdf-on) * { visibility: hidden !important; }
   .recibo, .recibo * { visibility: visible !important; }
   .recibo { position: absolute; inset: 0 0 auto; margin: 0 auto; box-shadow: none; }
 }
@@ -1017,3 +1017,104 @@ button.donar2-ic { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight
 /* En el celular, el botón de lectura queda solo con el ícono para que se lea el título */
 @media (max-width: 520px) { body.en-tefila #b-lect span { display: none; } body.en-tefila #b-lect { padding-inline: 10px; } }
 @media (min-width: 1024px) { body.en-tefila .lector.tef-unico .seif, body.en-tefila .tef-cab, body.en-tefila .tef-dia { max-width: 820px; margin-inline: auto; } }
+
+/* =========================================================
+   PDF · librito impreso (vista previa en pantalla + impresión)
+   ========================================================= */
+.pdf-fin { display: flex; justify-content: center; margin: 26px 0 4px; }
+.pdf-btn { display: inline-flex; align-items: center; gap: 8px; }
+.portada-pdf { margin-top: 10px; }
+.pdf-hoja .pdf-libro { margin: -4px 0 6px; color: var(--tinta-2); }
+.pdf-rango { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.pdf-rango label { display: grid; gap: 4px; font-size: 13px; color: var(--tinta-3); }
+.pdf-rango select { height: 42px; border-radius: 12px; padding: 0 10px; background: var(--hoja); color: var(--tinta); border: 1px solid var(--hilo-2); font: inherit; font-size: 15px; }
+.pdf-mucho { margin: 8px 0 0; font-size: 13px; color: var(--laton); }
+.pdf-coms { display: grid; gap: 6px; }
+.pdf-chk { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 15px; }
+.pdf-chk input { width: 20px; height: 20px; accent-color: var(--verde); }
+.pdf-crear { width: 100%; margin-top: 22px; display: inline-flex; justify-content: center; gap: 8px; }
+.pdf-estado { text-align: center; font-size: 14px; color: var(--tinta-3); min-height: 20px; }
+
+body.pdf-on { overflow: auto; }
+body.pdf-on > *:not(#pdf-vista):not(script):not(style) { display: none !important; }
+#pdf-vista { position: relative; z-index: 5000; min-height: 100vh; background: #d9d6cf; padding: 0 0 40px; }
+.pdf-barra { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 14px calc(10px); padding-top: max(10px, env(safe-area-inset-top)); background: rgba(250,248,243,.96); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(0,0,0,.08); font: 13px/1.35 system-ui, sans-serif; color: #555; }
+.pdf-barra span { flex: 1; }
+.pdf-barra .btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 600px) { .pdf-barra span { display: none; } .pdf-barra { justify-content: space-between; } }
+
+/* La hoja */
+.pp { --pp-tinta: #111; --pp-tr: #333; --pp-gris: #666; --pp-filete: #222; --pp-acento: #111; --pp-acento2: #111; --pp-papel: #fff; }
+.pp-color { --pp-tinta: #15120e; --pp-tr: #2b2723; --pp-gris: #6b6257; --pp-filete: #2F4A3B; --pp-acento: #2F4A3B; --pp-acento2: #9A7B3F; --pp-papel: #fffdf8; }
+.pp-papel { width: min(210mm, 100%); margin: 18px auto 0; background: var(--pp-papel); color: var(--pp-tinta); box-shadow: 0 10px 40px rgba(0,0,0,.18); padding: 18mm 16mm 20mm; font: 11.5pt/1.55 "Newsreader", "Times New Roman", serif; }
+.pp-a5 .pp-papel { width: min(148mm, 100%); padding: 13mm 12mm 15mm; font-size: 10pt; }
+@media (max-width: 600px) { .pp-papel { padding: 22px 18px 30px; margin-top: 0; } }
+.pp-byn img { filter: grayscale(1) contrast(1.35) brightness(.85); }
+
+/* Tapa */
+.pp-tapa { min-height: 240mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; break-after: page; }
+.pp-a5 .pp-tapa { min-height: 165mm; }
+.pp-logo { width: 54mm; margin-bottom: 6mm; }
+.pp-a5 .pp-logo { width: 40mm; }
+.pp-tapa-orn { width: 46mm; height: 7px; border-top: 1.4px solid var(--pp-acento2); border-bottom: .6px solid var(--pp-acento2); margin: 6mm 0; position: relative; }
+.pp-tapa-orn::after { content: ""; position: absolute; left: 50%; top: -5px; width: 8px; height: 8px; background: var(--pp-papel); border: 1.2px solid var(--pp-acento2); transform: translateX(-50%) rotate(45deg); }
+.pp-tapa-he { margin: 0; font: 700 34pt/1.2 "Frank Ruhl Libre", serif; color: var(--pp-acento); }
+.pp-tapa-he small { display: block; font-size: .5em; font-weight: 500; margin-top: 4px; }
+.pp-a5 .pp-tapa-he { font-size: 26pt; }
+.pp-tapa-es { margin: 2mm 0 0; font: italic 400 17pt/1.3 "Newsreader", serif; }
+.pp-tapa-autor { margin: 0; font-size: 11pt; color: var(--pp-gris); letter-spacing: .02em; }
+.pp-tapa-rango { margin: 2mm 0 0; font: 600 10pt/1.4 "Instrument Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.pp-tapa-pie { margin-top: 18mm; font-size: 10pt; color: var(--pp-gris); letter-spacing: .06em; }
+.pp-tapa-aviso { max-width: 120mm; margin: 6mm auto 0; padding-top: 4mm; border-top: .5px solid #bbb; font: italic 8.5pt/1.45 "Newsreader", serif; color: var(--pp-gris); }
+
+/* Cada capítulo / siman */
+.pp-sec { break-before: page; }
+.pp-sec:first-of-type { break-before: auto; }
+.pp-run { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding-bottom: 6px; margin-bottom: 9mm; border-bottom: 1.6px solid var(--pp-filete); box-shadow: 0 2.5px 0 -1.9px var(--pp-filete); font: italic 9pt/1.2 "Newsreader", serif; color: var(--pp-gris); }
+.pp-run span:last-child { text-align: right; font: 600 10pt "Frank Ruhl Libre", serif; font-style: normal; }
+.pp-run img { height: 7mm; }
+.pp-cab { text-align: center; margin-bottom: 7mm; break-after: avoid; }
+.pp-cab-he { margin: 0; font: 700 22pt/1.25 "Frank Ruhl Libre", serif; color: var(--pp-acento); }
+.pp-a5 .pp-cab-he { font-size: 17pt; }
+.pp-cab-es { margin: 2mm 0 0; font: italic 400 12.5pt/1.35 "Newsreader", serif; }
+.pp-cab-n { margin: 2.5mm 0 0; font: 600 7.5pt "Instrument Sans", system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--pp-gris); }
+.pp-orn { display: flex; justify-content: center; margin-top: 4mm; }
+.pp-orn i, .pp-sep { position: relative; width: 40mm; height: 1px; background: linear-gradient(90deg, transparent, var(--pp-acento2), transparent); }
+.pp-orn i::after, .pp-sep::after { content: ""; position: absolute; left: 50%; top: -3.5px; width: 6px; height: 6px; background: var(--pp-papel); border: 1px solid var(--pp-acento2); transform: translateX(-50%) rotate(45deg); }
+.pp-sep { width: 22mm; margin: 5mm auto; }
+
+.pp-seif { position: relative; padding-inline-end: 0; break-inside: avoid-page; }
+.pp-num { float: right; width: 9mm; height: 9mm; margin: 1mm 0 1mm 3mm; border: 1.2px solid var(--pp-acento); border-radius: 50%; display: grid; place-items: center; font: 700 14pt/1 "Frank Ruhl Libre", serif; color: var(--pp-acento); }
+.pp-he { margin: 0; text-align: justify; text-align-last: right; font: 400 15.5pt/1.62 "Frank Ruhl Libre", serif; }
+.pp-a5 .pp-he { font-size: 13pt; }
+.pp-es { clear: both; margin: 2.6mm 0 0; text-align: justify; hyphens: auto; color: var(--pp-tr); font-size: 11pt; line-height: 1.55; }
+.pp-a5 .pp-es { font-size: 9.6pt; }
+.pp-he:first-of-type + .pp-es, .pp-num + .pp-es { clear: none; }
+.pp-he .g { font-size: .78em; color: var(--pp-tr); font-family: "David Libre", "Frank Ruhl Libre", serif; }
+.pp-es .g { font-size: .9em; font-style: italic; color: var(--pp-gris); }
+
+/* Comentarios al pie del capítulo, en columnas */
+.pp-coms { margin-top: 8mm; padding-top: 4mm; border-top: .8px solid var(--pp-filete); display: grid; gap: 6mm; direction: rtl; }
+.pp-coms-2 { grid-template-columns: 1fr 1fr; }
+.pp-coms-2 .pp-com + .pp-com { border-right: .6px solid #999; padding-right: 5mm; }
+@media (max-width: 600px) { .pp-coms-2 { grid-template-columns: 1fr; } .pp-coms-2 .pp-com + .pp-com { border-right: 0; padding-right: 0; } }
+.pp-com h3 { margin: 0 0 2.5mm; text-align: center; }
+.pp-com h3 span { display: inline-block; padding: 1px 14px; border: .9px solid var(--pp-acento); border-radius: 99px; font: 700 11pt "Frank Ruhl Libre", serif; color: var(--pp-acento); }
+.pp-com-it { break-inside: avoid; margin-bottom: 2.4mm; }
+.pp-com-he { margin: 0; text-align: justify; font: 400 10pt/1.5 "David Libre", "Frank Ruhl Libre", serif; }
+.pp-com-he b { color: var(--pp-acento); font-family: "Frank Ruhl Libre", serif; }
+.pp-com-es { direction: ltr; margin: 1mm 0 0; text-align: justify; font: 8.6pt/1.45 "Newsreader", serif; color: var(--pp-tr); }
+.pp-a5 .pp-com-he { font-size: 8.8pt; } .pp-a5 .pp-com-es { font-size: 7.8pt; }
+
+@media print {
+  html, body { background: #fff !important; }
+  body.pdf-on > *:not(#pdf-vista) { display: none !important; }
+  #pdf-vista { background: none; padding: 0; min-height: 0; }
+  .pdf-barra { display: none !important; }
+  #pdf-vista, #pdf-vista * { visibility: visible !important; }
+  .pp-papel { width: auto; margin: 0; padding: 0; box-shadow: none; }
+  .pp-tapa { min-height: 245mm; }
+  .pp-a5 .pp-tapa { min-height: 170mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.pdf-hoja .seg button { height: auto; min-height: 40px; padding-block: 6px; line-height: 1.2; }

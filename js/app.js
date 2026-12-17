@@ -1512,6 +1512,7 @@
       </nav>
       ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
         return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
+      ${o && o.id !== "jitas" && window.PDF ? `<div class="pdf-fin">${window.PDF.boton(o.id, s.id)}</div>` : ""}
       <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}`, doble);
     const jh = $("#jitas-hecho");
     if (jh) jh.onclick = () => {

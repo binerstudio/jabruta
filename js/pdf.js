@@ -1,0 +1,187 @@
+// Jabruta · PDF de cualquier libro, como un librito impreso.
+// La persona elige qué parte, qué textos, qué comentarios, blanco y negro o color, y el tamaño.
+// Se arma con el texto que ya tiene la app (sin IA) y se guarda con «Imprimir → Guardar como PDF».
+(function () {
+  const J = () => window.Jabruta, X = () => window.Jabruta.x;
+  const TX = {
+    es: { pdf: "Descargar PDF", titulo: "Crear PDF", que: "Qué parte", este: "Este capítulo", rango: "Desde – hasta", todo: "Libro entero", desde: "Desde", hasta: "Hasta",
+      textos: "Textos", heEs: "Hebreo y español", soloEs: "Solo español", soloHe: "Solo hebreo", coment: "Comentarios", estilo: "Estilo", byn: "Blanco y negro", color: "Color",
+      tam: "Tamaño", a4: "A4 · para imprimir", a5: "A5 · librito", crear: "Crear PDF", armando: "Armando el libro…", guardar: "Guardar PDF", cerrar: "Cerrar",
+      ayuda: "Tocá «Guardar PDF» y en la ventana que se abre elegí «Guardar como PDF» (en iPhone: Compartir → Guardar en Archivos).",
+      aviso: "Traducción en revisión: puede contener errores. Verificá siempre con el texto original y, en cuestiones prácticas de halajá, consultá a tu rav.",
+      contiene: (n) => `${n} ${n === 1 ? "seif" : "seifim"}`, mucho: (n) => `Son ${n} capítulos: puede tardar un rato y el archivo va a ser grande.`, error: "No se pudo cargar una parte. Revisá la conexión y probá de nuevo." },
+    en: { pdf: "Download PDF", titulo: "Create PDF", que: "Which part", este: "This chapter", rango: "From – to", todo: "Whole book", desde: "From", hasta: "To",
+      textos: "Texts", heEs: "Hebrew and translation", soloEs: "Translation only", soloHe: "Hebrew only", coment: "Commentaries", estilo: "Style", byn: "Black and white", color: "Color",
+      tam: "Size", a4: "A4 · to print", a5: "A5 · booklet", crear: "Create PDF", armando: "Building the book…", guardar: "Save PDF", cerrar: "Close",
+      ayuda: "Tap «Save PDF» and choose «Save as PDF» in the window that opens (on iPhone: Share → Save to Files).",
+      aviso: "Translation under review: it may contain errors. Always check the original text and ask your rabbi on practical halakhic questions.",
+      contiene: (n) => `${n} ${n === 1 ? "paragraph" : "paragraphs"}`, mucho: (n) => `${n} chapters: this may take a while and the file will be large.`, error: "Part of the book could not be loaded. Check your connection and try again." },
+  };
+  TX.he = Object.assign({}, TX.es, { pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה" });
+  const L = () => TX[X().prefs.idiomaApp] || TX.es;
+  const lenguaTr = () => (X().prefs.idiomaApp === "en" ? "en" : "es");
+  const op = Object.assign({ textos: "ambos", estilo: "byn", tam: "a4", coment: {} }, (() => { try { return JSON.parse(localStorage.getItem("jabruta.pdf") || "{}"); } catch (e) { return {}; } })());
+  const guardarOp = () => { try { localStorage.setItem("jabruta.pdf", JSON.stringify({ textos: op.textos, estilo: op.estilo, tam: op.tam, coment: op.coment })); } catch (e) {} };
+
+  const sinTags = (s) => String(s || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  // Glosas entre paréntesis (el Rema, las fuentes) van en letra más chica, como en los libros impresos
+  const conGlosas = (html) => html.replace(/\(([^()]{2,})\)/g, '<span class="g">($1)</span>');
+  const tr = (seg) => { const t = seg.traduccion; return sinTags(t && (t[lenguaTr()] || (typeof t === "string" ? t : ""))); };
+  const heb = (seg) => sinTags(seg.nikud || seg.original);
+
+  /* ---------- Hoja de opciones ---------- */
+  function abrir(obraId, secId) {
+    const { esc, nom, abrirHoja } = J(), o = X().obraPorId(obraId);
+    if (!o || !(o.secciones || []).length) return;
+    const T = L(), secs = o.secciones, coms = X().comentariosDe(o.id);
+    const seg = (k, ops) => `<div class="seg" role="group">${ops.map(([v, txt]) => `<button data-${k}="${v}" aria-pressed="${op[k] === v}">${esc(txt)}</button>`).join("")}</div>`;
+    const opcion = (i, s) => `<option value="${i}">${esc(nom(s.titulo) || s.id)}</option>`;
+    const iSec = Math.max(0, secs.findIndex((s) => s.id === secId));
+    abrirHoja(`<div class="pdf-hoja">
+      <div class="aj-cab"><span class="aj-cab-ic">${ICONO}</span><h2>${esc(T.titulo)}</h2></div>
+      <p class="pdf-libro"><b>${esc(nom(o.titulo))}</b></p>
+      <h3 class="aj-grupo">${esc(T.que)}</h3>
+      <div class="seg" role="group" id="pdf-alc">
+        ${secId ? `<button data-alc="este" aria-pressed="true">${esc(T.este)}</button>` : ""}
+        <button data-alc="rango" aria-pressed="${!secId}">${esc(T.rango)}</button>
+        <button data-alc="todo" aria-pressed="false">${esc(T.todo)}</button>
+      </div>
+      <div class="pdf-rango" id="pdf-rango" ${secId ? "hidden" : ""}>
+        <label>${esc(T.desde)}<select id="pdf-desde">${secs.map(opcion).join("")}</select></label>
+        <label>${esc(T.hasta)}<select id="pdf-hasta">${secs.map(opcion).join("")}</select></label>
+      </div>
+      <p class="pdf-mucho" id="pdf-mucho" hidden></p>
+      <h3 class="aj-grupo">${esc(T.textos)}</h3>${seg("textos", [["ambos", T.heEs], ["tr", T.soloEs], ["he", T.soloHe]])}
+      ${coms.length ? `<h3 class="aj-grupo">${esc(T.coment)}</h3><div class="pdf-coms">${coms.map((c) => `<label class="pdf-chk"><input type="checkbox" data-com="${esc(c.id)}" ${op.coment[c.id] ? "checked" : ""}><span>${esc(nom(c.titulo))}</span></label>`).join("")}</div>` : ""}
+      <h3 class="aj-grupo">${esc(T.estilo)}</h3>${seg("estilo", [["byn", T.byn], ["color", T.color]])}
+      <h3 class="aj-grupo">${esc(T.tam)}</h3>${seg("tam", [["a4", T.a4], ["a5", T.a5]])}
+      <button class="btn pri pdf-crear" id="pdf-crear">${ICONO} ${esc(T.crear)}</button>
+      <p class="pdf-estado" id="pdf-estado" role="status" aria-live="polite"></p>
+    </div>`, () => {
+      const $ = (s) => document.querySelector(s), d = $("#pdf-desde"), h = $("#pdf-hasta");
+      d.value = iSec; h.value = Math.min(secs.length - 1, iSec + (secId ? 0 : 0));
+      let alc = secId ? "este" : "rango";
+      const lista = () => alc === "este" ? [secs[iSec]] : alc === "todo" ? secs : secs.slice(Math.min(+d.value, +h.value), Math.max(+d.value, +h.value) + 1);
+      const avisoTam = () => { const n = lista().length, m = $("#pdf-mucho"); m.hidden = n < 60; m.textContent = T.mucho(n); };
+      document.querySelectorAll("#pdf-alc button").forEach((b) => (b.onclick = () => {
+        alc = b.dataset.alc; document.querySelectorAll("#pdf-alc button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        $("#pdf-rango").hidden = alc !== "rango"; avisoTam();
+      }));
+      d.onchange = h.onchange = avisoTam;
+      document.querySelectorAll(".pdf-hoja [data-textos], .pdf-hoja [data-estilo], .pdf-hoja [data-tam]").forEach((b) => (b.onclick = () => {
+        const k = b.dataset.textos ? "textos" : b.dataset.estilo ? "estilo" : "tam";
+        op[k] = b.dataset[k]; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); guardarOp();
+      }));
+      document.querySelectorAll(".pdf-hoja [data-com]").forEach((c) => (c.onchange = () => { op.coment[c.dataset.com] = c.checked; guardarOp(); }));
+      $("#pdf-crear").onclick = async () => {
+        const b = $("#pdf-crear"), est = $("#pdf-estado"); b.disabled = true;
+        try {
+          const html = await armar(o, lista(), coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
+          J().cerrarHoja(); mostrar(o, html, lista());
+        } catch (e) { est.textContent = T.error; b.disabled = false; }
+      };
+      avisoTam();
+    });
+  }
+
+  /* ---------- Armado del libro ---------- */
+  async function cargar(obraId, secId) {
+    try { const d = await X().cargarSeccion(obraId, secId); return (d && d.segmentos) || []; } catch (e) { return null; }
+  }
+  async function armar(o, secs, coms, progreso) {
+    const { esc, nom } = J(), T = L(), lado = op.textos;
+    let hechas = 0; const datos = new Array(secs.length);
+    // de a 4 por vez: rápido sin saturar la conexión
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(4, secs.length) }, async () => {
+      while (i < secs.length) {
+        const k = i++, s = secs[k];
+        const base = await cargar(o.id, s.id);
+        if (base === null) throw new Error("carga");
+        const cs = [];
+        for (const c of coms) { if ((c.secciones || []).some((x) => x.id === s.id)) { const sc = await cargar(c.id, s.id); if (sc && sc.length) cs.push([c, sc]); } }
+        datos[k] = { s, base, cs }; progreso(++hechas, secs.length);
+      }
+    }));
+    const hoy = new Date().toLocaleDateString(X().prefs.idiomaApp === "en" ? "en-GB" : "es-AR", { day: "numeric", month: "long", year: "numeric" });
+    const p = X().partesTitulo(o), autor = o.autor && nom(o.autor);
+    const rango = secs.length === (o.secciones || []).length ? "" : secs.length === 1 ? nom(secs[0].titulo) : `${nom(secs[0].titulo)} – ${nom(secs[secs.length - 1].titulo)}`;
+    const tapa = `<section class="pp-tapa">
+      <img class="pp-logo" src="assets/logo.png" alt="Jabruta">
+      <div class="pp-tapa-orn"></div>
+      <h1 class="pp-tapa-he" lang="he" dir="rtl">${esc(p.a)}${p.b ? `<small>${esc(p.b)}</small>` : ""}</h1>
+      <h2 class="pp-tapa-es">${esc(nom(o.titulo))}</h2>
+      ${autor ? `<p class="pp-tapa-autor">${esc(autor)}</p>` : ""}
+      ${rango ? `<p class="pp-tapa-rango">${esc(rango)}</p>` : ""}
+      <div class="pp-tapa-orn"></div>
+      <p class="pp-tapa-pie">jabruta.com · ${esc(hoy)}</p>
+      ${lado !== "he" ? `<p class="pp-tapa-aviso">${esc(T.aviso)}</p>` : ""}
+    </section>`;
+    const tituloSec = (s) => { const tt = s.titulo || {}; return { he: tt.he || "", es: tt[lenguaTr()] || tt.es || tt.en || "" }; };
+    const cuerpo = datos.map(({ s, base, cs }, n) => {
+      const tt = tituloSec(s), segs = base.filter((g) => heb(g) || tr(g));
+      return `<section class="pp-sec">
+        <header class="pp-run"><span>${esc(nom(o.titulo))}</span><img src="assets/logo-h.png" alt=""><span lang="he" dir="rtl">${esc(p.a)}</span></header>
+        <div class="pp-cab">
+          ${tt.he ? `<h2 class="pp-cab-he" lang="he" dir="rtl">${esc(tt.he)}</h2>` : ""}
+          ${tt.es && tt.es !== tt.he ? `<p class="pp-cab-es">${esc(tt.es)}</p>` : ""}
+          <p class="pp-cab-n">${esc(T.contiene(segs.length))}</p>
+          <div class="pp-orn"><i></i></div>
+        </div>
+        ${segs.map((g, k) => {
+          const h = heb(g), e = tr(g), num = g.num || "";
+          return `<article class="pp-seif">
+            ${num ? `<span class="pp-num" lang="he">${esc(num)}</span>` : ""}
+            ${lado !== "tr" && h ? `<p class="pp-he" lang="he" dir="rtl">${conGlosas(esc(h))}</p>` : ""}
+            ${lado !== "he" && e ? `<p class="pp-es">${conGlosas(esc(e))}</p>` : ""}
+          </article>${k < segs.length - 1 ? '<div class="pp-sep"></div>' : ""}`;
+        }).join("")}
+        ${cs.length ? `<div class="pp-coms pp-coms-${Math.min(cs.length, 2)}">${cs.map(([c, sc]) => `<div class="pp-com">
+          <h3 lang="he" dir="rtl"><span>${esc((c.titulo && c.titulo.he) || nom(c.titulo))}</span></h3>
+          ${sc.map((g) => { const h = heb(g), e = tr(g); return `<div class="pp-com-it">
+            ${lado !== "tr" && h ? `<p class="pp-com-he" lang="he" dir="rtl">${g.num ? `<b>${esc(g.num)}</b> ` : ""}${esc(h)}</p>` : ""}
+            ${lado !== "he" && e ? `<p class="pp-com-es">${g.num && lado === "tr" ? `<b>${esc(g.num)}</b> ` : ""}${esc(e)}</p>` : ""}</div>`; }).join("")}
+        </div>`).join("")}</div>` : ""}
+      </section>`;
+    }).join("");
+    return tapa + cuerpo;
+  }
+
+  /* ---------- Vista previa y guardado ---------- */
+  function mostrar(o, html, secs) {
+    const { esc, nom } = J(), T = L();
+    cerrarVista();
+    const v = document.createElement("div");
+    v.id = "pdf-vista"; v.className = `pp pp-${op.estilo} pp-${op.tam}`;
+    v.innerHTML = `<div class="pdf-barra"><button class="btn" id="pdf-x">${esc(T.cerrar)}</button><span>${esc(T.ayuda)}</span><button class="btn pri" id="pdf-ok">${ICONO} ${esc(T.guardar)}</button></div>
+      <div class="pp-papel">${html}</div>`;
+    document.body.appendChild(v);
+    document.body.classList.add("pdf-on");
+    // Tamaño de hoja para la impresión
+    const st = document.createElement("style"); st.id = "pdf-page";
+    st.textContent = `@page { size: ${op.tam === "a5" ? "A5" : "A4"}; margin: ${op.tam === "a5" ? "13mm 12mm 15mm" : "17mm 16mm 19mm"}; @bottom-center { content: counter(page); font: 10pt "Frank Ruhl Libre", serif; color: #555; } }`;
+    document.head.appendChild(st);
+    const tituloAntes = document.title;
+    const nombre = `Jabruta - ${nom(o.titulo)}${secs.length === 1 ? " - " + nom(secs[0].titulo) : ""}`.replace(/[\\/:*?"<>|]/g, "");
+    document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; };
+    document.getElementById("pdf-ok").onclick = () => {
+      document.title = nombre; // el nombre del archivo al guardar
+      setTimeout(() => { window.print(); setTimeout(() => (document.title = tituloAntes), 1500); }, 60);
+    };
+    window.scrollTo(0, 0);
+  }
+  function cerrarVista() {
+    const v = document.getElementById("pdf-vista"); if (v) v.remove();
+    const st = document.getElementById("pdf-page"); if (st) st.remove();
+    document.body.classList.remove("pdf-on");
+  }
+  addEventListener("hashchange", cerrarVista);
+
+  const ICONO = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg>`;
+  const boton = (obraId, secId, clase) => `<button type="button" class="btn ${clase || ""} pdf-btn" data-pdf="${obraId}" ${secId ? `data-pdf-sec="${secId}"` : ""}>${ICONO} ${J().esc(L().pdf)}</button>`;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pdf]"); if (!b) return;
+    e.preventDefault(); abrir(b.dataset.pdf, b.dataset.pdfSec || null);
+  });
+  window.PDF = { abrir, boton };
+})();

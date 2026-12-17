@@ -210,7 +210,8 @@ window.LibroInit = function (J) {
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}
-      ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}`;
+      ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}
+      ${secs.length && window.PDF ? window.PDF.boton(o.id, null, "portada-pdf") : ""}`;
     // En dos páginas, la izquierda lleva el contenido como en un libro impreso; el detalle está en el panel
     const toc = dos && G.length > 1
       ? `<ol class="toc">${G.map((g) => {
