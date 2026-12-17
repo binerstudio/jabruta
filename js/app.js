@@ -1216,15 +1216,28 @@
     const T = lec.tefila; if (!T || !location.hash.startsWith("#/tefila/")) return;
     const vista = document.querySelector("#app .vista"); if (!vista) return;
     document.body.classList.add("en-tefila");
-    vista.querySelectorAll(".lector-pie, .capas-flotante").forEach((x) => x.remove());
+    vista.querySelectorAll(".lector-pie").forEach((x) => x.remove());
     const lc = vista.querySelector(".lector"); if (lc) lc.classList.add("tef-unico");
     if (T.dia && window.Luach && !vista.querySelector(".tef-dia")) {
       const L = T.dia, et = window.Luach.etiquetas(L), lg = prefs.idiomaApp;
-      const aviso = L.shabat || L.iomTov ? { es: "Hoy es Shabat o Iom Tov: este sidur es el de entre semana.", en: "Today is Shabbat or Yom Tov: this is the weekday siddur.", he: "היום שבת או יום טוב: זה סידור של חול." }[lg]
+      const avisoDia = L.shabat || L.iomTov ? { es: "Hoy es Shabat o Iom Tov: este sidur es el de entre semana.", en: "Today is Shabbat or Yom Tov: this is the weekday siddur.", he: "היום שבת או יום טוב: זה סידור של חול." }[lg]
         : (L.rj || L.jolHamoed) && T.cual === "shajarit" ? { es: "Después de Halel se reza Musaf (todavía no está en la app).", en: "Musaf follows Hallel (not in the app yet).", he: "אחרי ההלל מתפללים מוסף (עדיין לא באפליקציה)." }[lg] : "";
-      const html = `<div class="tef-dia"><button type="button" class="tef-nusaj" id="tef-nusaj"><b lang="he">${esc(T.nusaj ? T.nusaj.he : "")}</b><small>${esc({ es: "Cambiar", en: "Change", he: "שינוי" }[lg])}</small></button><span class="heb" lang="he">${esc(fechaHebrea(new Date()))}</span>${et.map((x) => `<span class="chip">${esc(x[lg] || x.es)}</span>`).join("")}${aviso ? `<p>${esc(aviso)}</p>` : ""}</div>`;
+      const html = `<div class="tef-dia"><button type="button" class="tef-nusaj" id="tef-nusaj"><b lang="he">${esc(T.nusaj ? T.nusaj.he : "")}</b><small>${esc({ es: "Cambiar", en: "Change", he: "שינוי" }[lg])}</small></button><span class="heb" lang="he">${esc(fechaHebrea(new Date()))}</span>${et.map((x, i) => `<button type="button" class="chip tef-chip" data-et="${i}">${esc(x[lg] || x.es)}</button>`).join("")}${avisoDia ? `<p>${esc(avisoDia)}</p>` : ""}</div>`;
       const ref = lc || vista.firstElementChild; if (ref) ref.insertAdjacentHTML("afterbegin", html);
       const bn = document.getElementById("tef-nusaj"); if (bn) bn.onclick = () => elegirTefila(T.cual);
+      // Cada etiqueta del día lleva a lo que cambia hoy en el sidur
+      const DESTINO = { "קריאת התורה": ["קריאת התורה", "הוצאת ספר תורה", "ספר תורה"], "הלל שלם": ["הלל"], "חצי הלל": ["הלל"], "ראש חודש": ["יעלה ויבוא", "הלל"], "חול המועד": ["יעלה ויבוא", "הלל"],
+        "חנוכה": ["על הניסים", "הלל"], "פורים": ["על הניסים"], "תענית": ["עננו", "אבינו מלכנו"], "עשרת ימי תשובה": ["אבינו מלכנו", "המלך הקדוש"], "שבת": [], "יום טוב": ["הלל"] };
+      vista.querySelectorAll(".tef-chip").forEach((b) => (b.onclick = () => {
+        const claves = DESTINO[et[+b.dataset.et].he] || [];
+        for (const k of claves) {
+          const h = (T.hitos || []).find((x) => x.et.includes(k)); if (h) return irAElemento(h.el);
+          const sc = T.secs.find((x) => (x.he || "").includes(k)); if (sc) return irAElemento(document.getElementById("tc-" + sc.id));
+          const kk = sinNikud(k);
+          const art = [...vista.querySelectorAll("article.seif")].find((a) => sinNikud(a.textContent).includes(kk)); if (art) return irAElemento(art);
+        }
+        aviso({ es: "Hoy no cambia nada en esta tefilá por esto.", en: "Nothing changes in this prayer for this today.", he: "אין שינוי בתפילה זו בגלל זה." }[lg]);
+      }));
     }
     T.secs.forEach((x) => {
       const art = vista.querySelector(`article.seif[data-ref^="${T.obraId}.${x.id}."]`);
@@ -1241,17 +1254,50 @@
     const b = $("#b-ajustes");
     if (b) { b.outerHTML = `<button class="tef-sigue" id="tef-sigue" lang="he" dir="rtl" hidden></button>`; }
     const sig = $("#tef-sigue");
-    sig.onclick = () => { const h = T.hitos[+sig.dataset.i]; if (h) window.scrollTo({ top: h.el.getBoundingClientRect().top + scrollY - 84, behavior: "smooth" }); };
+    sig.onclick = () => menuPartes(T);
     vista.insertAdjacentHTML("beforeend", `<button class="brujula" id="brujula" hidden aria-label="Jerusalén"><span class="brj-rosa"><svg class="brj-flecha" viewBox="0 0 24 24"><path d="M12 2l5 14-5-3-5 3z" fill="currentColor"/></svg></span><small id="brj-txt">ירושלים</small></button>`);
     $("#brujula").onclick = activarBrujula;
     actualizarTefila();
+  }
+  // Menú con todas las partes de la tefilá: las importantes arriba y, debajo, cada sección
+  function irAElemento(el) {
+    if (!el) return;
+    // Salto directo y dos correcciones: las secciones de abajo se miden recién al acercarse
+    const ir = () => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 84, behavior: "auto" });
+    ir(); setTimeout(ir, 120); setTimeout(ir, 400);
+  }
+  function menuPartes(T) {
+    const lg = prefs.idiomaApp, vista = document.querySelector("#app .vista");
+    const ya = document.querySelector(".tef-menu"); if (ya) { ya.remove(); return; }
+    const actual = (() => { let k = -1; T.secs.forEach((x, i) => { const e = document.getElementById("tc-" + x.id); if (e && e.getBoundingClientRect().top < 140) k = i; }); return k; })();
+    const m = document.createElement("div");
+    m.className = "tef-menu"; m.setAttribute("role", "menu");
+    m.innerHTML = `<div class="tef-menu-cab"><b>${esc({ es: "Ir a", en: "Go to", he: "מעבר אל" }[lg])}</b>
+        <div class="tef-pron" role="group" aria-label="${esc(t("fonetica"))}"><small>${esc(t("fonetica"))}</small>
+          <button data-pron="sef" aria-pressed="${!pronAshk()}">${esc({ es: "Sefaradí", en: "Sephardi", he: "ספרדי" }[lg])}</button><button data-pron="ashk" aria-pressed="${pronAshk()}">${esc({ es: "Ashkenazí", en: "Ashkenazi", he: "אשכנזי" }[lg])}</button></div></div>
+      ${T.hitos && T.hitos.length ? `<div class="tef-menu-hitos">${T.hitos.map((h, i) => `<button data-hito="${i}" lang="he" dir="rtl">${esc(h.et)}</button>`).join("")}</div>` : ""}
+      <ol class="tef-menu-lista">${T.secs.map((x, i) => `<li><button data-sec="${i}" lang="he" dir="rtl" ${i === actual ? 'aria-current="true"' : ""}>${esc(x.he)}</button></li>`).join("")}</ol>`;
+    document.body.appendChild(m);
+    const cerrar = () => { m.remove(); document.removeEventListener("pointerdown", fuera, true); };
+    const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue")) cerrar(); };
+    setTimeout(() => document.addEventListener("pointerdown", fuera, true), 0);
+    m.querySelectorAll("[data-hito]").forEach((b) => (b.onclick = () => { cerrar(); const h = T.hitos[+b.dataset.hito]; if (h) irAElemento(h.el); }));
+    m.querySelectorAll("[data-sec]").forEach((b) => (b.onclick = () => { cerrar(); irAElemento(document.getElementById("tc-" + T.secs[+b.dataset.sec].id)); }));
+    m.querySelectorAll("[data-pron]").forEach((b) => (b.onclick = () => {
+      prefs.pron = b.dataset.pron; guardarPrefs(); cerrar();
+      prefs.capasTef = Object.assign({ nikud: true, traduccion: false }, prefs.capasTef, { fonetica: true }); guardarPrefs();
+      repintarConservandoScroll();
+    }));
+    const cur = m.querySelector('[aria-current="true"]'); if (cur) cur.scrollIntoView({ block: "center" });
   }
   function actualizarTefila() {
     const T = lec.tefila; if (!T || !document.body.classList.contains("en-tefila")) return;
     const sig = $("#tef-sigue");
     if (sig && T.hitos) {
       const i = T.hitos.findIndex((h) => h.el.getBoundingClientRect().top > 130);
-      if (i < 0) sig.hidden = true; else { sig.hidden = false; sig.dataset.i = i; sig.textContent = T.hitos[i].et + " ‹"; }
+      sig.hidden = false; sig.dataset.i = i;
+      const et = i < 0 ? (T.hitos.length ? T.hitos[T.hitos.length - 1].et : "") : T.hitos[i].et;
+      sig.innerHTML = `<span>${esc(et || { es: "Partes", en: "Sections", he: "חלקים" }[prefs.idiomaApp])}</span><i aria-hidden="true">▾</i>`;
     }
     const brj = $("#brujula");
     if (brj && T.amida) {
@@ -1392,9 +1438,11 @@
       if (Lb && Lb.activo() && !(lec.obra && lec.obra.comenta)) Lb.comentarios(); else decorarComentarios();
       return;
     }
-    const cap = prefs.capas; prefs.capas = { nikud: true, traduccion: false, explicacion: false };
+    // El sidur tiene sus propias capas (nikud, traducción, fonética), separadas de las del resto de los libros
+    const cap = prefs.capas; prefs.capas = Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef, { explicacion: false });
     try { pintarLectorBase(); } finally { prefs.capas = cap; }
     decorarTefila();
+    if (Lb) Lb.montar();
   }
   function pintarLectorBase() {
     const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas;
@@ -1409,7 +1457,7 @@
 
     pintar(`
       <div class="capas-flotante" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
-        ${capaBtn("nikud")}${capaBtn("traduccion")}${capaBtn("explicacion")}
+        ${capaBtn("nikud")}${capaBtn("traduccion")}${lec.tefila ? "" : capaBtn("explicacion")}${conFonetica() ? capaBtn("fonetica") : ""}
         <span class="sep" aria-hidden="true"></span>
         <button class="lc-btn mas-btn" id="mas-btn" aria-label="${esc(OPC.mas[prefs.idiomaApp] || OPC.mas.es)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg></button>
         <button class="lc-btn" id="lc-ciclo" aria-haspopup="menu" aria-label="${esc(t("idiomaCapas"))}: ${LC}">${I.mundo}<b ${LC === "he" ? 'lang="he"' : ""}>${LC === "he" ? "עב" : LC.toUpperCase()}</b><span class="flechita" aria-hidden="true"></span></button>
@@ -1459,7 +1507,9 @@
 
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
       if (window.UI && window.UI.sonido) try { window.UI.sonido("cambio"); } catch (er) { /* sin sonido */ }
-      prefs.capas = Object.assign({}, prefs.capas, { [b.dataset.capa]: !prefs.capas[b.dataset.capa] });
+      const k = b.dataset.capa;
+      if (lec.tefila) { const ct = Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef); ct[k] = !ct[k]; prefs.capasTef = ct; }
+      else prefs.capas = Object.assign({}, prefs.capas, { [k]: !prefs.capas[k] });
       guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
     });
     $("#mas-btn").onclick = () => hojaResaltarMas();
@@ -1491,6 +1541,10 @@
     alScroll();
   }
 
+  // Fonética: en el sidur, el Jitas (Jumash, Tehilim, Tania, Rambam) y el Tanaj
+  const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila")));
+  // Pronunciación: la que se eligió, o según el nusaj (Jabad y Ashkenaz: ashkenazí; los demás: sefaradí)
+  const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && /jabad|ashkenaz/.test(lec.tefila.obraId || "")));
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
   function bloquesSeif(g, k) {
     const c = prefs.capas, LC = prefs.idiomaCapas, en = (obj) => obj && obj[LC];
@@ -1506,6 +1560,7 @@
       if (c.explicacion && en(g.explicacion)) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: g.explicacion[LC] });
     } else {
       B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
+      if (c.fonetica && conFonetica() && window.Fonetica && window.Fonetica.conNikud(g.nikud)) B.push({ id: `b${k}-p`, tipo: "fon", lang: "es", txt: window.Fonetica.texto(g.nikud, pronAshk()) });
       // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
       // Si la capa no está en el idioma elegido pero sí en otro, se muestra la que hay
       // En español o inglés se muestra sólo ese idioma (si falta, se avisa); en hebreo se muestra la que haya
@@ -1539,6 +1594,7 @@
       : palabras(b.txt, lec.q, Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (Lb ? (b.auto ? Lb.htmlAuto(b) : (Lb.htmlRehacer ? Lb.htmlRehacer(b) : "")) : "");
     if (b.tipo === "orig") return `<div class="original-caja"><p class="original" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p></div>`;
     if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
+    if (b.tipo === "fon") return `<p class="fonetica" id="${b.id}" lang="und-Latn" dir="ltr">${esc(b.txt)}</p>`;
     if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
     const cls = b.tipo === "tr" ? "traduccion" : "explicacion";
     return `<div class="capa ${cls}" lang="${b.lang}" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas][cls])}</span><span id="${b.id}">${cuerpo}</span></div>`;

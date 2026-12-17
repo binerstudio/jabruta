@@ -96,7 +96,7 @@ window.LibroInit = function (J) {
   // En el celular se lee siempre desplazando hacia abajo; el libro con hojas es sólo para pantallas grandes
   const pantallaGrande = () => innerWidth >= 900;
   const activo = () => pantallaGrande() && prefs.lectura !== "comodo" && enLector() && !lec.tefila;
-  const librito = () => !pantallaGrande() && prefs.lectura !== "comodo" && enLector() && !lec.tefila;
+  const librito = () => !pantallaGrande() && prefs.lectura !== "comodo" && (enLector() || location.hash.startsWith("#/tefila/"));
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cuerpo = document.body;
   const sinPuntos = (n) => gem(n).replace(/[׳״]/g, "");

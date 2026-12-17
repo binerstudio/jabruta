@@ -985,3 +985,26 @@ article.seif { position: relative; }
 
 .corazon-vuela { position: fixed; z-index: 9500; pointer-events: none; line-height: 1; text-shadow: 0 2px 6px rgba(120,30,20,.25); will-change: transform, opacity; }
 button.donar2-ic { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* ---------- Sidur: fonética, menú de partes ---------- */
+.fonetica { margin: 6px 0 2px; font: italic 500 16.5px/1.55 var(--f-serif); color: var(--laton); letter-spacing: .01em; text-align: start; }
+.tef-sigue { display: inline-flex; align-items: center; gap: 6px; max-width: 46vw; }
+.tef-sigue span { overflow: hidden; text-overflow: ellipsis; }
+.tef-sigue i { font-style: normal; font-size: 11px; opacity: .8; }
+.tef-menu { position: fixed; z-index: 800; top: calc(var(--alto-barra, 56px) + 8px); inset-inline-end: 10px; width: min(340px, calc(100vw - 20px)); max-height: calc(100dvh - var(--alto-barra, 56px) - 30px);
+  display: flex; flex-direction: column; border-radius: 22px; background: var(--hoja); box-shadow: 0 24px 60px -18px rgba(0,0,0,.45), 0 0 0 1px var(--hilo); overflow: hidden; animation: tm-in .22s var(--curva) both; transform-origin: top right; }
+@keyframes tm-in { from { opacity: 0; transform: scale(.94) translateY(-6px); } }
+.tef-menu-cab { padding: 14px 16px 10px; display: grid; gap: 8px; border-bottom: 1px solid var(--hilo); }
+.tef-menu-cab > b { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--tinta-3); }
+.tef-pron { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tef-pron small { font-size: 12px; color: var(--tinta-3); margin-inline-end: 2px; }
+.tef-pron button { height: 30px; padding-inline: 12px; border-radius: 99px; font-size: 13px; font-weight: 600; box-shadow: 0 0 0 1px var(--hilo-2); }
+.tef-pron button[aria-pressed="true"] { background: var(--verde); color: var(--sobre-verde); box-shadow: none; }
+.tef-menu-hitos { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--hilo); direction: rtl; }
+.tef-menu-hitos button { height: 34px; padding-inline: 12px; border-radius: 99px; background: var(--laton-suave); color: var(--tinta); font: 700 15px "Frank Ruhl Libre", serif; }
+.tef-menu-lista { list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.tef-menu-lista button { width: 100%; text-align: right; padding: 10px 12px; border-radius: 12px; font: 500 17px "Frank Ruhl Libre", serif; color: var(--tinta-2); }
+.tef-menu-lista button:hover { background: var(--hilo); }
+.tef-menu-lista button[aria-current="true"] { background: var(--verde-suave); color: var(--verde-vivo); font-weight: 700; }
+.tef-dia .tef-chip { cursor: pointer; transition: background .15s, transform .15s; }
+.tef-dia .tef-chip::after { content: " ›"; opacity: .55; }
+.tef-dia .tef-chip:active { transform: scale(.96); }
