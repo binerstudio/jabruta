@@ -147,11 +147,11 @@ window.Donar = (() => {
     el.querySelectorAll("[data-dd]").forEach((b) => (b.onclick = () => {
       est.ddTipo = est.ddTipo === b.dataset.dd ? "" : b.dataset.dd;
       el.querySelectorAll("[data-dd]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.dd === est.ddTipo));
-      const c = el.querySelector(".dn-dd-campo"); c.hidden = !est.ddTipo;
-      const n = el.querySelector("#dn-dd-nom"); n.placeholder = T.ddPh[est.ddTipo] || ""; if (est.ddTipo) n.focus({ preventScroll: true });
+      const c = el.querySelector(".dn-dd-campo"); if (c) c.hidden = !est.ddTipo;
+      const n = el.querySelector("#dn-dd-nom"); if (n) { n.placeholder = T.ddPh[est.ddTipo] || ""; if (est.ddTipo) n.focus({ preventScroll: true }); }
       avisarMonto();
     }));
-    el.querySelector("#dn-dd-nom").oninput = (e) => { est.ddNombre = e.target.value; avisarMonto(); };
+    const ddNom = el.querySelector("#dn-dd-nom"); if (ddNom) ddNom.oninput = (e) => { est.ddNombre = e.target.value; avisarMonto(); };
     el.querySelectorAll("[data-met]").forEach((b) => (b.onclick = () => {
       est.metodo = b.dataset.met; guardar();
       el.querySelectorAll("[data-met]").forEach((x) => x.setAttribute("aria-selected", x === b));
