@@ -1,0 +1,287 @@
+// Jabruta · piezas del inicio y la guía:
+// horarios de las tefilot según dónde está la persona, la racha, Enseñanzas / Maasiot / Brajot y los tutoriales con el rabino.
+(function () {
+  const J = () => window.Jabruta, X = () => window.Jabruta.x;
+  const lg = () => (X() && X().prefs.idiomaApp) || "es";
+  const L3 = (o) => o[lg()] || o.es;
+
+  /* =========================================================
+     Lugar: para calcular los horarios de las tefilot
+     ========================================================= */
+  const CIUDADES = [
+    ["jerusalen", { es: "Jerusalén", en: "Jerusalem", he: "ירושלים" }, 31.778, 35.235, "Asia/Jerusalem"],
+    ["telaviv", { es: "Tel Aviv", en: "Tel Aviv", he: "תל אביב" }, 32.085, 34.781, "Asia/Jerusalem"],
+    ["haifa", { es: "Haifa", en: "Haifa", he: "חיפה" }, 32.794, 34.989, "Asia/Jerusalem"],
+    ["kfarjabad", { es: "Kfar Jabad", en: "Kfar Chabad", he: "כפר חב״ד" }, 31.990, 34.851, "Asia/Jerusalem"],
+    ["buenosaires", { es: "Buenos Aires", en: "Buenos Aires", he: "בואנוס איירס" }, -34.604, -58.382, "America/Argentina/Buenos_Aires"],
+    ["cordoba", { es: "Córdoba", en: "Córdoba", he: "קורדובה" }, -31.420, -64.188, "America/Argentina/Cordoba"],
+    ["rosario", { es: "Rosario", en: "Rosario", he: "רוסריו" }, -32.946, -60.639, "America/Argentina/Buenos_Aires"],
+    ["montevideo", { es: "Montevideo", en: "Montevideo", he: "מונטווידאו" }, -34.901, -56.164, "America/Montevideo"],
+    ["santiago", { es: "Santiago de Chile", en: "Santiago", he: "סנטיאגו" }, -33.449, -70.669, "America/Santiago"],
+    ["lima", { es: "Lima", en: "Lima", he: "לימה" }, -12.046, -77.043, "America/Lima"],
+    ["bogota", { es: "Bogotá", en: "Bogotá", he: "בוגוטה" }, 4.711, -74.072, "America/Bogota"],
+    ["caracas", { es: "Caracas", en: "Caracas", he: "קרקס" }, 10.480, -66.904, "America/Caracas"],
+    ["panama", { es: "Panamá", en: "Panama City", he: "פנמה" }, 8.983, -79.517, "America/Panama"],
+    ["cdmx", { es: "Ciudad de México", en: "Mexico City", he: "מקסיקו סיטי" }, 19.433, -99.133, "America/Mexico_City"],
+    ["saopaulo", { es: "San Pablo", en: "São Paulo", he: "סאו פאולו" }, -23.550, -46.633, "America/Sao_Paulo"],
+    ["miami", { es: "Miami", en: "Miami", he: "מיאמי" }, 25.762, -80.192, "America/New_York"],
+    ["nuevayork", { es: "Nueva York", en: "New York", he: "ניו יורק" }, 40.713, -74.006, "America/New_York"],
+    ["losangeles", { es: "Los Ángeles", en: "Los Angeles", he: "לוס אנג׳לס" }, 34.052, -118.244, "America/Los_Angeles"],
+    ["madrid", { es: "Madrid", en: "Madrid", he: "מדריד" }, 40.417, -3.704, "Europe/Madrid"],
+    ["barcelona", { es: "Barcelona", en: "Barcelona", he: "ברצלונה" }, 41.385, 2.173, "Europe/Madrid"],
+    ["londres", { es: "Londres", en: "London", he: "לונדון" }, 51.507, -0.128, "Europe/London"],
+    ["paris", { es: "París", en: "Paris", he: "פריז" }, 48.857, 2.352, "Europe/Paris"],
+  ];
+  // País (según la conexión) → ciudad principal
+  const POR_PAIS = { IL: "jerusalen", AR: "buenosaires", UY: "montevideo", CL: "santiago", PE: "lima", CO: "bogota", VE: "caracas", PA: "panama", MX: "cdmx", BR: "saopaulo", ES: "madrid", GB: "londres", FR: "paris" };
+  const ciudad = (id) => { const c = CIUDADES.find((x) => x[0] === id); return c && { id: c[0], n: c[1], lat: c[2], lon: c[3], tz: c[4] }; };
+
+  let paisTrace = null;
+  async function pais() {
+    if (paisTrace !== null) return paisTrace;
+    const a = X().alm.get("paisCod", null); if (a !== null) return (paisTrace = a);
+    let cod = "";
+    try { const r = await fetch("/cdn-cgi/trace", { cache: "no-store" }); const m = /loc=([A-Z]{2})/.exec(await r.text()); if (m) cod = m[1]; } catch (e) { /* sin Cloudflare */ }
+    X().alm.set("paisCod", cod); return (paisTrace = cod);
+  }
+  // El lugar elegido; si no, la ubicación del celular; si no, la ciudad principal de su país; si no, nada (se muestra el botón)
+  function lugar() {
+    const p = X().prefs.lugar;
+    if (p && p.lat != null) return p;
+    const u = X().alm.get("ubicacion", null);
+    if (u && u.lat != null) return { id: "gps", n: { es: "Tu ubicación", en: "Your location", he: "המיקום שלך" }, lat: u.lat, lon: u.lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    const cod = X().alm.get("paisCod", null);
+    if (cod && POR_PAIS[cod]) return ciudad(POR_PAIS[cod]);
+    return null;
+  }
+
+  function elegirLugar(listo) {
+    const { esc, abrirHoja, cerrarHoja, I } = J();
+    const T = { tit: { es: "¿Dónde estás?", en: "Where are you?", he: "איפה אתה?" }, sub: { es: "Para mostrarte de qué hora a qué hora rezar cada tefilá.", en: "To show you the times for each prayer.", he: "כדי להראות את זמני התפילות." },
+      gps: { es: "Usar mi ubicación", en: "Use my location", he: "השתמש במיקום שלי" }, o: { es: "O elegí tu ciudad", en: "Or choose your city", he: "או בחר עיר" }, no: { es: "No se pudo obtener la ubicación. Elegí tu ciudad.", en: "Couldn't get your location. Choose your city.", he: "לא הצלחנו לקבל מיקום. בחר עיר." } };
+    const actual = (X().prefs.lugar || {}).id;
+    abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.reloj || "🕰"}</span><h2>${esc(L3(T.tit))}</h2></div>
+      <p class="lug-sub">${esc(L3(T.sub))}</p>
+      <button class="btn pri lug-gps" id="lug-gps">${esc(L3(T.gps))}</button>
+      <h3 class="aj-grupo">${esc(L3(T.o))}</h3>
+      <div class="lug-lista">${CIUDADES.map((c) => `<button data-ciudad="${c[0]}" aria-pressed="${c[0] === actual}">${esc(L3(c[1]))}</button>`).join("")}</div>`, () => {
+      const fin = () => { X().guardarPrefs(); cerrarHoja(); if (listo) listo(); };
+      document.querySelectorAll("[data-ciudad]").forEach((b) => (b.onclick = () => { X().prefs.lugar = ciudad(b.dataset.ciudad); fin(); }));
+      document.getElementById("lug-gps").onclick = () => {
+        if (!navigator.geolocation) return J().aviso(L3(T.no));
+        navigator.geolocation.getCurrentPosition((pos) => {
+          const u = { lat: pos.coords.latitude, lon: pos.coords.longitude }; X().alm.set("ubicacion", u);
+          X().prefs.lugar = { id: "gps", n: { es: "Tu ubicación", en: "Your location", he: "המיקום שלך" }, lat: u.lat, lon: u.lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
+          fin();
+        }, () => J().aviso(L3(T.no)), { timeout: 10000, maximumAge: 3600000 });
+      };
+    });
+  }
+
+  // Horarios de hoy (aproximados) para cada tefilá
+  function horas(zmanim) {
+    const l = lugar(); if (!l) return null;
+    const z = zmanim(new Date(), l.lat, l.lon);
+    const hm = (d) => d.toLocaleTimeString(lg() === "he" ? "he-IL" : lg(), { hour: "2-digit", minute: "2-digit", timeZone: l.tz });
+    return { l, z, hm };
+  }
+  function htmlHorarios(zmanim) {
+    const { esc } = J(), h = horas(zmanim);
+    if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Seleccioná acá para ver de qué hora a qué hora hacer la tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
+    const { l, z, hm } = h;
+    const fila = (he, nm, de, a) => `<div class="th-fila"><b lang="he">${he}</b><small>${esc(L3(nm))}</small><span>${esc(de)}${a ? " – " + esc(a) : ""}</span></div>`;
+    return `<section class="tile b-ancho tef-horas">
+      <div class="th-cab"><span>${esc(L3({ es: "Horarios de hoy", en: "Today's times", he: "זמני היום" }))}</span><button id="tef-lugar">${esc(L3(l.n))} ›</button></div>
+      <div class="th-filas">
+        ${fila("שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }, hm(z.netz), hm(z.szt))}
+        ${fila("מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }, hm(z.minjaG), hm(z.shkia))}
+        ${fila("ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }, L3({ es: "desde ", en: "from ", he: "מ־" }) + hm(z.tzeit), "")}
+      </div>
+      <p class="th-nota">${esc(L3({ es: "Shajarit: de la salida del sol al fin del horario de la tefilá. Horarios aproximados: verificá con el luaj de tu comunidad.", en: "Approximate times: check your community's calendar.", he: "זמנים משוערים: בדוק בלוח הקהילה." }))}</p>
+    </section>`;
+  }
+  function atarHorarios(repintar) {
+    const b = document.getElementById("tef-lugar"); if (b) b.onclick = () => elegirLugar(repintar);
+    // Primera vez: se averigua el país (sin pedir permisos) y se vuelve a dibujar
+    if (!lugar() && X().alm.get("paisCod", null) === null) pais().then((c) => { if (c && POR_PAIS[c] && location.hash.replace(/^#\/?/, "") === "") repintar(); });
+  }
+
+  /* =========================================================
+     Racha: días seguidos estudiando
+     ========================================================= */
+  function racha() {
+    const dias = new Set(X().datos.dias || []), d = new Date();
+    const iso = X().iso;
+    if (!dias.has(iso(d))) d.setDate(d.getDate() - 1); // si hoy todavía no estudió, cuenta hasta ayer
+    let n = 0; while (dias.has(iso(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const FUEGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C2410C"/><stop offset=".55" stop-color="#F97316"/><stop offset="1" stop-color="#FCD34D"/></linearGradient></defs><path fill="url(#fg)" d="M12.6 2.2c.4 2.6-.6 4.3-2 5.9-1.6 1.8-3.6 3.6-3.6 6.9A5 5 0 0 0 12 20a5 5 0 0 0 5-5c0-2.1-1-3.6-1.9-4.6-.2 1.3-.8 2.2-1.7 2.7.4-3.1-.1-6.4-.8-10.9z"/><path fill="#FDE68A" d="M12.2 12.4c-.9 1-1.9 1.9-1.9 3.4A1.8 1.8 0 0 0 12 17.6a1.8 1.8 0 0 0 1.8-1.8c0-1.3-.7-2.3-1.6-3.4z"/></svg>`;
+  function htmlRacha() {
+    const n = racha();
+    return `<button class="racha-fuego ${n ? "" : "apagado"}" id="racha-fuego" aria-label="${J().esc(textoRacha(n))}">${FUEGO}<b>${n}</b></button>`;
+  }
+  function textoRacha(n) {
+    return n === 0 ? L3({ es: "Todavía no tenés racha. ¡Estudiá hoy y prendé el fueguito!", en: "No streak yet. Study today to light it up!", he: "עדיין אין רצף. למד היום!" })
+      : n === 1 ? L3({ es: "🔥 1 día de racha. ¡Seguí mañana!", en: "🔥 1-day streak. Keep going tomorrow!", he: "🔥 יום אחד ברצף" })
+      : L3({ es: `🔥 ${n} días seguidos estudiando. ¡No cortes la racha!`, en: `🔥 ${n}-day streak. Don't break it!`, he: `🔥 ${n} ימים ברצף!` });
+  }
+  function atarRacha() {
+    const b = document.getElementById("racha-fuego"); if (!b) return;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      let g = document.getElementById("racha-globo");
+      if (g) { g.remove(); return; }
+      g = document.createElement("div"); g.id = "racha-globo"; g.className = "racha-globo"; g.setAttribute("role", "status");
+      g.textContent = textoRacha(racha());
+      b.parentElement.appendChild(g);
+      const cerrar = () => { g.remove(); document.removeEventListener("click", cerrar); };
+      setTimeout(() => document.addEventListener("click", cerrar), 0); setTimeout(cerrar, 4500);
+    };
+  }
+
+  /* =========================================================
+     Enseñanzas diarias · Maasiot · Brajot (por ahora, sin contenido)
+     ========================================================= */
+  const SECC = {
+    ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "וורט על הפרשה, כל יום" } },
+    maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "מעשיות" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "סיפורי צדיקים" } },
+    brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
+  };
+  const htmlMedallas = () => '<div class="b-ancho medallas">' + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + "</div>";
+  function pantalla(k) {
+    const { esc, barra, pintar } = J(), v = SECC[k];
+    barra({ titulo: L3(v.t), atras: "#/" });
+    const hoy = new Date().toLocaleDateString(lg() === "he" ? "he-IL" : lg(), { weekday: "long", day: "numeric", month: "long" });
+    const extra = k === "ensenanzas"
+      ? `<p class="sx-fecha">${esc(hoy)}</p><button class="btn sx-ant" disabled>${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button>`
+      : k === "maasiot" ? `<label class="sx-buscar"><input type="search" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}" disabled></label>`
+      : `<div class="sx-chips">${[{ es: "Comidas", en: "Food", he: "מאכלים" }, { es: "Bebidas", en: "Drinks", he: "משקאות" }, { es: "Mitzvot", en: "Mitzvot", he: "מצוות" }, { es: "Ocasiones", en: "Occasions", he: "אירועים" }].map((c) => `<span>${esc(L3(c))}</span>`).join("")}</div>`;
+    pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p>${extra}</section>
+      <div class="sx-vacio"><img src="assets/rabino/escribe.webp" alt="" width="427" height="640"><b>${esc(L3({ es: "Muy pronto", en: "Coming soon", he: "בקרוב" }))}</b><p>${esc(L3({ es: "Estamos preparando este apartado. ¡Volvé en unos días!", en: "We're preparing this section. Come back soon!", he: "אנחנו מכינים את המדור הזה. חזרו בקרוב!" }))}</p></div>`);
+  }
+
+  /* =========================================================
+     Tutoriales: el rabino explica cada pantalla
+     ========================================================= */
+  // Cada paso: rabino (pose), texto y, si hay, el elemento que se ilumina
+  const TUT = {
+    inicio: {
+      t: { es: "El inicio", en: "Home", he: "דף הבית" },
+      pasos: [
+        ["saluda", { es: "¡Shalom! Soy tu jabruta. Te muestro en un minuto cómo funciona la app. Podés saltearlo cuando quieras.", en: "Shalom! I'm your study partner. Let me show you around in a minute.", he: "שלום! אני החברותא שלך. אראה לך איך האפליקציה עובדת." }],
+        ["arriba", { es: "Arriba elegís el idioma de la app y abrís los ajustes: tamaño de letra, colores, sonidos y más.", en: "Up here you choose the app language and open settings.", he: "למעלה בוחרים שפה ופותחים הגדרות." }, "#b-ajustes"],
+        ["pulgar", { es: "Este fueguito es tu racha: los días seguidos que estudiaste. ¡Tocalo para ver cuántos llevás!", en: "This little flame is your streak of days in a row.", he: "האש הזאת היא הרצף שלך." }, "#racha-fuego"],
+        ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מאיפה שעצרת." }, ".mesa"],
+        ["reloj", { es: "El Jitas y el Rambam de hoy, y la tefilá que corresponde ahora con sus horarios.", en: "Today's Chitas and Rambam, and the prayer for now with its times.", he: "החת״ת והרמב״ם של היום, והתפילה של עכשיו." }, ".jitas-hoy"],
+        ["abajo", { es: "Abajo está el menú: Inicio, Biblioteca, Buscar, Mi estudio y más.", en: "Down here is the menu: Home, Library, Search, My study.", he: "למטה התפריט." }, "#nav"],
+        ["gracias", { es: "Jabruta es gratis y sin publicidad. ¡Que te sea de mucho provecho! Podés volver a ver esto en Ajustes → Tutoriales.", en: "Jabruta is free and ad-free. You can see this again in Settings → Tutorials.", he: "חברותא חינמית וללא פרסומות. אפשר לראות שוב בהגדרות." }],
+      ] },
+    lector: {
+      t: { es: "Leer un libro", en: "Reading", he: "קריאה" },
+      pasos: [
+        ["lee", { es: "Así se lee: el texto original y, debajo, la traducción.", en: "The original text with the translation below.", he: "הטקסט המקורי ומתחתיו התרגום." }],
+        ["abajo", { es: "Con esta barra prendés y apagás el nikud, la traducción y la explicación. En «Idiomas» elegís hebreo, español, inglés o fonética, y las combinás como quieras.", en: "Turn nikud, translation and explanation on and off. In «Languages» combine Hebrew, Spanish, English or phonetics.", he: "כאן מדליקים ומכבים ניקוד, תרגום וביאור." }, ".capas-flotante"],
+        ["escribe", { es: "Los tres puntitos de cada párrafo abren más opciones: guardar, anotar, copiar o compartir. Y con la casilla lo marcás como estudiado.", en: "The three dots open more options; the box marks it as studied.", he: "שלוש הנקודות פותחות אפשרויות; התיבה מסמנת כנלמד." }, ".seif-cab"],
+        ["arriba", { es: "Arriba: las tres rayitas abren el índice del libro, y «Aa» cambia la letra y los colores.", en: "Up top: the three lines open the index; «Aa» changes font and colors.", he: "למעלה: האינדקס והגדרות הקריאה." }, "#barra"],
+      ] },
+    biblioteca: {
+      t: { es: "La biblioteca", en: "The library", he: "הספרייה" },
+      pasos: [
+        ["lee", { es: "Todos los libros, ordenados por estante: Tanaj, Guemará, halajá, Jasidut y más.", en: "All the books, by shelf.", he: "כל הספרים, לפי מדפים." }],
+        ["celular", { es: "Cada libro se puede descargar para leer sin internet, y bajar en PDF para imprimir.", en: "Every book can be downloaded for offline use or as a PDF.", he: "אפשר להוריד כל ספר לשימוש ללא אינטרנט או כ-PDF." }],
+      ] },
+    buscar: {
+      t: { es: "Buscar", en: "Search", he: "חיפוש" },
+      pasos: [["lupa", { es: "Buscá una palabra en hebreo o en español, o un lugar exacto: «Brajot 2a», «Bereshit 1:1».", en: "Search a word, or an exact place like «Berakhot 2a».", he: "חפשו מילה או מקום מדויק." }, ".buscador, input[type=search]"]] },
+    estudio: {
+      t: { es: "Mi estudio", en: "My study", he: "הלימוד שלי" },
+      pasos: [
+        ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial. Tocá un cuadro para verlo.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן כל מה ששמרת." }, ".numeros"],
+        ["pulgar", { es: "Y los libros que fuiste marcando como estudiados, con su progreso.", en: "And the books you marked as studied.", he: "והספרים שסימנת כנלמדו." }],
+      ] },
+    tefila: {
+      t: { es: "El sidur", en: "The siddur", he: "הסידור" },
+      pasos: [
+        ["reza", { es: "Se abre la tefilá que corresponde, con tu nusaj. Lo de hoy (Rosh Jodesh, Tajanún…) ya viene puesto.", en: "The right prayer opens in your nusach, adjusted for today.", he: "התפילה המתאימה נפתחת בנוסח שלך." }],
+        ["arriba", { es: "El botón verde de arriba abre todas las partes para saltar directo, y la pronunciación de la fonética.", en: "The green button lists every part to jump to.", he: "הכפתור הירוק פותח את כל חלקי התפילה." }, "#tef-sigue"],
+        ["reloj", { es: "Las etiquetas del día te llevan a lo que cambia hoy, por ejemplo la lectura de la Torá.", en: "Today's tags take you to what changes today.", he: "התגיות של היום מובילות למה שמשתנה היום." }, ".tef-dia"],
+      ] },
+  };
+  const visto = (k) => !!(X().alm.get("tutVistos", {})[k]);
+  const marcarVisto = (k) => { const v = X().alm.get("tutVistos", {}); v[k] = Date.now(); X().alm.set("tutVistos", v); };
+
+  function mostrar(k, desde) {
+    const tut = TUT[k]; if (!tut) return;
+    const { esc } = J();
+    document.querySelectorAll(".tut-capa").forEach((x) => x.remove());
+    let i = desde || 0;
+    const capa = document.createElement("div");
+    capa.className = "tut-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
+    document.body.appendChild(capa);
+    const T = { sig: { es: "Siguiente", en: "Next", he: "הבא" }, fin: { es: "¡Listo!", en: "Done!", he: "סיום!" }, saltar: { es: "Saltar", en: "Skip", he: "דלג" } };
+    const cerrar = () => { marcarVisto(k); capa.classList.add("sale"); setTimeout(() => capa.remove(), 250); document.removeEventListener("keydown", tecla); };
+    const tecla = (e) => { if (e.key === "Escape") cerrar(); };
+    document.addEventListener("keydown", tecla);
+    const pintarPaso = () => {
+      const [pose, txt, sel] = tut.pasos[i], ult = i === tut.pasos.length - 1;
+      const el = sel ? [...document.querySelectorAll(sel)].find((x) => { const r = x.getBoundingClientRect(); return r.width && r.height; }) : null;
+      let foco = "";
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) { el.scrollIntoView({ block: "center" }); }
+        const q = el.getBoundingClientRect(), m = 6;
+        foco = `<div class="tut-foco" style="top:${q.top - m}px;left:${q.left - m}px;width:${q.width + m * 2}px;height:${q.height + m * 2}px"></div>`;
+      }
+      // El globo va abajo, salvo que lo iluminado esté abajo de todo
+      const abajoEl = el && el.getBoundingClientRect().top > innerHeight * 0.55;
+      capa.className = `tut-capa ${el ? "con-foco" : ""} ${abajoEl ? "globo-arriba" : ""}`;
+      capa.innerHTML = `${foco || '<div class="tut-velo"></div>'}
+        <div class="tut-caja">
+          <img class="tut-rabino" src="assets/rabino/${pose}.webp" alt="" width="427" height="640">
+          <div class="tut-globo">
+            <small>${esc(L3(tut.t))} · ${i + 1}/${tut.pasos.length}</small>
+            <p>${esc(L3(txt))}</p>
+            <div class="tut-botones"><button class="tut-saltar">${esc(L3(T.saltar))}</button><button class="btn pri tut-sig">${esc(L3(ult ? T.fin : T.sig))}</button></div>
+          </div>
+        </div>`;
+      capa.querySelector(".tut-saltar").onclick = cerrar;
+      capa.querySelector(".tut-sig").onclick = () => { if (ult) cerrar(); else { i++; pintarPaso(); } };
+      capa.querySelector(".tut-sig").focus({ preventScroll: true });
+    };
+    // las imágenes del rabino se precargan para que no parpadee
+    tut.pasos.forEach(([p]) => { const im = new Image(); im.src = `assets/rabino/${p}.webp`; });
+    pintarPaso();
+  }
+  // Primera vez en cada pantalla: aparece solo (si no hay otra ventana abierta)
+  function alEntrar(k) {
+    if (!TUT[k] || visto(k) || X().alm.get("tutApagado", false)) return;
+    setTimeout(() => {
+      if (document.querySelector(".tut-capa, #tef-modal, .hoja-fondo.abierta, .intro")) return;
+      mostrar(k);
+    }, k === "inicio" ? 1600 : 900);
+  }
+  function htmlAjustes() {
+    const { esc } = J();
+    return `<h3 class="aj-grupo">${esc(L3({ es: "Tutoriales", en: "Tutorials", he: "מדריכים" }))}</h3>
+      <div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rabino/${v.pasos[0][0]}.webp" alt="" width="427" height="640">${esc(L3(v.t))}</button>`).join("")}</div>`;
+  }
+  function atarAjustes() {
+    document.querySelectorAll("[data-tut]").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.tut; J().cerrarHoja();
+      const ruta = { inicio: "#/", biblioteca: "#/biblioteca", buscar: "#/buscar", estudio: "#/mi-estudio" }[k];
+      if (ruta && location.hash !== ruta && !(ruta === "#/" && (location.hash === "" || location.hash === "#/"))) { location.hash = ruta; setTimeout(() => mostrar(k), 700); }
+      else setTimeout(() => mostrar(k), 300);
+    }));
+  }
+
+  // Cada pantalla, la primera vez que se entra
+  const TUT_RUTA = { leer: "lector", tefila: "tefila", biblioteca: "biblioteca", buscar: "buscar", "mi-estudio": "estudio" };
+  function revisarRuta() {
+    const r = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0], k = TUT_RUTA[r];
+    if (k && X()) setTimeout(() => alEntrar(k), k === "lector" || k === "tefila" ? 1400 : 300);
+  }
+  addEventListener("hashchange", revisarRuta);
+  addEventListener("load", () => setTimeout(revisarRuta, 800));
+  window.Extras = { lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+})();

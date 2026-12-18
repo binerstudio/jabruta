@@ -30,10 +30,11 @@
     hist: alm.get("historial", []),         // [{obra, seccion, pct, ref, at}]
     dias: alm.get("dias", []),              // ["2026-12-01", ...]
     busq: alm.get("busquedas", []),         // ["texto", ...]
-    reportes: alm.get("reportes", [])       // pendientes de envío
+    reportes: alm.get("reportes", []),      // pendientes de envío
+    est: alm.get("estudiados", {})          // {ref: {obra, seccion, at}} párrafos marcados como estudiados
   };
   const persistir = (k) => {
-    alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias", busq: "busquedas", reportes: "reportes" }[k], datos[k]);
+    alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias", busq: "busquedas", reportes: "reportes", est: "estudiados" }[k], datos[k]);
     if (["fav", "notas", "cols", "hist", "dias"].includes(k)) programarSubida();
   };
 
@@ -411,6 +412,7 @@
     h.dir = esRtl() ? "rtl" : "ltr";
     h.dataset.tema = prefs.tema;
     h.dataset.letra = prefs.letra;
+    h.dataset.letraTr = prefs.letraTr || "newsreader";
     h.dataset.papel = prefs.papel || "crema";
     h.style.setProperty("--tam", prefs.tam + "px");
     h.style.setProperty("--interlinea", prefs.interlinea);
@@ -537,7 +539,8 @@
     const claves = JITAS.concat(D ? D.prefs().rambam : []);
     // Tefilá según la hora (zmanim aproximados de Jerusalén)
     const TEF = [["shajarit", "שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }], ["minja", "מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }], ["maariv", "ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }]];
-    const z = zmanim(ahora), hm = (d) => d.toLocaleTimeString(prefs.idiomaApp, { hour: "2-digit", minute: "2-digit" });
+    const LUG = window.Extras ? window.Extras.lugar() : null;
+    const z = LUG ? zmanim(ahora, LUG.lat, LUG.lon) : zmanim(ahora), hm = (d) => d.toLocaleTimeString(prefs.idiomaApp, { hour: "2-digit", minute: "2-digit", timeZone: LUG ? LUG.tz : undefined });
     const tefAhora = ahora >= z.alot && ahora < z.jatzot ? 0 : ahora >= z.jatzot && ahora < z.shkia ? 1 : 2;
     const tefSub = [
       { es: `Hasta ${hm(z.jatzot)}`, en: `Until ${hm(z.jatzot)}`, he: `עד ${hm(z.jatzot)}` },
@@ -604,7 +607,7 @@
         <div class="inicio-col">
           <section class="saludo">
             <div class="saludo-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
-            <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}${esc(saludo)}</h1>
+            <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}<span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
           </section>
           ${mesa}
           ${window.Premium ? window.Premium.tarjetaPlanHoy() : ""}
@@ -613,14 +616,13 @@
           ${tarjetaJanuca()}
           ${jitasHoy}
           ${tefila}
+          ${window.Extras ? window.Extras.htmlHorarios(zmanim) : ""}
           <div class="tile b-ancho semana"><img class="semana-velas" src="assets/ui/velas.webp" alt="" width="1100" height="345" loading="lazy">
             <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
             <div class="dias">${dias}</div>
             <p class="dias-ayuda">${racha ? `<em class="racha">${esc({ es: `Jitas ${racha} días seguidos`, en: `Chitas ${racha} days in a row`, he: `חת״ת ${racha} ימים ברצף` }[prefs.idiomaApp] || "")}</em> · ` : ""}${esc({ es: "Tocá un día para ver qué estudiaste", en: "Tap a day to see what you studied", he: "הקש על יום כדי לראות מה למדת" }[prefs.idiomaApp] || "")}</p>
           </div>
-          ${atajo("#/biblioteca", I.biblioteca, OBRAS.length, t("biblioteca"), "verde")}
-          ${atajo("#/mi-estudio?tab=fav", I.marcador, datos.fav.length, t("favoritos"), "oro")}
-          ${atajo("#/mi-estudio?tab=notas", I.nota, nNotas, t("notas"), "vino")}
+          ${window.Extras ? window.Extras.htmlMedallas() : ""}
         </div>
       </div>
 
@@ -639,6 +641,7 @@
       <section class="sec">${tarjetaDedicaciones()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
+    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); window.Extras.alEntrar("inicio"); }
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
       const i = (+$tef.dataset.i + +b.dataset.p + 3) % 3; $tef.dataset.i = i;
@@ -665,8 +668,10 @@
     const ang = (alt) => Math.acos((Math.sin(alt * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec))) / rad;
     const mediodiaUTC = 720 - 4 * lon - eq; // minutos UTC
     const aHora = (minUTC) => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCMinutes(minUTC); return x; };
+    const netz = mediodiaUTC - 4 * ang(-0.833), shkia = mediodiaUTC + 4 * ang(-0.833), hz = (shkia - netz) / 12; // hora zmanit (GR"A)
     return {
       alot: aHora(mediodiaUTC - 4 * ang(-16.1)),
+      netz: aHora(netz), szt: aHora(netz + 4 * hz), minjaG: aHora(mediodiaUTC + hz / 2),
       jatzot: aHora(mediodiaUTC),
       shkia: aHora(mediodiaUTC + 4 * ang(-0.833)),
       tzeit: aHora(mediodiaUTC + 4 * ang(-8.5))
@@ -811,16 +816,35 @@
     } catch (e) {}
   }
   function pieApp() {
-    const nSec = OBRAS.reduce((a, o) => a + (o.secciones || []).length, 0);
+    const TODAS = OBRAS.concat(window.COMENTARIOS || []);
+    const nSec = TODAS.reduce((a, o) => a + (o.secciones || []).length, 0);
     const T = { es: ["libros", "secciones", "idiomas", "Creada por", "Hecha con cariño para el estudio de la Torá"], en: ["books", "sections", "languages", "Created by", "Made with care for Torah study"], he: ["ספרים", "סימנים", "שפות", "נוצר על ידי", "נעשה באהבה ללימוד התורה"] }[prefs.idiomaApp] || [];
     const num = (n) => n.toLocaleString(prefs.idiomaApp === "he" ? "he-IL" : prefs.idiomaApp);
     return `<footer class="pie2">
       <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
       <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
       <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0</p>
-      <div class="pie2-datos"><span><b>${num(OBRAS.length)}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
+      <div class="pie2-datos"><span><b>${num(TODAS.length)}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
       <p class="pie2-frase">${esc(T[4])}</p>
       ${btnDonar()}
+      <a class="pie2-wa" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, les escribo por Jabruta", en: "Hi, I'm writing about Jabruta", he: "שלום, אני כותב לגבי חברותא" }[prefs.idiomaApp] || "Hola")}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12c0-3.2-1.2-6.1-3.6-8.4z"/></svg>
+        <span><b>${esc({ es: "Escribinos por WhatsApp", en: "Message us on WhatsApp", he: "כתבו לנו בוואטסאפ" }[prefs.idiomaApp])}</b><small dir="ltr">+972 53-932-5551</small></span></a>
+      <details class="pie2-sobre">
+        <summary>${esc({ es: "Sobre Jabruta", en: "About Jabruta", he: "על חברותא" }[prefs.idiomaApp])}</summary>
+        ${({ es: ["Jabruta es una app gratuita y sin publicidad para estudiar Torá en español, inglés y hebreo. Reúne el Tanaj, la Guemará, la Mishná, el Shulján Aruj, el Rambam, el Tania, sidurim de distintos nusajim y el Jitas diario, con el texto original siempre al lado de la traducción.",
+            "Muchas traducciones y explicaciones se hicieron con ayuda de herramientas automáticas y se van revisando de a poco. No todos los textos fueron verificados por un rav: pueden tener errores. Usá Jabruta para estudiar, compará siempre con el texto original y, en cuestiones prácticas de halajá, consultá a tu rav.",
+            "Si encontrás un error, tocá los tres puntitos del párrafo y reportalo, o escribinos por WhatsApp: nos ayuda muchísimo.",
+            "Jabruta se sostiene con donaciones. Cada aporte ayuda a sumar libros, traducciones, revisión y audio para todos."],
+          en: ["Jabruta is a free, ad-free app to study Torah in Spanish, English and Hebrew, with the original text always next to the translation.",
+            "Many translations and explanations were made with the help of automatic tools and are being reviewed gradually. Not every text has been checked by a rabbi and some may contain errors. Use Jabruta to study, always compare with the original, and ask your rabbi on practical halakhic questions.",
+            "If you find an error, tap the three dots of the paragraph to report it, or message us on WhatsApp.",
+            "Jabruta is supported by donations."],
+          he: ["חברותא היא אפליקציה חינמית וללא פרסומות ללימוד תורה, עם הטקסט המקורי לצד התרגום.",
+            "חלק מהתרגומים נעשו בעזרת כלים אוטומטיים ונבדקים בהדרגה. לא כל הטקסטים נבדקו על ידי רב. בשאלות הלכה למעשה יש לשאול רב.",
+            "מצאתם טעות? דווחו דרך שלוש הנקודות או בוואטסאפ.",
+            "חברותא מתקיימת מתרומות."] }[prefs.idiomaApp] || []).map((x) => `<p>${esc(x)}</p>`).join("")}
+      </details>
       <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
     </footer>`;
   }
@@ -922,7 +946,6 @@
 
   // ---------- Obra: el libro abierto, con portada e índice (js/libro.js) ----------
   function pantallaObra(obraId) {
-    if (/^sidur-/.test(obraId)) { location.replace("#/"); elegirTefila(); return; }
     const o = obraPorId(obraId);
     pintarNav("biblioteca");
     if (!o || !window.Libro) { barra({ titulo: t("biblioteca"), atras: "#/biblioteca" }); pintar(vacio(I.biblioteca, t("textoNoDisp"))); return; }
@@ -1112,7 +1135,7 @@
     el.querySelectorAll(".tm-tef").forEach((b) => b.onclick = () => { cual = b.dataset.tef; el.querySelectorAll(".tm-tef").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
     el.querySelectorAll(".tm-nus").forEach((b) => b.onclick = () => { nus = b.dataset.nus; el.querySelectorAll(".tm-nus").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
     el.querySelector(".tm-ir").onclick = () => {
-      prefs.nusaj = nus; guardarPrefs(); cerrar();
+      prefs.nusaj = nus; prefs.nusajElegido = true; guardarPrefs(); cerrar();
       const h = "#/tefila/" + cual;
       if (location.hash === h) rutear(); else location.hash = h;
     };
@@ -1122,7 +1145,10 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#/tefila/"]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
-    e.preventDefault(); elegirTefila(a.getAttribute("href").split("/")[2]);
+    e.preventDefault();
+    // Si ya eligió su nusaj, se abre directo (el nusaj se cambia desde adentro del sidur)
+    if (prefs.nusajElegido && prefs.nusaj) { const h = a.getAttribute("href"); if (location.hash === h) rutear(); else location.hash = h; return; }
+    elegirTefila(a.getAttribute("href").split("/")[2]);
   });
   // Qué secciones (de los sidurim que no son de Jabad) corresponden hoy, según la etiqueta de cada sección
   function tocaHoy(tag, L, cual) {
@@ -1290,12 +1316,14 @@
     m.innerHTML = `<div class="tef-menu-cab"><b>${esc({ es: "Ir a", en: "Go to", he: "מעבר אל" }[lg])}</b>
         <div class="tef-pron" role="group" aria-label="${esc(t("fonetica"))}"><small>${esc(t("fonetica"))}</small>
           <button data-pron="sef" aria-pressed="${!pronAshk()}">${esc({ es: "Sefaradí", en: "Sephardi", he: "ספרדי" }[lg])}</button><button data-pron="ashk" aria-pressed="${pronAshk()}">${esc({ es: "Ashkenazí", en: "Ashkenazi", he: "אשכנזי" }[lg])}</button></div></div>
+      <button class="tef-menu-idi" id="tef-menu-idi">${I.mundo}<span>${esc({ es: "Idiomas, traducción y fonética", en: "Languages, translation and phonetics", he: "שפות, תרגום ותעתיק" }[lg])}</span></button>
       ${T.hitos && T.hitos.length ? `<div class="tef-menu-hitos">${T.hitos.map((h, i) => `<button data-hito="${i}" lang="he" dir="rtl">${esc(h.et)}</button>`).join("")}</div>` : ""}
       <ol class="tef-menu-lista">${T.secs.map((x, i) => `<li><button data-sec="${i}" lang="he" dir="rtl" ${i === actual ? 'aria-current="true"' : ""}>${esc(x.he)}</button></li>`).join("")}</ol>`;
     document.body.appendChild(m);
     const cerrar = () => { m.remove(); document.removeEventListener("pointerdown", fuera, true); };
     const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue, #b-lado")) cerrar(); };
     setTimeout(() => document.addEventListener("pointerdown", fuera, true), 0);
+    m.querySelector("#tef-menu-idi").onclick = () => { cerrar(); hojaIdiomas(); };
     m.querySelectorAll("[data-hito]").forEach((b) => (b.onclick = () => { cerrar(); const h = T.hitos[+b.dataset.hito]; if (h) irAElemento(h.el); }));
     m.querySelectorAll("[data-sec]").forEach((b) => (b.onclick = () => { cerrar(); irAElemento(document.getElementById("tc-" + T.secs[+b.dataset.sec].id)); }));
     m.querySelectorAll("[data-pron]").forEach((b) => (b.onclick = () => {
@@ -1471,11 +1499,13 @@
     const doble = !modoFrases && (c.traduccion || c.explicacion);
 
     pintar(`
-      <div class="capas-flotante" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
-        ${capaBtn("nikud")}${capaBtn("traduccion")}${lec.tefila ? "" : capaBtn("explicacion")}${conFonetica() ? capaBtn("fonetica") : ""}
-        <span class="sep" aria-hidden="true"></span>
+      <div class="capas-flotante ${capasArriba() ? "capas-arriba" : ""}" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
+        ${capaBtn("nikud")}${capaBtn("traduccion")}${lec.tefila ? "" : capaBtn("explicacion")}
+        <button class="lc-btn lc-idiomas" id="lc-idiomas" aria-haspopup="dialog">${I.mundo}<b>${esc({ es: "Idiomas", en: "Languages", he: "שפות" }[prefs.idiomaApp])}</b></button>
+      </div>
+      <div hidden>
         <button class="lc-btn mas-btn" id="mas-btn" aria-label="${esc(OPC.mas[prefs.idiomaApp] || OPC.mas.es)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg></button>
-        <button class="lc-btn" id="lc-ciclo" aria-haspopup="menu" aria-label="${esc(t("idiomaCapas"))}: ${LC}">${I.mundo}<b ${LC === "he" ? 'lang="he"' : ""}>${LC === "he" ? "עב" : LC.toUpperCase()}</b><span class="flechita" aria-hidden="true"></span></button>
+        <button class="lc-btn" id="lc-ciclo" hidden aria-label="${esc(t("idiomaCapas"))}: ${LC}">${I.mundo}<b ${LC === "he" ? 'lang="he"' : ""}>${LC === "he" ? "עב" : LC.toUpperCase()}</b><span class="flechita" aria-hidden="true"></span></button>
       </div>
       <header class="lector-cab">
         <div class="eyebrow">${esc(o ? nom((catPorId(o.categoria) || {}).nombre) : "")}</div>
@@ -1499,6 +1529,7 @@
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
             ${g.num ? `<span class="${g.num.length > 4 ? "seif-etiqueta" : "seif-num"}" lang="he" dir="rtl">${esc(g.num)}</span>` : ""}
+            <button class="seif-est" data-est="${esc(g.ref)}" aria-pressed="${!!datos.est[g.ref]}" aria-label="${esc({ es: "Marcar como estudiado", en: "Mark as studied", he: "סמן כנלמד" }[prefs.idiomaApp])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="seif-med" data-med="${esc(g.ref)}" aria-label="${esc(OPC.tit[prefs.idiomaApp] || OPC.tit.es)}"><i></i><i></i><i></i></button>
           </div>
           ${bloquesSeif(g, k).map(htmlBloque).join("")}
@@ -1529,6 +1560,19 @@
       guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
     });
     $("#mas-btn").onclick = () => hojaResaltarMas();
+    $("#lc-idiomas").onclick = hojaIdiomas;
+    // La barra de idiomas va arriba en el Jitas y el sidur que se abren desde el inicio: se mueve al encabezado
+    const ca = $app.querySelector(".capas-arriba"), cab = $app.querySelector(".lector-cab");
+    if (ca && cab) cab.appendChild(ca);
+    // Casilla: marcar el párrafo como estudiado
+    $app.querySelectorAll("[data-est]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      const ref = b.dataset.est, ya = !!datos.est[ref];
+      if (ya) delete datos.est[ref];
+      else { const ob = ref.split(".")[0]; datos.est[ref] = { obra: obraPorId(ob) ? ob : (lec.obra ? lec.obra.id : ob), seccion: lec.seccion ? lec.seccion.id : "", at: Date.now() }; }
+      persistir("est"); b.setAttribute("aria-pressed", String(!ya));
+      if (!ya && window.UI && window.UI.sonido) try { window.UI.sonido("marcar"); } catch (er) { /* sin sonido */ }
+    });
     $("#lc-ciclo").onclick = (e) => {
       const elegir = (l) => {
         prefs.idiomaCapas = l;
@@ -1557,25 +1601,73 @@
     alScroll();
   }
 
+  // En el Jitas y en el sidur abiertos desde el inicio, los idiomas van arriba (sin barra abajo)
+  const capasArriba = () => !!(lec.tefila || (lec.obra && lec.obra.id === "jitas"));
   // Fonética: en el sidur, el Jitas (Jumash, Tehilim, Tania, Rambam) y el Tanaj
   const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila")));
   // Pronunciación: la que se eligió, o según el nusaj (Jabad, Ashkenaz y Sefard jasídico: ashkenazí; Edot HaMizraj: sefaradí)
   const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && !/edot/.test(lec.tefila.obraId || "")));
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
+  // Qué idiomas se ven: {he, es, en, fon}. Español e inglés dependen además de la capa «Traducción»
+  function idiomasLec() {
+    const c = lec.tefila ? Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef) : prefs.capas;
+    const sel = Object.assign({ es: prefs.idiomaCapas === "es" || (prefs.idiomaCapas === "he" && prefs.idiomaApp !== "en"), en: prefs.idiomaCapas === "en" }, prefs.idiomasSel);
+    return { he: prefs.verHebreo !== false, es: !!c.traduccion && !!sel.es, en: !!c.traduccion && !!sel.en, fon: !!c.fonetica, sel };
+  }
+  function ponerIdiomas(nuevo) {
+    const ahora = idiomasLec(), v = Object.assign({ he: ahora.he, es: ahora.es, en: ahora.en, fon: ahora.fon }, nuevo);
+    if (!v.he && !v.es && !v.en && !v.fon) v.he = true; // siempre queda algo para leer
+    prefs.verHebreo = v.he;
+    prefs.idiomasSel = { es: v.es || (!v.en && ahora.sel.es), en: v.en };
+    if (v.es || v.en) prefs.idiomaCapas = v.es ? "es" : "en";
+    const cambio = { traduccion: v.es || v.en, fonetica: v.fon };
+    if (lec.tefila) prefs.capasTef = Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef, cambio);
+    else prefs.capas = Object.assign({}, prefs.capas, cambio);
+    guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
+  }
+  // Hoja con las capas y los idiomas (desde el botón «Idiomas», el de arriba o las tres rayitas)
+  function hojaIdiomas() {
+    const c = lec.tefila ? Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef) : prefs.capas, L = idiomasLec(), lg = prefs.idiomaApp;
+    const T = { tit: { es: "Idiomas y capas", en: "Languages and layers", he: "שפות ושכבות" }, cap: { es: "Qué mostrar", en: "Show", he: "מה להציג" }, idi: { es: "Idiomas · combiná los que quieras", en: "Languages · combine any", he: "שפות · אפשר לשלב" },
+      he: { es: "Hebreo", en: "Hebrew", he: "עברית" }, es: { es: "Español", en: "Spanish", he: "ספרדית" }, en: { es: "Inglés", en: "English", he: "אנגלית" }, fon: { es: "Fonética", en: "Phonetics", he: "תעתיק" },
+      fonSub: { es: "Cómo se lee, en letras latinas (automática)", en: "How it sounds, in Latin letters (automatic)", he: "איך קוראים, באותיות לטיניות" }, mas: { es: "Resaltar y más opciones", en: "Highlight and more", he: "הדגשה ועוד" } };
+    const fila = (k, txt, on, sub, extra) => `<label class="ajuste aj-switch"><span><b ${extra || ""}>${esc(txt)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><input type="checkbox" class="d-switch" data-hi="${k}" ${on ? "checked" : ""}></label>`;
+    abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.mundo}</span><h2>${esc(T.tit[lg])}</h2></div>
+      <h3 class="aj-grupo">${esc(T.idi[lg])}</h3>
+      ${fila("he", T.he[lg], L.he, "", 'lang="he"')}${fila("es", T.es[lg], L.es)}${fila("en", T.en[lg], L.en)}${conFonetica() ? fila("fon", T.fon[lg], L.fon, T.fonSub[lg]) : ""}
+      <h3 class="aj-grupo">${esc(T.cap[lg])}</h3>
+      ${fila("nikud", t("nikud"), c.nikud)}${lec.tefila ? "" : fila("explicacion", t("explicacion"), c.explicacion)}
+      <button class="btn hi-mas" id="hi-mas">${esc(T.mas[lg])}</button>`, () => {
+      $hoja.querySelectorAll("[data-hi]").forEach((x) => (x.onchange = () => {
+        const k = x.dataset.hi;
+        if (["he", "es", "en", "fon"].includes(k)) ponerIdiomas({ [k]: x.checked });
+        else {
+          if (lec.tefila) prefs.capasTef = Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef, { [k]: x.checked });
+          else prefs.capas = Object.assign({}, prefs.capas, { [k]: x.checked });
+          guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
+        }
+        // si quedó todo apagado, se vuelve a prender el hebreo: se refleja en la hoja
+        const n = idiomasLec(); $hoja.querySelectorAll("[data-hi=he]").forEach((y) => (y.checked = n.he));
+      }));
+      $("#hi-mas").onclick = () => { cerrarHoja(); setTimeout(hojaResaltarMas, 250); };
+    });
+  }
   function bloquesSeif(g, k) {
     const c = prefs.capas, LC = prefs.idiomaCapas, en = (obj) => obj && obj[LC];
+    const ID = idiomasLec(), L2 = ID.es && ID.en ? (LC === "es" ? "en" : "es") : null; // segundo idioma de traducción
     const heb = (x) => (c.nikud ? x : sinNikud(x));
     const frases = Array.isArray(g.frases) && g.frases.length && prefs.modoLectura !== "bloques";
     const B = [];
     if (frases) {
       g.frases.forEach((f, i) => {
-        B.push({ id: `b${k}-f${i}`, tipo: "frase-he", lang: "he", txt: heb(f.he || "") });
+        if (ID.he) B.push({ id: `b${k}-f${i}`, tipo: "frase-he", lang: "he", txt: heb(f.he || "") });
         if (c.traduccion && LC !== "he" && en(f.tr)) B.push({ id: `b${k}-f${i}t`, tipo: "frase-tr", lang: LC, txt: f.tr[LC] });
+        if (L2 && f.tr && f.tr[L2]) B.push({ id: `b${k}-f${i}t2`, tipo: "frase-tr", lang: L2, txt: f.tr[L2] });
         if (c.explicacion && en(f.ex)) B.push({ id: `b${k}-f${i}e`, tipo: "ex", lang: LC, txt: f.ex[LC] });
       });
       if (c.explicacion && en(g.explicacion)) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: g.explicacion[LC] });
     } else {
-      B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
+      if (ID.he || (!c.traduccion && !c.fonetica)) B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
       if (c.fonetica && conFonetica() && window.Fonetica && window.Fonetica.conNikud(g.nikud)) B.push({ id: `b${k}-p`, tipo: "fon", lang: "es", txt: window.Fonetica.texto(g.nikud, pronAshk()) });
       // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
       // Si la capa no está en el idioma elegido pero sí en otro, se muestra la que hay
@@ -1583,6 +1675,7 @@
       const pick = (obj) => (!obj ? null : obj[LC] ? [obj[LC], LC] : LC !== "he" ? null : obj.es ? [obj.es, "es"] : obj.en ? [obj.en, "en"] : null);
       const tr = pick(g.traduccion), ex = pick(g.explicacion);
       if (c.traduccion && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
+      if (L2) B.push({ id: `b${k}-t2`, tipo: "tr", lang: L2, txt: (g.traduccion || {})[L2] || "", falta: !(g.traduccion || {})[L2] });
       if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });
     }
     B.forEach((b) => { b.ref = g.ref; if (g._auto && g._auto[b.tipo]) b.auto = true; });
@@ -2561,13 +2654,15 @@
       <label class="ajuste aj-switch"><span><b>${esc(TA[2])}</b><small>${esc(TA[3])}</small></span><input type="checkbox" class="d-switch" id="aj-son" ${prefs.sonidos !== false ? "checked" : ""}></label>
       ${grupo(TA[1])}
       ${window.Libro ? window.Libro.htmlAjustes() : ""}
-      <div class="ajuste"><span>${esc(t("letraHeb"))}</span>${seg("letra", [["frank", '<span style="font-family:Frank Ruhl Libre">אבג</span>'], ["david", '<span style="font-family:David Libre">אבג</span>'], ["noto", '<span style="font-family:Noto Serif Hebrew">אבג</span>']], prefs.letra)}</div>
+      <div class="ajuste aj-letras"><span>${esc(t("letraHeb"))}</span>${seg("letra", [["frank", '<span style="font-family:Frank Ruhl Libre">אבג</span>'], ["david", '<span style="font-family:David Libre">אבג</span>'], ["noto", '<span style="font-family:Noto Serif Hebrew">אבג</span>'], ["heebo", '<span style="font-family:Heebo">אבג</span>'], ["rashi", '<span style="font-family:Noto Rashi Hebrew">אבג</span>']], prefs.letra)}</div>
+      <div class="ajuste aj-letras"><span>${esc({ es: "Letra de la traducción", en: "Translation font", he: "גופן התרגום" }[prefs.idiomaApp])}</span>${seg("letratr", [["newsreader", '<span style="font-family:Newsreader">Aa</span>'], ["garamond", '<span style="font-family:EB Garamond">Aa</span>'], ["literata", '<span style="font-family:Literata">Aa</span>'], ["sans", '<span style="font-family:Instrument Sans">Aa</span>']], prefs.letraTr || "newsreader")}</div>
       <div class="ajuste"><span>${esc(t("tamano"))}</span>
         <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
         <div class="muestra" lang="he">בְּרֵאשִׁית</div>
       </div>
       <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
       ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}
+      ${window.Extras ? window.Extras.htmlAjustesTut() : ""}
       ${sb ? `${grupo(TA[4])}<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
       const bo = $("#b-offline");
       if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();
@@ -2584,8 +2679,10 @@
       $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
+      $hoja.querySelectorAll("[data-letratr]").forEach((b) => b.onclick = () => { prefs.letraTr = b.dataset.letratr; guardarPrefs(); re(); });
       $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
       const bv = $("#b-voz"); if (bv) bv.onclick = abrirAjustesVoz;
+      if (window.Extras) window.Extras.atarAjustesTut();
       const bin = $("#aj-intro"); if (bin) bin.onchange = () => { prefs.intro = bin.checked; guardarPrefs(); };
       const bson = $("#aj-son"); if (bson) bson.onchange = () => { prefs.sonidos = bson.checked; guardarPrefs(); };
       $("#r-tam").oninput = (e) => { prefs.tam = +e.target.value; guardarPrefs(); if (window.Libro) window.Libro.reacomodar(); };
@@ -2717,16 +2814,11 @@
             <button class="btn-ic" id="b-salir" aria-label="${esc(t("salir"))}" style="color:inherit">${I.salir}</button></div>`
         : `<div class="perfil perfil2"><span class="avatar" lang="he">ח</span><div style="flex:1;min-width:0"><b>${esc(t("cuenta"))}</b><p class="perfil-sub">${esc(t("entrarSub2"))}</p></div>
             <button class="btn" id="b-entrar" style="background:var(--laton-claro);color:#1B1A12;box-shadow:none;position:relative;z-index:1">${esc(t("entrarCorto"))}</button></div>`}
-      <div class="numeros numeros2">
-        <a class="numero" href="#/mi-estudio?tab=fav"><span class="numero-ic">${I.marcador}</span><b>${datos.fav.length}</b><small>${esc(t("favoritos"))}</small></a>
-        <a class="numero" href="#/mi-estudio?tab=notas"><span class="numero-ic">${I.nota}</span><b>${nNotas}</b><small>${esc(t("notas"))}</small></a>
-        <div class="numero"><span class="numero-ic">${I.estudio}</span><b>${diasEstudiadosSemana()}<i>/7</i></b><small>${esc(t("diasEstudio"))}</small></div>
-        <div class="numero"><span class="numero-ic">${I.historial}</span><b>${datos.hist.length}</b><small>${esc(t("historial"))}</small></div>
-      </div>
+      <div class="numeros numeros2" role="tablist">${tabs.map(([id, txt, n]) => `<button class="numero" role="tab" data-tab="${id}" aria-selected="${pestana === id}"><span class="numero-ic">${{ fav: I.marcador, notas: I.nota, cols: I.coleccion, hist: I.historial }[id]}</span><b>${n}</b><small>${esc(txt)}</small></button>`).join("")}</div>
+      <div id="tab-cont" class="tab-cont" role="tabpanel"></div>
+      ${htmlEstudiados()}
       ${window.Premium ? window.Premium.accesosMiEstudio() : ""}
-      <div style="margin-block:14px">${tarjetaDonar()}</div>
-      <div class="pestanas" role="tablist">${tabs.map(([id, txt, n]) => `<button role="tab" data-tab="${id}" aria-selected="${pestana === id}">${esc(txt)}<span>${n}</span></button>`).join("")}</div>
-      <div id="tab-cont" role="tabpanel"></div>`);
+      <div style="margin-block:14px">${tarjetaDonar()}</div>`);
     const be = $("#b-entrar"); if (be) be.onclick = () => hojaLogin("entrar");
     const bs = $("#b-salir"); if (bs) bs.onclick = salir;
     $app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
@@ -2735,6 +2827,40 @@
       pintarPestana();
     });
     pintarPestana();
+  }
+  function htmlEstudiados() {
+    const por = {};
+    Object.entries(datos.est).forEach(([ref, v]) => { const k = v.obra; (por[k] = por[k] || { n: 0, secs: new Set(), at: 0 }); por[k].n++; por[k].secs.add(v.seccion); por[k].at = Math.max(por[k].at, v.at || 0); });
+    const lg = prefs.idiomaApp, T = { tit: { es: "Libros que estudiaste", en: "Books you studied", he: "ספרים שלמדת" }, sub: { es: "Marcá la casilla de cada párrafo cuando lo termines de estudiar.", en: "Tick the box on each paragraph when you finish it.", he: "סמנו את התיבה בכל פסקה כשסיימתם." },
+      par: (n) => ({ es: `${n} ${n === 1 ? "párrafo" : "párrafos"}`, en: `${n} paragraph${n === 1 ? "" : "s"}`, he: `${n} פסקאות` }[lg]) };
+    const filas = Object.entries(por).sort((a, b) => b[1].at - a[1].at).map(([id, v]) => {
+      const o = obraPorId(id); if (!o) return "";
+      const tot = (o.secciones || []).length || 1, pct = Math.min(100, Math.round((v.secs.size / tot) * 100));
+      return `<li><a class="fila est-libro" href="#/obra/${esc(o.id)}"><span class="fila-ic">${I.check}</span><span class="fila-txt"><b>${esc(nom(o.titulo))}</b><small>${esc(T.par(v.n))} · ${v.secs.size}/${tot}</small><span class="est-barra"><i style="width:${Math.max(pct, 2)}%"></i></span></span>${flechaAdelante()}</a></li>`;
+    }).join("");
+    return `<section class="est-sec"><h2>${esc(T.tit[lg])}</h2>${filas ? `<ul class="lista">${filas}</ul>` : `<p class="est-vacio">${esc(T.sub[lg])}</p>`}</section>`;
+  }
+  // Agregar a una colección desde la colección misma: libro → capítulo
+  function agregarAColeccion(c, volver) {
+    const lg = prefs.idiomaApp, T = { tit: { es: "Agregar a", en: "Add to", he: "הוספה אל" }, q: { es: "Buscá un libro…", en: "Search a book…", he: "חיפוש ספר…" }, cap: { es: "Elegí el capítulo", en: "Choose the chapter", he: "בחרו פרק" }, ok: { es: "Agregado", en: "Added", he: "נוסף" } };
+    const libros = (q) => OBRAS.filter((o) => !q || normal(Object.values(o.titulo).join(" ")).includes(normal(q))).slice(0, 40);
+    const pintarLibros = (q) => `<ul class="lista ac-lista">${libros(q).map((o) => `<li><button class="fila" data-acl="${esc(o.id)}"><span class="fila-txt"><b>${esc(nom(o.titulo))}</b><small lang="he">${esc(o.titulo.he || "")}</small></span>${flechaAdelante()}</button></li>`).join("")}</ul>`;
+    abrirHoja(`<h2>${esc(T.tit[lg])} «${esc(c.nombre)}»</h2>
+      <input class="entrada" id="ac-q" type="search" placeholder="${esc(T.q[lg])}" autocomplete="off">
+      <div id="ac-res">${pintarLibros("")}</div>
+      <div class="hoja-botones"><button class="btn" id="ac-no">${esc(t("cancelar"))}</button></div>`, () => {
+      const atar = () => $hoja.querySelectorAll("[data-acl]").forEach((b) => (b.onclick = () => {
+        const o = obraPorId(b.dataset.acl);
+        $("#ac-res").innerHTML = `<h3 class="aj-grupo">${esc(nom(o.titulo))} · ${esc(T.cap[lg])}</h3><div class="ac-caps">${(o.secciones || []).slice(0, 400).map((x) => `<button data-acs="${esc(x.id)}">${esc(nom(x.titulo) || x.id)}</button>`).join("")}</div>`;
+        $("#ac-q").hidden = true;
+        $hoja.querySelectorAll("[data-acs]").forEach((y) => (y.onclick = () => {
+          c.items.push({ ref: null, obra: o.id, seccion: y.dataset.acs, extracto: "" }); persistir("cols");
+          aviso(T.ok[lg]); volver();
+        }));
+      }));
+      $("#ac-q").oninput = (e) => { $("#ac-res").innerHTML = pintarLibros(e.target.value); atar(); };
+      $("#ac-no").onclick = volver; atar();
+    });
   }
   const filaFuente = (x, ic, sub) => {
     const o = obraPorId(x.obra), s = o && (o.secciones || []).find((y) => y.id === x.seccion);
@@ -2760,15 +2886,18 @@
         const ok = () => { const v = $("#nc").value.trim(); if (!v) return; datos.cols.push({ id: "c" + Date.now().toString(36), nombre: v, items: [] }); persistir("cols"); cerrarHoja(); pantallaMiEstudio(); };
         $("#nc-ok").onclick = ok; $("#nc").onkeydown = (e) => { if (e.key === "Enter") ok(); }; $("#nc-no").onclick = cerrarHoja;
       });
-      $c.querySelectorAll("[data-vercol]").forEach((b) => b.onclick = () => {
-        const c = datos.cols.find((x) => x.id === b.dataset.vercol);
+      const verCol = (id) => {
+        const c = datos.cols.find((x) => x.id === id); if (!c) return;
         abrirHoja(`<h2>${esc(c.nombre)}</h2>${c.items.length ? `<ul class="lista">${c.items.map((x) => filaFuente(x, I.coleccion)).join("")}</ul>` : `<p>${esc(t("nadaColSub"))}</p>`}
-          <div class="hoja-botones"><button class="btn" id="col-borrar">${I.basura}${esc(t("eliminar"))}</button><button class="btn pri" id="col-cerrar">${esc(t("cerrar"))}</button></div>`, () => {
+          <button class="btn pri col-agregar" id="col-agregar">${I.mas}${esc({ es: "Agregar un libro o capítulo", en: "Add a book or chapter", he: "הוספת ספר או פרק" }[prefs.idiomaApp])}</button>
+          <div class="hoja-botones"><button class="btn" id="col-borrar">${I.basura}${esc(t("eliminar"))}</button><button class="btn" id="col-cerrar">${esc(t("cerrar"))}</button></div>`, () => {
+          $("#col-agregar").onclick = () => agregarAColeccion(c, () => { verCol(id); pintarPestana(); });
           $hoja.querySelectorAll("a.fila").forEach((a) => a.addEventListener("click", cerrarHoja));
           $("#col-cerrar").onclick = cerrarHoja;
           $("#col-borrar").onclick = () => { datos.cols = datos.cols.filter((x) => x !== c); persistir("cols"); cerrarHoja(); pantallaMiEstudio(); };
         });
-      });
+      };
+      $c.querySelectorAll("[data-vercol]").forEach((b) => b.onclick = () => verCol(b.dataset.vercol));
     } else {
       $c.innerHTML = datos.hist.length ? `<ul class="lista">${datos.hist.map((h) => filaFuente(h, I.historial, `${cuando(h.at)} · ${Math.round(h.pct || 0)}% ${t("leido")}`)).join("")}</ul>` : vacio(I.historial, t("nadaHist"), t("nadaHistSub"));
     }
@@ -2885,6 +3014,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
+      case "ensenanzas": case "maasiot": case "brajot": pintarNav("inicio"); return window.Extras.pantalla(p[0]);
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": location.replace("#/"); return;
       case "estadisticas": case "planes": {
@@ -2943,7 +3073,7 @@
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
-  window.Jabruta.x = { fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

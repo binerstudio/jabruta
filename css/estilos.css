@@ -53,6 +53,11 @@
 }
 [data-letra="david"] { --f-heb: "David Libre", "Frank Ruhl Libre", serif; }
 [data-letra="noto"] { --f-heb: "Noto Serif Hebrew", "Frank Ruhl Libre", serif; }
+[data-letra="heebo"] { --f-heb: "Heebo", "Frank Ruhl Libre", sans-serif; }
+[data-letra="rashi"] { --f-heb: "Noto Rashi Hebrew", "Frank Ruhl Libre", serif; }
+[data-letra-tr="garamond"] { --f-serif: "EB Garamond", Georgia, serif; }
+[data-letra-tr="literata"] { --f-serif: "Literata", Georgia, serif; }
+[data-letra-tr="sans"] { --f-serif: "Instrument Sans", system-ui, sans-serif; }
 [lang="he"] { --f-ui: var(--f-ui-heb); }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
