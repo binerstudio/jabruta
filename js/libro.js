@@ -206,7 +206,7 @@ window.LibroInit = function (J) {
       <${p.sub ? "b" : "h1"} class="portada-he ${X.tamTitulo(p.a)} tinta" style="--i:${i++}" lang="he">${esc(p.a)}</${p.sub ? "b" : "h1"}>
       ${p.b ? `<span class="portada-sub heb tinta" style="--i:${i++}" lang="he">${esc(p.b)}</span>` : ""}
       <i class="portada-orn"></i>
-      ${p.sub ? `<h1 ${tinta()}>${esc(p.sub)}</h1>` : ""}
+      ${p.sub ? `<h1 class="portada-es tinta" style="--i:${i++}">${esc(p.sub)}</h1>` : ""}
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}

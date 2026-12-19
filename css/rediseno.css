@@ -1263,3 +1263,8 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
 #hoja, .tef-menu-lista, .tm-caja, #tef-modal { overscroll-behavior: contain; }
 .pr-fin-uno { grid-template-columns: minmax(0, 340px) !important; justify-content: center; }
+
+/* Tapas de los libros: el nombre en español/inglés en Cinzel, como estampado en oro */
+.lib-tit small, .portada-es, .portada h1:not([lang="he"]) { font-family: "Cinzel", "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: .06em; }
+.lib-tit small { font-size: 9.5px; font-size: 9.5cqw; line-height: 1.2; }
+.lib.t-m .lib-tit small, .lib.t-s .lib-tit small { font-size: 8.5px; font-size: 8.5cqw; }
