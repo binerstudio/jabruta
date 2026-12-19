@@ -90,9 +90,10 @@ window.Donar = (() => {
   function htmlContador(d, chico) {
     const t = TX[lang()]; if (!d) return "";
     // La meta es en dólares (todas las monedas se pasan a USD con la cotización del día)
-    const p = d.meta_usd ? Math.min(100, Math.round((+d.usd / Math.max(1, +d.meta_usd)) * 100)) : Math.min(100, Math.round((d.personas / Math.max(1, d.meta)) * 100));
+    const p = d.pct != null ? Math.min(100, Math.round(+d.pct)) : d.meta_usd ? Math.min(100, Math.round((+d.usd / Math.max(1, +d.meta_usd)) * 100)) : 0;
+    const L = { es: [`Vamos por el ${p}% del objetivo del mes`, "Ayudanos a llegar al 100%"], en: [`We're at ${p}% of this month's goal`, "Help us reach 100%"], he: [`הגענו ל־${p}% מיעד החודש`, "עזרו לנו להגיע ל־100%"] }[lang()] || [];
     return `<div class="dn-cont ${chico ? "chico" : ""}"><div class="dn-pushke" style="--p:${p}"><img src="assets/ui/pushke.webp" alt="" width="420" height="412"><i></i></div>
-      <div class="dn-cont-txt"><b>${esc(d.personas ? t.mes(d.personas) : t.mesCero)}</b><div class="dn-cont-barra"><i style="width:${Math.max(p, 3)}%"></i></div><small>${esc(t.meta(p))}${d.meta_usd ? ` · US$ ${Math.round(+d.usd).toLocaleString("es-AR")} / ${Math.round(+d.meta_usd).toLocaleString("es-AR")}` : ""}</small></div></div>`;
+      <div class="dn-cont-txt"><b>${esc(p > 0 ? L[0] : t.mesCero)}</b><div class="dn-cont-barra"><i style="width:${Math.max(p, 3)}%"></i></div><small>${esc(L[1])}</small></div></div>`;
   }
   async function pintarContador(el, chico) { const d = await datosMes(); if (el && d) el.innerHTML = htmlContador(d, chico); }
 
