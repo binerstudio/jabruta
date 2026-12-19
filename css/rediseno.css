@@ -1268,3 +1268,17 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .lib-tit small, .portada-es, .portada h1:not([lang="he"]) { font-family: "Cinzel", "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: .06em; }
 .lib-tit small { font-size: 9.5px; font-size: 9.5cqw; line-height: 1.2; }
 .lib.t-m .lib-tit small, .lib.t-s .lib-tit small { font-size: 8.5px; font-size: 8.5cqw; }
+
+/* Maasiot */
+.ms-lista { margin-top: 16px; }
+.ms-fila .ms-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: var(--oro-luz, #E9C46A); font: 700 14px/1 var(--f-ui, inherit); }
+.ms-hist { max-width: 640px; margin: 0 auto; padding: 8px 4px 30px; }
+.ms-med { display: block; width: 84px; height: auto; margin: 6px auto 4px; filter: drop-shadow(0 8px 14px rgba(30,40,30,.28)); }
+.ms-hist h1 { text-align: center; font-size: 28px; line-height: 1.15; letter-spacing: -.02em; margin: 8px 0 4px; }
+.ms-quien { text-align: center; margin: 0; color: var(--laton); font-weight: 600; font-size: 15px; }
+.ms-orn { display: flex; justify-content: center; margin: 14px 0 18px; }
+.ms-orn i { position: relative; width: 120px; height: 1px; background: linear-gradient(90deg, transparent, var(--laton), transparent); }
+.ms-orn i::after { content: ""; position: absolute; left: 50%; top: -4px; width: 7px; height: 7px; background: var(--papel, #F6F1E7); border: 1px solid var(--laton); transform: translateX(-50%) rotate(45deg); }
+.ms-hist > p:not(.ms-quien):not(.ms-fuente) { font: 400 19px/1.65 var(--f-serif); margin: 0 0 14px; color: var(--tinta); }
+.ms-fuente { margin-top: 22px; font-size: 13.5px; color: var(--tinta-3); font-style: italic; }
+.ms-sig { display: flex; width: 100%; margin-top: 20px; justify-content: center; text-align: center; height: auto; min-height: 50px; padding: 10px 18px; line-height: 1.3; }

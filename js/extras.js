@@ -170,7 +170,37 @@
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
   };
   const htmlMedallas = () => '<div class="b-ancho medallas">' + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + "</div>";
-  function pantalla(k) {
+  // Maasiot: lista de títulos con buscador; al tocar, la historia completa
+  let maasiot = null;
+  const cargarMaasiot = () => maasiot ? Promise.resolve(maasiot) : fetch("data/maasiot.json").then((r) => r.json()).then((d) => (maasiot = d.maasiot || []));
+  function pantallaMaasiot(id) {
+    const { esc, barra, pintar } = J(), v = SECC.maasiot;
+    cargarMaasiot().then((lista) => {
+      const m = id && lista.find((x) => x.id === id);
+      if (m) {
+        barra({ titulo: m.t, atras: "#/maasiot" });
+        const i = lista.indexOf(m), sig = lista[i + 1];
+        pintar(`<article class="ms-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
+          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p><div class="ms-orn"><i></i></div>
+          ${m.txt.map((p) => `<p>${esc(p)}</p>`).join("")}
+          <p class="ms-fuente">${esc(L3({ es: "Fuente", en: "Source", he: "מקור" }))}: ${esc(m.fuente)}</p>
+          ${sig ? `<a class="btn pri ms-sig" href="#/maasiot/${esc(sig.id)}">${esc(L3({ es: "Siguiente historia", en: "Next story", he: "הסיפור הבא" }))}: ${esc(sig.t)} ›</a>` : ""}
+        </article>`);
+        return;
+      }
+      barra({ titulo: L3(v.t), atras: "#/" });
+      const filas = (q) => lista.filter((x) => !q || (x.t + " " + x.quien).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)).map((x, n) =>
+        `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${n + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)}</small></span></a></li>`).join("");
+      pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))} · ${lista.length}</p>
+        <label class="sx-buscar"><input type="search" id="ms-q" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}"></label></section>
+        <ul class="lista ms-lista" id="ms-lista">${filas("")}</ul>`);
+      const q = document.getElementById("ms-q");
+      q.oninput = () => { document.getElementById("ms-lista").innerHTML = filas(q.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")); };
+    }).catch(() => pantalla("maasiot-vacio"));
+  }
+  function pantalla(k, sub) {
+    if (k === "maasiot") return pantallaMaasiot(sub);
+    if (k === "maasiot-vacio") k = "maasiot";
     const { esc, barra, pintar } = J(), v = SECC[k];
     barra({ titulo: L3(v.t), atras: "#/" });
     const hoy = new Date().toLocaleDateString(lg() === "he" ? "he-IL" : lg(), { weekday: "long", day: "numeric", month: "long" });
