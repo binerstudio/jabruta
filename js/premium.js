@@ -299,14 +299,13 @@ window.Premium = (() => {
     const t = T(), L = X().lec; if (!L || !L.obra) return "";
     const ia = puedeIA();
     return `<section class="h-sec pr-herr"><h3>${ia ? IC.chispa + esc(t.ia) : IC.impr + esc(t.imprimir.split(" ")[0])}</h3>
-      ${ia ? `<button class="btn h-ancho pr-btn-ia" data-pr="chat">${IC.chispa}${esc(t.sobreCap)}</button>
-      <button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>` : ""}
+      ${ia ? `<button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>` : ""}
       <button class="btn h-ancho" data-pr="imprimir">${IC.impr}${esc(t.imprimir)}</button></section>`;
   }
   function botonFinCapitulo() {
     if (!puedeIA()) return "";
     const t = T();
-    return `<div class="pr-fin"><button class="pr-fin-btn" data-pr="repaso">${IC.preg}<span>${esc(t.repasar)}</span></button><button class="pr-fin-btn" data-pr="chat">${IC.chispa}<span>${esc(t.preguntar)}</span></button></div>`;
+    return `<div class="pr-fin pr-fin-uno"><button class="pr-fin-btn" data-pr="repaso">${IC.preg}<span>${esc(t.repasar)}</span></button></div>`;
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-pr]"); if (!b) return;

@@ -1254,3 +1254,12 @@ body.inmersivo #barra.solida { background: color-mix(in srgb, var(--papel) 88%, 
 .capas-flotante.capas-arriba .capa-btn:not([aria-pressed="true"]) .ind { border-color: var(--tinta-3); }
 .capas-flotante.capas-arriba .capa-btn { height: 40px; }
 .capas-flotante.capas-arriba .capa-btn[aria-pressed="true"] .ind { background: #fff; border-color: #fff; }
+
+/* Fondo quieto mientras hay algo en primer plano */
+body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+#hoja, .tef-menu-lista, .tm-caja, #tef-modal { overscroll-behavior: contain; }
+
+/* Fondo quieto mientras hay algo en primer plano */
+body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+#hoja, .tef-menu-lista, .tm-caja, #tef-modal { overscroll-behavior: contain; }
+.pr-fin-uno { grid-template-columns: minmax(0, 340px) !important; justify-content: center; }

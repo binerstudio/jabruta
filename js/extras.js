@@ -2,6 +2,27 @@
 // horarios de las tefilot según dónde está la persona, la racha, Enseñanzas / Maasiot / Brajot y los tutoriales con el rabino.
 (function () {
   const J = () => window.Jabruta, X = () => window.Jabruta.x;
+
+  /* =========================================================
+     Fondo quieto: mientras hay algo en primer plano (hoja, tutorial, elegir sidur, menú),
+     la pantalla de atrás no se mueve. Funciona también en iPhone.
+     ========================================================= */
+  const bloqueos = new Set(); let yGuardada = 0;
+  function bloquear(quien, si) {
+    const antes = bloqueos.size;
+    if (si) bloqueos.add(quien); else bloqueos.delete(quien);
+    const b = document.body;
+    if (!antes && bloqueos.size) {
+      yGuardada = scrollY;
+      b.classList.add("fondo-quieto");
+      b.style.top = -yGuardada + "px";
+    } else if (antes && !bloqueos.size) {
+      b.classList.remove("fondo-quieto"); b.style.top = "";
+      // vuelve al mismo lugar sin animación
+      const html = document.documentElement, sb = html.style.scrollBehavior; html.style.scrollBehavior = "auto";
+      scrollTo(0, yGuardada); html.style.scrollBehavior = sb;
+    }
+  }
   const lg = () => (X() && X().prefs.idiomaApp) || "es";
   const L3 = (o) => o[lg()] || o.es;
 
@@ -218,9 +239,10 @@
     let i = desde || 0;
     const capa = document.createElement("div");
     capa.className = "tut-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
-    document.body.appendChild(capa);
+    document.body.appendChild(capa); bloquear("tutorial", true);
+    capa.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
     const T = { sig: { es: "Siguiente", en: "Next", he: "הבא" }, fin: { es: "¡Listo!", en: "Done!", he: "סיום!" }, saltar: { es: "Saltar", en: "Skip", he: "דלג" } };
-    const cerrar = () => { marcarVisto(k); capa.classList.add("sale"); setTimeout(() => capa.remove(), 250); document.removeEventListener("keydown", tecla); };
+    const cerrar = () => { marcarVisto(k); bloquear("tutorial", false); capa.classList.add("sale"); setTimeout(() => capa.remove(), 250); document.removeEventListener("keydown", tecla); };
     const tecla = (e) => { if (e.key === "Escape") cerrar(); };
     document.addEventListener("keydown", tecla);
     const pintarPaso = () => {
@@ -229,7 +251,7 @@
       let foco = "";
       if (el) {
         const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) { el.scrollIntoView({ block: "center" }); }
+        if (r.bottom < 0 || r.top > innerHeight) { bloquear("tutorial", false); el.scrollIntoView({ block: "center" }); bloquear("tutorial", true); }
         const q = el.getBoundingClientRect(), m = 6;
         foco = `<div class="tut-foco" style="top:${q.top - m}px;left:${q.left - m}px;width:${q.width + m * 2}px;height:${q.height + m * 2}px"></div>`;
       }
@@ -269,9 +291,17 @@
   function atarAjustes() {
     document.querySelectorAll("[data-tut]").forEach((b) => (b.onclick = () => {
       const k = b.dataset.tut; J().cerrarHoja();
-      const ruta = { inicio: "#/", biblioteca: "#/biblioteca", buscar: "#/buscar", estudio: "#/mi-estudio" }[k];
-      if (ruta && location.hash !== ruta && !(ruta === "#/" && (location.hash === "" || location.hash === "#/"))) { location.hash = ruta; setTimeout(() => mostrar(k), 700); }
-      else setTimeout(() => mostrar(k), 300);
+      // Cada tutorial lleva a su pantalla y arranca cuando la pantalla ya está dibujada
+      const ultimo = (X().datos.hist || []).find((h) => h.obra && h.seccion && !/^sidur-|^jitas/.test(h.obra) && X().obraPorId(h.obra));
+      const hr = new Date().getHours(), tef = hr >= 4 && hr < 12 ? "shajarit" : hr >= 12 && hr < 17 ? "minja" : "maariv";
+      const ruta = { inicio: "#/", biblioteca: "#/biblioteca", buscar: "#/buscar", estudio: "#/mi-estudio",
+        lector: ultimo && ultimo.obra && ultimo.seccion ? `#/leer/${ultimo.obra}/${ultimo.seccion}` : "#/leer/tanaj-01/1",
+        tefila: `#/tefila/${tef}` }[k];
+      const listo = { inicio: ".saludo", biblioteca: ".vista", buscar: "input[type=search]", estudio: ".numeros", lector: "article.seif", tefila: "article.seif" }[k];
+      const esperar = (n) => { if (document.querySelector(listo) || n > 30) mostrar(k); else setTimeout(() => esperar(n + 1), 150); };
+      const aca = location.hash === ruta || (ruta === "#/" && (location.hash === "" || location.hash === "#/"));
+      if (!aca) { if (k === "tefila") X().prefs.nusajElegido = X().prefs.nusajElegido || !!X().prefs.nusaj; location.hash = ruta; setTimeout(() => esperar(0), 500); }
+      else setTimeout(() => esperar(0), 300);
     }));
   }
 
@@ -279,9 +309,9 @@
   const TUT_RUTA = { leer: "lector", tefila: "tefila", biblioteca: "biblioteca", buscar: "buscar", "mi-estudio": "estudio" };
   function revisarRuta() {
     const r = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0], k = TUT_RUTA[r];
-    if (k && X()) setTimeout(() => alEntrar(k), k === "lector" || k === "tefila" ? 1400 : 300);
+    if (k && X()) setTimeout(() => { if (!document.querySelector(".tut-capa")) alEntrar(k); }, k === "lector" || k === "tefila" ? 1400 : 300);
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();

@@ -1125,9 +1125,9 @@
         <span class="tm-check" aria-hidden="true">${I.check}</span><b lang="he">${esc(n.he)}</b><small>${esc((n[lg] || n.es) + " · " + n.d[lg])}</small></button>`).join("")}</div>
       <button type="button" class="btn pri tm-ir">${esc(T.ir[lg])}</button>
       <p class="tm-nota">${esc(T.nota[lg])}</p></div>`;
-    document.body.appendChild(el);
+    document.body.appendChild(el); if (window.Extras) window.Extras.bloquear("sidur", true);
     if (window.UI && window.UI.sonido) try { window.UI.sonido("abrir"); } catch (e) { /* sin sonido */ }
-    const cerrar = () => { el.classList.add("sale"); document.removeEventListener("keydown", tecla); setTimeout(() => el.remove(), 220); if (foco && foco.focus) try { foco.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
+    const cerrar = () => { if (window.Extras) window.Extras.bloquear("sidur", false); el.classList.add("sale"); document.removeEventListener("keydown", tecla); setTimeout(() => el.remove(), 220); if (foco && foco.focus) try { foco.focus({ preventScroll: true }); } catch (e) { /* nada */ } };
     const tecla = (e) => { if (e.key === "Escape") { e.stopPropagation(); cerrar(); } };
     document.addEventListener("keydown", tecla);
     el.onclick = (e) => { if (e.target === el) cerrar(); };
@@ -1309,7 +1309,7 @@
   }
   function menuPartes(T) {
     const lg = prefs.idiomaApp, vista = document.querySelector("#app .vista");
-    const ya = document.querySelector(".tef-menu"); if (ya) { ya.remove(); return; }
+    const ya = document.querySelector(".tef-menu"); if (ya) { ya.remove(); if (window.Extras) window.Extras.bloquear("partes", false); return; }
     const actual = (() => { let k = -1; T.secs.forEach((x, i) => { const e = document.getElementById("tc-" + x.id); if (e && e.getBoundingClientRect().top < 140) k = i; }); return k; })();
     const m = document.createElement("div");
     m.className = "tef-menu"; m.setAttribute("role", "menu");
@@ -1319,8 +1319,8 @@
       <button class="tef-menu-idi" id="tef-menu-idi">${I.mundo}<span>${esc({ es: "Idiomas, traducción y fonética", en: "Languages, translation and phonetics", he: "שפות, תרגום ותעתיק" }[lg])}</span></button>
       ${T.hitos && T.hitos.length ? `<div class="tef-menu-hitos">${T.hitos.map((h, i) => `<button data-hito="${i}" lang="he" dir="rtl">${esc(h.et)}</button>`).join("")}</div>` : ""}
       <ol class="tef-menu-lista">${T.secs.map((x, i) => `<li><button data-sec="${i}" lang="he" dir="rtl" ${i === actual ? 'aria-current="true"' : ""}>${esc(x.he)}</button></li>`).join("")}</ol>`;
-    document.body.appendChild(m);
-    const cerrar = () => { m.remove(); document.removeEventListener("pointerdown", fuera, true); };
+    document.body.appendChild(m); if (window.Extras) window.Extras.bloquear("partes", true);
+    const cerrar = () => { if (window.Extras) window.Extras.bloquear("partes", false); m.remove(); document.removeEventListener("pointerdown", fuera, true); };
     const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue, #b-lado")) cerrar(); };
     setTimeout(() => document.addEventListener("pointerdown", fuera, true), 0);
     m.querySelector("#tef-menu-idi").onclick = () => { cerrar(); hojaIdiomas(); };
@@ -2173,6 +2173,7 @@
       void $hoja.offsetWidth; // fija el punto de partida antes de animar
       $hoja.classList.remove("fuera"); $hojaFondo.classList.remove("oculta");
     }
+    if (window.Extras) window.Extras.bloquear("hoja", true);
     if (alAbrir) alAbrir();
     const f = $hoja.querySelector("textarea, input, button");
     if (f) f.focus({ preventScroll: true });
@@ -2185,6 +2186,7 @@
     $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
     clearTimeout(cierreHoja);
     cierreHoja = setTimeout(() => { if ($hoja.classList.contains("fuera")) $hoja.hidden = $hojaFondo.hidden = true; }, 320);
+    if (window.Extras) window.Extras.bloquear("hoja", false);
     $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
     if (focoPrevio && focoPrevio.focus) focoPrevio.focus({ preventScroll: true });
   }
@@ -2353,7 +2355,7 @@
       <div class="acciones">
         <div class="accion acc-res"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg></span>${esc(opc("resaltar"))}<span class="sel-colores">${COLORES_RES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(opc("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(opc("quitar"))}">${I.cerrar}</button>` : ""}</span></div>
         ${acc("copiar", I.copiar, t("copiar"))}
-        ${window.Premium && window.Premium.puedeIA() ? acc("ia", window.Premium.IC.chispa, opc("ia")) : ""}
+
         ${sesionCta.rol === "admin" && lec.obra && lec.obra.id !== "jitas" ? acc("editar", I.nota, "Editar en el panel") : ""}
       </div>`, () => { $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b)); });
   }
