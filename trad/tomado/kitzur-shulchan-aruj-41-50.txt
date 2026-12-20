@@ -1,1 +1,1 @@
-Sesión 2026-12-20T05:22:52Z: kitzur-shulchan-aruj secciones 41-50; hechas 41-48. Quedan 49 y 50: seguir en 49 (node tools/trad/pendientes.mjs kitzur-shulchan-aruj --desde 49 --hasta 50)
+Sesión 2026-12-20T07:13:05Z: retomo kitzur-shulchan-aruj 49-50 (la sesión anterior quedó en 49).
