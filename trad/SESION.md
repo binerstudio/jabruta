@@ -12,7 +12,7 @@ PROHIBIDO: usar cualquier API, script o servicio de traducción automática (ni 
 
 4. TRADUCIR: `node tools/trad/pendientes.mjs <obra> [--desde N --hasta N]`, escribí `trad/listo/<obra>/<seccion>.json` con TODAS las refs, `node tools/trad/validar.mjs <obra>` con 0 errores. Cada 3 a 5 secciones: anotá en tu archivo de tomado dónde vas, y `git add trad && git commit -m "Traducción <obra>: secciones …" && git pull --rebase && git push`. Calidad antes que velocidad: es texto sagrado.
 
-5. NO CORTES POR LARGO. Seguí hasta terminar TODO el libro. Al terminarlo: borrá tu archivo de tomado, commit "Libro terminado: <obra>" y push, y seguí con otro libro en la misma sesión. Sólo terminás si el sistema te corta o no queda nada.
+5. NO TE DETENGAS NUNCA POR TU CUENTA. Terminar un libro NO es terminar la sesión: es obligatorio volver al paso 3 y tomar otro libro, una y otra vez. NO CORTES POR LARGO. Seguí hasta terminar TODO el libro. Al terminarlo: borrá tu archivo de tomado, commit "Libro terminado: <obra>" y push, y seguí con otro libro en la misma sesión. Sólo terminás si el sistema te corta o no queda nada.
 
 6. Resumen final, en la primera línea: "TERMINÉ: <libros>" si terminaste alguno, o "EN CURSO: <libro> sección N" si no.
 
