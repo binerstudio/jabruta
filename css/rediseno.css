@@ -1303,3 +1303,5 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .hj-idi button .idi1-ic { width: 34px; height: 34px; font-size: 12.5px; }
 .hj-idi button[aria-pressed="true"] { background: var(--verde); color: #fff; }
 .idi1 { direction: ltr; } [dir="rtl"] .idi1, :lang(he) > .idi1 { direction: inherit; } html[lang="he"] .idi1 { direction: rtl; }
+.pn-stat-plata { grid-column: 1 / -1; border-color: rgba(201,168,92,.45) !important; background: linear-gradient(120deg, rgba(201,168,92,.18), rgba(255,255,255,.05)) !important; }
+.pn-stat-plata b { color: #e8cf8f; }

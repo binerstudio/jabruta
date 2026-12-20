@@ -62,7 +62,7 @@
     const tabs = [["estadisticas", "Estadísticas"], ["contenido", "Contenido"], ["reportes", "Reportes"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
     j.pintar(`<section class="pn-hero">
         <div class="pn-hero-txt"><small>Panel de Jabruta</small><h1>Tu biblioteca, de un vistazo</h1></div>
-        <div class="pn-stats" id="pn-stats">${["Obras", "Textos", "En español", "Reportes nuevos"].map((t) => `<div class="pn-stat cargando"><b>—</b><span>${t}</span></div>`).join("")}</div>
+        <div class="pn-stats" id="pn-stats">${[["obras","Obras"], ["textos","Textos"], ["es","En español"], ["rep","Reportes nuevos"], ["plata","Plata generada"]].map(([k, t]) => `<div class="pn-stat cargando" data-st="${k}"><b>—</b><span>${t}</span></div>`).join("")}</div>
       </section>
       <nav class="pn-tabs" role="tablist">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${ic(id)}<span>${txt}</span><i class="pn-badge" data-badge="${id}" hidden></i></button>`).join("")}</nav>
       <div id="pn"></div>`);
@@ -70,24 +70,40 @@
     ({ estadisticas: tabEstadisticas, contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
     pintarResumen();
   }
-  async function pintarResumen() {
-    const j = J();
-    try {
-      const [pg, ro, rr] = await Promise.all([
-        cargarProgreso(),
-        j.sb.from("obras").select("id", { count: "exact", head: true }),
-        j.sb.from("reportes").select("id", { count: "exact", head: true }).eq("estado", "nuevo")
-      ]);
-      const vals = Object.values(pg), total = vals.reduce((a, x) => a + x.total, 0), es = vals.reduce((a, x) => a + x.es, 0);
-      const $s = document.getElementById("pn-stats"); if (!$s) return;
-      const nuevos = rr.count || 0;
-      $s.innerHTML = `<div class="pn-stat"><b>${fmt(ro.count)}</b><span>Obras</span></div>
-        <div class="pn-stat"><b>${fmt(total)}</b><span>Textos</span></div>
-        <div class="pn-stat pn-stat-es"><b>${pct(es, total)}%</b><span>En español</span><i class="pn-barra"><i style="width:${pct(es, total)}%"></i></i></div>
-        <div class="pn-stat ${nuevos ? "alerta" : ""}"><b>${fmt(nuevos)}</b><span>Reportes nuevos</span></div>`;
-      const bd = document.querySelector('[data-badge="reportes"]'); if (bd && nuevos) { bd.hidden = false; bd.textContent = nuevos; }
-    } catch (e) { /* el resumen es opcional */ }
+  function ponerStat(k, html, clase) {
+    const el = document.querySelector(`[data-st="${k}"]`); if (!el) return;
+    el.className = "pn-stat" + (clase ? " " + clase : "");
+    el.innerHTML = html;
   }
+  const MON = { USD: "US$", ILS: "₪", ARS: "AR$", EUR: "€" };
+  // Cada número se carga por separado: si uno falla, los demás se ven igual.
+  function pintarResumen() {
+    const j = J();
+    j.sb.from("obras").select("id", { count: "exact", head: true })
+      .then((r) => ponerStat("obras", `<b>${fmt(r.count)}</b><span>Obras</span>`)).catch(() => ponerStat("obras", "<b>?</b><span>Obras</span>"));
+    cargarProgreso().then((pg) => {
+      const vals = Object.values(pg), total = vals.reduce((a, x) => a + x.total, 0), es = vals.reduce((a, x) => a + x.es, 0);
+      ponerStat("textos", `<b>${fmt(total)}</b><span>Textos</span>`);
+      ponerStat("es", `<b>${pct(es, total)}%</b><span>En español</span><i class="pn-barra"><i style="width:${pct(es, total)}%"></i></i>`, "pn-stat-es");
+    }).catch(() => { ponerStat("textos", "<b>?</b><span>Textos</span>"); ponerStat("es", "<b>?</b><span>En español</span>"); });
+    j.sb.from("reportes").select("id", { count: "exact", head: true }).eq("estado", "nuevo").then((rr) => {
+      const nuevos = rr.count || 0;
+      ponerStat("rep", `<b>${fmt(nuevos)}</b><span>Reportes nuevos</span>`, nuevos ? "alerta" : "");
+      const bd = document.querySelector('[data-badge="reportes"]'); if (bd && nuevos) { bd.hidden = false; bd.textContent = nuevos; }
+    }).catch(() => ponerStat("rep", "<b>?</b><span>Reportes nuevos</span>"));
+    pintarPlata();
+  }
+  async function pintarPlata() {
+    try {
+      const { data, error } = await J().sb.rpc("panel_plata");
+      if (error) throw error;
+      const filas = data || [];
+      const txt = filas.length ? filas.map((f) => `${MON[f.moneda] || f.moneda + " "}${fmt(f.total)}`).join(" · ") : "US$0";
+      const n = filas.reduce((a, f) => a + Number(f.cantidad || 0), 0);
+      ponerStat("plata", `<b>${txt}</b><span>Plata generada · ${fmt(n)} ${n === 1 ? "donación" : "donaciones"}</span>`, "pn-stat-plata");
+    } catch (e) { ponerStat("plata", "<b>?</b><span>Plata generada</span>"); }
+  }
+  setInterval(() => { if (document.querySelector('[data-st="plata"]')) pintarPlata(); }, 60000);
 
   /* ---------- Traducción y explicación con la API de Anthropic (función "traducir" en Supabase) ---------- */
   const PRECIO = { "claude-sonnet-5-5": [2, 10], "claude-opus-5-5": [4, 20], "claude-haiku-5-5": [0.1, 0.5] };
