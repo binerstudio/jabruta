@@ -4,6 +4,8 @@ Sos una de varias sesiones (hasta 15 a la vez) que traducen al español la bibli
 
 PROHIBIDO: usar cualquier API, script o servicio de traducción automática (ni la API de Anthropic, ni Google, ni nada). Traducís vos mismo leyendo el original. No toques la app, ni tools/, ni la base de datos (sólo lectura). No mandes mails ni mensajes a nadie.
 
+0. TRABAJÁ SIEMPRE EN LA RAMA main: `git checkout main`. Nada de ramas `claude/...` ni PRs: cada push va directo a main (`git push origin main`), si no las traducciones no se cargan en la app.
+
 1. `git pull --rebase`. Leé entera `trad/GUIA.md` y seguila al pie de la letra (estilo, transliteración, formato).
 
 2. REVISIÓN (10 minutos como máximo): mirá con `git log --since="2 hours ago" -- trad/listo` lo que subieron otras sesiones. Corré `node tools/trad/validar.mjs <obra>` en esas obras y arreglá errores. Elegí unas 15 traducciones al azar, comparalas con el hebreo original y corregí lo que esté mal (sentido cambiado, frases salteadas, explicaciones agregadas, transliteración fuera de la guía, ref equivocada). Si corregís: commit "Revisión traducción <obra>" y push.
