@@ -1499,7 +1499,8 @@
     const doble = !modoFrases && (c.traduccion || c.explicacion);
 
     pintar(`
-      <div class="capas-flotante ${capasArriba() ? "capas-arriba" : ""}" role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
+      ${capasArriba() ? htmlIdiomaArriba() : ""}
+      <div class="capas-flotante" ${capasArriba() ? "hidden" : ""} role="toolbar" aria-label="${esc(t("ajustesLectura"))}">
         ${capaBtn("nikud")}${capaBtn("traduccion")}${lec.tefila ? "" : capaBtn("explicacion")}
         <button class="lc-btn lc-idiomas" id="lc-idiomas" aria-haspopup="dialog">${I.mundo}<b>${esc({ es: "Idiomas", en: "Languages", he: "שפות" }[prefs.idiomaApp])}</b></button>
       </div>
@@ -1561,9 +1562,16 @@
     });
     $("#mas-btn").onclick = () => hojaResaltarMas();
     $("#lc-idiomas").onclick = hojaIdiomas;
-    // La barra de idiomas va arriba en el Jitas y el sidur que se abren desde el inicio: se mueve al encabezado
-    const ca = $app.querySelector(".capas-arriba"), cab = $app.querySelector(".lector-cab");
+    // El selector de idioma va arriba en el Jitas y el sidur que se abren desde el inicio
+    const ca = $app.querySelector("#idi1"), cab = $app.querySelector(".lector-cab");
     if (ca && cab) cab.appendChild(ca);
+    if (ca) {
+      const bt = $("#idi1-btn"), mn = $("#idi1-menu");
+      const cerrarM = () => { mn.hidden = true; bt.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", fueraM, true); };
+      const fueraM = (e) => { if (!ca.contains(e.target)) cerrarM(); };
+      bt.onclick = () => { const ab = mn.hidden; mn.hidden = !ab; bt.setAttribute("aria-expanded", String(ab)); if (ab) setTimeout(() => document.addEventListener("pointerdown", fueraM, true), 0); else cerrarM(); };
+      mn.querySelectorAll("[data-idi1]").forEach((b) => (b.onclick = () => { cerrarM(); ponerIdiomaArriba(b.dataset.idi1); }));
+    }
     // Casilla: marcar el párrafo como estudiado
     $app.querySelectorAll("[data-est]").forEach((b) => b.onclick = (e) => {
       e.stopPropagation();
@@ -1609,7 +1617,24 @@
   const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && !/edot/.test(lec.tefila.obraId || "")));
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
   // Qué idiomas se ven: {he, es, en, fon}. Español e inglés dependen además de la capa «Traducción»
+  // En el Jitas y el sidur que se abren desde el inicio se lee en un solo idioma por vez
+  const IDI1 = { he: { es: "Hebreo", en: "Hebrew", he: "עברית", b: "עב" }, es: { es: "Español", en: "Spanish", he: "ספרדית", b: "ES" }, en: { es: "Inglés", en: "English", he: "אנגלית", b: "EN" }, fon: { es: "Fonética", en: "Phonetics", he: "תעתיק", b: "Aa" } };
+  const idiomaArriba = () => {
+    const u = prefs.idiomaArriba || (lec.tefila ? "he" : prefs.idiomaApp === "en" ? "en" : prefs.idiomaApp === "he" ? "he" : "es");
+    return u === "fon" && !conFonetica() ? "he" : u;
+  };
+  function ponerIdiomaArriba(u) {
+    prefs.idiomaArriba = u; guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
+  }
+  function htmlIdiomaArriba() {
+    const lg = prefs.idiomaApp, u = idiomaArriba(), ops = ["he", "es", "en"].concat(conFonetica() ? ["fon"] : []);
+    return `<div class="idi1" id="idi1">
+      <button class="idi1-btn" id="idi1-btn" aria-haspopup="listbox" aria-expanded="false"><span class="idi1-ic">${esc(IDI1[u].b)}</span><span class="idi1-txt"><small>${esc({ es: "Leer en", en: "Read in", he: "קריאה ב" }[lg])}</small><b>${esc(IDI1[u][lg])}</b></span><i class="idi1-fl" aria-hidden="true">▾</i></button>
+      <div class="idi1-menu" id="idi1-menu" role="listbox" hidden>${ops.filter((k) => k !== u).map((k) => `<button role="option" data-idi1="${k}"><span class="idi1-ic">${esc(IDI1[k].b)}</span><b>${esc(IDI1[k][lg])}</b></button>`).join("")}</div>
+    </div>`;
+  }
   function idiomasLec() {
+    if (capasArriba()) { const u = idiomaArriba(); return { he: u === "he", es: u === "es", en: u === "en", fon: u === "fon", sel: { es: u === "es", en: u === "en" } }; }
     const c = lec.tefila ? Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef) : prefs.capas;
     const sel = Object.assign({ es: prefs.idiomaCapas === "es" || (prefs.idiomaCapas === "he" && prefs.idiomaApp !== "en"), en: prefs.idiomaCapas === "en" }, prefs.idiomasSel);
     return { he: prefs.verHebreo !== false, es: !!c.traduccion && !!sel.es, en: !!c.traduccion && !!sel.en, fon: !!c.fonetica, sel };
@@ -1626,7 +1651,29 @@
     guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
   }
   // Hoja con las capas y los idiomas (desde el botón «Idiomas», el de arriba o las tres rayitas)
+  function hojaJitas() {
+    const lg = prefs.idiomaApp, D = window.Diario, m = /^#\/leer\/jitas\/([a-z0-9]+)_(\d{4}-\d{2}-\d{2})/.exec(location.hash);
+    const act = m ? m[1] : "", dia = m ? m[2] : iso(new Date());
+    const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(dia) : [];
+    const nomJ = (k) => (TD && TD[k]) || k, u = idiomaArriba(), ops = ["he", "es", "en"].concat(conFonetica() ? ["fon"] : []);
+    abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.estudio}</span><h2>${esc(TD ? TD.titulo : "Jitas")}</h2></div>
+      <ul class="lista hj-lista">${claves.map((k) => `<li><a class="fila ${k === act ? "hj-act" : ""}" href="#/leer/jitas/${k}_${dia}"><span class="fila-ic">${hechos.includes(k) ? I.check : I.biblioteca}</span><span class="fila-txt"><b>${esc(nomJ(k))}</b>${k === act ? `<small>${esc({ es: "Estás acá", en: "You're here", he: "אתה כאן" }[lg])}</small>` : ""}</span>${flechaAdelante()}</a></li>`).join("")}</ul>
+      <h3 class="aj-grupo">${esc({ es: "Leer en", en: "Read in", he: "קריאה ב" }[lg])}</h3>
+      <div class="hj-idi">${ops.map((k) => `<button data-hji="${k}" aria-pressed="${k === u}"><span class="idi1-ic">${esc(IDI1[k].b)}</span>${esc(IDI1[k][lg])}</button>`).join("")}</div>`, () => {
+      $hoja.querySelectorAll(".hj-lista a").forEach((a) => (a.onclick = () => cerrarHoja()));
+      $hoja.querySelectorAll("[data-hji]").forEach((b) => (b.onclick = () => { cerrarHoja(); ponerIdiomaArriba(b.dataset.hji); }));
+    });
+  }
   function hojaIdiomas() {
+    if (capasArriba()) {
+      // en el sidur: un solo idioma, elegido de la lista
+      const lg = prefs.idiomaApp, u = idiomaArriba(), ops = ["he", "es", "en"].concat(conFonetica() ? ["fon"] : []);
+      abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.mundo}</span><h2>${esc({ es: "Leer en", en: "Read in", he: "קריאה ב" }[lg])}</h2></div>
+        <div class="hj-idi">${ops.map((k) => `<button data-hji="${k}" aria-pressed="${k === u}"><span class="idi1-ic">${esc(IDI1[k].b)}</span>${esc(IDI1[k][lg])}</button>`).join("")}</div>`, () => {
+        $hoja.querySelectorAll("[data-hji]").forEach((b) => (b.onclick = () => { cerrarHoja(); ponerIdiomaArriba(b.dataset.hji); }));
+      });
+      return;
+    }
     const c = lec.tefila ? Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef) : prefs.capas, L = idiomasLec(), lg = prefs.idiomaApp;
     const T = { tit: { es: "Idiomas y capas", en: "Languages and layers", he: "שפות ושכבות" }, cap: { es: "Qué mostrar", en: "Show", he: "מה להציג" }, idi: { es: "Idiomas · combiná los que quieras", en: "Languages · combine any", he: "שפות · אפשר לשלב" },
       he: { es: "Hebreo", en: "Hebrew", he: "עברית" }, es: { es: "Español", en: "Spanish", he: "ספרדית" }, en: { es: "Inglés", en: "English", he: "אנגלית" }, fon: { es: "Fonética", en: "Phonetics", he: "תעתיק" },
@@ -1653,7 +1700,9 @@
     });
   }
   function bloquesSeif(g, k) {
-    const c = prefs.capas, LC = prefs.idiomaCapas, en = (obj) => obj && obj[LC];
+    let c = prefs.capas, LC = prefs.idiomaCapas;
+    if (capasArriba()) { const u = idiomaArriba(); c = Object.assign({}, c, { nikud: true, traduccion: u === "es" || u === "en", explicacion: false, fonetica: u === "fon" }); if (u === "es" || u === "en") LC = u; }
+    const en = (obj) => obj && obj[LC];
     const ID = idiomasLec(), L2 = ID.es && ID.en ? (LC === "es" ? "en" : "es") : null; // segundo idioma de traducción
     const heb = (x) => (c.nikud ? x : sinNikud(x));
     const frases = Array.isArray(g.frases) && g.frases.length && prefs.modoLectura !== "bloques";
@@ -1667,14 +1716,17 @@
       });
       if (c.explicacion && en(g.explicacion)) B.push({ id: `b${k}-e`, tipo: "ex", lang: LC, txt: g.explicacion[LC] });
     } else {
-      if (ID.he || (!c.traduccion && !c.fonetica)) B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
+      // En el Jitas y el sidur (un solo idioma): si ese párrafo no está traducido, se muestra el hebreo en su lugar
+      const faltaArriba = capasArriba() && c.traduccion && !(g.traduccion && g.traduccion[LC]);
+      if (ID.he || (!c.traduccion && !c.fonetica) || faltaArriba) B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: c.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud)) });
       if (c.fonetica && conFonetica() && window.Fonetica && window.Fonetica.conNikud(g.nikud)) B.push({ id: `b${k}-p`, tipo: "fon", lang: "es", txt: window.Fonetica.texto(g.nikud, pronAshk()) });
+      else if (c.fonetica && !ID.he && !c.traduccion) B.push({ id: `b${k}-o`, tipo: "orig", lang: "he", txt: g.nikud || g.original || "" }); // sin nikud no hay fonética: se muestra el hebreo
       // En ivrit, si el texto ya es hebreo no hay תרגום: no se muestra
       // Si la capa no está en el idioma elegido pero sí en otro, se muestra la que hay
       // En español o inglés se muestra sólo ese idioma (si falta, se avisa); en hebreo se muestra la que haya
       const pick = (obj) => (!obj ? null : obj[LC] ? [obj[LC], LC] : LC !== "he" ? null : obj.es ? [obj.es, "es"] : obj.en ? [obj.en, "en"] : null);
       const tr = pick(g.traduccion), ex = pick(g.explicacion);
-      if (c.traduccion && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
+      if (c.traduccion && !faltaArriba && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
       if (L2) B.push({ id: `b${k}-t2`, tipo: "tr", lang: L2, txt: (g.traduccion || {})[L2] || "", falta: !(g.traduccion || {})[L2] });
       if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });
     }
@@ -3075,7 +3127,7 @@
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
-  window.Jabruta.x = { hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { hojaJitas, hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

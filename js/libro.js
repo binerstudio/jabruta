@@ -497,7 +497,7 @@ window.LibroInit = function (J) {
     // En el sidur el índice es el menú de partes de la tefilá (el panel lateral es de los libros)
     if (enTefila()) { if (si !== false && X.menuTefila) X.menuTefila(); return; }
     // En el Jitas del día no hay índice de libro: las tres rayitas abren los idiomas y las capas
-    if (lec.obra && lec.obra.id === "jitas" && location.hash.startsWith("#/leer/jitas/")) { if (si !== false && X.hojaIdiomas) X.hojaIdiomas(); return; }
+    if (lec.obra && lec.obra.id === "jitas" && location.hash.startsWith("#/leer/jitas/")) { if (si !== false && X.hojaJitas) X.hojaJitas(); return; }
     if (!$lado) pintarPanel();
     if (puedeFijo()) {
       if (prefs.concentracion) { concentrar(false); return; }
