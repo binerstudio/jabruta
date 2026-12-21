@@ -44,6 +44,10 @@ No toques nada fuera de `trad/listo/` (no cambies la app, ni `tools/`, ni la bas
 - Arameo de la Guemará: traducí al español natural (no al hebreo).
 - Ídish: igual, al español natural.
 - Si una palabra es dudosa, elegí la lectura más aceptada; no dejes notas ni signos de pregunta.
+- **Nunca resumas ni saltees un pasaje**, aunque trate temas delicados (relaciones prohibidas, parto, muerte, idolatría, impureza).
+  Traducilo completo con lenguaje respetuoso y sobrio, como lo haría un libro de estudio. Prohibido escribir «[Pasaje resumido…]».
+- Nombres: no corrijas a ojo entre Rabí Eliezer (אליעזר) y Rabí Elazar (אלעזר); si el contexto muestra que es el otro
+  (por ejemplo, una Mishná conocida), usá el nombre correcto.
 
 ## Ejemplo (Bamidbar 16:1-2)
 
