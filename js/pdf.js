@@ -265,19 +265,70 @@
       const nueva = () => {
         const pg = document.createElement("div"); pg.className = "pp-papel pp-pag";
         pg.style.cssText = `width:${W}px;height:${H}px;padding:${M.t}px ${M.s}px ${M.b}px;margin:0;box-shadow:none;overflow:hidden;box-sizing:border-box;`;
-        const c = document.createElement("div"); c.style.cssText = "height:" + CH + "px;overflow:hidden"; pg.appendChild(c);
+        const c = document.createElement("div"); c.style.cssText = "height:" + CH + "px;padding-top:6px;box-sizing:border-box"; pg.appendChild(c);
         arma.appendChild(pg); paginas.push({ pg, c, largo: false }); cur = paginas[paginas.length - 1];
       };
-      const poner = (bloque) => {
+      const entra = () => cur.c.scrollHeight <= CH + 1;
+      // Parte un párrafo por palabras: deja en esta hoja lo que entra y devuelve el resto
+      const partirP = (p) => {
+        const pal = p.textContent.split(/\s+/).filter(Boolean), hueco = p.cloneNode(false);
+        p.replaceWith(hueco);
+        let lo = 0, hi = pal.length;
+        while (lo < hi) { const m = Math.ceil((lo + hi) / 2); hueco.textContent = pal.slice(0, m).join(" "); if (entra()) lo = m; else hi = m - 1; }
+        if (!lo) { hueco.remove(); return pal.join(" "); }
+        hueco.textContent = pal.slice(0, lo).join(" ");
+        return pal.slice(lo).join(" ");
+      };
+      const PARTIBLE = /\b(pp-seif|pp-coms|pp-com|pp-com-it)\b/;
+      // Pone un bloque en la hoja actual; si no entra, lo reparte entre hojas sin dejar huecos grandes
+      const poner = (bloque, padre) => {
         if (!cur) nueva();
-        const n = bloque.cloneNode(true); cur.c.appendChild(n);
-        if (cur.c.scrollHeight <= CH + 1) return;
-        if (cur.c.childElementCount > 1) { n.remove(); nueva(); cur.c.appendChild(n); }
-        if (cur.c.scrollHeight > CH + 1) { cur.largo = true; cur.pg.style.height = "auto"; cur.c.style.height = "auto"; nueva(); }
+        const dest = () => padre ? padre() : cur.c;
+        const n = bloque.cloneNode(true); dest().appendChild(n);
+        if (entra()) return;
+        n.remove();
+        const libre = CH - cur.c.scrollHeight;
+        // Si es chico, mejor pasarlo entero a la hoja siguiente
+        if (!PARTIBLE.test(bloque.className || "") && bloque.tagName !== "P") {
+          if (cur.c.childElementCount) nueva();
+          (padre ? padre() : cur.c).appendChild(bloque.cloneNode(true));
+          if (!entra()) { cur.largo = true; cur.pg.style.height = "auto"; cur.c.style.height = "auto"; nueva(); }
+          return;
+        }
+        if (bloque.tagName === "P") {
+          let p = bloque.cloneNode(true); dest().appendChild(p);
+          if (libre < 60 && cur.c.childElementCount > 1) { p.remove(); nueva(); dest().appendChild(p); if (entra()) return; }
+          let resto = partirP(p);
+          while (resto) {
+            nueva(); const q = bloque.cloneNode(false); q.textContent = resto; dest().appendChild(q);
+            if (entra()) return;
+            resto = partirP(q);
+            if (resto && !cur.c.textContent.trim()) { q.textContent = resto; resto = ""; }
+          }
+          return;
+        }
+        // Bloque con partes (un seif, los comentarios): caparazón vacío y las partes una por una
+        let caja = null;
+        const nuevaCaja = (cont) => { caja = bloque.cloneNode(false); if (cont) caja.classList.add("pp-sigue"); (padre ? padre() : cur.c).appendChild(caja); return caja; };
+        if (libre < 70 && cur.c.childElementCount) nueva();
+        nuevaCaja(false);
+        let hoja = cur;
+        [...bloque.children].forEach((h) => {
+          if (cur !== hoja) { nuevaCaja(true); hoja = cur; }
+          if (h.classList.contains("pp-num")) { caja.appendChild(h.cloneNode(true)); return; }
+          poner(h, () => { if (cur !== hoja) { nuevaCaja(true); hoja = cur; } return caja; });
+        });
+        if (caja && !caja.childElementCount) caja.remove();
       };
       [...papel.children].forEach((el) => {
         if (el.classList.contains("pp-tapa")) { nueva(); const t = el.cloneNode(true); t.style.minHeight = CH + "px"; cur.c.appendChild(t); cur = null; return; }
-        if (el.classList.contains("pp-sec")) { nueva(); [...el.children].forEach((h) => { if (!h.classList.contains("pp-run")) poner(h); }); cur = null; return; }
+        if (el.classList.contains("pp-sec")) {
+          // Cada siman empieza en hoja nueva sólo si en la actual queda poco lugar
+          if (!cur || CH - cur.c.scrollHeight < CH * 0.35) nueva();
+          else { const sep = document.createElement("div"); sep.style.height = "26px"; cur.c.appendChild(sep); }
+          [...el.children].forEach((h) => { if (!h.classList.contains("pp-run")) poner(h); });
+          return;
+        }
         poner(el);
       });
       // Saca hojas vacías que pudieron quedar al final de una sección
@@ -288,7 +339,7 @@
       for (let i = 0; i < paginas.length; i++) {
         b.textContent = T.hojas(i + 1, paginas.length);
         await new Promise((r) => setTimeout(r, 0));
-        const { pg, largo } = paginas[i];
+        const { pg, largo, c: cc } = paginas[i]; cc.scrollTop = 0; if (largo) console.warn("pdf hoja larga", i);
         const cv = await window.html2canvas(pg, { scale: 1.6, backgroundColor: getComputedStyle(pg).backgroundColor || "#fff", useCORS: true, logging: false });
         const esc = cv.width / pg.offsetWidth;
         const trozos = largo ? Math.ceil((pg.offsetHeight - M.t - M.b) / CH) : 1;

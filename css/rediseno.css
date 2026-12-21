@@ -1427,3 +1427,5 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 .pdf-ayuda-ios { margin: 8px 12px; padding: 10px 14px; border-radius: 12px; background: #fff7e0; color: #4a3b10; font: 500 14px/1.45 var(--f-ui, system-ui); }
 @media print { .pdf-ayuda-ios { display: none !important; } }
 #pdf-ok, #pdf-x { touch-action: manipulation; }
+.pp-sigue > .pp-num { display: none; }
+.pp-pag .pp-es, .pp-pag .pp-com-es { text-align: left; hyphens: manual; }
