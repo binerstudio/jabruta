@@ -1362,3 +1362,11 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .vc-abrir { margin-top: 4px; font-size: 13px; height: 36px; }
 .aj-genik { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
 .aj-genik small { color: var(--tinta-3); font-size: 12px; line-height: 1.4; }
+/* Mail y reportar error en el pie */
+.pie2-mas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.pie2-btn { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px 9px 12px; border-radius: 16px; background: var(--papel-2, #fff); color: var(--tinta); text-decoration: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--tinta) 12%, transparent); }
+.pie2-btn svg { width: 24px; height: 24px; color: var(--tinta-2); flex: none; }
+.pie2-btn span { display: grid; text-align: start; line-height: 1.25; } .pie2-btn b { font-size: 14px; } .pie2-btn small { font-size: 12.5px; opacity: .75; }
+.pie2-err { background: #FDF1EC; color: #7A2E1D; box-shadow: 0 0 0 1px rgba(180, 70, 40, .3); }
+.pie2-err svg { color: #B4532F; }
+[data-tema="oscuro"] .pie2-err { background: #3a2520; color: #f3cbbd; }
