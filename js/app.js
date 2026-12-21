@@ -857,12 +857,20 @@
   const ahora = () => Date.now(), hora = 36e5;
   const leerN = (k) => +(localStorage.getItem(k) || 0);
   // Hoja grande al abrir la app (en Inicio): desde la 3.ª visita, cada 3 visitas y nunca dos veces en 30 horas
+  // Nunca encima del tutorial: espera a que el de Inicio ya se haya visto (o estén apagados),
+  // a que no haya ninguno abierto, y a que pasen al menos 2 días desde la primera visita
+  const tutLibre = (k = "inicio") => { try { const v = alm.get("tutVistos", {}) || {}; return !document.querySelector(".tut-capa, .intro") && (alm.get("tutApagado", false) || (!!v.inicio && (k === "inicio" || !!v[k]))); } catch (e) { return false; } };
+  const veteranoDon = () => { const p = leerN("jabruta.primeraVisita"); if (!p) { localStorage.setItem("jabruta.primeraVisita", ahora()); return false; } return ahora() - p > 48 * hora; };
   function avisoDonar() {
     try {
-      const n = leerN("jabruta.visitas") + 1; localStorage.setItem("jabruta.visitas", n);
-      if (esDonante() || n < 3 || n % 3 !== 0 || ahora() - leerN("jabruta.donarVisto") < 30 * hora) return;
+      // Una visita cuenta una sola vez cada 30 minutos (recargar no suma)
+      let n = leerN("jabruta.visitas");
+      if (ahora() - leerN("jabruta.ultimaVisita") > 0.5 * hora) { n++; localStorage.setItem("jabruta.visitas", n); }
+      localStorage.setItem("jabruta.ultimaVisita", ahora());
+      if (!veteranoDon() || esDonante() || n < 3 || n % 3 !== 0 || ahora() - leerN("jabruta.donarVisto") < 30 * hora) return;
       setTimeout(() => {
         if (location.hash && location.hash !== "#/") return;
+        if (!tutLibre("inicio")) return;
         if (!$hoja.hidden && !$hoja.classList.contains("fuera")) return;
         localStorage.setItem("jabruta.donarVisto", ahora());
         const T = txDon();
@@ -876,11 +884,11 @@
   let bannerT = null;
   function bannerDonar() {
     try {
-      if (esDonante() || leerN("jabruta.visitas") < 2 || ahora() - leerN("jabruta.bannerVisto") < 8 * hora) return;
+      if (!veteranoDon() || esDonante() || leerN("jabruta.visitas") < 2 || ahora() - leerN("jabruta.bannerVisto") < 8 * hora) return;
       clearTimeout(bannerT);
       bannerT = setTimeout(() => {
         const h = location.hash;
-        if (!(h.startsWith("#/obra/") || h.startsWith("#/biblioteca")) || document.querySelector(".donar-banner")) return;
+        if (!(h.startsWith("#/obra/") || h.startsWith("#/biblioteca")) || document.querySelector(".donar-banner") || !tutLibre("biblioteca")) return;
         localStorage.setItem("jabruta.bannerVisto", ahora());
         const T = TX_AV[prefs.idiomaApp] || TX_AV.es, el = document.createElement("div");
         el.className = "donar-banner"; el.setAttribute("role", "status");
