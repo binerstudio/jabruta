@@ -1322,8 +1322,8 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .en-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .en-par { font: 700 13px/1.2 var(--f-ui, inherit); letter-spacing: .06em; text-transform: uppercase; color: var(--verde); }
 .en-fecha { font-size: 13px; color: var(--tinta-2); }
-.en-txt { font: 400 20px/1.6 var(--f-serif); color: var(--tinta); margin: 0 0 10px; }
-.en-hoy .en-txt { font-size: 22px; }
+.en-txt { font: 400 17px/1.7 var(--f-serif); color: var(--tinta); margin: 0 0 10px; text-wrap: pretty; }
+.en-hoy .en-txt { font-size: 18.5px; }
 .en-fuente { font-size: 13px; font-style: italic; color: var(--tinta-2); margin: 0; }
 #en-ant { display: block; margin: 18px auto 0; }
 /* Leilui nishmat y créditos */
