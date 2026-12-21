@@ -203,6 +203,7 @@
         const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
         if (error || !data || !data.length) return null;
+        if (data.some((g) => !g.nikud)) await mezclarNikudAuto(obraId, secId, data);
         const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
         const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
         revisada[clave] = Date.now(); idb.set(clave, r);
@@ -210,6 +211,33 @@
       } catch (e) { return null; } finally { delete enCamino[clave]; }
     })();
     return enCamino[clave];
+  }
+  // Nekudot automáticas (Dicta): las que ya se generaron para esta sección se suman a los textos sin nikud
+  const limpiarAuto = (x) => String(x || "").replace(/\u05BD/g, "");
+  async function mezclarNikudAuto(obraId, secId, segs) {
+    try {
+      const { data } = await sb.from("nikud_auto").select("ref, nikud").eq("obra_id", obraId).eq("seccion_id", secId);
+      const m = {}; (data || []).forEach((x) => (m[x.ref] = x.nikud));
+      segs.forEach((g) => { if (!g.nikud && m[g.ref]) { g.nikud = limpiarAuto(m[g.ref]); g.nikudAuto = true; } });
+    } catch (e) { /* sin nikud automático no pasa nada */ }
+  }
+  const faltaNikud = () => !!(lec.d && !lec.tefila && (lec.d.segmentos || []).some((g) => !g.nikud && /[א-ת]/.test(g.original || "")));
+  async function generarNikud(btn) {
+    const o = lec.obra, s = lec.seccion; if (!o || !s || !lec.d) return;
+    const T = { es: ["Generando nekudot…", "Listo: nekudot automáticas", "No se pudieron generar ahora. Probá más tarde.", "Esta sección es muy larga para generarla automáticamente."], en: ["Generating nikud…", "Done: automatic nikud", "Could not generate now. Try again later.", "This section is too long to generate automatically."], he: ["מנקד…", "הניקוד האוטומטי מוכן", "לא ניתן לנקד כעת. נסו שוב מאוחר יותר.", "הקטע ארוך מדי לניקוד אוטומטי."] }[prefs.idiomaApp] || [];
+    if (btn) { btn.disabled = true; btn.textContent = T[0]; }
+    try {
+      const r = await fetch(SB_URL + "/functions/v1/nikud", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ obra: o.id, seccion: s.id }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.nikud) throw new Error(j.error || "error");
+      if (lec.seccion !== s) return;
+      lec.d.segmentos.forEach((g) => { if (!g.nikud && j.nikud[g.ref]) { g.nikud = limpiarAuto(j.nikud[g.ref]); g.nikudAuto = true; } });
+      idb.set("sec:" + o.id + "/" + s.id, lec.d);
+      prefs.capas = Object.assign({}, prefs.capas, { nikud: true }); guardarPrefs();
+      cerrarHoja(); repintarConservandoScroll(); reconstruirVoz(); aviso(T[1]);
+    } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = String(e.message) === "muy-larga" ? T[3] : T[2]; }
+    }
   }
   const enLinea = () => !!sb && navigator.onLine !== false;
   // op.fondo === false: no revisar en la red (por ejemplo, al armar el índice de búsqueda)
@@ -406,6 +434,44 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $app = $("#app"), $barra = $("#barra"), $nav = $("#nav"), $hoja = $("#hoja"), $hojaFondo = $("#hoja-fondo"), $aviso = $("#aviso");
 
+  // ---------- Tipografías (Google Fonts, se cargan sólo cuando se eligen) ----------
+  const FUENTES_HE = [
+    ["frank", "Frank Ruhl Libre", "serif"], ["david", "David Libre", "serif"], ["noto", "Noto Serif Hebrew", "serif"],
+    ["heebo", "Heebo", "sans-serif"], ["rashi", "Noto Rashi Hebrew", "serif"], ["notosans", "Noto Sans Hebrew", "sans-serif"], ["assistant", "Assistant", "sans-serif"],
+    ["rubik", "Rubik", "sans-serif"], ["alef", "Alef", "sans-serif"], ["plex", "IBM Plex Sans Hebrew", "sans-serif"], ["varela", "Varela Round", "sans-serif"],
+    ["miriam", "Miriam Libre", "sans-serif"], ["tinos", "Tinos", "serif"], ["arimo", "Arimo", "sans-serif"], ["bellefair", "Bellefair", "serif"],
+    ["suez", "Suez One", "serif"], ["secular", "Secular One", "sans-serif"], ["bona", "Bona Nova", "serif"], ["playpen", "Playpen Sans Hebrew", "cursive"],
+    ["karantina", "Karantina", "display"], ["amatic", "Amatic SC", "cursive"], ["solitreo", "Solitreo", "cursive"], ["cousine", "Cousine", "monospace"]
+  ];
+  const FUENTES_TR = [
+    ["newsreader", "Newsreader", "serif"], ["garamond", "EB Garamond", "serif"], ["literata", "Literata", "serif"], ["sans", "Instrument Sans", "sans-serif"],
+    ["lora", "Lora", "serif"], ["merriweather", "Merriweather", "serif"], ["sourceserif", "Source Serif 4", "serif"], ["crimson", "Crimson Pro", "serif"],
+    ["baskerville", "Libre Baskerville", "serif"], ["spectral", "Spectral", "serif"], ["alegreya", "Alegreya", "serif"], ["ptserif", "PT Serif", "serif"],
+    ["cormorant", "Cormorant Garamond", "serif"], ["playfair", "Playfair Display", "serif"], ["robotoslab", "Roboto Slab", "serif"], ["inter", "Inter", "sans-serif"],
+    ["nunito", "Nunito", "sans-serif"], ["lexend", "Lexend", "sans-serif"], ["atkinson", "Atkinson Hyperlegible", "sans-serif"], ["notoserif", "Noto Serif", "serif"]
+  ];
+  const FUENTES_CDN = {};
+  const FUENTES_YA = ["Frank Ruhl Libre", "David Libre", "Noto Serif Hebrew", "Heebo", "Noto Rashi Hebrew", "Newsreader", "EB Garamond", "Literata", "Instrument Sans"];
+  const fuentesPedidas = {};
+  function cargarFuente(fam) {
+    if (!fam || FUENTES_YA.includes(fam) || fuentesPedidas[fam]) return;
+    fuentesPedidas[fam] = 1;
+    const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = FUENTES_CDN[fam] || `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@400;500;700&display=swap`;
+    document.head.appendChild(l);
+  }
+  // Para las muestras de la tira: sólo las letras que se ven (pedido chiquito)
+  let muestrasPedidas = false;
+  function cargarMuestrasFuentes() {
+    if (muestrasPedidas) return; muestrasPedidas = true;
+    const fams = FUENTES_HE.concat(FUENTES_TR).map((f) => f[1]).filter((f) => !FUENTES_YA.includes(f) && !FUENTES_CDN[f]);
+    const l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?" + fams.map((f) => "family=" + encodeURIComponent(f).replace(/%20/g, "+")).join("&") + "&text=" + encodeURIComponent("אבגדAaBb") + "&display=swap";
+    document.head.appendChild(l);
+    Object.keys(FUENTES_CDN).forEach(cargarFuente);
+  }
+  const famDe = (lista, id) => lista.find((f) => f[0] === id) || lista[0];
+
   function aplicarPrefs() {
     const h = document.documentElement;
     h.lang = prefs.idiomaApp;
@@ -413,6 +479,10 @@
     h.dataset.tema = prefs.tema;
     h.dataset.letra = prefs.letra;
     h.dataset.letraTr = prefs.letraTr || "newsreader";
+    { const fh = famDe(FUENTES_HE, prefs.letra), ft = famDe(FUENTES_TR, prefs.letraTr || "newsreader");
+      cargarFuente(fh[1]); cargarFuente(ft[1]);
+      h.style.setProperty("--f-heb", `"${fh[1]}", "Frank Ruhl Libre", ${fh[2] === "display" ? "serif" : fh[2]}`);
+      h.style.setProperty("--f-serif", `"${ft[1]}", Georgia, ${ft[2]}`); }
     h.dataset.papel = prefs.papel || "crema";
     h.style.setProperty("--tam", prefs.tam + "px");
     h.style.setProperty("--interlinea", prefs.interlinea);
@@ -1502,12 +1572,51 @@
     const mapa = {};
     v.forEach(({ base, coment }) => { const id = coment.split(".")[0]; ((mapa[base] = mapa[base] || {})[id] = mapa[base][id] || []).push(coment); });
     Object.values(mapa).forEach((m) => Object.values(m).forEach((l) => l.sort((a, b) => +a.split(".")[2] - +b.split(".")[2])));
+    lec.comMapa = mapa; lec.comDisp = disp;
+    if (prefs.verComent === "boton") {
+      const TV = { es: "Ver comentarios", en: "View commentaries", he: "מפרשים" }[prefs.idiomaApp] || "Ver comentarios";
+      document.querySelectorAll("article.seif").forEach((art) => {
+        const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
+        const n = disp.filter((c) => m[c.id]).reduce((a, c) => a + m[c.id].length, 0); if (!n) return;
+        art.insertAdjacentHTML("afterbegin", `<div class="coment-btns"><button class="coment-ver" data-vc="${esc(art.dataset.ref)}">${I.nota}<span>${esc(TV)}</span><small>${n}</small></button></div>`);
+      });
+      document.querySelectorAll(".coment-ver").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); hojaComentarios(b.dataset.vc); }));
+      return;
+    }
     document.querySelectorAll("article.seif").forEach((art) => {
       const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
       const btns = disp.filter((c) => m[c.id]).flatMap((cm) => m[cm.id].map((c) => `<a class="coment-btn" data-salto href="#/leer/${cm.id}/${esc(s.id)}?s=${encodeURIComponent(c)}&v=${encodeURIComponent(art.dataset.ref)}">${esc(nom(etiquetaDe(cm)))} <span lang="he">${gem(+c.split(".")[2])}</span></a>`)).join("");
       if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
     });
     document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
+  }
+
+  // Todos los comentarios de un solo seif/pasuk, juntos en una hoja
+  async function hojaComentarios(baseRef) {
+    const o = lec.obra, s = lec.seccion, m = (lec.comMapa || {})[baseRef]; if (!o || !s || !m) return;
+    const disp = (lec.comDisp || []).filter((c) => m[c.id]), g = segPorRef(baseRef), lg = prefs.idiomaApp;
+    const T = { tit: { es: "Comentarios", en: "Commentaries", he: "מפרשים" }, abrir: { es: "Abrir completo", en: "Open in full", he: "לפתיחה מלאה" }, err: { es: "No pude cargar este comentario.", en: "This commentary could not be loaded.", he: "לא ניתן לטעון את הפירוש." } };
+    const cab = `<div class="aj-cab"><span class="aj-cab-ic">${I.nota}</span><h2>${esc(T.tit[lg])}</h2></div>
+      ${g ? `<blockquote class="vc-base" lang="he" dir="rtl">${esc(prefs.capas.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud || "")))}</blockquote>` : ""}
+      ${disp.length > 1 ? `<div class="chips vc-chips">${disp.map((cm) => `<button class="chip" data-vcir="${esc(cm.id)}">${esc(nom(etiquetaDe(cm)))}</button>`).join("")}</div>` : ""}`;
+    abrirHoja(cab + `<div id="vc-lista"><p class="h-nota">…</p></div>`, () => {
+      $hoja.querySelectorAll("[data-vcir]").forEach((b) => (b.onclick = () => { const el = document.getElementById("vc-" + b.dataset.vcir); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    });
+    const LC = prefs.idiomaCapas, c = prefs.capas;
+    const partes = await Promise.all(disp.map(async (cm) => {
+      let d = null; try { d = await window.cargarSeccion(cm.id, s.id); } catch (e) { d = null; }
+      const lista = m[cm.id], segs = d ? (d.segmentos || []).filter((x) => lista.includes(x.ref)) : [];
+      const et = etiquetaDe(cm), ruta = `#/leer/${cm.id}/${encodeURIComponent(s.id)}?s=${encodeURIComponent(lista[0])}&v=${encodeURIComponent(baseRef)}`;
+      return `<section class="vc-com" id="vc-${esc(cm.id)}"><h3><b lang="he">${esc(et.he || "")}</b><span>${esc(nom(et))}</span></h3>
+        ${segs.length ? segs.map((x) => {
+          const he = c.nikud && x.nikud ? x.nikud : (x.original || sinNikud(x.nikud || ""));
+          const tr = c.traduccion && x.traduccion ? x.traduccion[LC] || null : null;
+          return `<div class="vc-seg"><span class="vc-n" lang="he">${esc(x.num || "")}</span><p lang="he" dir="rtl">${esc(he)}</p>${tr ? `<p class="vc-tr">${esc(tr)}</p>` : ""}</div>`;
+        }).join("") : `<p class="h-nota">${esc(T.err[lg])}</p>`}
+        <a class="btn vc-abrir" href="${esc(ruta)}">${esc(T.abrir[lg])} · ${esc(nom(et))}</a></section>`;
+    }));
+    const el = document.getElementById("vc-lista"); if (el) el.innerHTML = partes.join("");
+    $hoja.querySelectorAll(".vc-abrir").forEach((a) => (a.onclick = () => cerrarHoja()));
   }
 
   function pintarLector() {
@@ -1649,7 +1758,7 @@
   // En el Jitas y en el sidur abiertos desde el inicio, los idiomas van arriba (sin barra abajo)
   const capasArriba = () => !!(lec.tefila || (lec.obra && lec.obra.id === "jitas"));
   // Fonética: en el sidur, el Jitas (Jumash, Tehilim, Tania, Rambam) y el Tanaj
-  const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila")));
+  const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila" || (lec.d && (lec.d.segmentos || []).some((g) => g.nikud)))));
   // Pronunciación: la que se eligió, o según el nusaj (Jabad, Ashkenaz y Sefard jasídico: ashkenazí; Edot HaMizraj: sefaradí)
   const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && !/edot/.test(lec.tefila.obraId || "")));
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
@@ -1721,6 +1830,7 @@
       ${fila("he", T.he[lg], L.he, "", 'lang="he"')}${fila("es", T.es[lg], L.es)}${fila("en", T.en[lg], L.en)}${conFonetica() ? fila("fon", T.fon[lg], L.fon, T.fonSub[lg]) : ""}
       <h3 class="aj-grupo">${esc(T.cap[lg])}</h3>
       ${fila("nikud", t("nikud"), c.nikud)}${lec.tefila ? "" : fila("explicacion", t("explicacion"), c.explicacion)}
+      ${faltaNikud() && sb ? `<div class="aj-genik"><button class="btn" id="hi-genik">${esc({ es: "Generar nekudot automáticas", en: "Generate automatic nikud", he: "ניקוד אוטומטי" }[lg])}</button><small>${esc({ es: "Este texto no tiene nekudot. Se agregan con un nakdan automático (Dicta) y también activan la fonética. Pueden tener errores.", en: "This text has no nikud. It is added by an automatic nakdan (Dicta) and also enables phonetics. It may contain mistakes.", he: "לטקסט זה אין ניקוד. הניקוד נוסף בנקדן אוטומטי (דיקטה) ומאפשר גם תעתיק. ייתכנו טעויות." }[lg])}</small></div>` : ""}
       <button class="btn hi-mas" id="hi-mas">${esc(T.mas[lg])}</button>`, () => {
       $hoja.querySelectorAll("[data-hi]").forEach((x) => (x.onchange = () => {
         const k = x.dataset.hi;
@@ -1734,6 +1844,7 @@
         const n = idiomasLec(); $hoja.querySelectorAll("[data-hi=he]").forEach((y) => (y.checked = n.he));
       }));
       $("#hi-mas").onclick = () => { cerrarHoja(); setTimeout(hojaResaltarMas, 250); };
+      const gn = $("#hi-genik"); if (gn) gn.onclick = () => generarNikud(gn);
     });
   }
   function bloquesSeif(g, k) {
@@ -2800,8 +2911,9 @@
       <label class="ajuste aj-switch"><span><b>${esc(TA[2])}</b><small>${esc(TA[3])}</small></span><input type="checkbox" class="d-switch" id="aj-son" ${prefs.sonidos !== false ? "checked" : ""}></label>
       ${grupo(TA[1])}
       ${window.Libro ? window.Libro.htmlAjustes() : ""}
-      <div class="ajuste aj-letras"><span>${esc(t("letraHeb"))}</span>${seg("letra", [["frank", '<span style="font-family:Frank Ruhl Libre">אבג</span>'], ["david", '<span style="font-family:David Libre">אבג</span>'], ["noto", '<span style="font-family:Noto Serif Hebrew">אבג</span>'], ["heebo", '<span style="font-family:Heebo">אבג</span>'], ["rashi", '<span style="font-family:Noto Rashi Hebrew">אבג</span>']], prefs.letra)}</div>
-      <div class="ajuste aj-letras"><span>${esc({ es: "Letra de la traducción", en: "Translation font", he: "גופן התרגום" }[prefs.idiomaApp])}</span>${seg("letratr", [["newsreader", '<span style="font-family:Newsreader">Aa</span>'], ["garamond", '<span style="font-family:EB Garamond">Aa</span>'], ["literata", '<span style="font-family:Literata">Aa</span>'], ["sans", '<span style="font-family:Instrument Sans">Aa</span>']], prefs.letraTr || "newsreader")}</div>
+      <div class="ajuste aj-letras"><span>${esc(t("letraHeb"))}</span><div class="tira-letras" role="group">${FUENTES_HE.map(([v, fam]) => `<button data-letra="${v}" aria-pressed="${prefs.letra === v}" title="${esc(fam)}"><b style="font-family:'${fam}'" lang="he">אבג</b><small>${esc(fam.replace(/ (Libre|Hebrew|CLM|One|SC|Round|Sans Hebrew)$/,""))}</small></button>`).join("")}</div></div>
+      <div class="ajuste aj-letras"><span>${esc({ es: "Letra de la traducción", en: "Translation font", he: "גופן התרגום" }[prefs.idiomaApp])}</span><div class="tira-letras" role="group">${FUENTES_TR.map(([v, fam]) => `<button data-letratr="${v}" aria-pressed="${(prefs.letraTr || "newsreader") === v}" title="${esc(fam)}"><b style="font-family:'${fam}'">Aa</b><small>${esc(fam)}</small></button>`).join("")}</div></div>
+      <div class="ajuste"><span>${esc({ es: "Comentarios en el texto", en: "Commentaries in the text", he: "מפרשים בטקסט" }[prefs.idiomaApp])}</span>${seg("vcom", [["etiquetas", esc({ es: "Etiquetas", en: "Tags", he: "תגיות" }[prefs.idiomaApp])], ["boton", esc({ es: "Botón «Ver comentarios»", en: "“View commentaries” button", he: "כפתור «מפרשים»" }[prefs.idiomaApp])]], prefs.verComent === "boton" ? "boton" : "etiquetas")}</div>
       <div class="ajuste"><span>${esc(t("tamano"))}</span>
         <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
         <div class="muestra" lang="he">בְּרֵאשִׁית</div>
@@ -2811,6 +2923,9 @@
       ${window.Extras ? window.Extras.htmlAjustesTut() : ""}
       <a class="aj-creditos" href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a>
       ${sb ? `${grupo(TA[4])}<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
+      cargarMuestrasFuentes();
+      $hoja.querySelectorAll(".tira-letras").forEach((t) => { const b = t.querySelector('[aria-pressed="true"]'); if (b) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
+      $hoja.querySelectorAll("[data-vcom]").forEach((b) => b.onclick = () => { prefs.verComent = b.dataset.vcom; guardarPrefs(); re(); if (lec.obra && location.hash.startsWith("#/leer/")) repintarConservandoScroll(); });
       const bo = $("#b-offline");
       if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();
       else if (bo) bo.onclick = async () => {
