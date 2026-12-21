@@ -2681,8 +2681,9 @@
     aplicarVolverFlota();
   }
   // Cualquier botón que lleve a otro apartado (no la barra de abajo ni la flecha de arriba) deja el "Volver" flotante
+  // Por ahora el "Volver" flotante sólo aparece en los saltos de los comentarios (data-salto) y en enlaces marcados con data-volver
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    const a = e.target.closest && e.target.closest('a[href^="#/"][data-volver]');
     if (!a || a.hasAttribute("data-salto") || e.metaKey || e.ctrlKey || a.closest("#nav, #barra")) return;
     const dest = rutaDe(a.getAttribute("href")), aqui = rutaDe(location.hash || "#/");
     if (!dest || dest === aqui) return;
