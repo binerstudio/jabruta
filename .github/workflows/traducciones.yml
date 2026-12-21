@@ -3,6 +3,11 @@ name: Importar traducciones
 on:
   push:
     paths: ["trad/listo/**"]
+  # Si muchos pushes llegan juntos, GitHub cancela los que quedan en espera y esos archivos no se cargan.
+  # Por eso cada 3 horas (y a mano) se pasa todo trad/listo/: sólo completa lo que está vacío.
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
 concurrency:
   group: traducciones-${{ github.ref }}
   cancel-in-progress: false
