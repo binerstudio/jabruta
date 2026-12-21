@@ -518,7 +518,7 @@
     if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
-      : `<a class="marca" href="#/">${marcaHTML}</a>`;
+      : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a><button class="beta-chip" type="button" data-beta aria-label="${esc({ es: "Versión beta: qué significa", en: "Beta version: what it means", he: "גרסת בטא: מה זה אומר" }[prefs.idiomaApp])}">BETA</button></div>`;
     if (!op.lector) html += `<button class="btn-ic btn-idioma" id="b-idioma" aria-label="${esc({ es: "Cambiar idioma", en: "Change language", he: "החלפת שפה" }[prefs.idiomaApp])}">${I.mundo}<small ${prefs.idiomaApp === "he" ? 'lang="he"' : ""}>${prefs.idiomaApp === "he" ? "עב" : prefs.idiomaApp.toUpperCase()}</small><span class="flechita" aria-hidden="true"></span></button>`;
     if ((op.lector || op.libro) && window.Libro) html += window.Libro.htmlBarra(op);
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
@@ -902,7 +902,7 @@
     return `<footer class="pie2">
       <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
       <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
-      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0</p>
+      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>BETA</button></p>
       <div class="pie2-datos"><span><b>${num(TODAS.length)}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
       <p class="pie2-frase">${esc(T[4])}</p>
       ${btnDonar()}
@@ -2436,6 +2436,18 @@
 
   /* ---------- Hoja inferior ---------- */
   let focoPrevio = null, cierreHoja = null;
+  // Cartel que explica la versión beta (botón «BETA» de arriba y del pie)
+  function hojaBeta() {
+    const T = {
+      es: ["Jabruta está en versión beta", "La app ya funciona y se puede usar todos los días, pero todavía la estamos terminando de armar.", ["Se siguen sumando libros, traducciones, explicaciones y nekudot.", "Algunas traducciones y explicaciones todavía se están revisando, así que puede haber errores.", "Puede que algo no ande del todo bien o cambie de lugar."], "Si ves un error o tenés una idea, contanos: nos ayuda muchísimo.", "Reportar un error"],
+      en: ["Jabruta is in beta", "The app already works and can be used every day, but we're still finishing it.", ["Books, translations, explanations and vowels are still being added.", "Some translations and explanations are still being reviewed, so there may be mistakes.", "Some things may not work perfectly yet or may move around."], "If you spot a mistake or have an idea, let us know — it helps a lot.", "Report a mistake"],
+      he: ["ג׳ברותא בגרסת בטא", "האפליקציה כבר עובדת ואפשר להשתמש בה כל יום, אבל אנחנו עדיין משלימים אותה.", ["עדיין מתווספים ספרים, תרגומים, ביאורים וניקוד.", "חלק מהתרגומים והביאורים עדיין בבדיקה, ולכן ייתכנו טעויות.", "ייתכן שדברים מסוימים עוד לא יעבדו בצורה מושלמת או ישתנו."], "ראיתם טעות או יש לכם רעיון? ספרו לנו — זה עוזר מאוד.", "דיווח על טעות"],
+    }[prefs.idiomaApp] || null;
+    const x = T || [];
+    abrirHoja(`<div class="beta-hoja"><span class="beta-chip grande">BETA</span><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><ul>${x[2].map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(x[3])}</p>
+      <a class="btn pri beta-err" href="https://wa.me/972539325551?text=${encodeURIComponent("Hola, encontré un error en Jabruta: ")}" target="_blank" rel="noopener">${esc(x[4])}</a></div>`);
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-beta]"); if (b) { e.preventDefault(); hojaBeta(); } });
   function abrirHoja(html, alAbrir) {
     const yaAbierta = !$hoja.hidden && !$hoja.classList.contains("fuera");
     if (!yaAbierta) focoPrevio = document.activeElement;
