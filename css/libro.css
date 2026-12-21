@@ -146,7 +146,7 @@ body.ml-foco.modo-libro .barra { opacity: 0; pointer-events: none; }
 .ml-flujo .aviso-ejemplo { margin-block-start: 10px; }
 /* Cada tipo de libro con su página */
 .ml-flujo.tipo-tanaj .seif { margin-bottom: .7em; }
-.ml-flujo.tipo-guemara .seif-num, .ml-flujo.tipo-jasidut .seif-num, .ml-flujo.tipo-musar .seif-num { font-size: 12px; opacity: .7; }
+.ml-flujo.tipo-guemara .seif-num, .ml-flujo.tipo-jasidut .seif-num, .ml-flujo.tipo-musar .seif-num, .ml-flujo.tipo-midrash .seif-num, .ml-flujo.tipo-kabala .seif-num, .ml-flujo.tipo-majshava .seif-num { font-size: 12px; opacity: .7; }
 .ml-flujo.tipo-halaja .seif-num, .ml-flujo.tipo-mishna .seif-num { font-size: 16px; }
 /* Marcas del comentarista activo junto a cada pasaje */
 .cm-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-block-start: 6px; }

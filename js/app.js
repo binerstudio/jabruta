@@ -877,7 +877,7 @@
   }
   // ---------- Libros con tapa ----------
   const TAPAS_CLARAS = { tania: "clara", sidur: "clara", tehilim: "azul" };
-  const TAPA_CAT = { tefila: "sidur", halaja: "halaja", guemara: "guemara", mishna: "mishna", tanaj: "jumash", jasidut: "tania", musar: "tehilim" };
+  const TAPA_CAT = { tefila: "sidur", halaja: "halaja", guemara: "guemara", mishna: "mishna", tanaj: "jumash", jasidut: "tania", musar: "tehilim", midrash: "maamarim", kabala: "maamarim", majshava: "rambam" };
   function tapaDe(o) {
     const id = o.id || "", he = (o.titulo && o.titulo.he) || "";
     if (o.categoria === "tefila" || /^sidur/.test(id)) return "sidur";
