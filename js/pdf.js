@@ -227,26 +227,100 @@
     const tituloAntes = document.title;
     const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo || (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
     document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; if (extra.alCerrar) extra.alCerrar(); };
-    // En iPhone print() tiene que llamarse en el mismo toque (con setTimeout se ignoraba y no pasaba nada)
+    // En iPhone (sobre todo con la app instalada) window.print() no hace nada: ahí se arma el PDF de verdad
+    // con jsPDF, hoja por hoja, y después se comparte o se guarda en Archivos.
     document.getElementById("pdf-ok").onclick = () => {
+      if (esIOS()) return armarPDF(v, nombre);
       document.title = nombre; // el nombre del archivo al guardar
-      let abrio = false;
-      const marca = () => { abrio = true; };
-      addEventListener("beforeprint", marca, { once: true });
-      try { window.print(); } catch (e) { /* abajo se explica cómo hacerlo a mano */ }
-      setTimeout(() => {
-        document.title = tituloAntes; removeEventListener("beforeprint", marca);
-        if (abrio) return;
-        const lg = (X().prefs && X().prefs.idiomaApp) || "es";
-        const msg = { es: "Si no se abrió la ventana para guardar: tocá el botón Compartir del navegador → Imprimir → y ahí Guardar en Archivos (o compartir el PDF).",
-          en: "If the save window didn't open: tap the browser's Share button → Print → then Save to Files (or share the PDF).",
-          he: "אם חלון השמירה לא נפתח: לחצו על כפתור השיתוף בדפדפן ← הדפסה ← שמירה בקבצים." }[lg] || "";
-        let a = document.getElementById("pdf-ayuda-ios");
-        if (!a) { a = document.createElement("p"); a.id = "pdf-ayuda-ios"; a.className = "pdf-ayuda-ios"; v.querySelector(".pdf-barra").after(a); }
-        a.textContent = msg;
-      }, 2500);
+      window.print();
+      setTimeout(() => (document.title = tituloAntes), 1500);
     };
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- PDF armado en el teléfono (iPhone / iPad) ---------- */
+  const esIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const cargarJs = (src) => new Promise((ok, mal) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
+  const TXA = { es: { arma: "Armando PDF…", hojas: (a, b) => `Armando PDF… hoja ${a} de ${b}`, listo: "Compartir / guardar PDF", error: "No se pudo armar el PDF. Probá con menos secciones." },
+    en: { arma: "Building PDF…", hojas: (a, b) => `Building PDF… page ${a} of ${b}`, listo: "Share / save PDF", error: "Couldn't build the PDF. Try fewer sections." },
+    he: { arma: "מכין PDF…", hojas: (a, b) => `מכין PDF… עמוד ${a} מתוך ${b}`, listo: "שיתוף / שמירת PDF", error: "לא ניתן ליצור את ה-PDF. נסו פחות פרקים." } };
+  async function armarPDF(v, nombre) {
+    const T = TXA[(X().prefs && X().prefs.idiomaApp) || "es"] || TXA.es, b = v.querySelector("#pdf-ok");
+    if (b.dataset.listo) return;
+    b.disabled = true; b.textContent = T.arma;
+    try {
+      await Promise.all([cargarJs("js/vendor/jspdf.umd.min.js"), cargarJs("js/vendor/html2canvas.min.js")]);
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      // html2canvas falla con degradés de elementos de tamaño 0 (los adornos): se ignoran esos cortes
+      if (!CanvasGradient.prototype.__jbr) { const o = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (p, c) { if (isFinite(p)) o.call(this, Math.min(1, Math.max(0, p)), c); }; CanvasGradient.prototype.__jbr = 1; }
+      const a5 = op.tam === "a5", W = a5 ? 559 : 794, H = a5 ? 794 : 1123;
+      const M = a5 ? { t: 49, s: 45, b: 57 } : { t: 64, s: 60, b: 72 }, CH = H - M.t - M.b;
+      const papel = v.querySelector(".pp-papel");
+      const arma = document.createElement("div");
+      arma.className = v.className; arma.removeAttribute("id");
+      arma.style.cssText = "position:absolute;left:0;top:0;z-index:-5;pointer-events:none;width:" + W + "px;";
+      v.appendChild(arma);
+      const paginas = [];
+      let cur = null;
+      const nueva = () => {
+        const pg = document.createElement("div"); pg.className = "pp-papel pp-pag";
+        pg.style.cssText = `width:${W}px;height:${H}px;padding:${M.t}px ${M.s}px ${M.b}px;margin:0;box-shadow:none;overflow:hidden;box-sizing:border-box;`;
+        const c = document.createElement("div"); c.style.cssText = "height:" + CH + "px;overflow:hidden"; pg.appendChild(c);
+        arma.appendChild(pg); paginas.push({ pg, c, largo: false }); cur = paginas[paginas.length - 1];
+      };
+      const poner = (bloque) => {
+        if (!cur) nueva();
+        const n = bloque.cloneNode(true); cur.c.appendChild(n);
+        if (cur.c.scrollHeight <= CH + 1) return;
+        if (cur.c.childElementCount > 1) { n.remove(); nueva(); cur.c.appendChild(n); }
+        if (cur.c.scrollHeight > CH + 1) { cur.largo = true; cur.pg.style.height = "auto"; cur.c.style.height = "auto"; nueva(); }
+      };
+      [...papel.children].forEach((el) => {
+        if (el.classList.contains("pp-tapa")) { nueva(); const t = el.cloneNode(true); t.style.minHeight = CH + "px"; cur.c.appendChild(t); cur = null; return; }
+        if (el.classList.contains("pp-sec")) { nueva(); [...el.children].forEach((h) => { if (!h.classList.contains("pp-run")) poner(h); }); cur = null; return; }
+        poner(el);
+      });
+      // Saca hojas vacías que pudieron quedar al final de una sección
+      for (let i = paginas.length - 1; i >= 0; i--) if (!paginas[i].c.childElementCount) { paginas[i].pg.remove(); paginas.splice(i, 1); }
+      const { jsPDF } = window.jspdf, mmW = a5 ? 148 : 210, mmH = a5 ? 210 : 297, k = mmW / W;
+      const pdf = new jsPDF({ unit: "mm", format: a5 ? "a5" : "a4", compress: true });
+      let hoja = 0;
+      for (let i = 0; i < paginas.length; i++) {
+        b.textContent = T.hojas(i + 1, paginas.length);
+        await new Promise((r) => setTimeout(r, 0));
+        const { pg, largo } = paginas[i];
+        const cv = await window.html2canvas(pg, { scale: 1.6, backgroundColor: getComputedStyle(pg).backgroundColor || "#fff", useCORS: true, logging: false });
+        const esc = cv.width / pg.offsetWidth;
+        const trozos = largo ? Math.ceil((pg.offsetHeight - M.t - M.b) / CH) : 1;
+        for (let t = 0; t < trozos; t++) {
+          let img = cv;
+          if (largo) {
+            const c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = Math.round(H * esc);
+            const x = c2.getContext("2d"); x.fillStyle = getComputedStyle(pg).backgroundColor || "#fff"; x.fillRect(0, 0, c2.width, c2.height);
+            x.drawImage(cv, 0, Math.round((M.t + t * CH) * esc), cv.width, Math.round(CH * esc), 0, Math.round(M.t * esc), cv.width, Math.round(CH * esc));
+            img = c2;
+          }
+          if (hoja++) pdf.addPage();
+          const du = img.toDataURL("image/jpeg", 0.82);
+          pdf.addImage(du, "JPEG", 0, 0, mmW, mmH);
+          if (hoja > 1) { pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(String(hoja), mmW / 2, mmH - (M.b * k) / 2, { align: "center" }); }
+          if (img !== cv) img.width = 0;
+        }
+        cv.width = 0; pg.remove();
+      }
+      arma.remove();
+      const blob = pdf.output("blob"), archivo = new File([blob], nombre + ".pdf", { type: "application/pdf" });
+      b.disabled = false; b.dataset.listo = "1"; b.textContent = T.listo;
+      b.onclick = async () => {
+        try { if (navigator.canShare && navigator.canShare({ files: [archivo] })) { await navigator.share({ files: [archivo], title: nombre }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = nombre + ".pdf"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 60000);
+      };
+    } catch (e) {
+      console.warn("armarPDF", e);
+      const arma = v.querySelector(".pp:not(#pdf-vista)"); if (arma) arma.remove();
+      b.disabled = false; b.textContent = T.error;
+    }
   }
   function cerrarVista() {
     const v = document.getElementById("pdf-vista"); if (v) v.remove();

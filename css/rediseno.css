@@ -1036,7 +1036,7 @@ button.donar2-ic { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight
 .pdf-estado { text-align: center; font-size: 14px; color: var(--tinta-3); min-height: 20px; }
 
 body.pdf-on { overflow: auto; }
-body.pdf-on > *:not(#pdf-vista):not(script):not(style) { display: none !important; }
+body.pdf-on > *:not(#pdf-vista):not(script):not(style):not(.html2canvas-container) { display: none !important; }
 #pdf-vista { position: relative; z-index: 5000; min-height: 100vh; background: #d9d6cf; padding: 0 0 40px; }
 .pdf-barra { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 14px calc(10px); padding-top: max(10px, env(safe-area-inset-top)); background: rgba(250,248,243,.96); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(0,0,0,.08); font: 13px/1.35 system-ui, sans-serif; color: #555; }
 .pdf-barra span { flex: 1; }

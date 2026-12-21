@@ -1053,7 +1053,7 @@
     ["Mishné Torá", "Texto hebreo: Wikisource (CC BY-SA) · Traducción al inglés: Eliyahu Touger, Moznaim (CC BY-NC)"],
     ["Sefer HaMitzvot · Shaarei Teshuvá", "Traducción al inglés: Rabbi Francis Nataf (CC0)"],
     ["Tania · Torá Or · Likutei Torá · Shulján Aruj HaRav · Derej Mitzvoteja", "Kehot Publication Society (CC BY-NC)"],
-    ["Likutei Sijot", "Kehot Publication Society, con permiso"],
+    ["Likutei Sijot", "Kehot Publication Society"],
     ["Shaar HaIjud", "Traducción al inglés: Rabbi Amiram Markel (CC BY)"],
     ["Kuntres HaHitpaalut", "Fundación Neirot"],
     ["Mesilat Iesharim · Jovot HaLevavot", "Traducción al inglés: Rabbi Yosef Sebag (CC BY)"],
