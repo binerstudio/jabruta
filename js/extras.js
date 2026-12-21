@@ -239,8 +239,32 @@
       document.querySelectorAll("[data-bjc]").forEach((x) => (x.onclick = () => { filtro = x.dataset.bjc; repintar(); }));
     }).catch(() => pantalla("brajot-vacio"));
   }
+  // Enseñanzas diarias: la del día, y las de días anteriores (las futuras no se muestran)
+  let ensen = null;
+  const cargarEnsen = () => ensen ? Promise.resolve(ensen) : fetch("data/ensenanzas.json").then((r) => r.json()).then((d) => (ensen = d.items || []));
+  const claveDia = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  function pantallaEnsen() {
+    const { esc, barra, pintar } = J(), v = SECC.ensenanzas, l = lg();
+    const fecha = (f) => { const t = new Date(f + "T12:00:00").toLocaleDateString(l === "he" ? "he-IL" : l, { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
+    cargarEnsen().then((items) => {
+      const hoy = claveDia(new Date()), pasadas = items.filter((x) => x.f <= hoy).sort((a, b) => (a.f < b.f ? 1 : -1));
+      const x = pasadas[0];
+      if (!x) return pantalla("ensenanzas-vacio");
+      barra({ titulo: L3(v.t), atras: "#/" });
+      const tarjeta = (y, grande) => `<article class="en-card${grande ? " en-hoy" : ""}"><div class="en-cab"><span class="en-par">${esc(L3(y.p))}</span><span class="en-fecha">${esc(fecha(y.f))}</span></div>
+        <p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><p class="en-fuente">${esc(L3(y.s))}</p></article>`;
+      const anteriores = pasadas.slice(1);
+      pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p></section>
+        ${tarjeta(x, true)}
+        ${anteriores.length ? `<button class="btn sx-ant" id="en-ant" type="button">${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button><div id="en-lista" hidden>${anteriores.map((y) => tarjeta(y)).join("")}</div>` : ""}`);
+      const bt = document.getElementById("en-ant");
+      if (bt) bt.onclick = () => { const li = document.getElementById("en-lista"); li.hidden = !li.hidden; bt.textContent = li.hidden ? L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }) : L3({ es: "Ocultar días anteriores", en: "Hide previous days", he: "הסתר ימים קודמים" }); };
+    }).catch(() => pantalla("ensenanzas-vacio"));
+  }
   function pantalla(k, sub) {
     if (k === "maasiot") return pantallaMaasiot(sub);
+    if (k === "ensenanzas") return pantallaEnsen();
+    if (k === "ensenanzas-vacio") k = "ensenanzas";
     if (k === "brajot") return pantallaBrajot(sub);
     if (k === "brajot-vacio") k = "brajot";
     if (k === "maasiot-vacio") k = "maasiot";

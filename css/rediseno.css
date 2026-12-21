@@ -1316,3 +1316,13 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .bj-hist .bj-fon, .bj-hist .bj-tr { font: 400 18px/1.6 var(--f-serif); margin: 0 0 16px; color: var(--tinta); }
 .bj-hist .bj-fon { font-style: italic; color: var(--tinta-2); }
 .bj-hist .bj-fon small, .bj-hist .bj-tr small { display: block; font: 600 12px/1.4 var(--f-ui, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); font-style: normal; margin-bottom: 4px; }
+/* Enseñanzas diarias */
+.en-card { max-width: 640px; margin: 14px auto 0; padding: 18px 20px 16px; border-radius: 22px; background: var(--hoja); box-shadow: 0 0 0 1px var(--hilo-2); }
+.en-hoy { margin-top: 18px; box-shadow: 0 0 0 1.5px var(--oro, #C9A85C), 0 10px 26px rgba(0,0,0,.06); }
+.en-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.en-par { font: 700 13px/1.2 var(--f-ui, inherit); letter-spacing: .06em; text-transform: uppercase; color: var(--verde); }
+.en-fecha { font-size: 13px; color: var(--tinta-2); }
+.en-txt { font: 400 20px/1.6 var(--f-serif); color: var(--tinta); margin: 0 0 10px; }
+.en-hoy .en-txt { font-size: 22px; }
+.en-fuente { font-size: 13px; font-style: italic; color: var(--tinta-2); margin: 0; }
+#en-ant { display: block; margin: 18px auto 0; }
