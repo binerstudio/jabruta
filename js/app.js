@@ -2666,6 +2666,7 @@
       b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) location.hash = u.vuelta; };
       document.body.appendChild(b);
     }
+    aplicarVolverFlota();
   }
   // Cualquier botón que lleve a otro apartado (no la barra de abajo ni la flecha de arriba) deja el "Volver" flotante
   document.addEventListener("click", (e) => {
@@ -2679,10 +2680,13 @@
     const v = leerVuelta(); v.push({ vuelta: location.hash || "#/", destino: dest.split("?")[0] }); guardarVuelta(v);
   }, true);
   // Si la flecha de arriba ya vuelve al mismo lugar, el botón flotante sobra
-  function ajustarVolverConBarra(atras) {
+  // (se guarda la flecha de la pantalla actual, porque el botón puede crearse después de pintar la barra)
+  let atrasBarra = "";
+  function ajustarVolverConBarra(atras) { atrasBarra = atras || ""; aplicarVolverFlota(); }
+  function aplicarVolverFlota() {
     const b = document.getElementById("volver-flota"); if (!b) return;
     const u = leerVuelta().slice(-1)[0];
-    if (u && atras && rutaDe(atras) === rutaDe(u.vuelta)) b.hidden = true; else b.hidden = false;
+    b.hidden = !!(u && atrasBarra && rutaDe(atrasBarra) === rutaDe(u.vuelta));
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[data-salto]");
