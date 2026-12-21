@@ -1799,7 +1799,8 @@
   const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1 };
-  const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !voz.iaFalla;
+  // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
+  const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   const HOMBRES = /\b(jorge|juan|diego|carlos|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])\b/i;
   const esHombre = (v) => HOMBRES.test(v.name);
@@ -2013,17 +2014,29 @@
     marcarVoz(true);
     voz.cargando = true; pintarReproductor();
     let d;
-    try { d = await pedirAudio(it); } catch (e) { if (turno === voz.turno) pasarADispositivo(); return; }
+    try { d = await pedirAudio(it); }
+    catch (e) {
+      // Un corte de red o una demora no alcanza para dejar ElevenLabs: se reintenta una vez
+      await new Promise((r) => setTimeout(r, 900));
+      if (turno !== voz.turno) return;
+      try { d = await pedirAudio(it); } catch (e2) { if (turno === voz.turno) pasarADispositivo(); return; }
+    }
     if (turno !== voz.turno || voz.pausado) return;
     voz.cargando = false; pintarReproductor();
     const sig = voz.items[voz.i + 1]; if (sig) pedirAudio(sig).catch(() => {});
     voz.inicios = d.inicios || []; voz.ultimoIdx = -1;
     audioEl.onended = () => { if (turno !== voz.turno) return; voz.i++; voz.tiempo = 0; hablarActualIA(); };
-    audioEl.onerror = () => { if (turno === voz.turno && audioEl.src.startsWith("http")) pasarADispositivo(); };
+    let reintento = false;
+    audioEl.onerror = () => {
+      if (turno !== voz.turno || !audioEl.src.startsWith("http")) return;
+      if (!reintento) { reintento = true; const t0 = audioEl.currentTime || voz.tiempo || 0; audioEl.src = d.url; audioEl.addEventListener("loadedmetadata", () => { try { audioEl.currentTime = t0; } catch (e) { /* nada */ } }, { once: true }); audioEl.play().catch(() => {}); return; }
+      pasarADispositivo();
+    };
     audioEl.src = d.url;
     audioEl.playbackRate = prefs.velocidad || 1;
     audioEl.preservesPitch = true; audioEl.webkitPreservesPitch = true;
-    const desde = voz.tiempo || 0;
+    let desde = voz.tiempo || 0;
+    if (voz.desdeChar != null) { const ini = d.inicios || []; desde = ini.length ? ini[Math.min(voz.desdeChar, ini.length - 1)] || 0 : 0; voz.desdeChar = null; }
     if (desde) audioEl.addEventListener("loadedmetadata", () => { try { audioEl.currentTime = desde; } catch (e) { /* nada */ } }, { once: true });
     try { await audioEl.play(); }
     catch (e) { if (turno === voz.turno) { voz.pausado = true; pintarReproductor(); marcarVoz(); } return; }
@@ -2043,7 +2056,7 @@
   }
   // Si ElevenLabs no responde (sin clave, sin créditos, sin conexión), se usan las voces del dispositivo
   function pasarADispositivo() {
-    voz.iaFalla = true;
+    voz.iaFalla = Date.now();
     aviso(t("iaNoDisp"));
     if (!hayVoz) { detenerVoz(); return; }
     const ref = voz.ref, todo = voz.todo;
@@ -2054,6 +2067,48 @@
     Object.assign(voz, { activa: true, pausado: false, items, i: 0, pos: 0, ref });
     pintarReproductor(); hablarActual();
   }
+  // Tocar una palabra mientras suena el audio: la voz salta hasta esa palabra
+  function saltarAPalabra(w, otraVez) {
+    const o = +w.dataset.o; if (isNaN(o)) return false;
+    let blk = w.parentElement;
+    while (blk && !(blk.id && voz.items.some((it) => it.el === blk.id))) blk = blk.parentElement;
+    if (!blk) {
+      const s = w.closest(".seif[data-ref]");
+      if (otraVez || !s) return false;
+      empezarVoz(s.dataset.ref, voz.todo);
+      return saltarAPalabra(w, true);
+    }
+    const idx = voz.items.findIndex((it) => it.el === blk.id && (voz.motor === "ia" || (o >= it.base && o < it.base + it.txt.length)));
+    if (idx < 0) return false;
+    const it = voz.items[idx];
+    if (voz.motor === "ia") {
+      const ini = voz.inicios || [];
+      if (idx === voz.i && ini.length && audioEl && !voz.cargando && !voz.pausado) {
+        try { audioEl.currentTime = ini[Math.min(o, ini.length - 1)] || 0; } catch (e) { /* nada */ }
+        voz.ultimoIdx = -1; iluminar(it, o);
+      } else {
+        voz.turno++; cancelAnimationFrame(voz.raf);
+        if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
+        Object.assign(voz, { i: idx, tiempo: 0, pausado: false, ref: it.ref });
+        voz.desdeChar = o;
+        pintarReproductor(); hablarActualIA();
+      }
+    } else {
+      voz.turno++; clearInterval(voz.timer); speechSynthesis.cancel();
+      Object.assign(voz, { i: idx, pos: o - it.base, pausado: false, ref: it.ref });
+      pintarReproductor(); hablarActual();
+    }
+    return true;
+  }
+  let toqueIni = 0;
+  document.addEventListener("pointerdown", () => { toqueIni = Date.now(); }, { capture: true, passive: true });
+  document.addEventListener("click", (e) => {
+    if (!voz.activa || Date.now() - toqueIni > 450) return; // un toque largo es para el diccionario, no para saltar
+    const w = e.target && e.target.closest && e.target.closest(".w");
+    if (!w) return;
+    if (window.getSelection && String(window.getSelection()).trim()) return;
+    if (saltarAPalabra(w)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   function detenerVoz() {
     pararAudio();
     Object.assign(voz, { activa: false, pausado: false, items: [], i: 0, pos: 0 });
