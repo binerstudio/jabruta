@@ -1326,3 +1326,14 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .en-hoy .en-txt { font-size: 22px; }
 .en-fuente { font-size: 13px; font-style: italic; color: var(--tinta-2); margin: 0; }
 #en-ant { display: block; margin: 18px auto 0; }
+/* Leilui nishmat y créditos */
+.ln-portada, .ln-inv { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px auto 4px; padding: 8px 14px; max-width: 320px; border-radius: 14px; text-align: center; text-decoration: none; color: var(--tinta-2); font-size: 13px; line-height: 1.35; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--laton-claro) 45%, transparent); }
+.ln-portada span, .ln-inv span { font-family: var(--f-heb); font-size: 16px; color: var(--laton); }
+.ded-lec .ln-inv { margin-top: 10px; box-shadow: none; padding: 4px 0 0; font-size: 12px; }
+.ded-lec.ln-solo { padding: 8px 14px; }
+.ded-lec.ln-solo .ln-inv { margin: 0 auto; padding: 0; }
+.aj-creditos { display: block; margin: 18px 0 6px; text-align: center; font-size: 13px; color: var(--tinta-3); }
+.creditos { max-width: 640px; margin: 0 auto; padding: 8px 20px 40px; }
+.creditos .cr-intro { color: var(--tinta-2); line-height: 1.5; }
+.creditos dt { margin-top: 16px; font-family: var(--f-serif); font-size: 17px; }
+.creditos dd { margin: 2px 0 0; color: var(--tinta-3); font-size: 14px; line-height: 1.45; }

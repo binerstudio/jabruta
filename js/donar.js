@@ -351,6 +351,7 @@ window.Donar = (() => {
     const T = td(), TT = TX[lang()];
     const qs = new URLSearchParams(location.hash.split("?")[1] || "");
     if (qs.get("t") && TT.dd[qs.get("t")]) ded2.tipo = qs.get("t");
+    if (qs.get("lugar")) ded2.lugar = qs.get("lugar");
     // Vuelta desde Mercado Pago
     let vuelta = null; try { vuelta = JSON.parse(sessionStorage.getItem("jabruta.mpvuelta") || "null"); sessionStorage.removeItem("jabruta.mpvuelta"); } catch (e) {}
     const pedido = qs.get("pedido");

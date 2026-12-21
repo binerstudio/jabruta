@@ -5,9 +5,9 @@
   const SEF = "https://www.sefaria.org/api/";
 
   const TXT = {
-    es: { titulo: "Jitas y Rambam", sub: "Estudio diario", hoy: "Hoy", jumash: "Jumash con Rashi", tehilim: "Tehilim", tania: "Tania", r3: "Rambam · 3 perakim", r1: "Rambam · 1 perek", sm: "Sefer HaMitzvot", pronto: "Próximamente", elegir: "Qué estudio cada día", fuera: "Fuera de Israel", traduccion: "Traducción", hecho: "Estudiado", marcar: "Marcar como estudiado", cargando: "Cargando…", error: "No se pudo cargar el texto. Revisá la conexión.", fuente: "Texto: Sefaria", enIngles: "Traducción al inglés (el español llega pronto)", aliya: (n) => `Aliá ${n}`, rashi: "Rashi", perek: "Perek", de: (a, b) => `${a} de ${b}` },
-    en: { titulo: "Chitas & Rambam", sub: "Daily study", hoy: "Today", jumash: "Chumash with Rashi", tehilim: "Tehillim", tania: "Tanya", r3: "Rambam · 3 chapters", r1: "Rambam · 1 chapter", sm: "Sefer HaMitzvot", pronto: "Coming soon", elegir: "What I study each day", fuera: "Outside Israel", traduccion: "Translation", hecho: "Done", marcar: "Mark as studied", cargando: "Loading…", error: "Couldn't load the text. Check your connection.", fuente: "Text: Sefaria", enIngles: "English translation", aliya: (n) => `Aliyah ${n}`, rashi: "Rashi", perek: "Chapter", de: (a, b) => `${a} of ${b}` },
-    he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סמן כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "טקסט: ספריא", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
+    es: { titulo: "Jitas y Rambam", sub: "Estudio diario", hoy: "Hoy", jumash: "Jumash con Rashi", tehilim: "Tehilim", tania: "Tania", r3: "Rambam · 3 perakim", r1: "Rambam · 1 perek", sm: "Sefer HaMitzvot", pronto: "Próximamente", elegir: "Qué estudio cada día", fuera: "Fuera de Israel", traduccion: "Traducción", hecho: "Estudiado", marcar: "Marcar como estudiado", cargando: "Cargando…", error: "No se pudo cargar el texto. Revisá la conexión.", fuente: "", enIngles: "Traducción al inglés (el español llega pronto)", aliya: (n) => `Aliá ${n}`, rashi: "Rashi", perek: "Perek", de: (a, b) => `${a} de ${b}` },
+    en: { titulo: "Chitas & Rambam", sub: "Daily study", hoy: "Today", jumash: "Chumash with Rashi", tehilim: "Tehillim", tania: "Tanya", r3: "Rambam · 3 chapters", r1: "Rambam · 1 chapter", sm: "Sefer HaMitzvot", pronto: "Coming soon", elegir: "What I study each day", fuera: "Outside Israel", traduccion: "Translation", hecho: "Done", marcar: "Mark as studied", cargando: "Loading…", error: "Couldn't load the text. Check your connection.", fuente: "", enIngles: "English translation", aliya: (n) => `Aliyah ${n}`, rashi: "Rashi", perek: "Chapter", de: (a, b) => `${a} of ${b}` },
+    he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סמן כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
   };
   const L = () => TXT[document.documentElement.lang] || TXT.es;
   const HEB = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם", sm: "ספר המצוות" };
@@ -388,7 +388,7 @@
       <div class="d-cards">${tarjetas}</div>
       <button class="d-personalizar" id="d-pers">${I.ajustes}<span>${esc(T2.personalizar)}</span>${J().flechaAdelante()}</button>
       ${window.Jabruta && window.Jabruta.tarjetaDonar ? `<div style="margin-block:18px 0">${window.Jabruta.tarjetaDonar()}</div>` : ""}
-      <p class="pie d-pie">${esc(T.fuente)}</p>`, false);
+      ${T.fuente ? `<p class="pie d-pie">${esc(T.fuente)}</p>` : ""}`, false);
     // Dedicación del estudio de hoy (si alguien dedicó una donación)
     const $ded = document.getElementById("d-ded");
     if ($ded) {
@@ -510,7 +510,7 @@
       ${document.documentElement.lang !== "he" ? `<div class="chips"><button class="chip" id="d-tr" aria-pressed="${pr.tr}">${esc(T.traduccion)}</button></div>${conTr && faltaEs ? `<p class="diario-nota">${esc(T.enIngles)}</p>` : ""}` : ""}
       <div class="diario-texto">${html}</div>
       <div style="margin-block:24px"><button class="btn pri" id="d-hecho" aria-pressed="${hecho}">${hecho ? I.check + " " + esc(T.hecho) : esc(T.marcar)}</button></div>
-      <p class="pie">${esc(T.fuente)}</p>`);
+      ${T.fuente ? `<p class="pie">${esc(T.fuente)}</p>` : ""}`);
     const btr = document.getElementById("d-tr");
     if (btr) btr.onclick = () => { const q = prefs(); q.tr = !q.tr; guardar("prefs", q); lector(clave, d); };
     document.getElementById("d-hecho").onclick = () => {

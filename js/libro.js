@@ -26,12 +26,12 @@ window.LibroInit = function (J) {
       irA: "Ir a… (45b, 3:12, 87)", ir: "Ir", perek: "Perek", vista: "Vista", fondo: "Fondo", letra: "Letra",
       papeles: { crema: "Crema", blanco: "Blanco", sepia: "Sepia", piedra: "Gris", noche: "Oscuro" },
       edicion: "Edición", textoHeb: "Texto hebreo", conNikud: "Con nikud", sinNikud: "Sin nikud", tradEn: "Traducción en", mostrar: "Mostrar", lecturaPor: "Lectura",
-      unaFuente: "Hay una edición del texto por libro (fuente: Sefaria). Acá elegís cómo verla.",
+      unaFuente: "Hay una edición del texto por libro. Acá elegís cómo verla.",
       coment: "Comentaristas", ninguno: "Ninguno", sinComent: "Esta sección no tiene comentaristas cargados.", comentAyuda: "Uno a la vez. Tocá la letra dorada junto al texto para leerlo.",
       audio: "Audio", oirPag: "Escuchar desde acá", estudio: "Tu estudio", progreso: (a, b) => `${a} de ${b} secciones estudiadas`,
       ponerMarc: "Poner marcador acá", quitarMarc: "Quitar el marcador", marcadores: "Marcadores", resaltados: "Resaltados", resaltar: "Resaltar", quitarRes: "Quitar resaltado",
       calendario: "Calendario", estudioDiario: "Estudio diario: Jitas y Rambam", foco: "Modo concentración", salirFoco: "Salir de concentración",
-      dic: "Diccionario", dicAyuda: "Seleccioná una palabra hebrea del texto para ver su significado.", dicFuente: "Fuente: Sefaria", dicNada: "No encontré esta palabra en el diccionario.",
+      dic: "Diccionario", dicAyuda: "Seleccioná una palabra hebrea del texto para ver su significado.", dicFuente: "", dicNada: "No encontré esta palabra en el diccionario.",
       dicOffline: "No pude consultar el diccionario. Revisá la conexión.", dicIngles: "Las definiciones del diccionario están en inglés.", enPasaje: "En este pasaje", buscando: "Buscando…",
       refs: "Referencias cruzadas", refsAcc: "Referencias", buscandoRefs: "Buscando referencias…", sinRefs: "No hay referencias para este pasaje.", refsOffline: "No pude cargar las referencias. Revisá la conexión.",
       masRefs: "y {n} fuentes más que todavía no están en Jabruta", comentSobre: "Comentaristas sobre este pasaje", textoBase: "Ir al texto que comenta",
@@ -47,12 +47,12 @@ window.LibroInit = function (J) {
       irA: "Go to… (45b, 3:12, 87)", ir: "Go", perek: "Chapter", vista: "View", fondo: "Background", letra: "Text size",
       papeles: { crema: "Cream", blanco: "White", sepia: "Sepia", piedra: "Gray", noche: "Dark" },
       edicion: "Edition", textoHeb: "Hebrew text", conNikud: "With nikud", sinNikud: "Without nikud", tradEn: "Translation in", mostrar: "Show", lecturaPor: "Reading",
-      unaFuente: "There is one edition of the text per book (source: Sefaria). Choose here how to view it.",
+      unaFuente: "There is one edition of the text per book. Choose here how to view it.",
       coment: "Commentators", ninguno: "None", sinComent: "No commentators are loaded for this section.", comentAyuda: "One at a time. Tap the gold letter next to the text to read it.",
       audio: "Audio", oirPag: "Listen from here", estudio: "Your study", progreso: (a, b) => `${a} of ${b} sections studied`,
       ponerMarc: "Place a bookmark here", quitarMarc: "Remove the bookmark", marcadores: "Bookmarks", resaltados: "Highlights", resaltar: "Highlight", quitarRes: "Remove highlight",
       calendario: "Calendar", estudioDiario: "Daily study: Chitas and Rambam", foco: "Focus mode", salirFoco: "Exit focus mode",
-      dic: "Dictionary", dicAyuda: "Select a Hebrew word in the text to see its meaning.", dicFuente: "Source: Sefaria", dicNada: "This word was not found in the dictionary.",
+      dic: "Dictionary", dicAyuda: "Select a Hebrew word in the text to see its meaning.", dicFuente: "", dicNada: "This word was not found in the dictionary.",
       dicOffline: "The dictionary could not be reached. Check your connection.", dicIngles: "", enPasaje: "In this passage", buscando: "Searching…",
       refs: "Cross-references", refsAcc: "References", buscandoRefs: "Looking for references…", sinRefs: "No references for this passage.", refsOffline: "References could not be loaded. Check your connection.",
       masRefs: "and {n} more sources not yet in Jabruta", comentSobre: "Commentators on this passage", textoBase: "Go to the text it comments on",
@@ -68,12 +68,12 @@ window.LibroInit = function (J) {
       irA: "מעבר אל… (45b, 3:12, 87)", ir: "עבור", perek: "פרק", vista: "תצוגה", fondo: "רקע", letra: "גודל אות",
       papeles: { crema: "שמנת", blanco: "לבן", sepia: "ספיה", piedra: "אפור", noche: "כהה" },
       edicion: "מהדורה", textoHeb: "הטקסט", conNikud: "מנוקד", sinNikud: "בלי ניקוד", tradEn: "תרגום ב־", mostrar: "הצג", lecturaPor: "קריאה",
-      unaFuente: "לכל ספר מהדורה אחת (מקור: ספריא). כאן בוחרים איך להציג אותה.",
+      unaFuente: "לכל ספר מהדורה אחת. כאן בוחרים איך להציג אותה.",
       coment: "מפרשים", ninguno: "ללא", sinComent: "אין מפרשים לקטע זה.", comentAyuda: "אחד בכל פעם. הקש על האות הזהובה ליד הטקסט כדי לקרוא.",
       audio: "שמע", oirPag: "השמע מכאן", estudio: "הלימוד שלך", progreso: (a, b) => `${a} מתוך ${b} נלמדו`,
       ponerMarc: "שים סימניה כאן", quitarMarc: "הסר סימניה", marcadores: "סימניות", resaltados: "הדגשות", resaltar: "הדגש", quitarRes: "הסר הדגשה",
       calendario: "לוח", estudioDiario: "לימוד יומי: חת״ת ורמב״ם", foco: "מצב ריכוז", salirFoco: "צא ממצב ריכוז",
-      dic: "מילון", dicAyuda: "סמן מילה בטקסט כדי לראות את פירושה.", dicFuente: "מקור: ספריא", dicNada: "המילה לא נמצאה במילון.",
+      dic: "מילון", dicAyuda: "סמן מילה בטקסט כדי לראות את פירושה.", dicFuente: "", dicNada: "המילה לא נמצאה במילון.",
       dicOffline: "לא ניתן לפנות למילון. בדוק את החיבור.", dicIngles: "הגדרות המילון באנגלית.", enPasaje: "בקטע זה", buscando: "מחפש…",
       refs: "מראי מקומות", refsAcc: "מראי מקומות", buscandoRefs: "מחפש מראי מקומות…", sinRefs: "אין מראי מקומות לקטע זה.", refsOffline: "לא ניתן לטעון. בדוק את החיבור.",
       masRefs: "ועוד {n} מקורות שעדיין אינם בחברותא", comentSobre: "מפרשים על קטע זה", textoBase: "אל הטקסט המפורש",
@@ -208,6 +208,7 @@ window.LibroInit = function (J) {
       <i class="portada-orn"></i>
       ${p.sub ? `<h1 class="portada-es tinta" style="--i:${i++}">${esc(p.sub)}</h1>` : ""}
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
+      ${o.id && !o.ejemplo ? `<a class="ln-portada tinta" style="--i:${i++}" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(o.id)}"><span lang="he">לעילוי נשמת</span>${esc({ es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "")}</a>` : ""}
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}
       ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}
@@ -896,7 +897,7 @@ window.LibroInit = function (J) {
       return S.length ? `<article class="dic-ent"><header><b lang="he" dir="rtl">${esc(e.headword || w)}</b><small>${esc(e.parent_lexicon || "")}</small></header><ol dir="auto">${S.map((x) => `<li>${x}</li>`).join("")}</ol></article>` : "";
     }).join("");
     abrirHoja(cab + (entradas || `<p class="nota-voz" id="dic-res">${esc(tx("dicNada"))}</p>`)
-      + (entradas ? `<p class="nota-voz" id="dic-res">${esc(tx("dicFuente"))}${tx("dicIngles") ? " · " + esc(tx("dicIngles")) : ""}</p>` : ""), atar);
+      + (entradas ? `<p class="nota-voz" id="dic-res">${[tx("dicFuente"), tx("dicIngles")].filter(Boolean).map(esc).join(" · ")}</p>` : ""), atar);
   }
   async function hojaRefs(g) {
     const o = lec.obra, s = lec.seccion; if (!o || !s) return;
@@ -928,7 +929,7 @@ window.LibroInit = function (J) {
     const cats = Object.keys(porCat);
     const html = cats.map((c) => `<h3 class="refs-h">${esc(nom((X.catPorId(c) || {}).nombre) || c)}</h3><ul class="lista">${porCat[c].slice(0, 25).map((r) => `<li><a class="fila" href="${esc(r.href)}"><span class="fila-ic">${IC.enlace}</span><span class="fila-txt"><b>${esc(nom(r.o.titulo))} · ${esc(nom(r.s.titulo))}${r.ref ? ":" + esc(r.ref.split(".")[2]) : ""}</b><small lang="he">${esc(r.o.titulo.he || "")} ${esc(r.s.titulo.he || "")}</small></span>${J.flechaAdelante()}</a></li>`).join("")}</ul>`).join("");
     abrirHoja(cab + (html || (internos ? "" : `<p class="nota-voz">${esc(tx("sinRefs"))}</p>`))
-      + `<p class="nota-voz" id="refs-ext">${fuera ? esc(tx("masRefs", fuera)) + " · " : ""}${esc(tx("dicFuente"))}</p>`, atar);
+      + `<p class="nota-voz" id="refs-ext">${fuera ? esc(tx("masRefs", fuera)) : ""}</p>`, atar);
   }
 
   /* ---------- Traducción automática (revisable) cuando falta ---------- */

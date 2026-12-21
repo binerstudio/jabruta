@@ -953,6 +953,40 @@
     window.Libro.pantallaObra(o);
   }
 
+  // ---------- Créditos y licencias (una sola página; los libros muestran sólo el autor) ----------
+  const CREDITOS = [
+    ["Talmud Bavli", "Traducción al inglés: Koren–Steinsaltz (CC BY-NC)"],
+    ["Talmud Ierushalmi", "Traducción al inglés: Heinrich Guggenheimer (CC BY)"],
+    ["Mishná", "Traducción al inglés: Mishnah Yomit, Dr. Joshua Kulp (CC BY)"],
+    ["Midrash Rabá", "Traducción al inglés: Midrash Rabbah, edición colaborativa (CC BY)"],
+    ["Mishné Torá", "Texto hebreo: Wikisource (CC BY-SA) · Traducción al inglés: Eliyahu Touger, Moznaim (CC BY-NC)"],
+    ["Sefer HaMitzvot · Shaarei Teshuvá", "Traducción al inglés: Rabbi Francis Nataf (CC0)"],
+    ["Tania · Torá Or · Likutei Torá · Shulján Aruj HaRav · Derej Mitzvoteja", "Kehot Publication Society (CC BY-NC)"],
+    ["Likutei Sijot", "Kehot Publication Society, con permiso"],
+    ["Shaar HaIjud", "Traducción al inglés: Rabbi Amiram Markel (CC BY)"],
+    ["Kuntres HaHitpaalut", "Fundación Neirot"],
+    ["Mesilat Iesharim · Jovot HaLevavot", "Traducción al inglés: Rabbi Yosef Sebag (CC BY)"],
+    ["Orjot Tzadikim", "Texto hebreo con nekudot (CC BY-SA) · Traducción al inglés: Seymour J. Cohen (CC BY)"],
+    ["Kuzari", "Texto hebreo: Proyecto Ben Yehuda (CC BY-SA) · Traducción al inglés: Hirschfeld, 1905"],
+    ["Kitzur Shulján Aruj", "Traducción al inglés: Rabbi Avrohom Davis, Metsudah (CC BY)"],
+    ["Zohar", "Traducción al inglés: Soncino, 1933 (parcial)"],
+    ["Moré Nevujim", "Texto hebreo: Ibn Tibon · Traducción al inglés: Friedländer, 1903"],
+    ["Ein Iaakov", "Traducción al inglés: S. H. Glick, 1916"],
+    ["Tanaj", "Traducción al inglés: JPS 1917"],
+    ["Sidurim", "Sidur Metsudá (1981) · Torat Emet · Edición Shaliehsaboo · Open Siddur Project (transcripción de Shmuel Gonzales)"],
+    ["Diccionario", "Klein (CC BY-NC) y Jastrow"],
+    ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
+    ["Voz", "ElevenLabs"]
+  ];
+  function pantallaCreditos() {
+    const T = { es: ["Créditos y licencias", "Jabruta reúne textos de dominio público y textos publicados con licencias libres. Estas son las ediciones y traducciones que usamos, con su licencia."],
+      en: ["Credits and licenses", "Jabruta brings together public-domain texts and texts released under open licenses. These are the editions and translations we use, with their licenses."],
+      he: ["קרדיטים ורישיונות", "חברותא מאגדת טקסטים בנחלת הכלל וטקסטים שפורסמו ברישיונות פתוחים. אלה המהדורות והתרגומים שבהם אנו משתמשים, עם הרישיון של כל אחד."] }[prefs.idiomaApp] || [];
+    pintarNav("inicio");
+    barra({ titulo: T[0], atras: "#/" });
+    pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`);
+  }
+
   // ---------- Lector ----------
   const lec = { obra: null, seccion: null, d: null, q: "", obs: null };
 
@@ -966,10 +1000,13 @@
     for (let i = 0; i < 30; i++) {
       const el = document.getElementById("ded-lec");
       if (el) {
-        if (!l.d.length) return;
+        const LN = { es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "";
+        const lnk = `<a class="ln-inv" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(obraId)}"><span lang="he">לעילוי נשמת</span>${esc(LN)}</a>`;
+        if (!l.d.length) { el.innerHTML = lnk; el.classList.add("ln-solo"); el.hidden = false; return; }
+        el.classList.remove("ln-solo");
         const T = txDed(), HE = TXD.he.dd;
         el.innerHTML = `<small>${esc({ es: "Este estudio está dedicado", en: "This learning is dedicated", he: "לימוד זה מוקדש" }[prefs.idiomaApp] || "Este estudio está dedicado")}</small>` +
-          l.d.map((x) => `<p><span lang="he">${esc(HE[x.tipo] || "")}</span><b>${esc(x.nombre)}</b>${prefs.idiomaApp !== "he" ? `<i>${esc(T.dd[x.tipo] || "")}</i>` : ""}</p>`).join("");
+          l.d.map((x) => `<p><span lang="he">${esc(HE[x.tipo] || "")}</span><b>${esc(x.nombre)}</b>${prefs.idiomaApp !== "he" ? `<i>${esc(T.dd[x.tipo] || "")}</i>` : ""}</p>`).join("") + lnk;
         el.hidden = false; return;
       }
       await new Promise((r) => setTimeout(r, 100));
@@ -2772,6 +2809,7 @@
       <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
       ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}
       ${window.Extras ? window.Extras.htmlAjustesTut() : ""}
+      <a class="aj-creditos" href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a>
       ${sb ? `${grupo(TA[4])}<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
       const bo = $("#b-offline");
       if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();
@@ -3136,6 +3174,7 @@
         if (P) r === "planes" ? P.pantallaPlanes(el) : P.pantallaEstadisticas(el);
         return;
       }
+      case "creditos": return pantallaCreditos();
       case "dedicaciones": return pantallaDedicaciones(new URLSearchParams(location.hash.split("?")[1] || "").get("t"));
       case "dedicar":
       case "recibo": {

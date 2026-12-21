@@ -15,7 +15,7 @@ const desde = opt("--desde"), hasta = opt("--hasta");
 
 const [ob] = await rest(`obras?id=eq.${encodeURIComponent(obra)}&select=id,titulo,categoria,comenta`);
 if (!ob) { console.error("No existe la obra " + obra); process.exit(1); }
-const secs = await rest(`secciones?obra_id=eq.${encodeURIComponent(obra)}&estado=eq.publicado&select=id,titulo,orden&order=orden`);
+const secs = (await rest(`secciones?obra_id=eq.${encodeURIComponent(obra)}&estado=eq.publicado&select=id,titulo,orden&order=orden`)).filter((s) => s.id !== "hakdama"); // las introducciones quedan sin traducir
 const enRango = secs.filter((s, i) => {
   const n = i + 1; // posición (1, 2, 3…) dentro de la obra
   return (!desde || n >= +desde) && (!hasta || n <= +hasta);
