@@ -1397,3 +1397,11 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .pdf-parte b { font-size: 15px; } .pdf-parte small { color: var(--tinta-3); font-size: 13px; }
 .pdf-parte em { font-style: normal; font-size: 12.5px; color: #1F7A3D; font-weight: 600; }
 .pdf-parte.hecha { opacity: .75; }
+
+.en-card > .sx-oir { margin: 10px 0 2px; }
+.ms-cats { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; margin: 0 auto; max-width: 680px; scrollbar-width: none; }
+.ms-cats::-webkit-scrollbar { display: none; }
+.ms-cats button { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--hilo-2); background: var(--hoja); color: var(--tinta); font: 600 14px/1 var(--f-ui, system-ui); cursor: pointer; }
+.ms-cats button[aria-pressed="true"] { background: var(--verde); color: var(--oro-luz, #E9C46A); border-color: var(--verde); }
+.ms-lista .ms-cat-tit { list-style: none; margin: 18px 4px 6px; font: 700 13px/1.2 var(--f-ui, system-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--verde); }
+.ms-lista .ms-nada { list-style: none; padding: 20px; text-align: center; color: var(--tinta-2); }

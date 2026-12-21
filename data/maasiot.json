@@ -1,229 +1,975 @@
 {
-  "v": 1,
-  "maasiot": [
-    {
-      "id": "flauta-iom-kipur",
-      "t": "La flauta de Iom Kipur",
-      "quien": "El Baal Shem Tov",
-      "fuente": "Relato jasídico tradicional",
-      "txt": [
-        "Un pastorcito de un pueblo chico no sabía leer. No conocía las letras del sidur ni las palabras de las tefilot; lo único que sabía hacer bien era tocar una flautita con la que llamaba a sus ovejas.",
-        "Un Iom Kipur su padre lo llevó al shul donde rezaba el Baal Shem Tov. El chico miraba a todos llorar, pedir y rezar con fuerza, y sentía que él también quería decirle algo a Hashem, pero no tenía con qué.",
-        "Llegó Neilá, el último momento del día. El chico no aguantó más: sacó la flauta del bolsillo y sopló con todas sus fuerzas. El silbido cortó el silencio del shul. Los que estaban cerca se dieron vuelta furiosos y el padre quiso llevárselo.",
-        "Pero el Baal Shem Tov terminó la tefilá con la cara iluminada y dijo: «Las tefilot de todo el pueblo estaban trabadas y no podían subir. El silbido de este chico, que salió de lo más profundo de su corazón, abrió las puertas del cielo y las llevó a todas para arriba»."
-      ]
-    },
-    {
-      "id": "llanto-del-bebe",
-      "t": "El llanto del bebé",
-      "quien": "El Alter Rebe y su hijo",
-      "fuente": "Relato jasídico tradicional",
-      "txt": [
-        "El Alter Rebe vivía en el piso de arriba de la casa y su hijo, el que después sería el Mitteler Rebe, en el de abajo. Una noche el hijo estaba tan metido en su estudio que no escuchó a su bebé, que se había caído de la cuna y lloraba.",
-        "El Alter Rebe, que también estaba estudiando arriba, sí lo escuchó. Dejó el libro, bajó la escalera, levantó al bebé, lo calmó y lo volvió a acostar. El hijo ni se enteró.",
-        "Más tarde el Alter Rebe le dijo: «Por más alto que sea el estudio en el que estás, si no escuchás el llanto de un chico, algo está faltando». Desde entonces en Jabad se repite esta enseñanza: la Torá que uno aprende tiene que hacerlo más sensible al que está al lado, no menos."
-      ]
-    },
-    {
-      "id": "mas-alto-todavia",
-      "t": "Más alto todavía",
-      "quien": "El Rebe de Nemirov",
-      "fuente": "Relato jasídico tradicional",
-      "txt": [
-        "En los días de Slijot, el Rebe de Nemirov desaparecía cada madrugada. Los jasidim decían que subía al cielo a pedir por su pueblo. Un litvak escéptico que estaba de paso se rió de esa idea y decidió seguirlo para ver adónde iba.",
-        "Se escondió debajo de la cama del Rebe. Antes del amanecer lo vio vestirse con ropa de campesino, agarrar un hacha y salir al bosque. Cortó leña, la ató, y fue hasta la casa de una viuda enferma que vivía sola.",
-        "Le dijo que era un campesino que vendía leña y que se la dejaba fiada. Él mismo prendió el fuego en la estufa, y mientras lo hacía decía en voz baja las tefilot de Slijot. Después se fue sin que nadie supiera quién era.",
-        "Desde ese día, cuando los jasidim decían que el Rebe subía al cielo, el litvak ya no se reía. Solo agregaba: «Si no más alto todavía»."
-      ]
-    },
-    {
-      "id": "en-un-solo-pie",
-      "t": "Toda la Torá en un solo pie",
-      "quien": "Hilel y Shamai",
-      "fuente": "Talmud, Shabat 31a",
-      "txt": [
-        "Un hombre que no era judío fue a ver a Shamai y le dijo: «Me convierto, con la condición de que me enseñes toda la Torá mientras estoy parado en un solo pie». Shamai, que era muy exigente, lo echó con la vara de medir que tenía en la mano.",
-        "El hombre fue entonces a ver a Hilel y le pidió lo mismo. Hilel lo recibió con paciencia y le dijo: «Lo que a vos no te gusta, no se lo hagas a tu compañero. Esa es toda la Torá; el resto es su explicación. Ahora andá y estudiala».",
-        "El hombre se convirtió. Hilel no le quiso decir que el resto no importaba, sino que todo lo demás se construye sobre ese principio, y que para entenderlo de verdad hace falta sentarse a estudiar."
-      ]
-    },
-    {
-      "id": "hilel-en-el-techo",
-      "t": "Hilel en el techo",
-      "quien": "Hilel",
-      "fuente": "Talmud, Iomá 35b",
-      "txt": [
-        "De joven, Hilel era muy pobre. Trabajaba todo el día por una moneda chica: la mitad la usaba para mantener a su familia y la otra mitad se la pagaba al portero de la casa de estudio para poder entrar a escuchar a sus maestros, Shemaiá y Avtalión.",
-        "Un viernes de invierno no consiguió trabajo y no tenía con qué pagar. El portero no lo dejó pasar. Hilel no se quiso perder la clase: trepó al techo y se acostó al lado de la ventana para escuchar desde ahí.",
-        "Empezó a nevar y Hilel siguió escuchando hasta que la nieve lo tapó entero. A la mañana del Shabat los sabios notaron que la casa de estudio estaba oscura, miraron para arriba y vieron la silueta de un hombre en la ventana. Lo bajaron, lo bañaron y lo calentaron al lado del fuego.",
-        "Dijeron: «Por este vale la pena profanar el Shabat». Por eso el Talmud dice que a nadie le sirve la excusa de que era demasiado pobre para estudiar."
-      ]
-    },
-    {
-      "id": "la-gota-y-la-piedra",
-      "t": "La gota y la piedra",
-      "quien": "Rabí Akiva",
-      "fuente": "Avot deRabí Natán, cap. 6",
-      "txt": [
-        "Rabí Akiva tenía cuarenta años y todavía no había estudiado nada. Un día pasó al lado de un pozo y vio una piedra con un agujero profundo. Preguntó quién la había perforado, y le contestaron: «El agua que cae todos los días, gota a gota».",
-        "Akiva pensó: «Si el agua, que es blanda, pudo perforar la piedra, que es dura, las palabras de la Torá, que son fuertes como el hierro, seguro pueden entrar en mi corazón, que es de carne»."
-      ]
-    },
-    {
-      "id": "todo-es-para-bien",
-      "t": "Todo lo que hace Hashem es para bien",
-      "quien": "Rabí Akiva",
-      "fuente": "Talmud, Berajot 60b",
-      "txt": [
-        "Rabí Akiva viajaba con un burro, un gallo y una vela. Llegó a un pueblo y nadie le quiso dar dónde dormir. Dijo: «Todo lo que hace Hashem es para bien», y se fue a pasar la noche al campo.",
-        "Vino un viento y le apagó la vela. Vino un gato y se comió al gallo. Vino un león y se comió al burro. Y cada vez Rabí Akiva repetía: «Todo lo que hace Hashem es para bien».",
-        "Esa misma noche llegó una banda de soldados y se llevó prisioneros a todos los habitantes del pueblo. Rabí Akiva dijo a sus alumnos: «¿Vieron? Si la vela hubiera estado prendida, si el gallo hubiera cantado o el burro rebuznado, los soldados nos habrían encontrado también a nosotros»."
-      ]
-    },
-    {
-      "id": "gam-zu-letova",
-      "t": "También esto es para bien",
-      "quien": "Najum Ish Gamzu",
-      "fuente": "Talmud, Taanit 21a",
-      "txt": [
-        "A Najum le decían «Ish Gamzu» porque, pasara lo que pasara, siempre decía: «Gam zu letová», «también esto es para bien».",
-        "Una vez los judíos quisieron mandarle un regalo al emperador y eligieron a Najum para llevarlo: un cofre lleno de piedras preciosas. En el camino durmió en una posada, y a la noche los posaderos le robaron las joyas y le llenaron el cofre de tierra. A la mañana Najum vio lo que había pasado y dijo: «Gam zu letová».",
-        "Cuando el emperador abrió el cofre y vio tierra, se enfureció y quiso matar a todos los judíos. Pero apareció Eliahu disfrazado de uno de los ministros y dijo: «Quizás esta es la tierra de su patriarca Avraham, que la tiraba y se convertía en espadas y flechas».",
-        "La probaron en una guerra que no lograban ganar, y la tierra funcionó. El emperador llenó el cofre de piedras preciosas y mandó a Najum de vuelta con todos los honores."
-      ]
-    },
-    {
-      "id": "setenta-anos",
-      "t": "El hombre que durmió setenta años",
-      "quien": "Joni HaMeaguel",
-      "fuente": "Talmud, Taanit 23a",
-      "txt": [
-        "Joni vio a un viejo plantando un algarrobo y le preguntó cuántos años tardaba en dar frutos. «Setenta», le contestó. «¿Y vos pensás vivir setenta años más?». El viejo le dijo: «Yo encontré el mundo lleno de algarrobos que plantaron mis abuelos; yo planto para mis nietos».",
-        "Joni se sentó a comer y le agarró sueño. Se durmió, y una roca lo tapó de la vista de todos. Durmió setenta años. Cuando se despertó, vio a un hombre juntando algarrobas del árbol y le preguntó si era quien lo había plantado. «Soy su nieto», le dijo.",
-        "Joni fue a su casa y a la casa de estudio, pero nadie lo reconocía ni le creía que era Joni. Se sintió tan solo que le pidió a Hashem morir. De ahí viene el dicho: «O compañía, o muerte»."
-      ]
-    },
-    {
-      "id": "el-circulo-de-joni",
-      "t": "El círculo de Joni",
-      "quien": "Joni HaMeaguel",
-      "fuente": "Mishná, Taanit 3:8 y Talmud, Taanit 23a",
-      "txt": [
-        "Un año no llovía y la gente fue a pedirle a Joni que rezara por lluvia. Rezó y no pasó nada. Entonces dibujó un círculo en el piso, se paró adentro y dijo: «Señor del mundo, tus hijos confían en mí. Te juro que no salgo de este círculo hasta que tengas piedad de ellos».",
-        "Empezaron a caer unas gotitas. Joni dijo: «No pedí esto, sino lluvia para llenar los pozos». Empezó a llover con una fuerza tremenda. Dijo: «Tampoco pedí esto, sino lluvia de bendición». Y la lluvia se volvió tranquila, como tenía que ser.",
-        "Shimón ben Shataj, el líder de los sabios, le mandó a decir que merecía un reto por hablarle así a Hashem. Pero agregó: «¿Qué te puedo hacer? Sos como un hijo mimado con su padre, que le pide lo que quiere y el padre se lo da»."
-      ]
-    },
-    {
-      "id": "el-vinagre-que-ardio",
-      "t": "El vinagre que ardió",
-      "quien": "Rabí Janiná ben Dosa",
-      "fuente": "Talmud, Taanit 25a",
-      "txt": [
-        "Un viernes a la tarde Rabí Janiná ben Dosa vio que su hija estaba triste. Le preguntó qué le pasaba y ella le contó que se había confundido: en vez de llenar las velas de Shabat con aceite, las había llenado con vinagre.",
-        "Rabí Janiná le dijo: «Hija mía, ¿qué te preocupa? El que le dijo al aceite que se prenda, le va a decir al vinagre que se prenda».",
-        "Y las velas ardieron todo el Shabat, hasta que a la salida usaron esa luz para la havdalá."
-      ]
-    },
-    {
-      "id": "trece-anos-en-la-cueva",
-      "t": "Trece años en la cueva",
-      "quien": "Rabí Shimón bar Iojai",
-      "fuente": "Talmud, Shabat 33b",
-      "txt": [
-        "Los romanos condenaron a muerte a Rabí Shimón bar Iojai por criticar al imperio. Se escapó con su hijo, Rabí Elazar, y se escondieron en una cueva. Ocurrió un milagro: adentro creció un algarrobo y brotó un manantial de agua.",
-        "Para no gastar la ropa, se la sacaban y se tapaban con arena hasta el cuello. Así pasaban el día entero estudiando Torá, y solo se vestían para rezar. Estuvieron doce años.",
-        "Vino Eliahu y les avisó que el emperador había muerto y el decreto estaba anulado. Al salir vieron gente arando y sembrando, y les pareció que dejaban la vida eterna por cosas pasajeras. Donde miraban, todo se quemaba. Salió una voz del cielo: «¿Salieron para destruir mi mundo? ¡Vuelvan a la cueva!».",
-        "Volvieron otros doce meses. Cuando salieron de nuevo vieron a un viejo corriendo un viernes a la tarde con dos ramitos de mirto, uno por «zajor» y otro por «shamor», en honor al Shabat. Rabí Shimón le dijo a su hijo: «Mirá cuánto quieren los judíos las mitzvot», y se tranquilizaron."
-      ]
-    },
-    {
-      "id": "kamtza-y-bar-kamtza",
-      "t": "Kamtza y Bar Kamtza",
-      "quien": "Los días antes de la destrucción del Templo",
-      "fuente": "Talmud, Guitín 55b–56a",
-      "txt": [
-        "Un hombre de Jerusalem tenía un amigo llamado Kamtza y un enemigo llamado Bar Kamtza. Hizo una fiesta y mandó a su sirviente a invitar a Kamtza, pero el sirviente se confundió y trajo a Bar Kamtza.",
-        "Cuando el dueño de casa lo vio sentado, le dijo que se fuera. Bar Kamtza, avergonzado, le ofreció pagar lo que comiera, después la mitad de la fiesta y después la fiesta entera, con tal de no pasar la vergüenza delante de todos. El dueño lo agarró y lo echó.",
-        "Había sabios presentes y nadie dijo nada. Bar Kamtza pensó: «Si se quedaron callados, es que estaban de acuerdo», y fue a calumniar a los judíos ante el emperador romano. Así empezó la cadena de hechos que terminó en la destrucción del Templo.",
-        "Por eso los sabios enseñan que el segundo Templo se destruyó por el odio gratuito, y que se va a reconstruir con el amor gratuito."
-      ]
-    },
-    {
-      "id": "el-deposito",
-      "t": "El depósito",
-      "quien": "Bruria y Rabí Meir",
-      "fuente": "Midrash Mishlé 31",
-      "txt": [
-        "Un Shabat, mientras Rabí Meir estaba en la casa de estudio, murieron sus dos hijos. Su mujer, Bruria, los acostó en la cama y los tapó con una sábana.",
-        "A la salida del Shabat volvió Rabí Meir y preguntó por los chicos. Bruria le dio primero la copa para la havdalá y la comida. Después le dijo: «Tengo que preguntarte algo. Hace un tiempo vino un hombre y me dejó algo en depósito. Ahora vino a buscarlo. ¿Se lo tengo que devolver?». Rabí Meir contestó: «Claro que sí, el que tiene un depósito lo tiene que devolver a su dueño».",
-        "Entonces Bruria lo llevó hasta la cama y levantó la sábana. Rabí Meir empezó a llorar. Bruria le dijo: «¿No me dijiste vos que hay que devolver el depósito a su dueño? Hashem dio y Hashem tomó; que el nombre de Hashem sea bendito». Y con esas palabras lo consoló."
-      ]
-    },
-    {
-      "id": "la-cuenta-del-sastre",
-      "t": "La cuenta del sastre",
-      "quien": "Rabí Levi Itzjak de Berditchev",
-      "fuente": "Relato jasídico tradicional",
-      "txt": [
-        "Después de Iom Kipur, Rabí Levi Itzjak de Berditchev le preguntó a un sastre simple qué le había dicho a Hashem ese día.",
-        "El sastre le contó: «Le dije: Señor del mundo, yo hice cosas chicas. A veces me quedé con un pedacito de tela que sobraba, a veces comí sin lavarme las manos. Pero Vos hiciste cosas grandes: dejaste madres sin hijos y chicos sin padres. Hagamos un trato: yo Te perdono a Vos y Vos me perdonás a mí».",
-        "Rabí Levi Itzjak, el gran defensor del pueblo judío, le dijo: «¿Y por qué lo dejaste salir tan barato? En ese momento le podrías haber pedido que traiga la Gueulá para todos»."
-      ]
-    },
-    {
-      "id": "por-que-no-fuiste-zusia",
-      "t": "¿Por qué no fuiste Zusia?",
-      "quien": "Rabí Zusia de Anipoli",
-      "fuente": "Relato jasídico tradicional",
-      "txt": [
-        "Cuando Rabí Zusia ya era viejo y estaba por irse de este mundo, sus alumnos lo encontraron llorando. Le preguntaron de qué tenía miedo, si había sido un tzadik toda su vida.",
-        "Rabí Zusia les dijo: «Cuando llegue arriba no me van a preguntar por qué no fui como Moshé Rabeinu. Eso lo puedo contestar: no era Moshé. Me van a preguntar por qué no fui Zusia. ¿Y ahí qué les voy a contestar?»."
-      ]
-    },
-    {
-      "id": "iud-tet-kislev",
-      "t": "La liberación del Alter Rebe",
-      "quien": "El Alter Rebe · 19 de Kislev",
-      "fuente": "Historia de Jabad",
-      "txt": [
-        "En el año 5559 (1798), el Alter Rebe, Rabí Shneur Zalman de Liadi, fue denunciado falsamente ante el gobierno del zar. Lo acusaron de traición, lo arrestaron y lo llevaron preso a San Petersburgo, a la fortaleza de Pedro y Pablo.",
-        "Los jasidim entendieron que no era solo un asunto con el gobierno: arriba se estaba juzgando si se podía seguir enseñando la Jasidut abiertamente a todos. El Alter Rebe pasó más de cincuenta días preso, interrogado una y otra vez.",
-        "El martes 19 de Kislev lo liberaron. Para los jasidim esa fecha es «Rosh Hashaná de la Jasidut»: el día en que se confirmó desde arriba que las fuentes de la Jasidut tenían que difundirse. Hasta hoy se festeja con farbrenguen y se reparte el estudio del Talmud entero entre todos."
-      ]
-    },
-    {
-      "id": "el-recipiente-de-barro",
-      "t": "La sabiduría en un recipiente de barro",
-      "quien": "Rabí Iehoshúa ben Jananiá",
-      "fuente": "Talmud, Taanit 7a",
-      "txt": [
-        "Rabí Iehoshúa ben Jananiá era un sabio enorme, pero de apariencia muy poco agraciada. La hija del emperador lo vio y le dijo burlándose: «¡Qué sabiduría tan grande en un recipiente tan feo!».",
-        "Él le preguntó: «¿En qué guarda tu padre el vino?». «En recipientes de barro», le contestó. «¿Cómo? ¡La gente común lo guarda en barro! Ustedes, que son la familia del emperador, tendrían que guardarlo en oro y plata».",
-        "Ella se lo dijo a su padre, y pasaron el vino a recipientes de oro y plata. Al poco tiempo el vino se puso agrio. Cuando le preguntaron a Rabí Iehoshúa por qué le había dado ese consejo, contestó: «Así como el vino se conserva mejor en un recipiente simple, la Torá se conserva mejor en una persona humilde»."
-      ]
-    },
-    {
-      "id": "rabi-akiva-y-rajel",
-      "t": "Rabí Akiva y Rajel",
-      "quien": "Rabí Akiva",
-      "fuente": "Talmud, Ketubot 62b–63a y Nedarim 50a",
-      "txt": [
-        "Akiva era pastor de Kalba Savua, uno de los hombres más ricos de Jerusalem. La hija de Kalba Savua, Rajel, vio en él algo especial y le dijo que se casaría con él si se iba a estudiar Torá. Se casaron, y su padre, enojado, la dejó sin nada.",
-        "Akiva se fue a estudiar doce años. Volvió con doce mil alumnos y, antes de entrar, escuchó a un vecino burlarse de Rajel por estar sola tanto tiempo. Ella contestó: «Si me hiciera caso, se quedaría estudiando doce años más». Akiva se dio vuelta sin entrar y volvió a la ieshivá.",
-        "Doce años después regresó con veinticuatro mil alumnos. Rajel salió a recibirlo, vestida con ropa humilde, y se tiró a sus pies. Los alumnos quisieron apartarla, sin saber quién era. Rabí Akiva les dijo: «Déjenla. Lo mío y lo de ustedes, es de ella»."
-      ]
-    },
-    {
-      "id": "el-burro-y-la-perla",
-      "t": "El burro y la piedra preciosa",
-      "quien": "Shimón ben Shataj",
-      "fuente": "Talmud Ierushalmi, Bava Metzia 2:5",
-      "txt": [
-        "Shimón ben Shataj trabajaba con lino y se cansaba mucho cargándolo. Sus alumnos le compraron un burro a un comerciante árabe para que le hiciera más liviano el trabajo.",
-        "Al llegar, encontraron una piedra preciosa colgada del cuello del burro. Le dijeron contentos: «¡Rabí, ya no vas a tener que trabajar más!». Él les preguntó si el vendedor sabía que la piedra estaba ahí. «No», le dijeron. «Entonces devuélvanla».",
-        "Le llevaron la piedra al comerciante, que no lo podía creer. Dijo: «Bendito sea el Dios de los judíos». Shimón ben Shataj explicó a sus alumnos que escuchar esa frase valía más que todas las piedras preciosas del mundo."
-      ]
-    }
-  ]
+ "v": 2,
+ "maasiot": [
+  {
+   "id": "flauta-iom-kipur",
+   "t": "La flauta de Iom Kipur",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Un pastorcito de un pueblo chico no sabía leer. No conocía las letras del sidur ni las palabras de las tefilot; lo único que sabía hacer bien era tocar una flautita con la que llamaba a sus ovejas.",
+    "Un Iom Kipur su padre lo llevó al shul donde rezaba el Baal Shem Tov. El chico miraba a todos llorar, pedir y rezar con fuerza, y sentía que él también quería decirle algo a Hashem, pero no tenía con qué.",
+    "Llegó Neilá, el último momento del día. El chico no aguantó más: sacó la flauta del bolsillo y sopló con todas sus fuerzas. El silbido cortó el silencio del shul. Los que estaban cerca se dieron vuelta furiosos y el padre quiso llevárselo.",
+    "Pero el Baal Shem Tov terminó la tefilá con la cara iluminada y dijo: «Las tefilot de todo el pueblo estaban trabadas y no podían subir. El silbido de este chico, que salió de lo más profundo de su corazón, abrió las puertas del cielo y las llevó a todas para arriba»."
+   ],
+   "cat": "besht"
+  },
+  {
+   "id": "llanto-del-bebe",
+   "t": "El llanto del bebé",
+   "quien": "El Alter Rebe y su hijo",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "El Alter Rebe vivía en el piso de arriba de la casa y su hijo, el que después sería el Mitteler Rebe, en el de abajo. Una noche el hijo estaba tan metido en su estudio que no escuchó a su bebé, que se había caído de la cuna y lloraba.",
+    "El Alter Rebe, que también estaba estudiando arriba, sí lo escuchó. Dejó el libro, bajó la escalera, levantó al bebé, lo calmó y lo volvió a acostar. El hijo ni se enteró.",
+    "Más tarde el Alter Rebe le dijo: «Por más alto que sea el estudio en el que estás, si no escuchás el llanto de un chico, algo está faltando». Desde entonces en Jabad se repite esta enseñanza: la Torá que uno aprende tiene que hacerlo más sensible al que está al lado, no menos."
+   ],
+   "cat": "jabad"
+  },
+  {
+   "id": "mas-alto-todavia",
+   "t": "Más alto todavía",
+   "quien": "El Rebe de Nemirov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "En los días de Slijot, el Rebe de Nemirov desaparecía cada madrugada. Los jasidim decían que subía al cielo a pedir por su pueblo. Un litvak escéptico que estaba de paso se rió de esa idea y decidió seguirlo para ver adónde iba.",
+    "Se escondió debajo de la cama del Rebe. Antes del amanecer lo vio vestirse con ropa de campesino, agarrar un hacha y salir al bosque. Cortó leña, la ató, y fue hasta la casa de una viuda enferma que vivía sola.",
+    "Le dijo que era un campesino que vendía leña y que se la dejaba fiada. Él mismo prendió el fuego en la estufa, y mientras lo hacía decía en voz baja las tefilot de Slijot. Después se fue sin que nadie supiera quién era.",
+    "Desde ese día, cuando los jasidim decían que el Rebe subía al cielo, el litvak ya no se reía. Solo agregaba: «Si no más alto todavía»."
+   ],
+   "cat": "jasidut"
+  },
+  {
+   "id": "en-un-solo-pie",
+   "t": "Toda la Torá en un solo pie",
+   "quien": "Hilel y Shamai",
+   "fuente": "Talmud, Shabat 31a",
+   "txt": [
+    "Un hombre que no era judío fue a ver a Shamai y le dijo: «Me convierto, con la condición de que me enseñes toda la Torá mientras estoy parado en un solo pie». Shamai, que era muy exigente, lo echó con la vara de medir que tenía en la mano.",
+    "El hombre fue entonces a ver a Hilel y le pidió lo mismo. Hilel lo recibió con paciencia y le dijo: «Lo que a vos no te gusta, no se lo hagas a tu compañero. Esa es toda la Torá; el resto es su explicación. Ahora andá y estudiala».",
+    "El hombre se convirtió. Hilel no le quiso decir que el resto no importaba, sino que todo lo demás se construye sobre ese principio, y que para entenderlo de verdad hace falta sentarse a estudiar."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "hilel-en-el-techo",
+   "t": "Hilel en el techo",
+   "quien": "Hilel",
+   "fuente": "Talmud, Iomá 35b",
+   "txt": [
+    "De joven, Hilel era muy pobre. Trabajaba todo el día por una moneda chica: la mitad la usaba para mantener a su familia y la otra mitad se la pagaba al portero de la casa de estudio para poder entrar a escuchar a sus maestros, Shemaiá y Avtalión.",
+    "Un viernes de invierno no consiguió trabajo y no tenía con qué pagar. El portero no lo dejó pasar. Hilel no se quiso perder la clase: trepó al techo y se acostó al lado de la ventana para escuchar desde ahí.",
+    "Empezó a nevar y Hilel siguió escuchando hasta que la nieve lo tapó entero. A la mañana del Shabat los sabios notaron que la casa de estudio estaba oscura, miraron para arriba y vieron la silueta de un hombre en la ventana. Lo bajaron, lo bañaron y lo calentaron al lado del fuego.",
+    "Dijeron: «Por este vale la pena profanar el Shabat». Por eso el Talmud dice que a nadie le sirve la excusa de que era demasiado pobre para estudiar."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "la-gota-y-la-piedra",
+   "t": "La gota y la piedra",
+   "quien": "Rabí Akiva",
+   "fuente": "Avot deRabí Natán, cap. 6",
+   "txt": [
+    "Rabí Akiva tenía cuarenta años y todavía no había estudiado nada. Un día pasó al lado de un pozo y vio una piedra con un agujero profundo. Preguntó quién la había perforado, y le contestaron: «El agua que cae todos los días, gota a gota».",
+    "Akiva pensó: «Si el agua, que es blanda, pudo perforar la piedra, que es dura, las palabras de la Torá, que son fuertes como el hierro, seguro pueden entrar en mi corazón, que es de carne»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "todo-es-para-bien",
+   "t": "Todo lo que hace Hashem es para bien",
+   "quien": "Rabí Akiva",
+   "fuente": "Talmud, Berajot 60b",
+   "txt": [
+    "Rabí Akiva viajaba con un burro, un gallo y una vela. Llegó a un pueblo y nadie le quiso dar dónde dormir. Dijo: «Todo lo que hace Hashem es para bien», y se fue a pasar la noche al campo.",
+    "Vino un viento y le apagó la vela. Vino un gato y se comió al gallo. Vino un león y se comió al burro. Y cada vez Rabí Akiva repetía: «Todo lo que hace Hashem es para bien».",
+    "Esa misma noche llegó una banda de soldados y se llevó prisioneros a todos los habitantes del pueblo. Rabí Akiva dijo a sus alumnos: «¿Vieron? Si la vela hubiera estado prendida, si el gallo hubiera cantado o el burro rebuznado, los soldados nos habrían encontrado también a nosotros»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "gam-zu-letova",
+   "t": "También esto es para bien",
+   "quien": "Najum Ish Gamzu",
+   "fuente": "Talmud, Taanit 21a",
+   "txt": [
+    "A Najum le decían «Ish Gamzu» porque, pasara lo que pasara, siempre decía: «Gam zu letová», «también esto es para bien».",
+    "Una vez los judíos quisieron mandarle un regalo al emperador y eligieron a Najum para llevarlo: un cofre lleno de piedras preciosas. En el camino durmió en una posada, y a la noche los posaderos le robaron las joyas y le llenaron el cofre de tierra. A la mañana Najum vio lo que había pasado y dijo: «Gam zu letová».",
+    "Cuando el emperador abrió el cofre y vio tierra, se enfureció y quiso matar a todos los judíos. Pero apareció Eliahu disfrazado de uno de los ministros y dijo: «Quizás esta es la tierra de su patriarca Avraham, que la tiraba y se convertía en espadas y flechas».",
+    "La probaron en una guerra que no lograban ganar, y la tierra funcionó. El emperador llenó el cofre de piedras preciosas y mandó a Najum de vuelta con todos los honores."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "setenta-anos",
+   "t": "El hombre que durmió setenta años",
+   "quien": "Joni HaMeaguel",
+   "fuente": "Talmud, Taanit 23a",
+   "txt": [
+    "Joni vio a un viejo plantando un algarrobo y le preguntó cuántos años tardaba en dar frutos. «Setenta», le contestó. «¿Y vos pensás vivir setenta años más?». El viejo le dijo: «Yo encontré el mundo lleno de algarrobos que plantaron mis abuelos; yo planto para mis nietos».",
+    "Joni se sentó a comer y le agarró sueño. Se durmió, y una roca lo tapó de la vista de todos. Durmió setenta años. Cuando se despertó, vio a un hombre juntando algarrobas del árbol y le preguntó si era quien lo había plantado. «Soy su nieto», le dijo.",
+    "Joni fue a su casa y a la casa de estudio, pero nadie lo reconocía ni le creía que era Joni. Se sintió tan solo que le pidió a Hashem morir. De ahí viene el dicho: «O compañía, o muerte»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "el-circulo-de-joni",
+   "t": "El círculo de Joni",
+   "quien": "Joni HaMeaguel",
+   "fuente": "Mishná, Taanit 3:8 y Talmud, Taanit 23a",
+   "txt": [
+    "Un año no llovía y la gente fue a pedirle a Joni que rezara por lluvia. Rezó y no pasó nada. Entonces dibujó un círculo en el piso, se paró adentro y dijo: «Señor del mundo, tus hijos confían en mí. Te juro que no salgo de este círculo hasta que tengas piedad de ellos».",
+    "Empezaron a caer unas gotitas. Joni dijo: «No pedí esto, sino lluvia para llenar los pozos». Empezó a llover con una fuerza tremenda. Dijo: «Tampoco pedí esto, sino lluvia de bendición». Y la lluvia se volvió tranquila, como tenía que ser.",
+    "Shimón ben Shataj, el líder de los sabios, le mandó a decir que merecía un reto por hablarle así a Hashem. Pero agregó: «¿Qué te puedo hacer? Sos como un hijo mimado con su padre, que le pide lo que quiere y el padre se lo da»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "el-vinagre-que-ardio",
+   "t": "El vinagre que ardió",
+   "quien": "Rabí Janiná ben Dosa",
+   "fuente": "Talmud, Taanit 25a",
+   "txt": [
+    "Un viernes a la tarde Rabí Janiná ben Dosa vio que su hija estaba triste. Le preguntó qué le pasaba y ella le contó que se había confundido: en vez de llenar las velas de Shabat con aceite, las había llenado con vinagre.",
+    "Rabí Janiná le dijo: «Hija mía, ¿qué te preocupa? El que le dijo al aceite que se prenda, le va a decir al vinagre que se prenda».",
+    "Y las velas ardieron todo el Shabat, hasta que a la salida usaron esa luz para la havdalá."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "trece-anos-en-la-cueva",
+   "t": "Trece años en la cueva",
+   "quien": "Rabí Shimón bar Iojai",
+   "fuente": "Talmud, Shabat 33b",
+   "txt": [
+    "Los romanos condenaron a muerte a Rabí Shimón bar Iojai por criticar al imperio. Se escapó con su hijo, Rabí Elazar, y se escondieron en una cueva. Ocurrió un milagro: adentro creció un algarrobo y brotó un manantial de agua.",
+    "Para no gastar la ropa, se la sacaban y se tapaban con arena hasta el cuello. Así pasaban el día entero estudiando Torá, y solo se vestían para rezar. Estuvieron doce años.",
+    "Vino Eliahu y les avisó que el emperador había muerto y el decreto estaba anulado. Al salir vieron gente arando y sembrando, y les pareció que dejaban la vida eterna por cosas pasajeras. Donde miraban, todo se quemaba. Salió una voz del cielo: «¿Salieron para destruir mi mundo? ¡Vuelvan a la cueva!».",
+    "Volvieron otros doce meses. Cuando salieron de nuevo vieron a un viejo corriendo un viernes a la tarde con dos ramitos de mirto, uno por «zajor» y otro por «shamor», en honor al Shabat. Rabí Shimón le dijo a su hijo: «Mirá cuánto quieren los judíos las mitzvot», y se tranquilizaron."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "kamtza-y-bar-kamtza",
+   "t": "Kamtza y Bar Kamtza",
+   "quien": "Los días antes de la destrucción del Templo",
+   "fuente": "Talmud, Guitín 55b–56a",
+   "txt": [
+    "Un hombre de Jerusalem tenía un amigo llamado Kamtza y un enemigo llamado Bar Kamtza. Hizo una fiesta y mandó a su sirviente a invitar a Kamtza, pero el sirviente se confundió y trajo a Bar Kamtza.",
+    "Cuando el dueño de casa lo vio sentado, le dijo que se fuera. Bar Kamtza, avergonzado, le ofreció pagar lo que comiera, después la mitad de la fiesta y después la fiesta entera, con tal de no pasar la vergüenza delante de todos. El dueño lo agarró y lo echó.",
+    "Había sabios presentes y nadie dijo nada. Bar Kamtza pensó: «Si se quedaron callados, es que estaban de acuerdo», y fue a calumniar a los judíos ante el emperador romano. Así empezó la cadena de hechos que terminó en la destrucción del Templo.",
+    "Por eso los sabios enseñan que el segundo Templo se destruyó por el odio gratuito, y que se va a reconstruir con el amor gratuito."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "el-deposito",
+   "t": "El depósito",
+   "quien": "Bruria y Rabí Meir",
+   "fuente": "Midrash Mishlé 31",
+   "txt": [
+    "Un Shabat, mientras Rabí Meir estaba en la casa de estudio, murieron sus dos hijos. Su mujer, Bruria, los acostó en la cama y los tapó con una sábana.",
+    "A la salida del Shabat volvió Rabí Meir y preguntó por los chicos. Bruria le dio primero la copa para la havdalá y la comida. Después le dijo: «Tengo que preguntarte algo. Hace un tiempo vino un hombre y me dejó algo en depósito. Ahora vino a buscarlo. ¿Se lo tengo que devolver?». Rabí Meir contestó: «Claro que sí, el que tiene un depósito lo tiene que devolver a su dueño».",
+    "Entonces Bruria lo llevó hasta la cama y levantó la sábana. Rabí Meir empezó a llorar. Bruria le dijo: «¿No me dijiste vos que hay que devolver el depósito a su dueño? Hashem dio y Hashem tomó; que el nombre de Hashem sea bendito». Y con esas palabras lo consoló."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "la-cuenta-del-sastre",
+   "t": "La cuenta del sastre",
+   "quien": "Rabí Levi Itzjak de Berditchev",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Después de Iom Kipur, Rabí Levi Itzjak de Berditchev le preguntó a un sastre simple qué le había dicho a Hashem ese día.",
+    "El sastre le contó: «Le dije: Señor del mundo, yo hice cosas chicas. A veces me quedé con un pedacito de tela que sobraba, a veces comí sin lavarme las manos. Pero Vos hiciste cosas grandes: dejaste madres sin hijos y chicos sin padres. Hagamos un trato: yo Te perdono a Vos y Vos me perdonás a mí».",
+    "Rabí Levi Itzjak, el gran defensor del pueblo judío, le dijo: «¿Y por qué lo dejaste salir tan barato? En ese momento le podrías haber pedido que traiga la Gueulá para todos»."
+   ],
+   "cat": "jasidut"
+  },
+  {
+   "id": "por-que-no-fuiste-zusia",
+   "t": "¿Por qué no fuiste Zusia?",
+   "quien": "Rabí Zusia de Anipoli",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Cuando Rabí Zusia ya era viejo y estaba por irse de este mundo, sus alumnos lo encontraron llorando. Le preguntaron de qué tenía miedo, si había sido un tzadik toda su vida.",
+    "Rabí Zusia les dijo: «Cuando llegue arriba no me van a preguntar por qué no fui como Moshé Rabeinu. Eso lo puedo contestar: no era Moshé. Me van a preguntar por qué no fui Zusia. ¿Y ahí qué les voy a contestar?»."
+   ],
+   "cat": "jasidut"
+  },
+  {
+   "id": "iud-tet-kislev",
+   "t": "La liberación del Alter Rebe",
+   "quien": "El Alter Rebe · 19 de Kislev",
+   "fuente": "Historia de Jabad",
+   "txt": [
+    "En el año 5559 (1798), el Alter Rebe, Rabí Shneur Zalman de Liadi, fue denunciado falsamente ante el gobierno del zar. Lo acusaron de traición, lo arrestaron y lo llevaron preso a San Petersburgo, a la fortaleza de Pedro y Pablo.",
+    "Los jasidim entendieron que no era solo un asunto con el gobierno: arriba se estaba juzgando si se podía seguir enseñando la Jasidut abiertamente a todos. El Alter Rebe pasó más de cincuenta días preso, interrogado una y otra vez.",
+    "El martes 19 de Kislev lo liberaron. Para los jasidim esa fecha es «Rosh Hashaná de la Jasidut»: el día en que se confirmó desde arriba que las fuentes de la Jasidut tenían que difundirse. Hasta hoy se festeja con farbrenguen y se reparte el estudio del Talmud entero entre todos."
+   ],
+   "cat": "jabad"
+  },
+  {
+   "id": "el-recipiente-de-barro",
+   "t": "La sabiduría en un recipiente de barro",
+   "quien": "Rabí Iehoshúa ben Jananiá",
+   "fuente": "Talmud, Taanit 7a",
+   "txt": [
+    "Rabí Iehoshúa ben Jananiá era un sabio enorme, pero de apariencia muy poco agraciada. La hija del emperador lo vio y le dijo burlándose: «¡Qué sabiduría tan grande en un recipiente tan feo!».",
+    "Él le preguntó: «¿En qué guarda tu padre el vino?». «En recipientes de barro», le contestó. «¿Cómo? ¡La gente común lo guarda en barro! Ustedes, que son la familia del emperador, tendrían que guardarlo en oro y plata».",
+    "Ella se lo dijo a su padre, y pasaron el vino a recipientes de oro y plata. Al poco tiempo el vino se puso agrio. Cuando le preguntaron a Rabí Iehoshúa por qué le había dado ese consejo, contestó: «Así como el vino se conserva mejor en un recipiente simple, la Torá se conserva mejor en una persona humilde»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "rabi-akiva-y-rajel",
+   "t": "Rabí Akiva y Rajel",
+   "quien": "Rabí Akiva",
+   "fuente": "Talmud, Ketubot 62b–63a y Nedarim 50a",
+   "txt": [
+    "Akiva era pastor de Kalba Savua, uno de los hombres más ricos de Jerusalem. La hija de Kalba Savua, Rajel, vio en él algo especial y le dijo que se casaría con él si se iba a estudiar Torá. Se casaron, y su padre, enojado, la dejó sin nada.",
+    "Akiva se fue a estudiar doce años. Volvió con doce mil alumnos y, antes de entrar, escuchó a un vecino burlarse de Rajel por estar sola tanto tiempo. Ella contestó: «Si me hiciera caso, se quedaría estudiando doce años más». Akiva se dio vuelta sin entrar y volvió a la ieshivá.",
+    "Doce años después regresó con veinticuatro mil alumnos. Rajel salió a recibirlo, vestida con ropa humilde, y se tiró a sus pies. Los alumnos quisieron apartarla, sin saber quién era. Rabí Akiva les dijo: «Déjenla. Lo mío y lo de ustedes, es de ella»."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "el-burro-y-la-perla",
+   "t": "El burro y la piedra preciosa",
+   "quien": "Shimón ben Shataj",
+   "fuente": "Talmud Ierushalmi, Bava Metzia 2:5",
+   "txt": [
+    "Shimón ben Shataj trabajaba con lino y se cansaba mucho cargándolo. Sus alumnos le compraron un burro a un comerciante árabe para que le hiciera más liviano el trabajo.",
+    "Al llegar, encontraron una piedra preciosa colgada del cuello del burro. Le dijeron contentos: «¡Rabí, ya no vas a tener que trabajar más!». Él les preguntó si el vendedor sabía que la piedra estaba ahí. «No», le dijeron. «Entonces devuélvanla».",
+    "Le llevaron la piedra al comerciante, que no lo podía creer. Dijo: «Bendito sea el Dios de los judíos». Shimón ben Shataj explicó a sus alumnos que escuchar esa frase valía más que todas las piedras preciosas del mundo."
+   ],
+   "cat": "jazal"
+  },
+  {
+   "id": "onkelos-y-los-soldados",
+   "cat": "jazal",
+   "t": "Onkelos y los soldados",
+   "quien": "Onkelos el converso",
+   "fuente": "Talmud, Avodá Zará 11a",
+   "txt": [
+    "Onkelos era sobrino del emperador romano y se había convertido al judaísmo. Cuando el emperador se enteró, mandó una tropa de soldados para traerlo de vuelta a Roma.",
+    "Onkelos los recibió con calma y se puso a hablarles de la Torá: del Dios que creó el mundo, de la libertad, del pueblo que sale de Egipto. Los soldados escucharon tanto que terminaron convirtiéndose ellos también.",
+    "El emperador mandó otra tropa, con la orden de no hablar con él ni una palabra. Mientras lo llevaban, Onkelos les dijo: «Les cuento algo nomás. En Roma, el que lleva la antorcha va delante del oficial, el oficial delante del general, y el general delante del emperador. ¿El emperador alumbra el camino para los que vienen atrás?». «No», dijeron. «Nuestro Dios sí: Él caminaba delante del pueblo de Israel con una columna de fuego para iluminarles el camino». También esos se convirtieron.",
+    "Mandó una tercera tropa, con orden de no escuchar nada. Al salir de su casa, Onkelos tocó la mezuzá de la puerta y sonrió. «¿Qué es eso?», le preguntaron. «En el mundo, el rey se queda adentro y los sirvientes lo cuidan desde afuera. En cambio el Rey del mundo se queda afuera, en la puerta, cuidando a sus hijos que están adentro». También ellos se convirtieron, y el emperador no mandó más soldados."
+   ]
+  },
+  {
+   "id": "abba-jilkia",
+   "cat": "jazal",
+   "t": "Abba Jilkiá y la lluvia",
+   "quien": "Abba Jilkiá, nieto de Joni",
+   "fuente": "Talmud, Taanit 23a-b",
+   "txt": [
+    "Hubo un año de sequía y los sabios mandaron a dos alumnos a pedirle a Abba Jilkiá, el nieto de Joni HaMeaguel, que rezara por lluvia. Lo encontraron trabajando la tierra como peón. Lo saludaron y ni los miró.",
+    "A la tarde volvió a su casa juntando leña: la leña la llevaba en un hombro y el abrigo en el otro. Caminó descalzo y se calzó solo al cruzar el agua. Al pasar entre espinas se levantaba la ropa. En la casa, su mujer salió a recibirlo bien arreglada, comieron sin invitar a los alumnos, y le dio al hijo mayor un pedazo de pan y al menor dos.",
+    "Abba Jilkiá le dijo a su mujer: «Estos vienen por la lluvia. Subamos al techo a rezar, y si llueve, que no sepan que fue por nosotros». Rezaron cada uno en un rincón, y las nubes aparecieron primero del lado de la mujer.",
+    "Bajó y les preguntó qué querían. «Nos mandaron a pedirle que rece por lluvia». «Gracias a Dios ya no hace falta», contestó. «Sabemos que la lluvia vino por usted. Pero explíquenos lo que vimos».",
+    "Y les explicó todo: no los saludó porque estaba contratado por el día y no quería robarle tiempo al patrón; la leña era prestada y el abrigo para ponérselo, no para gastarlo; descalzo porque en el camino ve dónde pisa y en el agua no; la piel lastimada se cura, la ropa rota no; su mujer se arreglaba para que él no mirara a otra; no los invitó porque no había comida suficiente y no quería un agradecimiento falso; y el menor recibía más porque estaba todo el día en casa, mientras el grande iba al jéder.",
+    "«¿Y por qué las nubes salieron primero del lado de ella?». «Porque ella está en casa y da de comer a los pobres algo que pueden comer en el momento, y yo les doy dinero, que todavía tienen que salir a comprar con él»."
+   ]
+  },
+  {
+   "id": "no-esta-en-el-cielo",
+   "cat": "jazal",
+   "t": "No está en el cielo",
+   "quien": "Rabí Eliezer y Rabí Iehoshúa",
+   "fuente": "Talmud, Bava Metzia 59b",
+   "txt": [
+    "Los sabios discutían sobre un horno hecho de pedazos de barro unidos con arena: si podía volverse impuro o no. Rabí Eliezer daba todos los argumentos del mundo para decir que era puro, y los sabios no le aceptaban ninguno.",
+    "Rabí Eliezer dijo: «Si la halajá es como digo yo, que este algarrobo lo demuestre». El árbol se arrancó solo y voló cien amot. «No se trae prueba de un algarrobo», le contestaron.",
+    "«Si la halajá es como digo yo, que el arroyo lo demuestre». El agua empezó a correr para atrás. «No se trae prueba de un arroyo». «Que las paredes de la casa de estudio lo demuestren». Las paredes empezaron a inclinarse, y Rabí Iehoshúa les gritó: «Si los sabios discuten de halajá, ¿qué se meten ustedes?». Por respeto a Rabí Iehoshúa no se cayeron, y por respeto a Rabí Eliezer no se enderezaron: dicen que siguen inclinadas hasta hoy.",
+    "Al final Rabí Eliezer dijo: «Si la halajá es como digo yo, que lo demuestren desde el cielo». Salió una voz celestial: «¿Qué tienen contra Rabí Eliezer? La halajá es como él en todos lados».",
+    "Rabí Iehoshúa se paró y dijo: «No está en el cielo». La Torá ya se dio en el monte Sinaí, y en ella misma está escrito que se decide según la mayoría de los sabios; no se decide por voces del cielo.",
+    "Más tarde, Rabí Natán se encontró con el profeta Eliahu y le preguntó qué hizo Hashem en ese momento. «Sonrió», le contestó, «y dijo: “Mis hijos me ganaron, mis hijos me ganaron”»."
+   ]
+  },
+  {
+   "id": "el-ataud-de-iavne",
+   "cat": "jazal",
+   "t": "El ataúd que salió de Jerusalem",
+   "quien": "Rabán Iojanán ben Zakai",
+   "fuente": "Talmud, Guitín 56a-b",
+   "txt": [
+    "Los romanos tenían sitiada Jerusalem. Adentro había comida guardada para veinte años, pero un grupo de rebeldes, los biriones, quería pelear a cualquier precio, y para obligar a la gente a salir a la guerra quemaron los depósitos de trigo y de cebada. Llegó el hambre.",
+    "Una mujer rica, Marta bat Baitós, mandó a su sirviente a comprar harina fina. Cuando llegó, ya se había terminado. Lo mandó por harina común, y tampoco había. Después por harina de cebada, y después por la de salvado, y cada vez llegaba tarde. Al final salió ella misma, descalza, a ver si encontraba algo, y murió en la calle de hambre y de angustia.",
+    "Rabán Iojanán ben Zakai, el gran sabio de la generación, veía que la ciudad se perdía. El jefe de los biriones era Aba Sikra, sobrino suyo, y lo mandó llamar en secreto. «¿Hasta cuándo van a matar a todo el mundo de hambre?», le preguntó. «¿Y qué hago? Si digo algo, me matan a mí». «Ayudame a salir, a ver si se puede salvar algo».",
+    "Aba Sikra le armó un plan: «Hacete el enfermo, que todos vengan a preguntar por vos. Después que digan que te moriste, y que te saquen tus alumnos en un ataúd. Que no te lleve nadie más, porque un muerto pesa más que un vivo y se van a dar cuenta». Rabí Eliezer agarró un lado del ataúd y Rabí Iehoshúa el otro, y Aba Sikra caminaba adelante.",
+    "En la puerta de la ciudad, los guardias quisieron clavarle una lanza al muerto para asegurarse. Aba Sikra los paró: «¿Qué van a decir los romanos? ¡Que apuñalan a su propio maestro!». Quisieron empujarlo, y otra vez los frenó. Abrieron la puerta y salieron.",
+    "Rabán Iojanán llegó hasta el campamento romano y se presentó ante el general Vespasiano. «Shalom alejá, rey», le dijo. «Merecés la muerte dos veces», le contestó el general: «una porque no soy rey y me llamás rey, y otra porque si lo soy, ¿por qué no viniste antes?». Rabán Iojanán le explicó, con versículos de los profetas, que Jerusalem solo iba a caer en manos de un rey.",
+    "En ese momento llegó un mensajero de Roma: el emperador había muerto y los nobles habían nombrado emperador a Vespasiano. El general quedó impresionado: «Me voy a Roma. Pedime algo y te lo doy».",
+    "Rabán Iojanán no pidió salvar Jerusalem: sabía que no se lo iban a dar y que podía perderlo todo. Pidió tres cosas: «Dame Iavne y sus sabios, la familia de Rabán Gamliel, y un médico para Rabí Tzadok», que había ayunado cuarenta años para que la ciudad no se destruyera.",
+    "El Templo se quemó y Jerusalem cayó. Pero en Iavne siguió viva la Torá: ahí se juntaron los sabios, ahí se ordenó la tefilá y se siguió estudiando, y gracias a eso el pueblo judío pudo seguir adelante sin Templo, en todos los exilios, hasta hoy."
+   ]
+  },
+  {
+   "id": "que-terminen-los-pecados",
+   "cat": "jazal",
+   "t": "Que se terminen los pecados",
+   "quien": "Bruria y Rabí Meir",
+   "fuente": "Talmud, Berajot 10a",
+   "txt": [
+    "Rabí Meir tenía unos vecinos malos que no paraban de hacerle la vida imposible. Un día, cansado, se puso a rezar para que se murieran.",
+    "Su mujer, Bruria, le dijo: «¿En qué te basás? ¿En el versículo “Que se terminen los pecadores de la tierra”? Fijate bien: no dice “jotím”, pecadores, sino “jataím”, pecados. Y mirá cómo sigue: “y los malvados ya no existirán”. Si se terminan los pecados, ya no hay malvados».",
+    "«Mejor rezá por ellos, que hagan teshuvá, y así no van a ser más malvados». Rabí Meir rezó por ellos, y se arrepintieron."
+   ]
+  },
+  {
+   "id": "biniamin-hatzadik",
+   "cat": "jazal",
+   "t": "Veintidós años más",
+   "quien": "Biniamín HaTzadik",
+   "fuente": "Talmud, Bava Batra 11a",
+   "txt": [
+    "Biniamín HaTzadik era el encargado de la caja de tzedaká de su ciudad. En un año de hambre vino una mujer a pedirle: «Rabí, mantenéme». «Te juro que en la caja no queda nada», le contestó.",
+    "«Rabí, si no me mantenés, una mujer y sus siete hijos se van a morir». Biniamín no lo pensó: la mantuvo con su propia plata a ella y a los siete chicos todo el tiempo que hizo falta.",
+    "Años después, Biniamín se enfermó gravemente y estaba por morir. Los ángeles le dijeron a Hashem: «Vos dijiste que el que salva una sola vida es como si hubiera salvado un mundo entero. ¿Y Biniamín, que salvó a una mujer y siete hijos, se va a morir tan joven?».",
+    "En ese momento rompieron el decreto, y le agregaron a Biniamín HaTzadik veintidós años de vida."
+   ]
+  },
+  {
+   "id": "las-manos-de-rabi-tarfon",
+   "cat": "jazal",
+   "t": "Las manos de Rabí Tarfón",
+   "quien": "Rabí Tarfón",
+   "fuente": "Talmud, Kidushín 31b; Ierushalmi Peá 1:1",
+   "txt": [
+    "Rabí Tarfón era un sabio grande y muy rico, y cuidaba a su madre con un amor que todos conocían. Cada vez que ella quería subirse a la cama, él se agachaba y ella se subía pisando sobre él.",
+    "Un Shabat su madre salió a caminar por el patio y se le rompió la sandalia. Para que no pisara el suelo de piedra, Rabí Tarfón puso las manos debajo de sus pies, una y otra vez, y así la acompañó paso a paso hasta la cama.",
+    "Una vez él se enfermó y los sabios vinieron a visitarlo. Su madre les dijo: «Recen por mi hijo, que me honra demasiado», y les contó lo de las manos. Los sabios le contestaron: «Aunque hiciera mil veces más, todavía no llegó ni a la mitad del honor que la Torá pide para los padres»."
+   ]
+  },
+  {
+   "id": "dama-ben-netina",
+   "cat": "jazal",
+   "t": "La llave debajo de la almohada",
+   "quien": "Dama ben Netiná",
+   "fuente": "Talmud, Kidushín 31a",
+   "txt": [
+    "Dama ben Netiná no era judío; vivía en Ashkelón. Un día los sabios fueron a comprarle una piedra preciosa para el pectoral del Kohen Gadol, porque se había perdido una. Le ofrecieron una fortuna.",
+    "La piedra estaba en un cofre, y la llave la tenía su padre, que dormía con la cabeza apoyada encima. Dama no quiso despertarlo, y les dijo que no podía vender. Los sabios pensaron que pedía más plata, subieron la oferta, y él igual dijo que no.",
+    "Cuando su padre se despertó, les trajo la piedra. Le querían pagar lo que habían ofrecido al final, pero no aceptó: «¿Les voy a cobrar por honrar a mi padre? Denme el precio del principio nomás».",
+    "Al año siguiente le nació en el corral una vaca colorada, la pará adumá, que tanto se buscaba para purificar al pueblo. Los sabios fueron a comprársela, y él les dijo: «Sé que me pagarían cualquier cosa. Denme solamente la plata que perdí por honrar a mi padre»."
+   ]
+  },
+  {
+   "id": "la-piedra-para-jerusalem",
+   "cat": "jazal",
+   "t": "La piedra para Jerusalem",
+   "quien": "Rabí Janiná ben Dosa",
+   "fuente": "Kohelet Rabá 1:1; Shir HaShirim Rabá 1:1",
+   "txt": [
+    "Rabí Janiná ben Dosa era muy pobre. Una vez vio que toda la gente de su ciudad subía a Jerusalem con ofrendas para el Templo, y le dolió el corazón: «Todos llevan algo, ¿y yo no llevo nada?».",
+    "Salió de la ciudad y encontró una piedra grande en el campo. La limpió, la pulió y la dejó linda, y prometió llevarla de regalo a Jerusalem. Pero era enorme, y no tenía plata para pagar quien la cargara.",
+    "Aparecieron cinco hombres y le dijeron: «Danos cinco monedas y te la llevamos». «No tengo», les dijo. Se fueron. Al rato aparecieron otros cinco: «Te la llevamos a Jerusalem por cinco monedas, pero tenés que poner la mano vos también».",
+    "Puso la mano, y en un abrir y cerrar de ojos estaban en Jerusalem. Quiso pagarles, pero ya no había nadie. Los sabios le explicaron que esos hombres eran ángeles que Hashem había mandado para cumplirle el deseo de llevar algo a Su casa."
+   ]
+  },
+  {
+   "id": "las-alas-de-elisha",
+   "cat": "jazal",
+   "t": "Las alas de Elishá",
+   "quien": "Elishá Baal Kenafaim",
+   "fuente": "Talmud, Shabat 49a",
+   "txt": [
+    "Hubo una época en que el gobierno romano prohibió a los judíos ponerse tefilín, y el que lo hacía arriesgaba la vida. Elishá igual se los ponía y salía a la calle con ellos.",
+    "Un día un soldado lo vio y salió a perseguirlo. Elishá se sacó los tefilín y los apretó en la mano. «¿Qué tenés ahí?», le preguntó el soldado. «Alas de paloma», contestó.",
+    "El soldado le abrió la mano, y adentro había alas de paloma. Desde entonces lo llamaron Elishá Baal Kenafaim, «el de las alas».",
+    "¿Por qué justamente una paloma? Porque el pueblo de Israel se compara con una paloma: así como la paloma se defiende con sus alas, Israel se protege con sus mitzvot."
+   ]
+  },
+  {
+   "id": "el-burro-de-rabi-pinjas",
+   "cat": "jazal",
+   "t": "El burro de Rabí Pinjás",
+   "quien": "Rabí Pinjás ben Iair",
+   "fuente": "Talmud, Julín 7a-b",
+   "txt": [
+    "Rabí Pinjás ben Iair era un tzadik tan grande que hasta su burro se cuidaba de las mitzvot. Una vez unos ladrones se lo robaron, y el burro se quedó tres días sin comer en la casa de ellos.",
+    "Le ponían cebada y no la tocaba. Los ladrones pensaron: «Si se nos muere acá, va a apestar todo el lugar», y lo soltaron. El burro volvió solo a la casa de su dueño.",
+    "Cuando llegó y lo oyeron rebuznar, Rabí Pinjás dijo: «Es el pobre, denle de comer». Le pusieron cebada, y no comió. «¿Le separaron el diezmo?», preguntó. «No», le dijeron, «como es cebada de animal, pensamos que no hacía falta». Separaron el maaser, y el burro comió.",
+    "Los sabios decían: si así eran los animales de los tzadikim de antes, ¡cuánto más los tzadikim mismos!"
+   ]
+  },
+  {
+   "id": "rabi-eliezer-empieza",
+   "cat": "jazal",
+   "t": "El que empezó a los veintidós",
+   "quien": "Rabí Eliezer ben Hurkanos",
+   "fuente": "Pirkei deRabí Eliezer 1; Avot deRabí Natán 6",
+   "txt": [
+    "Eliezer era hijo de Hurkanos, un hombre rico con muchos campos. Sus hermanos araban en la tierra fértil, y a él le tocaba un campo de piedras. Un día se sentó en el medio del campo a llorar.",
+    "Su padre le preguntó qué le pasaba. «Quiero estudiar Torá». «¿A tu edad? ¡Tenés más de veinte años! Casate, tené hijos, y después mandalos a ellos a estudiar». Eliezer no podía sacarse el deseo de encima, y una noche se escapó a Jerusalem, a la casa de estudio de Rabán Iojanán ben Zakai.",
+    "Llegó sin plata y sin comida. Durante días comió terrones de tierra para engañar el hambre, y le quedó mal aliento. Rabán Iojanán lo notó y le preguntó si había comido; no contestaba. Mandó preguntar en las posadas y nadie lo conocía. Entonces entendió.",
+    "«Así como se te sintió el mal olor de la boca por la Torá», le dijo, «se va a sentir el buen perfume de tu estudio de una punta a la otra del mundo». Eliezer, el que empezó a estudiar de grande, llegó a ser Rabí Eliezer el Grande, y de él decían que era «un pozo revocado que no pierde ni una gota»."
+   ]
+  },
+  {
+   "id": "los-viajes-de-raba",
+   "cat": "jazal",
+   "t": "Los viajes de Rabá bar bar Jana",
+   "quien": "Rabá bar bar Jana",
+   "fuente": "Talmud, Bava Batra 73b-74a",
+   "txt": [
+    "Rabá bar bar Jana viajaba mucho por mar y desierto, y volvía con historias increíbles que los sabios escuchaban con atención, porque detrás de cada una había secretos profundos.",
+    "Contaba que una vez vio un pez tan grande que tenía arena encima y le crecía pasto. Los marineros pensaron que era una isla, bajaron, prendieron fuego para cocinar, y cuando el pez sintió el calor se dio vuelta. Si el barco no hubiera estado cerca, se ahogaban todos.",
+    "Otra vez vio una ola que levantaba el barco tan alto que se veía, chiquita como un grano de mostaza, la estrella más pequeña del cielo. Los marineros le contaron que esas olas querían hundir el mundo, y que al pegarles con palos donde estaba escrito el Nombre de Hashem, se calmaban.",
+    "Y contaba de un árabe que lo llevó por el desierto y le mostró el lugar donde la tierra se tragó a Kóraj y a los suyos. Rabá puso la oreja en una grieta, y escuchó voces que decían: «Moshé y su Torá son verdad, y nosotros somos mentirosos».",
+    "Los comentaristas, como el Maharshá, explican que estas historias hablan con imágenes de cosas muy profundas: el mundo, el exilio, la fuerza de la Torá. Por eso se cuentan, y por eso se estudian."
+   ]
+  },
+  {
+   "id": "el-ciego-y-el-rengo",
+   "cat": "jazal",
+   "t": "El ciego y el rengo",
+   "quien": "Antoninus y Rabí Iehudá HaNasí",
+   "fuente": "Talmud, Sanhedrín 91a-b",
+   "txt": [
+    "El emperador Antoninus era amigo de Rabí Iehudá HaNasí, y le gustaba hacerle preguntas difíciles. Una vez le dijo: «El cuerpo y el alma se pueden escapar del juicio. El cuerpo dice: “Pecó el alma, porque desde que se fue, estoy tirado como una piedra”. Y el alma dice: “Pecó el cuerpo, porque desde que me separé de él vuelo libre como un pájaro”».",
+    "Rabí le contestó con una parábola. Un rey tenía un huerto con frutas hermosas, y puso dos guardias: uno ciego y otro rengo. El rengo vio las frutas y le dijo al ciego: «Hay higos buenísimos. Subime a tus hombros». El ciego lo cargó, el rengo guió, y entre los dos se comieron todo.",
+    "Vino el rey y preguntó por las frutas. El rengo dijo: «¿Yo? Si no puedo caminar». El ciego dijo: «¿Yo? Si no veo nada». ¿Qué hizo el rey? Subió al rengo encima del ciego y los juzgó a los dos juntos.",
+    "«Así también Hashem», le explicó Rabí, «junta el alma con el cuerpo y los juzga juntos, porque juntos hicieron lo que hicieron, y juntos también reciben la recompensa por las mitzvot»."
+   ]
+  },
+  {
+   "id": "el-ternero-y-las-comadrejas",
+   "cat": "jazal",
+   "t": "El ternero y las comadrejas",
+   "quien": "Rabí Iehudá HaNasí",
+   "fuente": "Talmud, Bava Metzia 85a",
+   "txt": [
+    "Un día llevaban a un ternero al matadero. El animal se escapó, corrió hasta Rabí Iehudá HaNasí, metió la cabeza debajo de su ropa y se puso a llorar.",
+    "Rabí le dijo: «Andá, que para esto fuiste creado». En el cielo dijeron: «Ya que no tuvo compasión, que le vengan sufrimientos». Y durante trece años Rabí sufrió dolores muy fuertes.",
+    "Un día la mujer que trabajaba en su casa estaba barriendo y encontró unas crías de comadreja. Las quiso tirar a la basura con la escoba. Rabí le dijo: «Dejalas. Está escrito: “Su misericordia está sobre todas Sus criaturas”».",
+    "En el cielo dijeron: «Ya que tuvo compasión, que se tenga compasión de él». Y sus dolores se fueron."
+   ]
+  },
+  {
+   "id": "ashmedai-y-el-shamir",
+   "cat": "shedim",
+   "t": "Ashmedai, el rey de los shedim",
+   "quien": "El rey Shlomó y Ashmedai",
+   "fuente": "Talmud, Guitín 68a-b",
+   "txt": [
+    "Cuando el rey Shlomó empezó a construir el Beit HaMikdash, se encontró con un problema: la Torá dice que las piedras del altar no se pueden cortar con hierro, porque el hierro se usa para hacer espadas, que acortan la vida, y el altar está para alargarla. ¿Cómo se iban a cortar entonces las piedras enormes del Templo?",
+    "Los sabios le contaron que existía el shamir, un gusanito creado en el atardecer del sexto día de la Creación, capaz de partir la piedra más dura con solo pasar por encima. Pero nadie sabía dónde estaba. «Traigan un shed macho y una shedá hembra», dijeron, «y apriétenlos: tal vez ellos sepan».",
+    "Shlomó, que tenía poder sobre los espíritus, los hizo traer. Los shedim dijeron: «Nosotros no sabemos. El que sabe es Ashmedai, el rey de los shedim». «¿Y dónde vive Ashmedai?». «En una montaña lejana. Ahí cavó un pozo, lo llenó de agua, lo tapó con una piedra y lo selló con su sello. Todos los días sube al cielo a estudiar en la ieshivá de arriba, baja a la tierra a estudiar en la ieshivá de abajo, y después va a revisar el sello, abre el pozo, toma agua, lo vuelve a tapar y se va».",
+    "Shlomó llamó a Benaiahu ben Iehoiadá, el jefe de sus valientes, y le dio una cadena con el Nombre de Hashem grabado y un anillo también grabado con el Nombre, más unos fardos de lana y odres de vino. Benaiahu fue hasta la montaña, cavó un pozo más abajo, vació el agua del pozo de Ashmedai y tapó el agujero con la lana. Después cavó otro más arriba, por ahí volcó el vino y llenó el pozo hasta arriba. Volvió a tapar todo y se subió a un árbol a esperar.",
+    "Al rato llegó Ashmedai, revisó el sello, abrió el pozo y encontró vino. Dijo: «Está escrito que el vino es burlón y el que se pierde en él no es sabio», y no quiso tomar. Pero tenía tanta sed que al final tomó, y tomó, se emborrachó y se quedó dormido. Benaiahu bajó del árbol y le puso la cadena en el cuello.",
+    "Cuando Ashmedai se despertó, empezó a sacudirse para soltarse. Benaiahu le gritó: «¡El Nombre de tu Señor está sobre vos!». Ashmedai se quedó quieto y lo dejó llevarlo.",
+    "En el camino pasaron cosas raras. Ashmedai se frotó contra una palmera y la tiró abajo; se apoyó en una casa y la derrumbó. Pasaron junto a la casilla de una viuda pobre, ella salió a rogarle, y él se torció para no tocarla, con tanta fuerza que se rompió un hueso. Dijo: «Está escrito: “Una lengua suave quiebra los huesos”».",
+    "Vio a un ciego que había perdido el camino y lo encaminó. Vio a un borracho que no encontraba la casa y también lo encaminó. Vio una boda alegre y se puso a llorar. Escuchó a un hombre que le pedía al zapatero unos zapatos que le duraran siete años, y se rió. Vio a un brujo que hacía magia y también se rió.",
+    "Llegaron a Jerusalem. Pasaron tres días sin que Shlomó lo recibiera. Ashmedai preguntó por qué, y le dijeron que el rey había tomado mucho. Agarró un ladrillo y lo puso arriba de otro. Le contaron al rey, y Shlomó explicó: «Les está diciendo: denle más de tomar». Al día siguiente le dijeron que el rey había comido mucho, y Ashmedai sacó el ladrillo de arriba. «Les dice: sáquenle la comida».",
+    "Al cuarto día lo presentaron ante el rey. Ashmedai tomó una caña, midió cuatro amot y se la tiró a Shlomó: «Cuando te morís, no vas a tener en este mundo más que cuatro amot, ¡y ya conquistaste el mundo entero y no te alcanza, que tenés que conquistarme a mí también!». «No quiero nada de vos», le contestó Shlomó. «Quiero construir el Beit HaMikdash y necesito el shamir».",
+    "«No lo tengo yo», dijo Ashmedai. «Se lo dieron al Sar del mar, y él se lo confió al gallo silvestre, que le jura cuidarlo. Con el shamir el gallo parte las rocas de las montañas peladas, tira adentro semillas y crecen árboles, y así se puede vivir ahí». Shlomó mandó buscar el nido del gallo silvestre, que tenía pichones, y lo taparon con un vidrio blanco. El gallo llegó, quería entrar y no podía. Fue, trajo el shamir y lo puso encima del vidrio para partirlo. En ese momento le tiraron un grito, el gallo soltó el shamir y se lo llevaron. Dicen que el gallo, por haber faltado a su juramento, se ahorcó.",
+    "Benaiahu le preguntó a Ashmedai por todo lo que había hecho en el camino. «El ciego es un tzadik, y el que le hace un bien gana el mundo que viene. El borracho es un malvado, y le hice un bien para que reciba su premio acá y no allá. La boda: el novio se iba a morir dentro de treinta días, y la novia iba a tener que esperar trece años a que creciera el hermano chico para el ibum. El de los zapatos no iba a llegar vivo ni a siete días. Y el brujo: estaba sentado justo arriba de un tesoro del rey, y no lo sabía».",
+    "Shlomó retuvo a Ashmedai hasta terminar el Templo. Un día se quedaron solos, y el rey le preguntó: «¿En qué son ustedes más fuertes que nosotros?». «Sacame la cadena y dame tu anillo, y te muestro». Shlomó, confiado, se lo dio. Ashmedai se lo tragó, puso un ala en el cielo y otra en la tierra, y tiró al rey a cuatrocientas parsaot de distancia.",
+    "Shlomó quedó lejos, solo, sin reino. Iba de puerta en puerta pidiendo, y en cada lugar decía: «Yo, Kohélet, fui rey sobre Israel en Jerusalem». Y la gente se reía de él. Mientras tanto, en el palacio, Ashmedai se había sentado en el trono con la cara de Shlomó.",
+    "Cuando el rey llegó a Jerusalem y se presentó ante el Sanhedrín diciendo lo mismo, los sabios se asombraron: un loco no repite siempre la misma cosa con tanta claridad. Averiguaron. Preguntaron a Benaiahu si el rey lo llamaba, y les dijo que hacía mucho que no. Preguntaron a las mujeres del palacio, y les dijeron que el rey andaba siempre con medias, incluso de noche. Los shedim tienen patas de gallo.",
+    "Le dieron a Shlomó una cadena y un anillo con el Nombre de Hashem grabado, y entró al palacio. Cuando Ashmedai lo vio, salió volando y desapareció. Shlomó volvió a su trono, pero desde entonces le quedó miedo, y por eso dice el versículo: «Alrededor de la cama de Shlomó, sesenta valientes… por el temor de las noches»."
+   ]
+  },
+  {
+   "id": "igrat-y-rabi-janina",
+   "cat": "shedim",
+   "t": "La reina de los shedim y Rabí Janiná",
+   "quien": "Rabí Janiná ben Dosa",
+   "fuente": "Talmud, Pesajim 112b",
+   "txt": [
+    "Los sabios contaban que había una shedá muy peligrosa, Igrat bat Majlat, que andaba de noche con dieciocho miríadas de ángeles destructores, y cada uno tenía permiso para hacer daño.",
+    "Una noche Igrat se cruzó con Rabí Janiná ben Dosa, que caminaba solo. Lo miró y le dijo: «Si no fuera porque en el cielo anunciaron “Cuidado con Janiná y con su Torá”, ya te habría hecho daño».",
+    "Rabí Janiná, que no le tenía miedo a nada, le contestó: «Si tanto me respetan allá arriba, entonces yo decreto que no pases nunca más por lugares donde vive gente».",
+    "Igrat le rogó: «Te pido, dejame aunque sea un poco de lugar». Rabí Janiná le dejó las noches del miércoles y del Shabat. Por eso los sabios decían que no conviene salir solo de noche en esas noches.",
+    "Los jasidim aprenden de acá la fuerza que tiene un tzadik: el que está pegado a la Torá y a Hashem no le teme a nada, y hasta los shedim le tienen que hacer caso."
+   ]
+  },
+  {
+   "id": "el-shed-de-siete-cabezas",
+   "cat": "shedim",
+   "t": "El shed de siete cabezas",
+   "quien": "Abaie y Rav Ajá bar Iaakov",
+   "fuente": "Talmud, Kidushín 29b",
+   "txt": [
+    "En la casa de estudio de Abaie había un shed que hacía daño a la gente. Era tan peligroso que nadie se animaba a entrar, ni siquiera de a dos, ni siquiera de día.",
+    "Un día Abaie se enteró de que iba a venir de visita Rav Ajá bar Iaakov, un gran sabio. Abaie dio la orden: «Que nadie le dé lugar para dormir en ninguna casa». Pensaba: «Así va a tener que dormir en la casa de estudio, y tal vez por su mérito se produzca un milagro».",
+    "Rav Ajá llegó, no encontró dónde dormir y se acostó en la casa de estudio. En el medio de la noche el shed se le apareció con la forma de una serpiente de siete cabezas.",
+    "Rav Ajá se paró y empezó a rezar. Cada vez que se inclinaba en la tefilá, se caía una de las cabezas de la serpiente, y así hasta que se cayeron las siete.",
+    "A la mañana siguiente, Rav Ajá les dijo a los de la ciudad: «Si no hubiera pasado un milagro, me ponían en peligro». Pero desde ese día la casa de estudio volvió a llenarse de gente que estudiaba en paz."
+   ]
+  },
+  {
+   "id": "ben-temalion",
+   "cat": "shedim",
+   "t": "El shed que ayudó a anular un decreto",
+   "quien": "Rabí Shimón bar Iojai",
+   "fuente": "Talmud, Meilá 17a-b",
+   "txt": [
+    "Hubo una vez un decreto terrible del gobierno romano: los judíos no podían cuidar el Shabat, ni hacer la milá a sus hijos. Los sabios se reunieron a ver qué se podía hacer y decidieron mandar a Roma a Rabí Shimón bar Iojai, al que le pasaban milagros, con Rabí Elazar hijo de Rabí Iosi.",
+    "En el camino se les apareció un shed llamado Ben Temalión. «¿Quieren que vaya con ustedes?», les preguntó. Rabí Shimón se puso a llorar: «A la sirvienta de la casa de mi padre le mandaron un ángel tres veces, ¿y a mí ni siquiera una vez? Bueno, que venga el milagro como sea».",
+    "El shed se adelantó y se metió adentro de la hija del emperador, que empezó a comportarse como una loca. Cuando Rabí Shimón llegó al palacio, gritó: «¡Ben Temalión, salí! ¡Ben Temalión, salí!». El shed salió, y la chica se curó.",
+    "El emperador, agradecido, les dijo: «Pídanme lo que quieran. Entren al tesoro y lleven lo que les guste». Entraron, encontraron el documento del decreto, lo agarraron y lo rompieron. Y así, los judíos pudieron volver a cuidar el Shabat y a hacer el brit milá."
+   ]
+  },
+  {
+   "id": "el-cuchillo-del-angel",
+   "cat": "shedim",
+   "t": "El cuchillo del ángel de la muerte",
+   "quien": "Rabí Iehoshúa ben Leví",
+   "fuente": "Talmud, Ketubot 77b",
+   "txt": [
+    "Rabí Iehoshúa ben Leví era un tzadik tan grande que, cuando le llegó la hora de morir, Hashem le dijo al ángel de la muerte: «Hacele un favor, lo que te pida».",
+    "El ángel se presentó ante él. Rabí Iehoshúa le dijo: «Mostrame mi lugar en el Gan Eden». «Bueno, vamos». «Pero dame tu cuchillo, que no me asustes en el camino». El ángel se lo dio.",
+    "Llegaron a la muralla del Gan Eden, y el ángel lo levantó para que pudiera mirar. En ese momento Rabí Iehoshúa saltó del otro lado. El ángel lo agarró de la punta de la ropa, y Rabí Iehoshúa juró: «¡No salgo de acá!».",
+    "En el cielo dijeron: «Si alguna vez en su vida hizo un juramento y lo anuló, que salga. Si nunca anuló un juramento, que se quede». Nunca había anulado uno, así que se quedó.",
+    "El ángel le pidió: «Al menos devolveme el cuchillo». No quería dárselo, hasta que salió una voz del cielo: «Dáselo, que lo necesita para las criaturas». Y se lo devolvió. Rabí Iehoshúa ben Leví entró vivo al Gan Eden."
+   ]
+  },
+  {
+   "id": "el-muerto-que-cargaba-lena",
+   "cat": "shedim",
+   "t": "El muerto que cargaba leña",
+   "quien": "Rabí Akiva",
+   "fuente": "Masejet Kalá Rabati 2; Ojr Zarúa",
+   "txt": [
+    "Una noche Rabí Akiva caminaba cerca de un cementerio y vio a un hombre negro de hollín, que cargaba en la espalda un montón enorme de leña y corría como un caballo. Rabí Akiva lo paró: «¿Por qué trabajás tan duro? Si sos esclavo, yo te libero; si sos pobre, yo te ayudo».",
+    "«Por favor, no me retengas», le contestó, «que los que me cuidan se enojan. Yo estoy muerto. Todos los días me mandan a cortar leña, y con esa leña me queman». «¿Qué hiciste en vida?». «Era cobrador de impuestos, favorecía a los ricos y aplastaba a los pobres».",
+    "«¿No escuchaste si hay algo que te pueda salvar?». «Escuché que si tuviera un hijo que se parara en el público y dijera “Barjú et Hashem hamevoraj”, y la gente le contestara “Baruj Hashem hamevoraj leolam vaed”, o que dijera Kadish y le respondieran “Iehé Shemé rabá”, me sacarían del castigo. Pero no dejé ningún hijo. Mi mujer estaba embarazada cuando me morí, y no sé qué pasó».",
+    "Rabí Akiva preguntó cómo se llamaba, y el nombre de la mujer y de la ciudad. Fue hasta allá y encontró que había nacido un chico, que andaba por la calle sin que nadie le enseñara nada, ni siquiera le habían hecho el brit milá. Rabí Akiva lo circuncidó, se sentó a enseñarle las letras, el Shemá, la tefilá, hasta que el chico pudo pararse en la sinagoga y decir Barjú y Kadish, y el público le respondió.",
+    "Esa noche el muerto se le apareció a Rabí Akiva en sueños: «Que tu mente esté tranquila, como tranquilizaste la mía». Desde ahí viene la costumbre de que los hijos digan Kadish por sus padres."
+   ]
+  },
+  {
+   "id": "las-dos-almas-del-cementerio",
+   "cat": "shedim",
+   "t": "Lo que se escucha en el cementerio",
+   "quien": "Un jasid de los tiempos del Talmud",
+   "fuente": "Talmud, Berajot 18b",
+   "txt": [
+    "Un jasid le dio una moneda a un pobre en la víspera de Rosh Hashaná, en un año de sequía. Su mujer se enojó tanto que él se fue a dormir al cementerio.",
+    "En el medio de la noche escuchó a dos almas de chicas que conversaban entre ellas. Una le dijo a la otra: «Vení, vamos a pasear por el mundo y escuchemos detrás de la cortina qué se decreta este año». La otra contestó: «Yo no puedo, me enterraron con una estera de cañas. Andá vos y contame».",
+    "Fue y volvió: «Escuché que lo que se siembre en la primera lluvia va a ser arruinado por el granizo». El jasid fue y sembró en la segunda lluvia. Al de todos se les arruinó la cosecha, y la suya no.",
+    "Al año siguiente volvió a dormir en el cementerio y volvió a escucharlas. «Lo que se siembre en la segunda lluvia se va a secar». Sembró en la primera, y otra vez fue el único al que le fue bien. Su mujer le preguntó qué estaba pasando, y él le contó todo.",
+    "Al tercer año, una de las almas le dijo a la otra: «Vamos a escuchar». «Dejá», contestó la otra, «que lo que charlamos entre nosotras ya lo escucharon los vivos». Los sabios aprendieron de acá que los muertos saben lo que pasa en este mundo."
+   ]
+  },
+  {
+   "id": "maase-ierushalmi",
+   "cat": "shedim",
+   "t": "El hombre que se casó con la hija de Ashmedai",
+   "quien": "Maasé Ierushalmi",
+   "fuente": "Maasé Ierushalmi (relato medieval tradicional)",
+   "txt": [
+    "Había una vez un hombre muy rico en Jerusalem que tenía un solo hijo. Antes de morir lo llamó y le hizo jurar una cosa: que nunca iba a viajar por mar. El hijo lo juró, el padre murió tranquilo, y le dejó toda su fortuna.",
+    "Pasaron los años. Un día llegaron unos comerciantes y le contaron que su padre había dejado mucha plata guardada en una ciudad lejana, del otro lado del mar. El hijo dudó, se acordó del juramento, pero la plata lo tentó. «Una sola vez», pensó, «voy y vuelvo». Se subió al barco.",
+    "En alta mar se levantó una tormenta terrible. El barco se partió en pedazos y todos se ahogaron, menos él, que quedó agarrado de una tabla, y después de días flotando llegó a una costa desconocida. Caminó y caminó sin ver a nadie, y al anochecer encontró una gran casa en el medio de un bosque.",
+    "Adentro había gente que estudiaba Torá, como en cualquier casa de estudio. Pero cuando lo vieron entrar, se enojaron: «¿Un ser humano acá? ¡Hay que matarlo!». Ahí entendió que había llegado al país de los shedim. El jefe de la casa les dijo: «Esperen. Primero averigüemos si es un hombre recto. Hay que llevarlo ante el rey».",
+    "Lo llevaron ante Ashmedai, el rey de los shedim. El hombre le contó toda la verdad, menos una cosa: no dijo que había roto el juramento de su padre. Ashmedai le preguntó si sabía Torá. «Sí, sé». «Entonces vas a ser el maestro de mi hijo». Durante un tiempo le enseñó Torá, Mishná y Guemará al príncipe de los shedim, y Ashmedai estaba muy contento.",
+    "Un día Ashmedai se tuvo que ir a la guerra y le pidió que le cuidara el palacio. Le dio las llaves de todas las habitaciones: «Entrá donde quieras, salvo en esta. Esta, no la abras». Durante días el hombre se aguantó, hasta que la curiosidad le ganó. Abrió la puerta y vio adentro a la hija de Ashmedai, que estaba sentada en un trono de oro, rodeada de sirvientas.",
+    "«Sé que mi padre se va a enterar», le dijo ella, «y te va a querer matar. Te salva una sola cosa: que le pidas casarte conmigo». Cuando Ashmedai volvió, se enteró enseguida. Lo iban a ejecutar, pero el hombre le pidió casarse con la princesa. Ashmedai lo pensó y aceptó. Hicieron una boda enorme, con todos los shedim del reino, y le hicieron escribir una ketubá en la que se comprometía a no dejarla nunca.",
+    "Vivieron juntos años, y tuvieron un hijo. Pero el hombre no se olvidaba de su casa, de su mujer y de sus hijos que había dejado en Jerusalem. Un día se puso triste, y la princesa le preguntó qué le pasaba. «Extraño mi casa. Dejame ir a visitarla, te juro que vuelvo al año». Ella le creyó, lo dejó ir y lo hizo llevar por el aire hasta Jerusalem.",
+    "Llegó a su casa y se quedó. Pasó el año, y no volvió. Ella le mandó mensajeros, y él les dijo que no pensaba volver nunca. Rompió otra vez un juramento. Finalmente vino ella misma, con su hijo y con un ejército de shedim, y se paró frente a la ciudad. Los sabios de Jerusalem salieron a juzgar el caso.",
+    "Ella les mostró la ketubá y contó todo lo que él había jurado. Los sabios dijeron que tenía razón. Entonces ella le pidió al hombre una sola cosa: «Dame un beso de despedida». Él se acercó, ella lo besó, y en ese momento se le fue el alma.",
+    "La princesa le pidió a los sabios que cuidaran a su hijo y lo criaran entre los judíos, y se volvió a su reino. El relato se contaba para enseñar algo muy simple: lo que uno promete, sobre todo a sus padres, se cumple, porque el que rompe su palabra termina perdiéndose a sí mismo."
+   ]
+  },
+  {
+   "id": "el-besht-y-el-lobo",
+   "cat": "shedim",
+   "t": "El chico que venció al lobo",
+   "quien": "El Baal Shem Tov de joven",
+   "fuente": "Shivjei HaBesht; relato jasídico tradicional",
+   "txt": [
+    "Cuando el Baal Shem Tov era joven, todavía nadie sabía quién era. Trabajaba de ayudante del melamed: a la mañana pasaba por las casas a buscar a los chicos chiquitos y los llevaba al jéder, y a la tarde los traía de vuelta. Por el camino les hacía cantar «Amén, iehé Shemé rabá» y otras alabanzas, y los chicos cantaban con tanta alegría que en el cielo se armaba una fiesta.",
+    "Al Satán no le gustó nada esa alegría. Buscó a un brujo de la zona y entró en él. Un día, cuando Israel iba con los chicos por el bosque, el brujo se convirtió en un lobo enorme, saltó sobre ellos y los chicos salieron corriendo, aterrados. Algunos se enfermaron del susto, y los padres dijeron que no los iban a mandar más con ese ayudante.",
+    "Israel les pidió a los padres: «Dejen que los lleve una vez más. Les prometo que no les va a pasar nada». Los padres aceptaron. Él agarró un palo bien grueso y salió con los chicos por el mismo camino.",
+    "El lobo volvió a aparecer, más grande y más feroz que la primera vez. Israel no se escapó: corrió directo hacia él y le pegó con el palo en la frente con todas sus fuerzas. El lobo cayó. Al día siguiente encontraron muerto al brujo en su cama.",
+    "Los jasidim cuentan que su padre, Rabí Eliezer, antes de morir le había dicho: «Hijo, no le tengas miedo a nada más que a Hashem». Y eso hizo."
+   ]
+  },
+  {
+   "id": "el-besht-y-el-dibuk",
+   "cat": "shedim",
+   "t": "El dibuk de la aldea",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "En una aldea vivía una chica en la que había entrado un dibuk: el alma de un muerto que no encontraba descanso y se había metido adentro de ella. Hablaba con otra voz, decía cosas raras y sabía secretos de la gente que nadie le había contado. La familia ya había ido a muchos lugares y nadie la podía ayudar.",
+    "La trajeron ante el Baal Shem Tov. Apenas entró, el dibuk empezó a gritar y a decirle a cada uno de los presentes los pecados que había hecho. La gente estaba aterrada, porque todo lo que decía era verdad.",
+    "El Besht juntó un minián, sacó un sefer Torá y empezó a hablarle al alma. Le preguntó quién era. El alma contó que en vida había hecho mucho mal, que había muerto sin arrepentirse y que desde entonces iba de un lado a otro sin encontrar dónde quedarse.",
+    "El Baal Shem Tov no la echó a gritos. Le habló con compasión, le explicó que estaba lastimando a una persona inocente, y le prometió que iban a rezar y estudiar por su alma para que encontrara su tikún. Le ordenó salir por el dedo chiquito del pie, sin hacerle ningún daño a la chica.",
+    "El alma lloró, pidió perdón, y salió. La chica volvió a ser ella misma. El Baal Shem Tov enseñaba que incluso con un alma así, perdida, primero hay que buscar repararla y no solo echarla, porque cada alma es un pedazo de Hashem."
+   ]
+  },
+  {
+   "id": "el-golem-de-praga",
+   "cat": "shedim",
+   "t": "El Golem de Praga",
+   "quien": "El Maharal de Praga",
+   "fuente": "Leyenda popular de Praga",
+   "txt": [
+    "En la Praga de hace cuatrocientos años vivía el Maharal, Rabí Iehudá Loew, uno de los grandes sabios de su generación. Eran tiempos difíciles: cada tanto alguien escondía un chico muerto en el barrio judío y después acusaba a los judíos de haberlo matado para usar su sangre en Pésaj, y la acusación terminaba en matanzas.",
+    "Cuenta la leyenda que el Maharal rezó y preguntó en sueños qué hacer, y le contestaron con un versículo con las letras de un Nombre. Se levantó a la noche con su yerno y su alumno, fueron hasta la orilla del río Moldava, y con el barro de la orilla formaron la figura de un hombre grande, de casi tres metros.",
+    "Dieron vueltas alrededor de la figura diciendo combinaciones del Nombre de Hashem, y el barro empezó a calentarse, a ponerse colorado, a echar vapor. Al final el Maharal le puso en la boca un papel con el Nombre y, según algunas versiones, le escribió en la frente la palabra «emet», verdad. El Golem abrió los ojos y se paró.",
+    "No podía hablar, pero entendía y obedecía. Lo vistieron como sirviente de la sinagoga y lo llamaron Iosef. De día barría y cargaba agua; de noche recorría el barrio judío, y cuando veía a alguien que traía escondido un cuerpo para culpar a los judíos, lo agarraba y lo llevaba ante las autoridades. Así se descubrieron varias mentiras y se salvaron muchas vidas.",
+    "Todos los viernes antes de Shabat, el Maharal le sacaba el papel de la boca y el Golem quedaba quieto, porque el Shabat es descanso también para él. Un viernes el Maharal se olvidó. El Golem empezó a moverse sin control, a romper todo, a dar miedo a la gente. Corrieron a la sinagoga, donde el Maharal ya estaba por empezar el Shabat. Salió, lo enfrentó y le arrancó el papel. El Golem se desarmó y quedó tirado como un montón de barro.",
+    "Dicen que el Maharal pidió que subieran los restos al altillo de la Sinagoga Vieja-Nueva de Praga, y que prohibió que nadie volviera a subir. Es una leyenda que se cuenta de generación en generación, y que habla de un sabio que usó todo lo que tenía para proteger a su pueblo, y también de que hasta la fuerza más grande tiene que tener un límite."
+   ]
+  },
+  {
+   "id": "el-arizal-y-las-almas",
+   "cat": "shedim",
+   "t": "El Arizal y las almas del camino",
+   "quien": "El Arizal",
+   "fuente": "Shivjei HaAri; relato tradicional",
+   "txt": [
+    "El Arizal, Rabí Itzjak Luria, vivía en Tzfat, y sus alumnos contaban que podía ver lo que otros no ven: miraba la frente de una persona y sabía qué alma tenía y qué tenía que arreglar en este mundo.",
+    "A veces salía con sus alumnos al campo, a recibir el Shabat o a estudiar cerca de las tumbas de los tzadikim. En el camino se detenía de golpe frente a un árbol, una piedra o un pájaro, y se quedaba un rato largo en silencio.",
+    "Una vez los alumnos le preguntaron qué estaba mirando. Les contó que en el campo había muchas almas que habían vuelto al mundo en piedras, plantas o animales para hacer su tikún, y que al reconocer a un tzadik le pedían que rezara por ellas o que dijera una berajá con intención para levantarlas.",
+    "Los alumnos se quedaron impresionados. Por eso los jasidim enseñan que hay que comer con berajá, con intención, y tratar bien a las criaturas: nunca sabe uno qué chispa de santidad está esperando ser levantada."
+   ]
+  },
+  {
+   "id": "shabsi-el-encuadernador",
+   "cat": "besht",
+   "t": "Shabsi el encuadernador",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Un viernes a la noche, en la mesa de Shabat del Baal Shem Tov, los alumnos vieron algo que nunca habían visto. En el medio de la comida, el Besht se puso a reír. Se rió una vez, después de un rato otra vez, y después una tercera, con una alegría enorme. Nadie entendía por qué, y nadie se animaba a preguntar.",
+    "Al terminar el Shabat, el más cercano de los alumnos, Rabí Volf Kitzes, juntó coraje y le preguntó. El Baal Shem Tov les dijo: «Suban al carro, vamos de viaje». Viajaron toda la noche y llegaron a la mañana a un pueblo. El Besht mandó llamar a un tal Shabsi, el encuadernador de libros.",
+    "Vino un hombre viejo y humilde, con su mujer, también vieja. El Baal Shem Tov les dijo: «Contame, Shabsi, qué hiciste este viernes a la noche. No escondas nada».",
+    "Shabsi empezó a contar. «Toda mi vida trabajé encuadernando libros, y gracias a Dios siempre me alcanzó para el Shabat. Los jueves cobraba, el viernes compraba harina, carne, velas, y a la mañana ya estaba en el shul. Pero estos años, de viejo, el trabajo bajó. Esta semana no gané nada. El viernes no había ni para una vela».",
+    "«Le dije a mi mujer: “Si los vecinos nos ven sin Shabat, nos van a querer ayudar, y yo nunca en la vida le pedí a nadie. Hagamos así: yo me voy al shul hasta tarde, y vos no prendas el fuego, que piensen que estamos afuera. Pero por favor, no le pidas nada a nadie. Si Hashem quiere que no tengamos Shabat, lo aceptamos con amor”».",
+    "«Me quedé en el shul hasta que se fueron todos. Cuando llegué a casa, ¡veo luz en la ventana! Pensé: mi mujer no aguantó y pidió. Pero entré y encontré la mesa servida, las velas prendidas, la jalá, el pescado, la carne. Antes de enojarme pensé: no voy a arruinar el Shabat. Hice kidush, comimos, y recién después le pregunté de dónde salió todo».",
+    "La mujer siguió contando: «Cuando él se fue, me puse a ordenar la casa para que por lo menos estuviera limpia para Shabat. Abrí un baúl viejo y encontré un vestido que usé para nuestra boda, hace cincuenta años, con botones de oro y plata. Lo había olvidado. Corrí al orfebre, vendí los botones, y me alcanzó para todo».",
+    "Shabsi dijo: «Cuando escuché eso, me agarró una alegría tan grande que no me pude contener. Agarré a mi mujer de la mano y nos pusimos a bailar alrededor de la mesa, a dar vueltas y vueltas, a cantar, a agradecerle a Hashem. Una vez, y otra, y otra. Tres veces bailamos. Y la verdad, Rebe, si hice algo mal, decímelo y hago teshuvá».",
+    "El Baal Shem Tov se dio vuelta hacia sus alumnos: «Sepan que esa alegría de Shabsi subió hasta los cielos. Todos los ángeles y las almas de los tzadikim bailaron con ellos, y en el cielo se rieron de felicidad. Yo me reí con ellos, tres veces».",
+    "Después le preguntó a Shabsi qué quería: ¿riqueza para la vejez, o un hijo? Ellos nunca habían tenido hijos. Eligieron el hijo. «Dentro de un año van a tener un varón», les dijo el Besht, «y llámenlo Israel, como yo». Y así fue. Ese chico creció y llegó a ser el Maguid de Kozhnitz, uno de los grandes tzadikim de su época."
+   ]
+  },
+  {
+   "id": "el-viaje-a-eretz-israel",
+   "cat": "besht",
+   "t": "El viaje que no llegó a Eretz Israel",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Shivjei HaBesht; relato jasídico tradicional",
+   "txt": [
+    "Toda la vida el Baal Shem Tov deseó llegar a Eretz Israel. Sentía que ahí, en la Tierra Santa, iba a poder hacer algo muy grande, y quizás traer la Gueulá. Un día decidió viajar. Se llevó a su hija Ádel y a su escriba, Rabí Tzví, y se subieron a un barco.",
+    "En el mar se levantó una tormenta. El barco quedó a la deriva y terminó en una isla desconocida. Unos piratas los agarraron y los llevaron prisioneros. No entendían su idioma, y no sabían qué iban a hacer con ellos.",
+    "El Baal Shem Tov quiso usar su fuerza espiritual para salvarlos, como tantas veces lo había hecho, y de golpe se dio cuenta de que no podía. No se acordaba de nada: ni de los Nombres, ni de la Torá, ni siquiera de las letras. Todo lo que sabía se le había ido.",
+    "Se dio vuelta hacia Rabí Tzví: «¿Te acordás de algo?». «Yo tampoco, Rebe. Solo me acuerdo del alef-bet». «¡Entonces decilo, rápido!». Rabí Tzví empezó: «Alef, bet, guímel…», y el Besht repetía con él, con todo el corazón, con una fuerza enorme, como un chico que recién aprende.",
+    "Mientras repetían, de a poco le fue volviendo todo lo que sabía. Se escuchó a lo lejos una campana: los piratas estaban distraídos, y apareció un capitán que los liberó y los subió a un barco de vuelta.",
+    "El Baal Shem Tov entendió que desde el cielo no le permitían llegar a Eretz Israel. Volvió a su casa en Mezhibozh, y siguió trabajando desde ahí. Los jasidim aprenden de esta historia dos cosas: que hay que aceptar lo que Hashem decide, y que cuando uno se queda sin nada, siempre se puede volver a empezar por el alef-bet, con la sencillez de un chico."
+   ]
+  },
+  {
+   "id": "el-maguid-llega-al-besht",
+   "cat": "besht",
+   "t": "Cuando el Maguid conoció al Baal Shem Tov",
+   "quien": "Rabí Dov Ber, el Maguid de Mezritch",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Rabí Dov Ber era un gaón inmenso en Torá y en Kabalá, pero estaba muy enfermo de tanto ayunar. Escuchó que el Baal Shem Tov curaba a la gente, y aunque desconfiaba un poco, decidió viajar a verlo.",
+    "Llegó a Mezhibozh esperando escuchar Torá profunda. Pero el Besht le contó una historia de un cochero que se había quedado sin pan en el camino y tuvo que darle de comer a los caballos. Al día siguiente, otra historia parecida. Rabí Dov Ber pensó: «Perdí el tiempo», y decidió volverse.",
+    "Esa noche, ya con las cosas listas, el Besht lo mandó llamar. «¿Sabés Kabalá?». «Sí». El Besht le abrió el libro Etz Jaim en una página que habla de los ángeles y le pidió que la explicara. Rabí Dov Ber la explicó perfectamente.",
+    "«Tu explicación es correcta, pero no tiene alma», le dijo el Besht. «Escuchá». Se paró, con la cara encendida, y empezó a leer la misma página. Mientras leía, la habitación se llenó de luz y se escuchaban voces: eran los ángeles de los que hablaba el texto, que estaban ahí, presentes.",
+    "«Así hay que estudiar», le dijo el Besht. Rabí Dov Ber se quedó. Se convirtió en su gran alumno, y después de la muerte del Baal Shem Tov fue el que llevó adelante el jasidismo: el Maguid de Mezritch, maestro del Alter Rebe y de tantos tzadikim."
+   ]
+  },
+  {
+   "id": "la-revelacion-del-besht",
+   "cat": "besht",
+   "t": "El día que se reveló el Baal Shem Tov",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Durante muchos años el Baal Shem Tov vivió escondido. Trabajaba cavando barro en las montañas para vender, su mujer lo vendía en el pueblo, y la gente lo tomaba por un hombre simple, incluso un poco tonto. Su propio cuñado, el gran sabio Rabí Guershon de Kitov, se avergonzaba de él.",
+    "Pero en las montañas, solo, el Besht estudiaba Torá y se unía a Hashem. Contaba que su maestro era Ajiá HaShiloní, el profeta de los tiempos del rey David, que venía a enseñarle en secreto.",
+    "Cuando cumplió treinta y seis años, el 18 de Elul, le dijeron desde el cielo que había llegado el momento de mostrarse al mundo. Desde ese día empezó a enseñar abiertamente: que Hashem está en todos lados, que cada judío, por más simple que sea, es querido por Él, y que hay que servirlo con alegría.",
+    "Por eso el 18 de Elul es un día de fiesta para los jasidim: es el cumpleaños del Baal Shem Tov y también del Alter Rebe, y el día en que la luz de la jasidut empezó a salir al mundo."
+   ]
+  },
+  {
+   "id": "baruj-hashem-del-besht",
+   "cat": "besht",
+   "t": "El «Baruj Hashem» de cada judío",
+   "quien": "El Baal Shem Tov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "El Baal Shem Tov tenía la costumbre de preguntarle a cada judío que se cruzaba: «¿Cómo estás? ¿Cómo va el trabajo? ¿Cómo está tu familia?». Lo hacía con todos: el carnicero, el aguatero, el campesino.",
+    "Un sabio muy serio, que estudiaba todo el día, le preguntó: «¿Para qué perdés el tiempo con esas preguntas?». El Besht le contestó: «Escuchá lo que me dicen». Cuando le preguntaba a un judío simple cómo estaba, el otro siempre contestaba: «Baruj Hashem», «Gracias a Dios», «Hashem ayuda».",
+    "«Cada vez que un judío dice “Baruj Hashem”», explicó el Besht, «es una alabanza a Hashem que sube derecho al cielo. Yo pregunto para que me contesten, y para que haya más alabanzas en el mundo».",
+    "Por eso los jasidim se acostumbraron a contestar siempre «Baruj Hashem», aunque las cosas no estén perfectas, y a preguntarle al otro cómo está."
+   ]
+  },
+  {
+   "id": "el-alter-rebe-y-1812",
+   "cat": "jabad",
+   "t": "El Alter Rebe y Napoleón",
+   "quien": "El Alter Rebe",
+   "fuente": "Relato jasídico tradicional; Igrot Kódesh",
+   "txt": [
+    "En 1812 Napoleón invadió Rusia con un ejército enorme. Muchos judíos pensaban que era bueno que ganara, porque prometía libertad e igualdad, y con él se iban a terminar las persecuciones.",
+    "El Alter Rebe opinaba distinto, y lo escribió: si ganaba Napoleón, a los judíos les iba a ir bien en lo material, pero se iban a alejar de Hashem. Si ganaba el zar, iban a sufrir, pero sus corazones iban a seguir unidos a su Padre del cielo. Por eso rezó, y pidió a los jasidim que ayudaran, para que Napoleón perdiera.",
+    "Cuando el ejército francés se acercó a Liadi, el Alter Rebe se fue con su familia, en el medio del frío. Antes de salir, pidió que quemaran la casa y no dejaran nada, para que Napoleón no pudiera usar nada de lo suyo.",
+    "El viaje fue muy duro. En el pueblo de Piena, en pleno invierno, el 24 de Tevet, el Alter Rebe falleció. Napoleón perdió la guerra y su ejército se deshizo en la nieve rusa. Los jasidim recuerdan el 24 de Tevet como la iortzait del autor del Tania y del Shulján Aruj HaRav."
+   ]
+  },
+  {
+   "id": "tzemaj-tzedek-1843",
+   "cat": "jabad",
+   "t": "El Tzemaj Tzedek en Petersburgo",
+   "quien": "El Tzemaj Tzedek",
+   "fuente": "Relato jasídico tradicional; Sefer HaToldot",
+   "txt": [
+    "En 1843 el gobierno del zar Nicolás I quería cambiar la educación de los judíos. El ministro Uvarov tenía un plan: abrir escuelas nuevas del gobierno, cambiar lo que se estudiaba en los jadarim, y de a poco alejar a los chicos de la Torá. Para darle apariencia de acuerdo, convocaron en San Petersburgo a una comisión con los grandes rabinos del país.",
+    "Entre ellos estaba el tercer Rebe de Jabad, el Tzemaj Tzedek. Los jasidim estaban preocupados: los que se oponían al gobierno podían terminar presos o desterrados. Pero el Rebe fue decidido a no ceder ni un milímetro.",
+    "Las reuniones duraron semanas. El ministro presionaba, amenazaba, ofrecía premios. Varias veces el Rebe se paró y contestó con firmeza: la Torá es la vida del pueblo judío, y no se puede cambiar nada de su estudio. Dicen que lo arrestaron veintidós veces durante esas semanas, y cada vez salía y volvía a decir lo mismo.",
+    "Hubo un momento en que le preguntaron si sabía que estaba hablando contra la voluntad del zar. El Rebe contestó que sí, pero que por encima del zar hay un Rey de reyes, y que a Él se le debe obediencia primero.",
+    "Al final la comisión terminó sin que el Rebe firmara nada que dañara la educación judía. Volvió a Lubavitch agotado, pero con la tranquilidad de haber cuidado a los chicos de Israel. Los jasidim cuentan esta historia como ejemplo de lo que es un líder: alguien que pone su vida por su pueblo."
+   ]
+  },
+  {
+   "id": "lejatjila-arieber",
+   "cat": "jabad",
+   "t": "Lejatjila arieber",
+   "quien": "El Rebe Maharash",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "El cuarto Rebe de Jabad, el Rebe Maharash, solía decir algo que se hizo famoso entre los jasidim.",
+    "«La gente dice: cuando hay un obstáculo, si no podés pasar por abajo, pasá por arriba. Yo digo: lejatjila arieber, de entrada, pasá por arriba».",
+    "Es decir: no hay que andar buscando la vuelta para esquivar un problema, ni achicarse frente a él. Hay que encarar la vida con la confianza de que Hashem está con uno, y pasar por encima de lo que se ponga adelante.",
+    "El Rebe Maharash vivía así: viajaba a hablar con ministros, enfrentaba decretos, y siempre lo hacía con la cabeza en alto. Por eso los jasidim repiten «lejatjila arieber» cuando tienen que hacer algo difícil."
+   ]
+  },
+  {
+   "id": "este-juguete",
+   "cat": "jabad",
+   "t": "«Este juguete no me asusta»",
+   "quien": "El Rebe Anterior, Rabí Iosef Itzjak",
+   "fuente": "Relato jasídico tradicional; Reshimat HaMaasar",
+   "txt": [
+    "En los años veinte, en la Unión Soviética, el gobierno comunista quería borrar la religión. Cerraban sinagogas, prohibían enseñar Torá a los chicos y perseguían a los rabinos. La sección judía del partido, la Ievsektzia, era la peor: judíos que perseguían a otros judíos.",
+    "El sexto Rebe de Jabad, Rabí Iosef Itzjak, había organizado en secreto una red enorme. Mandaba maestros a todos los pueblos, sostenía mikves, jadarim y ieshivot escondidas, y ayudaba a la gente a seguir siendo judía. El gobierno sabía que el Rebe estaba detrás de todo eso.",
+    "En la madrugada del 15 de Sivan de 1927 golpearon la puerta de su casa en Leningrado. Entraron agentes de la policía secreta, revisaron todo y se lo llevaron detenido a la temida cárcel de Spalerka. La familia quedó desesperada.",
+    "En la cárcel lo trataron con dureza. Una vez, durante un interrogatorio, el Rebe se negó a contestar algo que iba contra sus principios. El interrogador sacó una pistola, se la puso enfrente y le dijo: «Este juguete hizo hablar a muchos».",
+    "El Rebe le contestó con calma: «Este juguete asusta al que tiene muchos dioses y un solo mundo, este. Pero a mí, que tengo un solo Dios y dos mundos, este y el que viene, este juguete no me asusta».",
+    "Lo condenaron a muerte. Los jasidim, y muchas personas importantes de afuera del país, empezaron a presionar al gobierno por todos lados. La condena se cambió por destierro a Siberia, y después a la ciudad de Kostromá.",
+    "El 12 de Tamuz, que justamente era su cumpleaños, el Rebe recibió la noticia de que quedaba libre, y el 13 de Tamuz salió en libertad. Desde ese año, los jasidim festejan el 12 y 13 de Tamuz como «Jag HaGueulá», la fiesta de la liberación, y recuerdan que la fuerza de un judío está en no tener miedo de nada más que de Hashem."
+   ]
+  },
+  {
+   "id": "tomjei-tmimim",
+   "cat": "jabad",
+   "t": "Los soldados de la casa de David",
+   "quien": "El Rebe Rashab",
+   "fuente": "Relato jasídico tradicional; Kuntres Tomjei Tmimim",
+   "txt": [
+    "A fines del siglo diecinueve, muchos jóvenes judíos de Rusia se estaban alejando de la Torá. Las ideas nuevas del iluminismo los atraían, y las ieshivot no siempre lograban responderles.",
+    "En 1897, el quinto Rebe de Jabad, el Rebe Rashab, fundó en Lubavitch una ieshivá distinta: Tomjei Tmimim. Ahí los alumnos estudiaban Guemará con mucha profundidad, pero también jasidut todos los días, y aprendían a rezar con concentración y a trabajar sobre su carácter.",
+    "El Rebe les explicaba a los alumnos para qué estaban ahí. Decía que eran como soldados del rey David, que salían a la guerra no con espadas sino con Torá y con el ejemplo, y que cada alumno tenía que ser «una lámpara que ilumina», no solo para sí mismo sino para los demás.",
+    "De esa ieshivá salieron los que después mantuvieron vivo el judaísmo en la Unión Soviética, a escondidas y arriesgando la vida, y los que más tarde salieron a todo el mundo como shlujim del Rebe."
+   ]
+  },
+  {
+   "id": "los-dolares-del-rebe",
+   "cat": "jabad",
+   "t": "Los dólares de los domingos",
+   "quien": "El Rebe de Lubavitch",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "A partir de 1986, todos los domingos el Rebe se paraba en la entrada de 770 en Crown Heights, y miles de personas hacían fila para pasar frente a él. A cada uno le daba un billete de un dólar, para que lo diera de tzedaká, y a veces una palabra, una bendición o un consejo.",
+    "La fila duraba horas, a veces seis, siete, ocho horas, y el Rebe tenía más de ochenta años. Siempre estaba de pie, mirando a cada persona a los ojos como si fuera la única.",
+    "Una vez alguien le preguntó si no se cansaba. El Rebe sonrió y le contestó con una comparación: «Cada alma es un diamante. ¿Alguien se cansa de contar diamantes?».",
+    "El dólar no era para guardar. El Rebe quería que cada encuentro terminara en una acción buena, y que la tzedaká fuera el puente entre dos personas. Muchos lo daban y guardaban otro en su lugar, como recuerdo de ese momento."
+   ]
+  },
+  {
+   "id": "el-jametz-de-berditchev",
+   "cat": "jasidut",
+   "t": "Ni una miga de jametz",
+   "quien": "Rabí Levi Itzjak de Berditchev",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Era la víspera de Pésaj, y Rabí Levi Itzjak de Berditchev llamó a un gentil del pueblo. «¿Me conseguís un poco de seda de contrabando?». El hombre volvió al rato con varios rollos. Lo mandó a conseguir tabaco de contrabando, que estaba prohibidísimo y castigado por la ley: lo consiguió en un momento.",
+    "Después mandó a sus alumnos a recorrer las casas judías del pueblo: «Pidan aunque sea un pedacito de pan, una miga de jametz». Volvieron con las manos vacías. En ninguna casa había nada.",
+    "Rabí Levi Itzjak levantó los ojos al cielo y dijo: «Dueño del mundo, mirá qué pueblo tenés. El zar tiene policías, soldados y cárceles, y prohíbe el contrabando, y igual se consigue en cualquier esquina. Vos escribiste en Tu Torá una línea: “No se verá jametz en tus casas”, sin guardias y sin policías, ¡y en ninguna casa judía hay ni una miga!».",
+    "Así era Rabí Levi Itzjak: siempre buscaba lo bueno de cada judío, y se lo mostraba a Hashem."
+   ]
+  },
+  {
+   "id": "el-carretero-que-rezaba",
+   "cat": "jasidut",
+   "t": "El carretero que engrasaba rezando",
+   "quien": "Rabí Levi Itzjak de Berditchev",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Una mañana, Rabí Levi Itzjak de Berditchev vio a un carretero que tenía puestos el talit y los tefilín y, en el medio de la tefilá, se había agachado a engrasar las ruedas de su carro.",
+    "Un alumno que estaba con él se indignó: «¡Rebe, mire qué falta de respeto! ¡Engrasa las ruedas con los tefilín puestos!».",
+    "Rabí Levi Itzjak levantó las manos al cielo: «Dueño del mundo, mirá qué pueblo santo tenés. ¡Hasta cuando engrasa las ruedas, se acuerda de rezarte!».",
+    "Donde otros veían una falta, el Berditchever veía el amor de un judío por Hashem. Por eso le decían «el defensor de Israel»."
+   ]
+  },
+  {
+   "id": "los-golpes-de-la-posada",
+   "cat": "jasidut",
+   "t": "Los golpes de la posada",
+   "quien": "Rabí Elimelej y Rabí Zusia",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Los hermanos Rabí Elimelej de Lizhensk y Rabí Zusia de Anipoli pasaron años viajando de pueblo en pueblo, como si estuvieran en exilio, para acompañar a la Shejiná que está en exilio y despertar a los judíos.",
+    "Una noche llegaron a una posada donde se emborrachaban unos campesinos. Los hermanos se acostaron en un rincón: Rabí Zusia del lado de la puerta y Rabí Elimelej contra la pared. Al rato los campesinos, borrachos, se pusieron a buscar con quién divertirse, agarraron al que estaba al lado de la puerta y le dieron una paliza.",
+    "Rabí Elimelej, para cuidar a su hermano, le dijo: «Cambiemos de lugar, que ahora me toque a mí». Se cambiaron. Volvieron los campesinos y uno dijo: «No es justo que le peguemos siempre al mismo, ¡ahora le toca al de la pared!». Y le pegaron otra vez a Zusia.",
+    "Rabí Zusia se rió: «¿Ves, hermano? Si está decretado que me toquen los golpes, me tocan donde sea». Lo aceptaba todo con amor, convencido de que todo lo que viene de Hashem es para bien."
+   ]
+  },
+  {
+   "id": "el-principe-pavo",
+   "cat": "jasidut",
+   "t": "El príncipe que se creía pavo",
+   "quien": "Rabí Najman de Breslov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Un príncipe se volvió loco y empezó a creer que era un pavo. Se sacó la ropa, se sentó desnudo debajo de la mesa, y comía las migas y los huesos que tiraban al piso. El rey llamó a todos los médicos del reino, y ninguno pudo curarlo.",
+    "Un día llegó un sabio y dijo: «Yo me encargo». Se sacó la ropa, se metió debajo de la mesa al lado del príncipe y se puso a picotear migas. El príncipe lo miró: «¿Quién sos? ¿Qué hacés acá?». «¿Y vos?», le preguntó el sabio. «Yo soy un pavo». «Yo también soy un pavo». Y se quedaron juntos un tiempo, hasta que se hicieron amigos.",
+    "Un día el sabio pidió que le alcanzaran una camisa, y se la puso. «¿Qué hacés?». «¿Qué, te pensás que un pavo no puede usar camisa? Se puede usar camisa y seguir siendo pavo». El príncipe se puso una camisa también. Después el sabio se puso pantalones, y el príncipe lo imitó.",
+    "Después pidió comida de la mesa. «Un pavo también puede comer comida buena y seguir siendo pavo». Comieron. Y al final: «¿Quién dijo que un pavo tiene que estar debajo de la mesa? Se puede sentar a la mesa y seguir siendo pavo». Así, paso a paso, el sabio lo fue curando, hasta que el príncipe volvió a ser príncipe.",
+    "Rabí Najman enseñaba con esta historia cómo se ayuda a alguien que cayó: no desde arriba y gritándole, sino bajando hasta donde está, haciéndose su amigo, y subiendo con él de a un paso."
+   ]
+  },
+  {
+   "id": "el-sabio-y-el-simple",
+   "cat": "jasidut",
+   "t": "El sabio y el simple",
+   "quien": "Rabí Najman de Breslov",
+   "fuente": "Sipurei Maasiot de Rabí Najman (relato 9)",
+   "txt": [
+    "En una ciudad vivían dos amigos de la infancia. Uno era muy inteligente, de esos que entienden todo enseguida. El otro era simple, sin vueltas. Los dos eran de familias ricas que con el tiempo se empobrecieron, y cada uno tuvo que buscar cómo ganarse la vida.",
+    "El simple aprendió a hacer zapatos, pero no tenía mucha mano: los hacía torcidos, de tres puntas, y cobraba poco. Igual estaba feliz. Comía un pedazo de pan y decía: «¡Qué rico este asado!». Tomaba agua y decía: «¡Qué vino buenísimo!». Se ponía un abrigo de piel de oveja viejo y decía: «¡Qué tapado elegante!». Cuando se le reían, contestaba: «Eso es asunto suyo. Yo estoy contento».",
+    "El sabio, en cambio, pensó que su ciudad le quedaba chica. Se fue a recorrer el mundo. Aprendió a ser orfebre, y llegó a hacer piezas que admiraban todos. Pero enseguida se aburrió: «Esto es poco para mí». Aprendió tallado de piedras preciosas, y lo dejó. Estudió medicina, y llegó a ser un gran médico. Y nada le alcanzaba: cada trabajo le parecía poco, cada cosa que hacía le encontraba un defecto, y nunca estaba conforme ni contento.",
+    "Pasaron los años y el sabio volvió a su ciudad, rico pero amargado. Visitó a su amigo el simple y lo encontró igual de alegre que siempre, cosiendo sus zapatos torcidos. El sabio no entendía cómo alguien con tan poco podía estar tan bien.",
+    "Un día el rey del país escuchó hablar de los dos y mandó a buscarlos. Al simple le mandaron una carta, y él se alegró: «¿El rey me llama a mí? ¡Qué bien!». Fue, y el rey, viendo su sinceridad y su honestidad, lo fue ascendiendo hasta hacerlo ministro. Como no sabía mucho, le enseñaron, y como era simple y recto, gobernaba con justicia.",
+    "Al sabio también le llegó la carta del rey, pero él empezó a dudar: «¿Para qué me va a llamar un rey a mí? ¿Y si es una trampa? Y además, ¿existe de verdad el rey? ¿Alguien lo vio?». Tanto dudó que no fue, y se puso a decirle a todo el mundo que no hay rey. Terminó en el barro, perdido, sin nada, burlándose de todo.",
+    "El simple, ya ministro, se enteró de lo que le pasaba a su viejo amigo, mandó a buscarlo y le tuvo compasión. Lo llevaron ante el sabio Baal Shem, que lo enfrentó con la verdad de que el Rey existe, y recién ahí el sabio reconoció su error.",
+    "Rabí Najman enseñaba con esta historia que la inteligencia es buena, pero que sin sencillez y sin fe se vuelve en contra de uno: el que siempre busca el defecto nunca va a estar contento, y el que se alegra con lo que tiene, aunque sea poco, termina más cerca del Rey."
+   ]
+  },
+  {
+   "id": "el-amor-de-sasov",
+   "cat": "jasidut",
+   "t": "Lo que aprendió el Rebe de Sasov en una taberna",
+   "quien": "Rabí Moshé Leib de Sasov",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Rabí Moshé Leib de Sasov contaba que aprendió qué es el amor al prójimo de dos campesinos borrachos.",
+    "Estaba en una taberna y escuchó a uno que le decía al otro: «¿Me querés?». «¡Claro que te quiero, sos como mi hermano!». «Entonces decime: ¿qué es lo que me duele?». «¿Y yo cómo voy a saber qué te duele?». «Si no sabés qué me duele, ¿cómo decís que me querés?».",
+    "Rabí Moshé Leib dijo: «Ahí entendí. Querer a alguien de verdad es saber qué le duele, y cargarlo con él».",
+    "Y así vivía: iba a las casas de los enfermos, juntaba plata para casar a las huérfanas, y estaba atento a lo que le faltaba a cada uno, como si fuera de su propia familia."
+   ]
+  },
+  {
+   "id": "donde-vive-hashem",
+   "cat": "jasidut",
+   "t": "¿Dónde vive Hashem?",
+   "quien": "El Rebe de Kotzk",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Una vez el Rebe de Kotzk les preguntó a unos sabios que estaban de visita: «¿Dónde vive Hashem?».",
+    "Se rieron: «¡Qué pregunta! Está escrito: “Toda la tierra está llena de Su gloria”. Hashem está en todos lados».",
+    "El Rebe les contestó: «Hashem vive donde lo dejan entrar».",
+    "Hashem está en todo el mundo, pero en el corazón de una persona entra solamente cuando ella le abre la puerta."
+   ]
+  },
+  {
+   "id": "el-anillo-de-rabi-shmelke",
+   "cat": "jasidut",
+   "t": "El anillo de Rabí Shmelke",
+   "quien": "Rabí Shmelke de Nikolsburg",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Un día llegó un pobre a la casa de Rabí Shmelke de Nikolsburg a pedir ayuda. El Rebe buscó plata y no tenía nada. Miró alrededor, vio un anillo de su mujer arriba de la mesa, y se lo dio al pobre.",
+    "Cuando la mujer volvió y se enteró, se asustó: «¿Qué hiciste? ¡Ese anillo tiene una piedra muy cara!».",
+    "Rabí Shmelke salió corriendo detrás del pobre. Cuando lo alcanzó, le dijo agitado: «Me acabo de enterar de que el anillo que te di vale mucho. ¡Cuidá que no te lo compren por menos de lo que vale!».",
+    "No se le pasó por la cabeza pedírselo de vuelta. Lo único que le preocupaba era que no lo engañaran."
+   ]
+  },
+  {
+   "id": "el-arquero-de-dubno",
+   "cat": "jasidut",
+   "t": "El arquero que nunca erraba",
+   "quien": "El Maguid de Dubno",
+   "fuente": "Relato tradicional",
+   "txt": [
+    "Al Maguid de Dubno le preguntaron una vez cómo hacía para encontrar siempre una parábola que encajaba justo con cada tema.",
+    "«Les cuento», dijo. «Un oficial pasó por un pueblo y vio, en la pared de un granero, un montón de círculos pintados, y en el centro exacto de cada uno, una flecha. Buscó al arquero que tenía tanta puntería, y encontró a un chico».",
+    "«¿Cómo hacés para pegarle siempre en el centro?», le preguntó. «Es fácil», le dijo el chico. «Primero tiro la flecha, y después pinto el círculo alrededor».",
+    "«Así hago yo», dijo el Maguid con una sonrisa. «Tengo guardadas muchas parábolas, y cuando llega un tema, busco la que le queda y la pongo justo en el centro»."
+   ]
+  },
+  {
+   "id": "los-muebles-del-jafetz-jaim",
+   "cat": "jasidut",
+   "t": "Los muebles del Jafetz Jaim",
+   "quien": "El Jafetz Jaim",
+   "fuente": "Relato tradicional",
+   "txt": [
+    "Un turista norteamericano viajó a Radin para conocer al Jafetz Jaim, el gran sabio de la generación. Cuando entró a su casa se quedó sorprendido: había una mesa, un banco, unos libros y una cama. Nada más.",
+    "«Rabí, ¿dónde están sus muebles?», le preguntó. El Jafetz Jaim le devolvió la pregunta: «¿Y los suyos dónde están?».",
+    "«¿Los míos? Yo estoy de paso, de viaje». «Yo también», le contestó el Jafetz Jaim, «yo también estoy de paso».",
+    "Este mundo es un pasillo hacia el mundo que viene. El que lo entiende no se carga de cosas: se carga de Torá y de buenas acciones, que son lo único que uno se lleva."
+   ]
+  },
+  {
+   "id": "salanter-y-el-colera",
+   "cat": "jasidut",
+   "t": "Iom Kipur en tiempos del cólera",
+   "quien": "Rabí Israel Salanter",
+   "fuente": "Relato tradicional",
+   "txt": [
+    "En 1848 hubo una epidemia de cólera en Vilna. Morían muchos todos los días, y los médicos advertían que el que ayunaba quedaba débil y era más fácil que se contagiara. Se acercaba Iom Kipur.",
+    "Rabí Israel Salanter, el fundador del movimiento del musar, tomó una decisión que pocos se hubieran animado a tomar: ese año la gente tenía que comer en Iom Kipur, porque la Torá dice «y vivirás con ellas», y salvar una vida está por encima de casi todo.",
+    "Muchos no se animaban a comer. Entonces el mismo Rabí Israel, después de la tefilá de la mañana, subió a la bimá de la sinagoga, hizo la berajá y comió frente a todos, para que nadie tuviera vergüenza ni dudas.",
+    "Hay distintas versiones de cómo fue exactamente, pero la enseñanza que dejó es clara: cuidar la vida es una mitzvá, y a veces la mayor fortaleza es hacer lo que la Torá pide aunque sea lo más difícil."
+   ]
+  },
+  {
+   "id": "los-dos-bolsillos",
+   "cat": "jasidut",
+   "t": "Los dos bolsillos",
+   "quien": "Rabí Simja Bunim de Pshisja",
+   "fuente": "Relato jasídico tradicional",
+   "txt": [
+    "Rabí Simja Bunim de Pshisja les enseñaba a sus alumnos que cada persona tiene que andar con dos papelitos, uno en cada bolsillo.",
+    "En uno tiene que estar escrito: «Bishvilí nivrá haolam», «Por mí fue creado el mundo». En el otro: «Anojí afar vaefer», «Yo soy polvo y ceniza».",
+    "Cuando uno se siente bajoneado, sin valor, tiene que sacar el primero y acordarse de lo importante que es para Hashem. Y cuando se siente demasiado grande, demasiado orgulloso, tiene que sacar el segundo.",
+    "El secreto, decía, es saber cuál de los dos sacar en cada momento."
+   ]
+  }
+ ],
+ "cats": [
+  {
+   "id": "jazal",
+   "t": "Sabios del Talmud"
+  },
+  {
+   "id": "besht",
+   "t": "El Baal Shem Tov"
+  },
+  {
+   "id": "jabad",
+   "t": "Rebeim de Jabad"
+  },
+  {
+   "id": "jasidut",
+   "t": "Tzadikim y sabios"
+  },
+  {
+   "id": "shedim",
+   "t": "Shedim y misterios"
+  }
+ ]
 }

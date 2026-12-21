@@ -1780,8 +1780,8 @@
   const capasArriba = () => !!(lec.tefila || (lec.obra && lec.obra.id === "jitas"));
   // Fonética: en el sidur, el Jitas (Jumash, Tehilim, Tania, Rambam) y el Tanaj
   const conFonetica = () => !!(lec.tefila || (lec.obra && (lec.obra.id === "jitas" || /^(tanaj-|sidur-)/.test(lec.obra.id) || lec.obra.categoria === "tefila" || (lec.d && (lec.d.segmentos || []).some((g) => g.nikud)))));
-  // Pronunciación: la que se eligió, o según el nusaj (Jabad, Ashkenaz y Sefard jasídico: ashkenazí; Edot HaMizraj: sefaradí)
-  const pronAshk = () => (prefs.pron ? prefs.pron === "ashk" : !!(lec.tefila && !/edot/.test(lec.tefila.obraId || "")));
+  // Pronunciación de la fonética: sefaradí salvo que el usuario elija ashkenazí
+  const pronAshk = () => prefs.pron === "ashk"; // por defecto sefaradí («Baruj»); se cambia en Ajustes
   /* ---------- Bloques que se muestran (y se leen) de cada seif ---------- */
   // Qué idiomas se ven: {he, es, en, fon}. Español e inglés dependen además de la capa «Traducción»
   // En el Jitas y el sidur que se abren desde el inicio se lee en un solo idioma por vez
@@ -2955,6 +2955,7 @@
       ${window.Libro ? window.Libro.htmlAjustes() : ""}
       <div class="ajuste aj-letras"><span>${esc(t("letraHeb"))}</span><div class="tira-letras" role="group">${FUENTES_HE.map(([v, fam]) => `<button data-letra="${v}" aria-pressed="${prefs.letra === v}" title="${esc(fam)}"><b style="font-family:'${fam}'" lang="he">אבג</b><small>${esc(fam.replace(/ (Libre|Hebrew|CLM|One|SC|Round|Sans Hebrew)$/,""))}</small></button>`).join("")}</div></div>
       <div class="ajuste aj-letras"><span>${esc({ es: "Letra de la traducción", en: "Translation font", he: "גופן התרגום" }[prefs.idiomaApp])}</span><div class="tira-letras" role="group">${FUENTES_TR.map(([v, fam]) => `<button data-letratr="${v}" aria-pressed="${(prefs.letraTr || "newsreader") === v}" title="${esc(fam)}"><b style="font-family:'${fam}'">Aa</b><small>${esc(fam)}</small></button>`).join("")}</div></div>
+      <div class="ajuste"><span>${esc({ es: "Pronunciación de la fonética", en: "Phonetics pronunciation", he: "הגייה בתעתיק" }[prefs.idiomaApp])}</span>${seg("pron", [["sef", esc({ es: "Sefaradí (Baruj)", en: "Sephardi (Baruch)", he: "ספרדית (Baruj)" }[prefs.idiomaApp])], ["ashk", esc({ es: "Ashkenazí (Boruj)", en: "Ashkenazi (Boruch)", he: "אשכנזית (Boruj)" }[prefs.idiomaApp])]], prefs.pron === "ashk" ? "ashk" : "sef")}</div>
       <div class="ajuste"><span>${esc({ es: "Comentarios en el texto", en: "Commentaries in the text", he: "מפרשים בטקסט" }[prefs.idiomaApp])}</span>${seg("vcom", [["etiquetas", esc({ es: "Etiquetas", en: "Tags", he: "תגיות" }[prefs.idiomaApp])], ["boton", esc({ es: "Botón «Ver comentarios»", en: "“View commentaries” button", he: "כפתור «מפרשים»" }[prefs.idiomaApp])]], prefs.verComent === "boton" ? "boton" : "etiquetas")}</div>
       <div class="ajuste"><span>${esc(t("tamano"))}</span>
         <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
@@ -2967,6 +2968,7 @@
       ${sb ? `${grupo(TA[4])}<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
       cargarMuestrasFuentes();
       $hoja.querySelectorAll(".tira-letras").forEach((t) => { const b = t.querySelector('[aria-pressed="true"]'); if (b) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
+      $hoja.querySelectorAll("[data-pron]").forEach((b) => b.onclick = () => { prefs.pron = b.dataset.pron; guardarPrefs(); re(); if (location.hash.startsWith("#/leer/") || location.hash.startsWith("#/tefila/")) repintarConservandoScroll(); });
       $hoja.querySelectorAll("[data-vcom]").forEach((b) => b.onclick = () => { prefs.verComent = b.dataset.vcom; guardarPrefs(); re(); if (lec.obra && location.hash.startsWith("#/leer/")) repintarConservandoScroll(); });
       const bo = $("#b-offline");
       if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();

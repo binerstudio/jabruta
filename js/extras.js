@@ -183,8 +183,10 @@
     const b = e.target.closest && e.target.closest("[data-oir]"); if (!b) return;
     e.preventDefault(); const p = textosOir[b.dataset.oir]; if (p && X()) X().leerEnVoz(p, b);
   });
-  let maasiot = null;
-  const cargarMaasiot = () => maasiot ? Promise.resolve(maasiot) : fetch("data/maasiot.json").then((r) => r.json()).then((d) => (maasiot = d.maasiot || []));
+  let maasiot = null, catsMs = [], catMs = "";
+  const cargarMaasiot = () => maasiot ? Promise.resolve(maasiot) : fetch("data/maasiot.json").then((r) => r.json()).then((d) => { catsMs = d.cats || []; return (maasiot = d.maasiot || []); });
+  // Minutos de lectura (unas 180 palabras por minuto)
+  const minMs = (x) => Math.max(1, Math.round(x.txt.join(" ").split(/\s+/).length / 180));
   function pantallaMaasiot(id) {
     const { esc, barra, pintar } = J(), v = SECC.maasiot;
     cargarMaasiot().then((lista) => {
@@ -201,13 +203,22 @@
         return;
       }
       barra({ titulo: L3(v.t), atras: "#/" });
-      const filas = (q) => lista.filter((x) => !q || (x.t + " " + x.quien).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)).map((x, n) =>
-        `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${n + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)}</small></span></a></li>`).join("");
+      const norm = (z) => z.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${lista.indexOf(x) + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} min${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "ארוך" })) : ""}</small></span></a></li>`;
+      const filas = (q) => {
+        const ok = (x) => (!q || norm(x.t + " " + x.quien).includes(q)) && (!catMs || (catMs === "largas" ? minMs(x) >= 3 : x.cat === catMs));
+        if (q || catMs) { const r = lista.filter(ok); return r.length ? r.map(fila).join("") : `<li class="ms-nada">${esc(L3({ es: "No hay historias con eso.", en: "No stories found.", he: "לא נמצאו סיפורים." }))}</li>`; }
+        return catsMs.map((c) => { const r = lista.filter((x) => x.cat === c.id); return r.length ? `<li class="ms-cat-tit">${esc(c.t)}</li>` + r.map(fila).join("") : ""; }).join("") + lista.filter((x) => !catsMs.some((c) => c.id === x.cat)).map(fila).join("");
+      };
+      const chips = [["", L3({ es: "Todas", en: "All", he: "הכל" })]].concat(catsMs.map((c) => [c.id, c.t]), [["largas", L3({ es: "Largas", en: "Long", he: "ארוכים" })]]);
       pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))} · ${lista.length}</p>
         <label class="sx-buscar"><input type="search" id="ms-q" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}"></label></section>
+        <div class="ms-cats" role="group">${chips.map(([k, t]) => `<button data-mscat="${k}" aria-pressed="${catMs === k}">${esc(t)}</button>`).join("")}</div>
         <ul class="lista ms-lista" id="ms-lista">${filas("")}</ul>`);
       const q = document.getElementById("ms-q");
-      q.oninput = () => { document.getElementById("ms-lista").innerHTML = filas(q.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")); };
+      const re = () => { document.getElementById("ms-lista").innerHTML = filas(norm(q.value.trim())); };
+      q.oninput = re;
+      document.querySelectorAll("[data-mscat]").forEach((b) => (b.onclick = () => { catMs = b.dataset.mscat; document.querySelectorAll("[data-mscat]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); re(); }));
     }).catch(() => pantalla("maasiot-vacio"));
   }
   // Brajot: lista por categoría con buscador; al tocar, la brajá completa en hebreo, fonética y traducción
@@ -264,7 +275,7 @@
       if (!x) return pantalla("ensenanzas-vacio");
       barra({ titulo: L3(v.t), atras: "#/" });
       const tarjeta = (y, grande) => `<article class="en-card${grande ? " en-hoy" : ""}"><div class="en-cab"><span class="en-par">${esc(L3(y.p))}</span><span class="en-fecha">${esc(fecha(y.f))}</span></div>
-        <p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p>${btnOir([{ txt: L3(y.t), lang: l }])}</div></article>`;
+        ${btnOir([{ txt: L3(y.t), lang: l }])}<p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p></div></article>`;
       const anteriores = pasadas.slice(1);
       pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p></section>
         ${tarjeta(x, true)}
