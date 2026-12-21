@@ -3394,10 +3394,16 @@
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
   // Lee en voz alta textos sueltos (Enseñanzas, Maasiot, Brajot) con la voz del dispositivo
   let oirBtn = null;
+  // Lee en voz alta (voz del dispositivo) los textos de Enseñanzas, Maasiot y Brajot.
+  // En iPhone, hablar justo después de cancel() o poner muchas frases en fila hace que no suene nada:
+  // por eso se cancela solo si algo está sonando y se va encadenando frase por frase.
+  let oirTurno = 0;
   function leerEnVoz(partes, btn) {
     if (!hayVoz) return false;
     const yaEste = oirBtn === btn && (speechSynthesis.speaking || speechSynthesis.pending);
-    speechSynthesis.cancel(); if (voz.activa) detenerVoz();
+    const turno = ++oirTurno;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    if (voz.activa) detenerVoz();
     document.querySelectorAll(".sx-oir.sonando").forEach((b) => b.classList.remove("sonando"));
     oirBtn = null;
     if (yaEste) return true;
@@ -3405,16 +3411,22 @@
     partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim()) trozos.push({ txt: f.trim(), lang: x.lang }); }));
     if (!trozos.length) return false;
     oirBtn = btn; if (btn) btn.classList.add("sonando");
-    trozos.forEach((x, i) => {
-      const u = new SpeechSynthesisUtterance(x.txt), v = vozPara(x.lang);
+    const fin = () => { if (turno !== oirTurno) return; if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
+    const decir = (i) => {
+      if (turno !== oirTurno) return;
+      if (i >= trozos.length) return fin();
+      const x = trozos[i], u = new SpeechSynthesisUtterance(x.txt), v = vozPara(x.lang);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = { he: "he-IL", es: "es-ES", en: "en-US" }[x.lang] || "es-ES";
       u.rate = prefs.velocidad || 1; u.pitch = prefs.tono || 1;
-      if (i === trozos.length - 1) u.onend = () => { if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
+      u.onend = () => decir(i + 1);
+      u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) return; decir(i + 1); };
       speechSynthesis.speak(u);
-    });
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    };
+    decir(0);
     return true;
   }
-  addEventListener("hashchange", () => { if (oirBtn) { speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; } });
+  addEventListener("hashchange", () => { if (oirBtn) { oirTurno++; speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; } });
   function partesTefila() {
     const T = lec.tefila; if (!T) return null;
     let k = -1; (T.secs || []).forEach((x, i) => { const e = document.getElementById("tc-" + x.id); if (e && e.getBoundingClientRect().top < 140) k = i; });
