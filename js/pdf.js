@@ -336,28 +336,35 @@
       const { jsPDF } = window.jspdf, mmW = a5 ? 148 : 210, mmH = a5 ? 210 : 297, k = mmW / W;
       const pdf = new jsPDF({ unit: "mm", format: a5 ? "a5" : "a4", compress: true });
       let hoja = 0;
-      for (let i = 0; i < paginas.length; i++) {
-        b.textContent = T.hojas(i + 1, paginas.length);
+      // Más rápido: se dibujan varias hojas juntas en una sola pasada (y sin copiar el resto de la app)
+      const fondo = getComputedStyle(paginas[0] ? paginas[0].pg : arma).backgroundColor || "#fff", ESC = 1.4;
+      const ignorar = (el) => el === papel || (el.parentElement === document.body && !el.contains(arma)) || (el.parentElement === v && el !== arma && !el.classList.contains("pdf-barra"));
+      const agregar = (img) => {
+        if (hoja++) pdf.addPage();
+        pdf.addImage(img.toDataURL("image/jpeg", 0.8), "JPEG", 0, 0, mmW, mmH, undefined, "FAST");
+        if (hoja > 1) { pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(String(hoja), mmW / 2, mmH - (M.b * k) / 2, { align: "center" }); }
+      };
+      const LOTE = 5;
+      for (let i = 0; i < paginas.length; i += LOTE) {
+        const grupo = paginas.slice(i, i + LOTE);
+        b.textContent = T.hojas(Math.min(i + LOTE, paginas.length), paginas.length);
         await new Promise((r) => setTimeout(r, 0));
-        const { pg, largo, c: cc } = paginas[i]; cc.scrollTop = 0; if (largo) console.warn("pdf hoja larga", i);
-        const cv = await window.html2canvas(pg, { scale: 1.6, backgroundColor: getComputedStyle(pg).backgroundColor || "#fff", useCORS: true, logging: false });
-        const esc = cv.width / pg.offsetWidth;
-        const trozos = largo ? Math.ceil((pg.offsetHeight - M.t - M.b) / CH) : 1;
-        for (let t = 0; t < trozos; t++) {
-          let img = cv;
-          if (largo) {
-            const c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = Math.round(H * esc);
-            const x = c2.getContext("2d"); x.fillStyle = getComputedStyle(pg).backgroundColor || "#fff"; x.fillRect(0, 0, c2.width, c2.height);
-            x.drawImage(cv, 0, Math.round((M.t + t * CH) * esc), cv.width, Math.round(CH * esc), 0, Math.round(M.t * esc), cv.width, Math.round(CH * esc));
-            img = c2;
+        const lote = document.createElement("div"); lote.style.cssText = "width:" + W + "px";
+        arma.appendChild(lote); grupo.forEach((x) => lote.appendChild(x.pg));
+        const cv = await window.html2canvas(lote, { scale: ESC, backgroundColor: fondo, useCORS: true, logging: false, ignoreElements: ignorar });
+        const esc = cv.width / lote.offsetWidth;
+        for (const { pg, largo } of grupo) {
+          const y0 = pg.offsetTop - lote.offsetTop;
+          const trozos = largo ? Math.ceil((pg.offsetHeight - M.t - M.b) / CH) : 1;
+          for (let t = 0; t < trozos; t++) {
+            const c2 = document.createElement("canvas"); c2.width = Math.round(W * esc); c2.height = Math.round(H * esc);
+            const x = c2.getContext("2d"); x.fillStyle = fondo; x.fillRect(0, 0, c2.width, c2.height);
+            if (largo) x.drawImage(cv, 0, Math.round((y0 + M.t + t * CH) * esc), c2.width, Math.round(CH * esc), 0, Math.round(M.t * esc), c2.width, Math.round(CH * esc));
+            else x.drawImage(cv, 0, Math.round(y0 * esc), c2.width, c2.height, 0, 0, c2.width, c2.height);
+            agregar(c2); c2.width = 0;
           }
-          if (hoja++) pdf.addPage();
-          const du = img.toDataURL("image/jpeg", 0.82);
-          pdf.addImage(du, "JPEG", 0, 0, mmW, mmH);
-          if (hoja > 1) { pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(String(hoja), mmW / 2, mmH - (M.b * k) / 2, { align: "center" }); }
-          if (img !== cv) img.width = 0;
         }
-        cv.width = 0; pg.remove();
+        cv.width = 0; lote.remove();
       }
       arma.remove();
       const blob = pdf.output("blob"), archivo = new File([blob], nombre + ".pdf", { type: "application/pdf" });
