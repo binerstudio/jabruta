@@ -1,1 +1,1 @@
-midrash-04 va en sección 12 (hecho 1-11); 8.4 y 4.20 exceden 20000 car.. NOTA: midrash-04.4.20 (y probablemente 8.4) supera 20000 caracteres, límite del validador; se tradujo completo sin recortar.
+midrash-04 va en sección 13 (hecho 1-12); 8.4 y 4.20 exceden 20000 car.. NOTA: midrash-04.4.20 (y probablemente 8.4) supera 20000 caracteres, límite del validador; se tradujo completo sin recortar.
