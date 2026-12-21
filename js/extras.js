@@ -198,8 +198,51 @@
       q.oninput = () => { document.getElementById("ms-lista").innerHTML = filas(q.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")); };
     }).catch(() => pantalla("maasiot-vacio"));
   }
+  // Brajot: lista por categoría con buscador; al tocar, la brajá completa en hebreo, fonética y traducción
+  let brajot = null;
+  const cargarBrajot = () => brajot ? Promise.resolve(brajot) : fetch("data/brajot.json").then((r) => r.json()).then((d) => (brajot = d));
+  const sinAcento = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05C7]/g, "");
+  function pantallaBrajot(id, cat) {
+    const { esc, barra, pintar } = J(), v = SECC.brajot, l = lg();
+    cargarBrajot().then((d) => {
+      const b = id && d.brajot.find((x) => x.id === id);
+      if (b) {
+        barra({ titulo: L3(b.t), atras: "#/brajot" });
+        const info = b.tipo === "info";
+        const he = info ? "" : [d.inicio + ",", b.tipo === "mitzva" ? d.mitzva : "", b.fin].filter(Boolean).join(" ");
+        const tr = info || l === "he" ? "" : [d.tr_inicio[l] || d.tr_inicio.es, b.tipo === "mitzva" ? (d.tr_mitzva[l] || d.tr_mitzva.es) : "", b.tr[l] || b.tr.es].filter(Boolean).join(" ");
+        const ashk = X() && X().prefs.pron ? X().prefs.pron === "ashk" : true;
+        const fon = !info && l !== "he" && window.Fonetica ? window.Fonetica.texto(he, ashk) : "";
+        pintar(`<article class="ms-hist bj-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
+          <h1>${esc(L3(b.t))}</h1><p class="ms-quien">${esc(L3(b.cuando))}</p><div class="ms-orn"><i></i></div>
+          ${he ? `<p class="bj-he" lang="he" dir="rtl">${esc(he)}</p>` : ""}
+          ${fon ? `<p class="bj-fon"><small>${esc(L3({ es: "Cómo se lee", en: "Transliteration", he: "תעתיק" }))}</small>${esc(fon)}</p>` : ""}
+          ${tr ? `<p class="bj-tr"><small>${esc(L3({ es: "Traducción", en: "Translation", he: "תרגום" }))}</small>${esc(tr)}</p>` : ""}
+          <p class="ms-fuente">${esc(L3(d.nota))}</p>
+        </article>`);
+        return;
+      }
+      barra({ titulo: L3(v.t), atras: "#/" });
+      let filtro = cat || "", q = "";
+      const nombre = (x) => L3(x.t) + " " + x.t.he + " " + L3(x.cuando);
+      const lista = () => d.cats.filter((c) => !filtro || c.id === filtro).map((c) => {
+        const xs = d.brajot.filter((x) => x.cats.includes(c.id) && (!q || sinAcento(nombre(x)).includes(q)));
+        if (!xs.length) return "";
+        return `<h2 class="bj-cat">${esc(L3(c.t))}</h2><ul class="lista ms-lista">${xs.map((x) => `<li><a class="fila ms-fila" href="#/brajot/${esc(x.id)}"><span class="bj-heb" lang="he" dir="rtl">${esc(x.t.he)}</span><span class="fila-txt"><b>${esc(l === "he" ? x.t.he : L3(x.t))}</b><small>${esc(L3(x.cuando))}</small></span></a></li>`).join("")}</ul>`;
+      }).join("") || `<p class="bj-nada">${esc(L3({ es: "No hay brajot con ese nombre.", en: "No blessings match.", he: "לא נמצאו ברכות." }))}</p>`;
+      pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))} · ${d.brajot.length}</p>
+        <label class="sx-buscar"><input type="search" id="bj-q" placeholder="${esc(L3({ es: "Buscar una brajá…", en: "Search a blessing…", he: "חיפוש ברכה…" }))}"></label>
+        <div class="sx-chips bj-chips">${[{ id: "", t: { es: "Todas", en: "All", he: "הכול" } }, ...d.cats].map((c) => `<button type="button" data-bjc="${esc(c.id)}" aria-pressed="${c.id === filtro}">${esc(L3(c.t))}</button>`).join("")}</div></section>
+        <div id="bj-lista">${lista()}</div>`);
+      const repintar = () => { document.getElementById("bj-lista").innerHTML = lista(); document.querySelectorAll("[data-bjc]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.bjc === filtro))); };
+      document.getElementById("bj-q").oninput = (e) => { q = sinAcento(e.target.value.trim()); repintar(); };
+      document.querySelectorAll("[data-bjc]").forEach((x) => (x.onclick = () => { filtro = x.dataset.bjc; repintar(); }));
+    }).catch(() => pantalla("brajot-vacio"));
+  }
   function pantalla(k, sub) {
     if (k === "maasiot") return pantallaMaasiot(sub);
+    if (k === "brajot") return pantallaBrajot(sub);
+    if (k === "brajot-vacio") k = "brajot";
     if (k === "maasiot-vacio") k = "maasiot";
     const { esc, barra, pintar } = J(), v = SECC[k];
     barra({ titulo: L3(v.t), atras: "#/" });

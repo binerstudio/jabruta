@@ -1305,3 +1305,14 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .idi1 { direction: ltr; } [dir="rtl"] .idi1, :lang(he) > .idi1 { direction: inherit; } html[lang="he"] .idi1 { direction: rtl; }
 .pn-stat-plata { grid-column: 1 / -1; border-color: rgba(201,168,92,.45) !important; background: linear-gradient(120deg, rgba(201,168,92,.18), rgba(255,255,255,.05)) !important; }
 .pn-stat-plata b { color: #e8cf8f; }
+/* Brajot */
+.bj-chips button { padding: 7px 14px; border-radius: 99px; background: var(--hoja); box-shadow: 0 0 0 1px var(--hilo-2); font-size: 14px; color: var(--tinta-2); border: 0; cursor: pointer; }
+.bj-chips button[aria-pressed="true"] { background: var(--verde); color: #F3E3B5; box-shadow: none; }
+.bj-cat { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); margin: 22px 4px 6px; }
+.bj-cat + .ms-lista { margin-top: 0; }
+.bj-heb { flex: none; min-width: 64px; max-width: 92px; text-align: center; font: 600 15px/1.2 var(--f-he, "Frank Ruhl Libre", serif); color: var(--verde); }
+.bj-nada { text-align: center; color: var(--tinta-2); margin: 24px 0; }
+.bj-hist .bj-he { font: 500 26px/1.7 var(--f-he, "Frank Ruhl Libre", serif); text-align: right; margin: 6px 0 18px; color: var(--tinta); }
+.bj-hist .bj-fon, .bj-hist .bj-tr { font: 400 18px/1.6 var(--f-serif); margin: 0 0 16px; color: var(--tinta); }
+.bj-hist .bj-fon { font-style: italic; color: var(--tinta-2); }
+.bj-hist .bj-fon small, .bj-hist .bj-tr small { display: block; font: 600 12px/1.4 var(--f-ui, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); font-style: normal; margin-bottom: 4px; }

@@ -1,0 +1,789 @@
+{
+ "nota": {
+  "es": "Texto según el nusaj de Jabad (Sidur Tehilat Hashem). Ante cualquier duda práctica, consultá a un rav.",
+  "en": "Text according to the Chabad nusach (Siddur Tehillat Hashem). For any practical question, ask a rabbi.",
+  "he": "הנוסח לפי נוסח חב״ד (סידור תהלת ה׳). בכל שאלה למעשה יש לשאול רב."
+ },
+ "inicio": "בָּרוּךְ אַתָּה יְיָ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם",
+ "mitzva": "אֲשֶׁר קִדְּשָׁנוּ בְּמִצְוֹתָיו וְצִוָּנוּ",
+ "tr_inicio": {
+  "es": "Bendito eres Tú, Hashem, nuestro Di-s, Rey del universo,",
+  "en": "Blessed are You, Hashem, our G‑d, King of the universe,"
+ },
+ "tr_mitzva": {
+  "es": "que nos santificó con Sus mandamientos y nos ordenó",
+  "en": "Who has sanctified us with His commandments and commanded us"
+ },
+ "cats": [
+  {
+   "id": "comidas",
+   "t": {
+    "es": "Comidas",
+    "en": "Food",
+    "he": "מאכלים"
+   }
+  },
+  {
+   "id": "bebidas",
+   "t": {
+    "es": "Bebidas",
+    "en": "Drinks",
+    "he": "משקאות"
+   }
+  },
+  {
+   "id": "despues",
+   "t": {
+    "es": "Después de comer",
+    "en": "After eating",
+    "he": "ברכה אחרונה"
+   }
+  },
+  {
+   "id": "mitzvot",
+   "t": {
+    "es": "Mitzvot",
+    "en": "Mitzvot",
+    "he": "מצוות"
+   }
+  },
+  {
+   "id": "ocasiones",
+   "t": {
+    "es": "Ocasiones",
+    "en": "Occasions",
+    "he": "אירועים"
+   }
+  }
+ ],
+ "brajot": [
+  {
+   "id": "hamotzi",
+   "cats": [
+    "comidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Hamotzí",
+    "en": "Hamotzi",
+    "he": "המוציא"
+   },
+   "cuando": {
+    "es": "Sobre el pan.",
+    "en": "Over bread.",
+    "he": "על הפת."
+   },
+   "fin": "הַמּוֹצִיא לֶחֶם מִן הָאָרֶץ.",
+   "tr": {
+    "es": "que hace salir el pan de la tierra.",
+    "en": "Who brings forth bread from the earth."
+   }
+  },
+  {
+   "id": "netilat-iadaim",
+   "cats": [
+    "comidas"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Netilat iadaim",
+    "en": "Washing the hands",
+    "he": "נטילת ידיים"
+   },
+   "cuando": {
+    "es": "Al lavarse las manos antes de comer pan.",
+    "en": "When washing the hands before eating bread.",
+    "he": "בנטילת ידיים לפני אכילת פת."
+   },
+   "fin": "עַל נְטִילַת יָדָיִם.",
+   "tr": {
+    "es": "sobre el lavado de las manos.",
+    "en": "concerning the washing of the hands."
+   }
+  },
+  {
+   "id": "mezonot",
+   "cats": [
+    "comidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Mezonot",
+    "en": "Mezonot",
+    "he": "מזונות"
+   },
+   "cuando": {
+    "es": "Sobre masas, galletitas, tortas, pastas y comidas de trigo, cebada, centeno, avena o espelta que no son pan.",
+    "en": "Over cakes, cookies, pasta and foods made from wheat, barley, rye, oats or spelt that are not bread.",
+    "he": "על מאפים, עוגות ומאכלים מחמשת מיני דגן שאינם פת."
+   },
+   "fin": "בּוֹרֵא מִינֵי מְזוֹנוֹת.",
+   "tr": {
+    "es": "que crea distintos tipos de alimento.",
+    "en": "Who creates various kinds of nourishment."
+   }
+  },
+  {
+   "id": "haetz",
+   "cats": [
+    "comidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Haetz",
+    "en": "Ha'etz",
+    "he": "העץ"
+   },
+   "cuando": {
+    "es": "Sobre frutas que crecen en árboles.",
+    "en": "Over fruit that grows on trees.",
+    "he": "על פירות האילן."
+   },
+   "fin": "בּוֹרֵא פְּרִי הָעֵץ.",
+   "tr": {
+    "es": "que crea el fruto del árbol.",
+    "en": "Who creates the fruit of the tree."
+   }
+  },
+  {
+   "id": "haadama",
+   "cats": [
+    "comidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Haadamá",
+    "en": "Ha'adamah",
+    "he": "האדמה"
+   },
+   "cuando": {
+    "es": "Sobre verduras, legumbres y frutas que crecen de la tierra.",
+    "en": "Over vegetables, legumes and produce that grow from the ground.",
+    "he": "על פירות האדמה וירקות."
+   },
+   "fin": "בּוֹרֵא פְּרִי הָאֲדָמָה.",
+   "tr": {
+    "es": "que crea el fruto de la tierra.",
+    "en": "Who creates the fruit of the earth."
+   }
+  },
+  {
+   "id": "shehakol",
+   "cats": [
+    "comidas",
+    "bebidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Shehakol",
+    "en": "Shehakol",
+    "he": "שהכל"
+   },
+   "cuando": {
+    "es": "Sobre carne, pescado, huevos, lácteos, dulces y todas las bebidas que no son vino ni jugo de uva.",
+    "en": "Over meat, fish, eggs, dairy, sweets and all drinks other than wine or grape juice.",
+    "he": "על בשר, דגים, ביצים, מוצרי חלב, ממתקים וכל המשקים חוץ מיין."
+   },
+   "fin": "שֶׁהַכֹּל נִהְיָה בִּדְבָרוֹ.",
+   "tr": {
+    "es": "por cuya palabra todo fue creado.",
+    "en": "by Whose word all things came to be."
+   }
+  },
+  {
+   "id": "hagafen",
+   "cats": [
+    "bebidas"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Hagafen",
+    "en": "Hagafen",
+    "he": "הגפן"
+   },
+   "cuando": {
+    "es": "Sobre el vino y el jugo de uva.",
+    "en": "Over wine and grape juice.",
+    "he": "על היין ומיץ ענבים."
+   },
+   "fin": "בּוֹרֵא פְּרִי הַגָּפֶן.",
+   "tr": {
+    "es": "que crea el fruto de la vid.",
+    "en": "Who creates the fruit of the vine."
+   }
+  },
+  {
+   "id": "bore-nefashot",
+   "cats": [
+    "despues"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Boré nefashot",
+    "en": "Borei nefashot",
+    "he": "בורא נפשות"
+   },
+   "cuando": {
+    "es": "Después de comer o beber algo de Shehakol o Haadamá, o frutas que no son de las siete especies.",
+    "en": "After eating or drinking something that is Shehakol or Ha'adamah, or fruit not of the seven species.",
+    "he": "אחרי אכילה או שתייה של מה שברכתו שהכל או האדמה, או פירות שאינם משבעת המינים."
+   },
+   "fin": "בּוֹרֵא נְפָשׁוֹת רַבּוֹת וְחֶסְרוֹנָן, עַל כָּל מַה שֶּׁבָּרָא לְהַחֲיוֹת בָּהֶם נֶפֶשׁ כָּל חָי, בָּרוּךְ חֵי הָעוֹלָמִים.",
+   "tr": {
+    "es": "que crea muchos seres vivientes y lo que les falta, por todo lo que creó para dar vida con ello a toda alma viviente. Bendito Aquel que es la vida de los mundos.",
+    "en": "Who creates many living beings and their needs, for all that He has created to sustain through them the soul of every living being. Blessed is He Who is the life of the worlds."
+   }
+  },
+  {
+   "id": "al-hamijia",
+   "cats": [
+    "despues"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Al hamijiá (Meein shalosh)",
+    "en": "Al hamichyah (Me'ein shalosh)",
+    "he": "על המחיה (מעין שלוש)"
+   },
+   "cuando": {
+    "es": "Después de comer mezonot, o de tomar vino, o de comer frutas de las siete especies (uvas, higos, granadas, aceitunas, dátiles). Se cambian las palabras entre paréntesis según lo que se comió.",
+    "en": "After eating mezonot, drinking wine, or eating fruit of the seven species (grapes, figs, pomegranates, olives, dates). The words in parentheses change according to what was eaten.",
+    "he": "אחרי מזונות, יין, או פירות משבעת המינים. מחליפים את המילים שבסוגריים לפי מה שאכל."
+   },
+   "fin": "עַל הַמִּחְיָה וְעַל הַכַּלְכָּלָה (על יין: עַל הַגֶּפֶן וְעַל פְּרִי הַגֶּפֶן; על פירות: עַל הָעֵץ וְעַל פְּרִי הָעֵץ), וְעַל תְּנוּבַת הַשָּׂדֶה, וְעַל אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה שֶׁרָצִיתָ וְהִנְחַלְתָּ לַאֲבוֹתֵינוּ לֶאֱכוֹל מִפִּרְיָהּ וְלִשְׂבּוֹעַ מִטּוּבָהּ. רַחֶם יְיָ אֱלֹהֵינוּ עַל יִשְׂרָאֵל עַמֶּךָ, וְעַל יְרוּשָׁלַיִם עִירֶךָ, וְעַל צִיּוֹן מִשְׁכַּן כְּבוֹדֶךָ, וְעַל מִזְבְּחֶךָ וְעַל הֵיכָלֶךָ, וּבְנֵה יְרוּשָׁלַיִם עִיר הַקֹּדֶשׁ בִּמְהֵרָה בְיָמֵינוּ, וְהַעֲלֵנוּ לְתוֹכָהּ, וְשַׂמְּחֵנוּ בָּהּ, וּנְבָרֶכְךָ בִּקְדֻשָּׁה וּבְטָהֳרָה. (בשבת: וּרְצֵה וְהַחֲלִיצֵנוּ בְּיוֹם הַשַּׁבָּת הַזֶּה.) (בראש חודש: וְזָכְרֵנוּ לְטוֹבָה בְּיוֹם רֹאשׁ הַחֹדֶשׁ הַזֶּה.) כִּי אַתָּה יְיָ טוֹב וּמֵטִיב לַכֹּל, וְנוֹדֶה לְּךָ עַל הָאָרֶץ וְעַל הַמִּחְיָה (על יין: וְעַל פְּרִי הַגָּפֶן; על פירות: וְעַל הַפֵּרוֹת). בָּרוּךְ אַתָּה יְיָ, עַל הָאָרֶץ וְעַל הַמִּחְיָה (על יין: וְעַל פְּרִי הַגָּפֶן; על פירות: וְעַל הַפֵּרוֹת).",
+   "tr": {
+    "es": "por el sustento y por la alimentación (por vino: por la vid y por el fruto de la vid; por frutas: por el árbol y por el fruto del árbol), y por el producto del campo, y por la tierra deseable, buena y amplia que quisiste dar en herencia a nuestros padres, para comer de su fruto y saciarse de su bondad. Ten piedad, Hashem nuestro Di-s, de Israel Tu pueblo, de Ierushalaim Tu ciudad, de Tzión morada de Tu gloria, de Tu altar y de Tu santuario; y reconstruí Ierushalaim, la ciudad santa, pronto en nuestros días, y hacenos subir a ella, y alegranos en ella, y Te bendeciremos con santidad y pureza. (En Shabat: Que te plazca fortalecernos en este día de Shabat.) (En Rosh Jódesh: Recordanos para bien en este día de Rosh Jódesh.) Porque Tú, Hashem, eres bueno y haces el bien a todos, y Te agradecemos por la tierra y por el sustento (vino: y por el fruto de la vid; frutas: y por los frutos). Bendito eres Tú, Hashem, por la tierra y por el sustento (vino: y por el fruto de la vid; frutas: y por los frutos).",
+    "en": "for the sustenance and the nourishment (for wine: for the vine and the fruit of the vine; for fruit: for the tree and the fruit of the tree), for the produce of the field, and for the desirable, good and spacious land that You willed to give as a heritage to our fathers, to eat of its fruit and be satisfied with its goodness. Have mercy, Hashem our G‑d, on Israel Your people, on Jerusalem Your city, on Zion the abode of Your glory, on Your altar and Your sanctuary; rebuild Jerusalem, the holy city, speedily in our days, bring us up into it and gladden us in it, and we will bless You in holiness and purity. (On Shabbat: May it please You to strengthen us on this Shabbat day.) (On Rosh Chodesh: Remember us for good on this day of Rosh Chodesh.) For You, Hashem, are good and do good to all, and we thank You for the land and for the sustenance (wine: and for the fruit of the vine; fruit: and for the fruits). Blessed are You, Hashem, for the land and for the sustenance (wine: and for the fruit of the vine; fruit: and for the fruits)."
+   }
+  },
+  {
+   "id": "birkat-hamazon",
+   "cats": [
+    "despues"
+   ],
+   "tipo": "info",
+   "t": {
+    "es": "Birkat hamazón",
+    "en": "Birkat hamazon (Grace after meals)",
+    "he": "ברכת המזון"
+   },
+   "cuando": {
+    "es": "Después de comer pan. Es larga: la encontrás completa en el Sidur de la app.",
+    "en": "After eating bread. It is long: you'll find it in full in the app's Siddur.",
+    "he": "אחרי אכילת פת. היא ארוכה: נמצאת במלואה בסידור שבאפליקציה."
+   },
+   "fin": "",
+   "tr": {
+    "es": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "tzitzit",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Talit",
+    "en": "Tallit",
+    "he": "טלית"
+   },
+   "cuando": {
+    "es": "Al ponerse el talit gadol a la mañana.",
+    "en": "When putting on the tallit in the morning.",
+    "he": "בהתעטפות בטלית גדול בבוקר."
+   },
+   "fin": "לְהִתְעַטֵּף בַּצִּיצִית.",
+   "tr": {
+    "es": "envolvernos con el tzitzit.",
+    "en": "to wrap ourselves in tzitzit."
+   }
+  },
+  {
+   "id": "talit-katan",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Talit katán",
+    "en": "Tallit katan",
+    "he": "טלית קטן"
+   },
+   "cuando": {
+    "es": "Al ponerse el talit katán, si no se va a poner un talit gadol enseguida.",
+    "en": "When putting on the tallit katan, if one will not put on a tallit gadol right away.",
+    "he": "בלבישת טלית קטן, כשאינו מתעטף מיד בטלית גדול."
+   },
+   "fin": "עַל מִצְוַת צִיצִית.",
+   "tr": {
+    "es": "sobre la mitzvá del tzitzit.",
+    "en": "concerning the mitzvah of tzitzit."
+   }
+  },
+  {
+   "id": "tefilin",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Tefilín",
+    "en": "Tefillin",
+    "he": "תפילין"
+   },
+   "cuando": {
+    "es": "Al poner el tefilín del brazo, antes de ajustarlo. Según el minhag de Jabad no se dice otra brajá sobre el de la cabeza.",
+    "en": "When putting on the arm tefillin, before tightening it. According to Chabad custom no separate blessing is said on the head tefillin.",
+    "he": "בהנחת תפילין של יד, לפני ההידוק. במנהג חב״ד אין מברכים ברכה נוספת על של ראש."
+   },
+   "fin": "לְהָנִיחַ תְּפִלִּין.",
+   "tr": {
+    "es": "ponernos tefilín.",
+    "en": "to put on tefillin."
+   }
+  },
+  {
+   "id": "mezuza",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Mezuzá",
+    "en": "Mezuzah",
+    "he": "מזוזה"
+   },
+   "cuando": {
+    "es": "Al fijar una mezuzá en la puerta.",
+    "en": "When affixing a mezuzah to the doorpost.",
+    "he": "בקביעת מזוזה."
+   },
+   "fin": "לִקְבּוֹעַ מְזוּזָה.",
+   "tr": {
+    "es": "fijar una mezuzá.",
+    "en": "to affix a mezuzah."
+   }
+  },
+  {
+   "id": "nerot-shabat",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Velas de Shabat",
+    "en": "Shabbat candles",
+    "he": "נרות שבת"
+   },
+   "cuando": {
+    "es": "Al encender las velas el viernes antes de la puesta del sol.",
+    "en": "When lighting the candles on Friday before sunset.",
+    "he": "בהדלקת הנרות בערב שבת לפני השקיעה."
+   },
+   "fin": "לְהַדְלִיק נֵר שֶׁל שַׁבַּת קֹדֶשׁ.",
+   "tr": {
+    "es": "encender la vela del santo Shabat.",
+    "en": "to kindle the light of the holy Shabbat."
+   }
+  },
+  {
+   "id": "nerot-iom-tov",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Velas de Iom Tov",
+    "en": "Yom Tov candles",
+    "he": "נרות יום טוב"
+   },
+   "cuando": {
+    "es": "Al encender las velas de Iom Tov (si cae en Shabat, se dice «de Shabat y de Iom Tov»).",
+    "en": "When lighting Yom Tov candles (on Shabbat one says “of Shabbat and of Yom Tov”).",
+    "he": "בהדלקת נרות יום טוב (בשבת אומרים «של שבת ושל יום טוב»)."
+   },
+   "fin": "לְהַדְלִיק נֵר שֶׁל יוֹם טוֹב.",
+   "tr": {
+    "es": "encender la vela de Iom Tov.",
+    "en": "to kindle the light of Yom Tov."
+   }
+  },
+  {
+   "id": "jala",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Hafrashat jalá",
+    "en": "Separating challah",
+    "he": "הפרשת חלה"
+   },
+   "cuando": {
+    "es": "Al separar jalá de una masa grande (consultá con un rav desde qué cantidad se dice la brajá).",
+    "en": "When separating challah from a large dough (ask a rabbi from what quantity the blessing is said).",
+    "he": "בהפרשת חלה מעיסה גדולה (יש לשאול רב מאיזה שיעור מברכים)."
+   },
+   "fin": "לְהַפְרִישׁ חַלָּה.",
+   "tr": {
+    "es": "separar jalá.",
+    "en": "to separate challah."
+   }
+  },
+  {
+   "id": "tevilat-kelim",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Tevilat kelim",
+    "en": "Immersing utensils",
+    "he": "טבילת כלים"
+   },
+   "cuando": {
+    "es": "Al sumergir en la mikve utensilios nuevos de metal o vidrio. Por un solo utensilio se dice «al tevilat kli».",
+    "en": "When immersing new metal or glass utensils in a mikveh. For a single utensil one says “al tevilat keli”.",
+    "he": "בטבילת כלי מתכת או זכוכית חדשים. על כלי אחד אומרים «על טבילת כלי»."
+   },
+   "fin": "עַל טְבִילַת כֵּלִים.",
+   "tr": {
+    "es": "sobre la inmersión de utensilios.",
+    "en": "concerning the immersion of utensils."
+   }
+  },
+  {
+   "id": "januca",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Velas de Janucá",
+    "en": "Chanukah candles",
+    "he": "נרות חנוכה"
+   },
+   "cuando": {
+    "es": "Al encender la janukiá. Después se dice «Sheasá nisim», y la primera noche también «Shehejeianu».",
+    "en": "When lighting the menorah. Then “She'asa nissim” is said, and on the first night also “Shehecheyanu”.",
+    "he": "בהדלקת נרות חנוכה. אחר כך מברכים «שעשה ניסים», ובלילה הראשון גם «שהחיינו»."
+   },
+   "fin": "לְהַדְלִיק נֵר חֲנֻכָּה.",
+   "tr": {
+    "es": "encender la vela de Janucá.",
+    "en": "to kindle the Chanukah light."
+   }
+  },
+  {
+   "id": "sheasa-nisim",
+   "cats": [
+    "mitzvot",
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Sheasá nisim",
+    "en": "She'asa nissim",
+    "he": "שעשה ניסים"
+   },
+   "cuando": {
+    "es": "En Janucá, después de la brajá de las velas, y en Purim antes de leer la Meguilá.",
+    "en": "On Chanukah after the candle blessing, and on Purim before reading the Megillah.",
+    "he": "בחנוכה אחרי ברכת הנרות, ובפורים לפני קריאת המגילה."
+   },
+   "fin": "שֶׁעָשָׂה נִסִּים לַאֲבוֹתֵינוּ, בַּיָּמִים הָהֵם בַּזְּמַן הַזֶּה.",
+   "tr": {
+    "es": "que hizo milagros a nuestros padres, en aquellos días, en esta época.",
+    "en": "Who performed miracles for our forefathers, in those days, at this time."
+   }
+  },
+  {
+   "id": "meguila",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Meguilá",
+    "en": "Megillah",
+    "he": "מגילה"
+   },
+   "cuando": {
+    "es": "En Purim, antes de leer o escuchar la Meguilá.",
+    "en": "On Purim, before reading or hearing the Megillah.",
+    "he": "בפורים, לפני קריאת המגילה."
+   },
+   "fin": "עַל מִקְרָא מְגִלָּה.",
+   "tr": {
+    "es": "sobre la lectura de la Meguilá.",
+    "en": "concerning the reading of the Megillah."
+   }
+  },
+  {
+   "id": "shofar",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Shofar",
+    "en": "Shofar",
+    "he": "שופר"
+   },
+   "cuando": {
+    "es": "En Rosh Hashaná, antes de escuchar el shofar.",
+    "en": "On Rosh Hashanah, before hearing the shofar.",
+    "he": "בראש השנה, לפני שמיעת קול שופר."
+   },
+   "fin": "לִשְׁמוֹעַ קוֹל שׁוֹפָר.",
+   "tr": {
+    "es": "escuchar el sonido del shofar.",
+    "en": "to hear the sound of the shofar."
+   }
+  },
+  {
+   "id": "suca",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Sucá",
+    "en": "Sukkah",
+    "he": "סוכה"
+   },
+   "cuando": {
+    "es": "En Sucot, al comer pan o mezonot en la sucá.",
+    "en": "On Sukkot, when eating bread or mezonot in the sukkah.",
+    "he": "בסוכות, באכילת פת או מזונות בסוכה."
+   },
+   "fin": "לֵישֵׁב בַּסֻּכָּה.",
+   "tr": {
+    "es": "morar en la sucá.",
+    "en": "to dwell in the sukkah."
+   }
+  },
+  {
+   "id": "lulav",
+   "cats": [
+    "mitzvot"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Lulav",
+    "en": "Lulav",
+    "he": "לולב"
+   },
+   "cuando": {
+    "es": "En Sucot, al tomar las cuatro especies.",
+    "en": "On Sukkot, when taking the four species.",
+    "he": "בסוכות, בנטילת ארבעת המינים."
+   },
+   "fin": "עַל נְטִילַת לוּלָב.",
+   "tr": {
+    "es": "sobre la toma del lulav.",
+    "en": "concerning the taking of the lulav."
+   }
+  },
+  {
+   "id": "shehejeianu",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Shehejeianu",
+    "en": "Shehecheyanu",
+    "he": "שהחיינו"
+   },
+   "cuando": {
+    "es": "Sobre una fruta nueva de la temporada, una ropa nueva importante, al empezar una fiesta y en ocasiones alegres que llegan por primera vez.",
+    "en": "Over a new seasonal fruit, important new clothing, at the start of a festival and on joyous occasions reached for the first time.",
+    "he": "על פרי חדש, בגד חדש חשוב, בכניסת החג ובשמחות המגיעות לראשונה."
+   },
+   "fin": "שֶׁהֶחֱיָנוּ וְקִיְּמָנוּ וְהִגִּיעָנוּ לַזְּמַן הַזֶּה.",
+   "tr": {
+    "es": "que nos dio vida, nos sostuvo y nos hizo llegar a este momento.",
+    "en": "Who has granted us life, sustained us and enabled us to reach this occasion."
+   }
+  },
+  {
+   "id": "asher-iatzar",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Asher iatzar",
+    "en": "Asher yatzar",
+    "he": "אשר יצר"
+   },
+   "cuando": {
+    "es": "Después de hacer las necesidades y lavarse las manos.",
+    "en": "After using the restroom and washing the hands.",
+    "he": "אחרי עשיית צרכים ונטילת ידיים."
+   },
+   "fin": "אֲשֶׁר יָצַר אֶת הָאָדָם בְּחָכְמָה, וּבָרָא בוֹ נְקָבִים נְקָבִים, חֲלוּלִים חֲלוּלִים. גָּלוּי וְיָדוּעַ לִפְנֵי כִסֵּא כְבוֹדֶךָ, שֶׁאִם יִפָּתֵחַ אֶחָד מֵהֶם, אוֹ יִסָּתֵם אֶחָד מֵהֶם, אִי אֶפְשַׁר לְהִתְקַיֵּם וְלַעֲמוֹד לְפָנֶיךָ. בָּרוּךְ אַתָּה יְיָ, רוֹפֵא כָל בָּשָׂר וּמַפְלִיא לַעֲשׂוֹת.",
+   "tr": {
+    "es": "que formó al hombre con sabiduría y creó en él muchas aberturas y muchas cavidades. Es revelado y sabido ante el trono de Tu gloria que, si se abriera una de ellas o se cerrara una de ellas, sería imposible subsistir y estar de pie ante Ti. Bendito eres Tú, Hashem, que cura a toda carne y obra maravillas.",
+    "en": "Who formed man with wisdom and created in him many openings and many cavities. It is revealed and known before the throne of Your glory that if one of them were opened or one of them sealed, it would be impossible to exist and stand before You. Blessed are You, Hashem, Who heals all flesh and acts wondrously."
+   }
+  },
+  {
+   "id": "hatov-vehametiv",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Hatov vehametiv",
+    "en": "Hatov vehameitiv",
+    "he": "הטוב והמטיב"
+   },
+   "cuando": {
+    "es": "Al recibir una buena noticia que alegra a uno y a otros también.",
+    "en": "On hearing good news that benefits oneself and others.",
+    "he": "על בשורה טובה לו ולאחרים."
+   },
+   "fin": "הַטּוֹב וְהַמֵּטִיב.",
+   "tr": {
+    "es": "que es bueno y hace el bien.",
+    "en": "Who is good and does good."
+   }
+  },
+  {
+   "id": "daian-haemet",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Daián haemet",
+    "en": "Dayan ha'emet",
+    "he": "דיין האמת"
+   },
+   "cuando": {
+    "es": "Al recibir una noticia triste, como el fallecimiento de un familiar.",
+    "en": "On hearing sad news, such as the passing of a relative.",
+    "he": "על שמועה רעה, כגון פטירת קרוב."
+   },
+   "fin": "דַּיַּן הָאֱמֶת.",
+   "tr": {
+    "es": "el Juez verdadero.",
+    "en": "the true Judge."
+   }
+  },
+  {
+   "id": "truenos",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Al escuchar truenos",
+    "en": "On hearing thunder",
+    "he": "על הרעמים"
+   },
+   "cuando": {
+    "es": "Al escuchar un trueno (una vez por tormenta).",
+    "en": "On hearing thunder (once per storm).",
+    "he": "בשמיעת רעם (פעם אחת בכל סערה)."
+   },
+   "fin": "שֶׁכֹּחוֹ וּגְבוּרָתוֹ מָלֵא עוֹלָם.",
+   "tr": {
+    "es": "cuya fuerza y poder llenan el mundo.",
+    "en": "Whose strength and power fill the world."
+   }
+  },
+  {
+   "id": "relampagos",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Al ver relámpagos",
+    "en": "On seeing lightning",
+    "he": "על הברקים"
+   },
+   "cuando": {
+    "es": "Al ver un relámpago (una vez por tormenta).",
+    "en": "On seeing lightning (once per storm).",
+    "he": "בראיית ברק (פעם אחת בכל סערה)."
+   },
+   "fin": "עוֹשֶׂה מַעֲשֵׂה בְרֵאשִׁית.",
+   "tr": {
+    "es": "que hace la obra de la Creación.",
+    "en": "Who performs the work of Creation."
+   }
+  },
+  {
+   "id": "keshet",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Al ver un arco iris",
+    "en": "On seeing a rainbow",
+    "he": "על הקשת"
+   },
+   "cuando": {
+    "es": "Al ver un arco iris (sin quedarse mirándolo mucho).",
+    "en": "On seeing a rainbow (without gazing at it at length).",
+    "he": "בראיית הקשת (בלי להסתכל בה הרבה)."
+   },
+   "fin": "זוֹכֵר הַבְּרִית, וְנֶאֱמָן בִּבְרִיתוֹ, וְקַיָּם בְּמַאֲמָרוֹ.",
+   "tr": {
+    "es": "que recuerda el pacto, es fiel a Su pacto y cumple Su palabra.",
+    "en": "Who remembers the covenant, is faithful to His covenant and fulfills His word."
+   }
+  },
+  {
+   "id": "besamim",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Besamim (perfumes)",
+    "en": "Besamim (fragrances)",
+    "he": "בשמים"
+   },
+   "cuando": {
+    "es": "Al oler especias o perfumes de origen mixto o desconocido, y en la Havdalá.",
+    "en": "On smelling spices or fragrances of mixed or unknown origin, and at Havdalah.",
+    "he": "בהרחת בשמים מעורבים או שאין ידוע מקורם, ובהבדלה."
+   },
+   "fin": "בּוֹרֵא מִינֵי בְשָׂמִים.",
+   "tr": {
+    "es": "que crea distintos tipos de perfumes.",
+    "en": "Who creates various kinds of fragrances."
+   }
+  },
+  {
+   "id": "reaj-pirot",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Al oler una fruta",
+    "en": "On smelling a fruit",
+    "he": "על ריח פירות"
+   },
+   "cuando": {
+    "es": "Al oler una fruta comestible de rico aroma, como un etrog o una manzana.",
+    "en": "On smelling a fragrant edible fruit, such as an etrog or an apple.",
+    "he": "בהרחת פרי ריחני הראוי לאכילה, כמו אתרוג או תפוח."
+   },
+   "fin": "הַנּוֹתֵן רֵיחַ טוֹב בַּפֵּרוֹת.",
+   "tr": {
+    "es": "que da buen aroma a los frutos.",
+    "en": "Who gives a pleasant fragrance to fruits."
+   }
+  }
+ ]
+}
