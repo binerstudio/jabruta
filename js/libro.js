@@ -506,6 +506,8 @@ window.LibroInit = function (J) {
       pintarPanel(); setTimeout(reacomodar, 380); return;
     }
     const abrir = si == null ? !$lado.classList.contains("abierto") : !!si;
+    // En el celu el modo concentración escondía el panel: al abrirlo se sale de ese modo
+    if (abrir && prefs.concentracion) { prefs.concentracion = false; X.guardarPrefs(); cuerpo.classList.remove("ml-foco"); }
     if (abrir && !$lado.classList.contains("abierto")) { $lado.classList.add("abierto"); pintarPanel(); $lado.classList.remove("abierto"); }
     $lado.hidden = false; void $lado.offsetWidth;
     $lado.classList.toggle("abierto", abrir); $velo.hidden = !abrir;
