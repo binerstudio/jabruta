@@ -496,9 +496,7 @@ window.LibroInit = function (J) {
   const enTefila = () => !!lec.tefila && location.hash.startsWith("#/tefila/");
   function abrirPanel(si) {
     // En el sidur el índice es el menú de partes de la tefilá (el panel lateral es de los libros)
-    if (enTefila()) { if (si !== false && X.menuTefila) X.menuTefila(); return; }
-    // En el Jitas del día no hay índice de libro: las tres rayitas abren los idiomas y las capas
-    if (lec.obra && lec.obra.id === "jitas" && location.hash.startsWith("#/leer/jitas/")) { if (si !== false && X.hojaJitas) X.hojaJitas(); return; }
+    if (!(enTefila() ? lec.obra : (enLector() && !lec.tefila) || enObra() ? oActual() : null)) return;
     if (!$lado) pintarPanel();
     if (puedeFijo()) {
       if (prefs.concentracion) { concentrar(false); return; }
@@ -521,7 +519,7 @@ window.LibroInit = function (J) {
       $lado.addEventListener("click", clicPanel);
       $lado.addEventListener("submit", (e) => { e.preventDefault(); const i = $("#h-ir-q", $lado); if (i) irAReferencia(i.value); });
     }
-    const o = (enLector() && !lec.tefila) || enObra() ? oActual() : null;
+    const o = enTefila() ? lec.obra : (enLector() && !lec.tefila) || enObra() ? oActual() : null;
     cuerpo.classList.toggle("ml-foco", !!prefs.concentracion && enLector());
     if (!o) { cuerpo.classList.remove("lado-fijo"); $lado.classList.remove("abierto"); $lado.hidden = true; $velo.hidden = true; obraPanel = null; return; }
     const esFijo = fijo();
@@ -546,6 +544,18 @@ window.LibroInit = function (J) {
   }
   const htmlIr = () => `<form class="h-ir" id="h-ir"><label class="oculto" for="h-ir-q">${esc(tx("irA"))}</label><input class="entrada" id="h-ir-q" placeholder="${esc(tx("irA"))}" autocomplete="off" enterkeyhint="go"><button class="btn pri" type="submit" aria-label="${esc(tx("ir"))}">${IC.ir}</button></form>`;
   function cuerpoIndice(o) {
+    if (enTefila() && X.partesTefila) {
+      const P = X.partesTefila() || { hitos: [], secs: [] };
+      return `<p class="lado-obra" lang="he">${esc(o.titulo.he || nom(o.titulo))}</p>
+        ${P.hitos.length ? `<div class="ind-hitos">${P.hitos.map((h, i) => `<button class="chip" data-tefir="hito" data-i="${i}" lang="he" dir="rtl">${esc(h)}</button>`).join("")}</div>` : ""}
+        <ol class="ind-tef">${P.secs.map((x, i) => `<li><button data-tefir="sec" data-i="${i}" lang="he" dir="rtl" class="${x.act ? "act" : ""}">${esc(x.he)}</button></li>`).join("")}</ol>`;
+    }
+    if (lec.obra && lec.obra.id === "jitas" && enLector() && X.partesJitas) {
+      const J = X.partesJitas() || { titulo: "Jitas", items: [] };
+      return `<p class="lado-obra">${esc(J.titulo)}</p>
+        <ul class="ind-jit">${J.items.map((x) => `<li><a href="${esc(x.href)}" class="${x.act ? "act" : ""}"><span class="ind-jit-ic">${x.hecho ? I.check : I.biblioteca}</span><b>${esc(x.nombre)}</b></a></li>`).join("")}</ul>
+        <button class="btn h-ancho" data-jitas>${I.mundo}${esc({ es: "Idiomas y estudios del Jitas", en: "Languages and Chitas studies", he: "שפות ולימודי חת״ת" }[prefs.idiomaApp])}</button>`;
+    }
     return `${htmlIr()}<p class="lado-obra" lang="he">${esc(o.titulo.he || nom(o.titulo))}</p>${htmlIndice(o, enLector() ? lec.seccion : null)}${htmlLeyenda()}`;
   }
   const marcadores = () => (datos.cols.find((x) => x.id === "marcadores") || { items: [] }).items;
@@ -605,6 +615,8 @@ window.LibroInit = function (J) {
     if (b.tagName === "A") { if (!fijo()) abrirPanel(false); return; }
     if (d.pest) { pest = d.pest; prefs.panel = pest; X.guardarPrefs(); pintarPanel(); }
     else if ("cerrar" in d) abrirPanel(false);
+    else if (d.tefir) { if (!fijo()) abrirPanel(false); X.irParteTefila(d.tefir, +d.i); }
+    else if ("jitas" in d) { if (!fijo()) abrirPanel(false); X.hojaJitas(); }
     else if (d.lect) cambiarLectura(d.lect);
     else if (d.papel) ponerPapel(d.papel);
     else if (d.tam) { prefs.tam = Math.max(18, Math.min(34, (prefs.tam || 23) + +d.tam)); X.guardarPrefs(); reacomodar(); }

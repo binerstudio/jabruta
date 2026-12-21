@@ -1370,3 +1370,23 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .pie2-err { background: #FDF1EC; color: #7A2E1D; box-shadow: 0 0 0 1px rgba(180, 70, 40, .3); }
 .pie2-err svg { color: #B4532F; }
 [data-tema="oscuro"] .pie2-err { background: #3a2520; color: #f3cbbd; }
+/* Botón Escuchar (Enseñanzas, Maasiot, Brajot) */
+.sx-oir { display: inline-flex; align-items: center; gap: 6px; margin: 6px auto 2px; padding: 7px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--laton-claro, #c9a656) 60%, transparent); background: color-mix(in srgb, var(--laton-claro, #c9a656) 14%, transparent); color: var(--tinta); font: 600 13.5px/1 var(--f-ui, system-ui); cursor: pointer; }
+.sx-oir svg { width: 18px; height: 18px; }
+.sx-oir.sonando { background: var(--tinta); color: var(--papel); }
+.sx-oir.sonando .o1, .sx-oir.sonando .o2 { animation: oir-ola 1s ease-in-out infinite; }
+.sx-oir.sonando .o2 { animation-delay: .25s; }
+@keyframes oir-ola { 50% { opacity: .25; } }
+.ms-hist .sx-oir { display: flex; width: max-content; }
+.en-pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.en-pie .sx-oir { margin: 0; flex: none; }
+/* Índice del panel en el sidur y el Jitas */
+.ind-hitos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 4px 12px; }
+.ind-hitos .chip { font-family: var(--f-heb); font-size: 15px; }
+.ind-tef { list-style: none; margin: 0; padding: 0 4px; }
+.ind-tef button { width: 100%; text-align: right; padding: 10px 12px; border-radius: 12px; font: 500 17px/1.35 var(--f-heb); color: var(--tinta); }
+.ind-tef button.act { background: color-mix(in srgb, var(--tinta) 8%, transparent); font-weight: 700; }
+.ind-jit { list-style: none; margin: 0 0 12px; padding: 0 4px; display: grid; gap: 6px; }
+.ind-jit a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; color: var(--tinta); text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 10%, transparent); }
+.ind-jit a.act { background: color-mix(in srgb, var(--tinta) 8%, transparent); }
+.ind-jit-ic svg { width: 18px; height: 18px; }

@@ -1680,7 +1680,7 @@
             ${hayVoz ? `<button class="voz-btn" data-voz="${esc(g.ref)}" aria-pressed="false" aria-label="${esc(t("escuchar"))}">${I.parlante}</button>` : ""}
             <span class="seif-marcas">${favSet.has(g.ref) ? I.marcadorLleno : ""}${nota ? I.nota : ""}</span>
             ${g.num ? `<span class="${g.num.length > 4 ? "seif-etiqueta" : "seif-num"}" lang="he" dir="rtl">${esc(g.num)}</span>` : ""}
-            <button class="seif-est" data-est="${esc(g.ref)}" aria-pressed="${!!datos.est[g.ref]}" aria-label="${esc({ es: "Marcar como estudiado", en: "Mark as studied", he: "סמן כנלמד" }[prefs.idiomaApp])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            ${lec.tefila || (lec.obra && lec.obra.id === "jitas") ? "" : `<button class="seif-est" data-est="${esc(g.ref)}" aria-pressed="${!!datos.est[g.ref]}" aria-label="${esc({ es: "Marcar como estudiado", en: "Mark as studied", he: "סמן כנלמד" }[prefs.idiomaApp])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
             <button class="seif-med" data-med="${esc(g.ref)}" aria-label="${esc(OPC.tit[prefs.idiomaApp] || OPC.tit.es)}"><i></i><i></i><i></i></button>
           </div>
           ${bloquesSeif(g, k).map(htmlBloque).join("")}
@@ -3340,7 +3340,45 @@
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
-  window.Jabruta.x = { hojaJitas, hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  // Lee en voz alta textos sueltos (Enseñanzas, Maasiot, Brajot) con la voz del dispositivo
+  let oirBtn = null;
+  function leerEnVoz(partes, btn) {
+    if (!hayVoz) return false;
+    const yaEste = oirBtn === btn && (speechSynthesis.speaking || speechSynthesis.pending);
+    speechSynthesis.cancel(); if (voz.activa) detenerVoz();
+    document.querySelectorAll(".sx-oir.sonando").forEach((b) => b.classList.remove("sonando"));
+    oirBtn = null;
+    if (yaEste) return true;
+    const trozos = [];
+    partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim()) trozos.push({ txt: f.trim(), lang: x.lang }); }));
+    if (!trozos.length) return false;
+    oirBtn = btn; if (btn) btn.classList.add("sonando");
+    trozos.forEach((x, i) => {
+      const u = new SpeechSynthesisUtterance(x.txt), v = vozPara(x.lang);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = { he: "he-IL", es: "es-ES", en: "en-US" }[x.lang] || "es-ES";
+      u.rate = prefs.velocidad || 1; u.pitch = prefs.tono || 1;
+      if (i === trozos.length - 1) u.onend = () => { if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
+      speechSynthesis.speak(u);
+    });
+    return true;
+  }
+  addEventListener("hashchange", () => { if (oirBtn) { speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; } });
+  function partesTefila() {
+    const T = lec.tefila; if (!T) return null;
+    let k = -1; (T.secs || []).forEach((x, i) => { const e = document.getElementById("tc-" + x.id); if (e && e.getBoundingClientRect().top < 140) k = i; });
+    return { hitos: (T.hitos || []).map((h) => h.et), secs: (T.secs || []).map((x, i) => ({ he: x.he, act: i === k })) };
+  }
+  function irParteTefila(tipo, i) {
+    const T = lec.tefila; if (!T) return;
+    if (tipo === "hito") { const h = (T.hitos || [])[i]; if (h) irAElemento(h.el); }
+    else { const x = (T.secs || [])[i]; if (x) irAElemento(document.getElementById("tc-" + x.id)); }
+  }
+  function partesJitas() {
+    const D = window.Diario, m = /^#\/leer\/jitas\/([a-z0-9]+)_(\d{4}-\d{2}-\d{2})/.exec(location.hash); if (!m) return null;
+    const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
+    return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
+  }
+  window.Jabruta.x = { leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };
