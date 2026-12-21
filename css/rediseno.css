@@ -1390,3 +1390,10 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .ind-jit a { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; color: var(--tinta); text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 10%, transparent); }
 .ind-jit a.act { background: color-mix(in srgb, var(--tinta) 8%, transparent); }
 .ind-jit-ic svg { width: 18px; height: 18px; }
+.volver-flota[hidden] { display: none !important; }
+/* PDF en partes */
+.pdf-partes { display: grid; gap: 8px; margin-top: 12px; }
+.pdf-parte { display: grid; text-align: start; gap: 2px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--tinta) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 12%, transparent); color: var(--tinta); }
+.pdf-parte b { font-size: 15px; } .pdf-parte small { color: var(--tinta-3); font-size: 13px; }
+.pdf-parte em { font-style: normal; font-size: 12.5px; color: #1F7A3D; font-weight: 600; }
+.pdf-parte.hecha { opacity: .75; }

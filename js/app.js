@@ -524,6 +524,7 @@
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
     if (op.lector) html += `<div class="progreso-lectura"><i id="prog"></i></div>`;
     $barra.innerHTML = html;
+    ajustarVolverConBarra(op.atras || "");
     $("#b-ajustes").onclick = abrirAjustes;
     if (window.Libro) window.Libro.atarBarra();
     const bi = $("#b-idioma");
@@ -2665,6 +2666,23 @@
       b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) location.hash = u.vuelta; };
       document.body.appendChild(b);
     }
+  }
+  // Cualquier botón que lleve a otro apartado (no la barra de abajo ni la flecha de arriba) deja el "Volver" flotante
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/"]');
+    if (!a || a.hasAttribute("data-salto") || e.metaKey || e.ctrlKey || a.closest("#nav, #barra")) return;
+    const dest = rutaDe(a.getAttribute("href")), aqui = rutaDe(location.hash || "#/");
+    if (!dest || dest === aqui) return;
+    const tipo = (r) => r.split("/")[1] || "", obraDe = (r) => r.split("/")[2] || "";
+    // Moverse dentro del mismo apartado (pasar de capítulo, otra brajá, otra historia) no cuenta
+    if (tipo(dest) === tipo(aqui) && (tipo(aqui) !== "leer" || obraDe(dest) === obraDe(aqui))) return;
+    const v = leerVuelta(); v.push({ vuelta: location.hash || "#/", destino: dest.split("?")[0] }); guardarVuelta(v);
+  }, true);
+  // Si la flecha de arriba ya vuelve al mismo lugar, el botón flotante sobra
+  function ajustarVolverConBarra(atras) {
+    const b = document.getElementById("volver-flota"); if (!b) return;
+    const u = leerVuelta().slice(-1)[0];
+    if (u && atras && rutaDe(atras) === rutaDe(u.vuelta)) b.hidden = true; else b.hidden = false;
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[data-salto]");

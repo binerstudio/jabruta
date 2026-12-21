@@ -9,15 +9,17 @@
       tam: "Tamaño", a4: "A4 · para imprimir", a5: "A5 · librito", crear: "Crear PDF", armando: "Armando el libro…", guardar: "Guardar PDF", cerrar: "Cerrar",
       ayuda: "Tocá «Guardar PDF» y en la ventana que se abre elegí «Guardar como PDF» (en iPhone: Compartir → Guardar en Archivos).",
       aviso: "Traducción en revisión: puede contener errores. Verificá siempre con el texto original y, en cuestiones prácticas de halajá, consultá a tu rav.",
-      contiene: (n) => `${n} ${n === 1 ? "seif" : "seifim"}`, mucho: (n) => `Son ${n} capítulos: puede tardar un rato y el archivo va a ser grande.`, error: "No se pudo cargar una parte. Revisá la conexión y probá de nuevo." },
+      contiene: (n) => `${n} ${n === 1 ? "seif" : "seifim"}`, mucho: (n) => `Son ${n} capítulos: puede tardar un rato. Si es muy grande, lo voy a dividir en varias partes (un PDF por parte) para que el celu lo pueda guardar.`,
+      partesTit: (n) => `El libro es muy grande: lo dividí en ${n} PDFs`, partesNota: "Así el celu puede guardarlo sin colgarse. Creá cada parte por separado: tocá una, guardala y después seguí con la siguiente.", parte: (k, n) => `Parte ${k} de ${n}`, hecha: "Guardada", error: "No se pudo cargar una parte. Revisá la conexión y probá de nuevo." },
     en: { pdf: "Download PDF", titulo: "Create PDF", que: "Which part", este: "This chapter", rango: "From – to", todo: "Whole book", desde: "From", hasta: "To",
       textos: "Texts", heEs: "Hebrew and translation", soloEs: "Translation only", soloHe: "Hebrew only", coment: "Commentaries", estilo: "Style", byn: "Black and white", color: "Color",
       tam: "Size", a4: "A4 · to print", a5: "A5 · booklet", crear: "Create PDF", armando: "Building the book…", guardar: "Save PDF", cerrar: "Close",
       ayuda: "Tap «Save PDF» and choose «Save as PDF» in the window that opens (on iPhone: Share → Save to Files).",
       aviso: "Translation under review: it may contain errors. Always check the original text and ask your rabbi on practical halakhic questions.",
-      contiene: (n) => `${n} ${n === 1 ? "paragraph" : "paragraphs"}`, mucho: (n) => `${n} chapters: this may take a while and the file will be large.`, error: "Part of the book could not be loaded. Check your connection and try again." },
+      contiene: (n) => `${n} ${n === 1 ? "paragraph" : "paragraphs"}`, mucho: (n) => `${n} chapters: this may take a while. If it is very large, I'll split it into several parts (one PDF each) so your phone can save it.`,
+      partesTit: (n) => `The book is very large: I split it into ${n} PDFs`, partesNota: "That way your phone can save it without freezing. Create each part separately: tap one, save it, then continue with the next.", parte: (k, n) => `Part ${k} of ${n}`, hecha: "Saved", error: "Part of the book could not be loaded. Check your connection and try again." },
   };
-  TX.he = Object.assign({}, TX.es, { pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה" });
+  TX.he = Object.assign({}, TX.es, { partesTit: (n) => `הספר גדול מאוד: חולק ל־${n} קובצי PDF`, partesNota: "כך המכשיר יוכל לשמור אותו בלי להיתקע. צרו כל חלק בנפרד.", parte: (k, n) => `חלק ${k} מתוך ${n}`, hecha: "נשמר", pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה" });
   const L = () => TX[X().prefs.idiomaApp] || TX.es;
   const lenguaTr = () => (X().prefs.idiomaApp === "en" ? "en" : "es");
   const op = Object.assign({ textos: "ambos", estilo: "byn", tam: "a4", coment: {} }, (() => { try { return JSON.parse(localStorage.getItem("jabruta.pdf") || "{}"); } catch (e) { return {}; } })());
@@ -76,8 +78,11 @@
       $("#pdf-crear").onclick = async () => {
         const b = $("#pdf-crear"), est = $("#pdf-estado"); b.disabled = true;
         try {
-          const html = await armar(o, lista(), coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
-          J().cerrarHoja(); mostrar(o, html, lista());
+          const secsSel = lista();
+          const datos = await cargarTodo(o, secsSel, coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
+          const partes = partir(datos);
+          if (partes.length === 1) { J().cerrarHoja(); mostrar(o, htmlDe(o, datos, secsSel), secsSel); return; }
+          hojaPartes(o, partes, secsSel, new Set());
         } catch (e) { est.textContent = T.error; b.disabled = false; }
       };
       avisoTam();
@@ -88,8 +93,20 @@
   async function cargar(obraId, secId) {
     try { const d = await X().cargarSeccion(obraId, secId); return (d && d.segmentos) || []; } catch (e) { return null; }
   }
+  // Tope por PDF: más o menos 250 páginas A4. Más que eso, Safari en el iPhone se cuelga al imprimir.
+  const TOPE_LETRAS = +(localStorage.getItem("jabruta.pdfTope") || 650000);
+  const letrasDe = (d) => [d.base].concat(d.cs.map((x) => x[1])).reduce((n, segs) => n + segs.reduce((m, g) => m + heb(g).length + tr(g).length, 0), 0);
+  function partir(datos) {
+    const partes = []; let act = [], n = 0;
+    datos.forEach((d) => { const l = letrasDe(d); if (act.length && n + l > TOPE_LETRAS) { partes.push(act); act = []; n = 0; } act.push(d); n += l; });
+    if (act.length) partes.push(act);
+    return partes;
+  }
   async function armar(o, secs, coms, progreso) {
-    const { esc, nom } = J(), T = L(), lado = op.textos;
+    const datos = await cargarTodo(o, secs, coms, progreso);
+    return htmlDe(o, datos, secs);
+  }
+  async function cargarTodo(o, secs, coms, progreso) {
     let hechas = 0; const datos = new Array(secs.length);
     // de a 4 por vez: rápido sin saturar la conexión
     let i = 0;
@@ -103,6 +120,11 @@
         datos[k] = { s, base, cs }; progreso(++hechas, secs.length);
       }
     }));
+    return datos;
+  }
+  function htmlDe(o, datos, secsTodas, etiquetaParte) {
+    const { esc, nom } = J(), T = L(), lado = op.textos;
+    const secs = datos.map((d) => d.s);
     const hoy = new Date().toLocaleDateString(X().prefs.idiomaApp === "en" ? "en-GB" : "es-AR", { day: "numeric", month: "long", year: "numeric" });
     const p = X().partesTitulo(o), autor = o.autor && nom(o.autor);
     const rango = secs.length === (o.secciones || []).length ? "" : secs.length === 1 ? nom(secs[0].titulo) : `${nom(secs[0].titulo)} – ${nom(secs[secs.length - 1].titulo)}`;
@@ -112,6 +134,7 @@
       <h1 class="pp-tapa-he" lang="he" dir="rtl">${esc(p.a)}${p.b ? `<small>${esc(p.b)}</small>` : ""}</h1>
       <h2 class="pp-tapa-es">${esc(nom(o.titulo))}</h2>
       ${autor ? `<p class="pp-tapa-autor">${esc(autor)}</p>` : ""}
+      ${etiquetaParte ? `<p class="pp-tapa-rango"><b>${esc(etiquetaParte)}</b></p>` : ""}
       ${rango ? `<p class="pp-tapa-rango">${esc(rango)}</p>` : ""}
       <div class="pp-tapa-orn"></div>
       <p class="pp-tapa-pie">jabruta.com · ${esc(hoy)}</p>
@@ -147,8 +170,24 @@
     return tapa + cuerpo;
   }
 
+  // Libro dividido en partes: un botón por PDF, con el rango de cada uno
+  function hojaPartes(o, partes, secsTodas, hechas) {
+    const { esc, nom, abrirHoja } = J(), T = L(), N = partes.length;
+    const rangoDe = (p) => { const a = nom(p[0].s.titulo), b = nom(p[p.length - 1].s.titulo); return a === b ? a : `${a} – ${b}`; };
+    abrirHoja(`<div class="pdf-hoja"><div class="aj-cab"><span class="aj-cab-ic">${ICONO}</span><h2>${esc(T.partesTit(N))}</h2></div>
+      <p class="pdf-libro"><b>${esc(nom(o.titulo))}</b></p><p class="pdf-mucho">${esc(T.partesNota)}</p>
+      <div class="pdf-partes">${partes.map((p, i) => `<button class="pdf-parte ${hechas.has(i) ? "hecha" : ""}" data-parte="${i}"><b>${esc(T.parte(i + 1, N))}</b><small>${esc(rangoDe(p))}</small>${hechas.has(i) ? `<em>✓ ${esc(T.hecha)}</em>` : ""}</button>`).join("")}</div></div>`, () => {
+      document.querySelectorAll("[data-parte]").forEach((b) => (b.onclick = () => {
+        const i = +b.dataset.parte, p = partes[i];
+        J().cerrarHoja();
+        mostrar(o, htmlDe(o, p, secsTodas, T.parte(i + 1, N)), p.map((d) => d.s), { sufijo: ` - ${T.parte(i + 1, N)}`, alCerrar: () => { hechas.add(i); hojaPartes(o, partes, secsTodas, hechas); } });
+      }));
+    });
+  }
+
   /* ---------- Vista previa y guardado ---------- */
-  function mostrar(o, html, secs) {
+  function mostrar(o, html, secs, extra) {
+    extra = extra || {};
     const { esc, nom } = J(), T = L();
     cerrarVista();
     const v = document.createElement("div");
@@ -162,8 +201,8 @@
     st.textContent = `@page { size: ${op.tam === "a5" ? "A5" : "A4"}; margin: ${op.tam === "a5" ? "13mm 12mm 15mm" : "17mm 16mm 19mm"}; @bottom-center { content: counter(page); font: 10pt "Frank Ruhl Libre", serif; color: #555; } }`;
     document.head.appendChild(st);
     const tituloAntes = document.title;
-    const nombre = `Jabruta - ${nom(o.titulo)}${secs.length === 1 ? " - " + nom(secs[0].titulo) : ""}`.replace(/[\\/:*?"<>|]/g, "");
-    document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; };
+    const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo || (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
+    document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; if (extra.alCerrar) extra.alCerrar(); };
     document.getElementById("pdf-ok").onclick = () => {
       document.title = nombre; // el nombre del archivo al guardar
       setTimeout(() => { window.print(); setTimeout(() => (document.title = tituloAntes), 1500); }, 60);
