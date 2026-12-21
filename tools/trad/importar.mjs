@@ -8,7 +8,7 @@ import { URL_SB, CLAVE_PUBLICA } from "./comun.mjs";
 
 const sha = process.env.GITHUB_SHA, antes = process.env.ANTES || "";
 const cero = /^0+$/.test(antes) || !antes;
-const lista = execSync(cero ? `git ls-files 'trad/listo/*.json'` : `git diff --name-only --diff-filter=AM ${antes} ${sha} -- 'trad/listo/*.json'`, { encoding: "utf8" })
+const lista = execSync(cero ? `git ls-files 'trad/listo/*.json' 'trad/expl/*.json'` : `git diff --name-only --diff-filter=AM ${antes} ${sha} -- 'trad/listo/*.json' 'trad/expl/*.json'`, { encoding: "utf8" })
   .split("\n").filter(Boolean);
 if (!lista.length) { console.log("Nada para importar."); process.exit(0); }
 let ok = 0, fallos = 0, nuevas = 0;

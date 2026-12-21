@@ -2,7 +2,7 @@
 name: Importar traducciones
 on:
   push:
-    paths: ["trad/listo/**"]
+    paths: ["trad/listo/**", "trad/expl/**"]
   # Si muchos pushes llegan juntos, GitHub cancela los que quedan en espera y esos archivos no se cargan.
   # Por eso cada 3 horas (y a mano) se pasa todo trad/listo/: sólo completa lo que está vacío.
   schedule:
