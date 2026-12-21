@@ -1,0 +1,18 @@
+{
+ "obra": "kitzur-shulchan-aruj",
+ "seccion": "66",
+ "es": {
+  "kitzur-shulchan-aruj.66.1": "Dar plata para un negocio a medias (iská) mezcla préstamo y depósito, y puede ser interés. Se permite pagando al que trabaja algo, aunque sea poco, fijado desde el principio.",
+  "kitzur-shulchan-aruj.66.2": "Se puede pactar que las pérdidas se prueben con testigos y las ganancias con juramento.",
+  "kitzur-shulchan-aruj.66.3": "El heter iská habitual: el que recibe puede elegir pagar una suma fija como ganancia en vez de jurar, aun si ganó menos o perdió.",
+  "kitzur-shulchan-aruj.66.4": "No puede quedar obligado a pagar una suma fija en todos los casos: la elección tiene que ser suya.",
+  "kitzur-shulchan-aruj.66.5": "Si el dinero sigue en manos del que recibe después del plazo, sigue corriendo la ganancia; conviene escribirlo en el documento.",
+  "kitzur-shulchan-aruj.66.6": "El texto trae un modelo de documento de iská con las condiciones de ganancia, pérdida y prueba, firmado ante testigos.",
+  "kitzur-shulchan-aruj.66.7": "Si no hay tiempo de escribirlo, las condiciones se pueden acordar de palabra.",
+  "kitzur-shulchan-aruj.66.8": "Hay otro modelo para cuando se adelanta dinero por mercadería, con opción de saldar entregando una cantidad fija.",
+  "kitzur-shulchan-aruj.66.9": "No sirve firmar un pagaré común y acordar la iská sólo de palabra: el documento de iská tiene que quedar protegido, por ejemplo mencionado en el pagaré o ante testigos.",
+  "kitzur-shulchan-aruj.66.10": "La iská sólo vale si la plata va a un negocio. Para pagar deudas se usa otra vía: vender una mercadería con opción de no entregarla pagando una suma.",
+  "kitzur-shulchan-aruj.66.11": "Para estirar el plazo de una deuda tampoco sirve la iská; se hace con esa venta y se canjea el pagaré.",
+  "kitzur-shulchan-aruj.66.12": "Dar un animal para criar y repartir la ganancia se rige como una iská."
+ }
+}
