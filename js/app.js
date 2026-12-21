@@ -43,7 +43,13 @@
      ========================================================= */
   const SB_URL = "https://duqpkochtwukcktfbadv.supabase.co";
   const SB_KEY = "sb_publishable_zbBbEDx3RUFBwWFHXMRf6w_hB-mG0KI"; // clave pública (segura en el navegador; la protección está en RLS)
-  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+  const fetchConTiempo = (url, op = {}) => {
+    const u = String((url && url.url) || url), ms = /\/functions\/v1\//.test(u) ? 60000 : /\/auth\/v1\//.test(u) ? 20000 : 12000;
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+    if (op.signal) { if (op.signal.aborted) ac.abort(); else op.signal.addEventListener("abort", () => ac.abort(), { once: true }); }
+    return fetch(url, Object.assign({}, op, { signal: ac.signal })).finally(() => clearTimeout(t));
+  };
+  const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: fetchConTiempo } }) : null;
   const sesionCta = { usuario: null, nombre: "", estado: "" }; // estado: "", "sync", "ok", "offline"
   let subidaTimer = null;
 
@@ -646,7 +652,9 @@
       const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: {} };
       const i = secs.indexOf(s), pct = i >= 0 ? Math.max(2, Math.round(((i + 1) / secs.length) * 100)) : Math.round(ultimo.pct || 0);
       const he = ((o.titulo || {}).he || nom(o.titulo)).split(/\s*[·(]\s*/)[0];
-      mesa = `<a class="mesa" href="#/leer/${esc(o.id)}/${esc(ultimo.seccion)}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}">
+      const tefM = /^tefila-(\w+)/.exec(ultimo.seccion || "");
+      const hrefMesa = tefM ? `#/tefila/${tefM[1]}` : `#/leer/${o.id}/${ultimo.seccion}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}`;
+      mesa = `<a class="mesa" href="${esc(hrefMesa)}">
         <span class="mesa-etq">${esc(t("continuar"))} · ${esc(cuando(ultimo.at))}</span>
         <span class="mesa-libro">${imgMesa}
           <span class="mesa-pag der ${tam(he)}" lang="he" dir="rtl"><b>${esc(he)}</b>${prefs.idiomaApp === "he" ? "" : `<i></i><small>${esc((s.titulo || {}).he || "")}</small>`}</span>
@@ -1087,6 +1095,11 @@
     }
   }
   async function pantallaLector(obraId, seccionId, params) {
+    const tefL = /^tefila-(\w+)/.exec(String(seccionId || ""));
+    if (tefL && /^sidur-/.test(obraId)) {
+      const n = NUSAJIM.find((x) => x.obra === obraId); if (n && !prefs.nusaj) { prefs.nusaj = n.id; guardarPrefs(); }
+      location.replace("#/tefila/" + tefL[1]); return;
+    }
     llenarDedLec(obraId);
     let o = obraPorId(obraId);
     pintarNav("biblioteca");
@@ -1109,7 +1122,10 @@
     clearTimeout(tCarga);
     if (location.hash !== hashC) return;
     }
-    if (!d) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    if (!d) {
+      if (navigator.onLine === false) { pintar(vacio(I.estudio, { es: "Estás sin internet y esta parte todavía no está guardada en el celu. Cuando tengas conexión, abrila una vez (o descargala en Ajustes → Sin internet) y después vas a poder leerla offline.", en: "You're offline and this part isn't saved on your device yet. Open it once while connected (or download it in Settings → Offline) to read it offline.", he: "אין חיבור לאינטרנט והחלק הזה עוד לא נשמר במכשיר. פתחו אותו פעם אחת עם חיבור (או הורידו בהגדרות ← ללא אינטרנט) כדי לקרוא בלי אינטרנט." }[prefs.idiomaApp])); return; }
+      pintar(vacio(I.estudio, t("textoNoDisp"))); return;
+    }
     Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "", tefila: null });
     marcarDia();
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
