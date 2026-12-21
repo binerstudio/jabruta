@@ -227,9 +227,24 @@
     const tituloAntes = document.title;
     const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo || (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
     document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; if (extra.alCerrar) extra.alCerrar(); };
+    // En iPhone print() tiene que llamarse en el mismo toque (con setTimeout se ignoraba y no pasaba nada)
     document.getElementById("pdf-ok").onclick = () => {
       document.title = nombre; // el nombre del archivo al guardar
-      setTimeout(() => { window.print(); setTimeout(() => (document.title = tituloAntes), 1500); }, 60);
+      let abrio = false;
+      const marca = () => { abrio = true; };
+      addEventListener("beforeprint", marca, { once: true });
+      try { window.print(); } catch (e) { /* abajo se explica cómo hacerlo a mano */ }
+      setTimeout(() => {
+        document.title = tituloAntes; removeEventListener("beforeprint", marca);
+        if (abrio) return;
+        const lg = (X().prefs && X().prefs.idiomaApp) || "es";
+        const msg = { es: "Si no se abrió la ventana para guardar: tocá el botón Compartir del navegador → Imprimir → y ahí Guardar en Archivos (o compartir el PDF).",
+          en: "If the save window didn't open: tap the browser's Share button → Print → then Save to Files (or share the PDF).",
+          he: "אם חלון השמירה לא נפתח: לחצו על כפתור השיתוף בדפדפן ← הדפסה ← שמירה בקבצים." }[lg] || "";
+        let a = document.getElementById("pdf-ayuda-ios");
+        if (!a) { a = document.createElement("p"); a.id = "pdf-ayuda-ios"; a.className = "pdf-ayuda-ios"; v.querySelector(".pdf-barra").after(a); }
+        a.textContent = msg;
+      }, 2500);
     };
     window.scrollTo(0, 0);
   }

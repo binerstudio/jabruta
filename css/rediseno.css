@@ -1424,3 +1424,6 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .pdf-ops button { text-align: start; padding: 10px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--tinta); font: inherit; font-size: 15px; cursor: pointer; }
 .pdf-ops button[aria-pressed="true"] { background: color-mix(in srgb, var(--laton-claro, #c9a656) 25%, transparent); font-weight: 600; }
 body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
+.pdf-ayuda-ios { margin: 8px 12px; padding: 10px 14px; border-radius: 12px; background: #fff7e0; color: #4a3b10; font: 500 14px/1.45 var(--f-ui, system-ui); }
+@media print { .pdf-ayuda-ios { display: none !important; } }
+#pdf-ok, #pdf-x { touch-action: manipulation; }
