@@ -49,8 +49,9 @@
         <button data-alc="todo" aria-pressed="false">${esc(T.todo)}</button>
       </div>
       <div class="pdf-rango" id="pdf-rango" ${secId ? "hidden" : ""}>
-        <label>${esc(T.desde)}<select id="pdf-desde">${secs.map(opcion).join("")}</select></label>
-        <label>${esc(T.hasta)}<select id="pdf-hasta">${secs.map(opcion).join("")}</select></label>
+        <label>${esc(T.desde)}<input type="hidden" id="pdf-desde"><button type="button" class="pdf-sel" data-para="pdf-desde"><span></span><i aria-hidden="true">▾</i></button></label>
+        <label>${esc(T.hasta)}<input type="hidden" id="pdf-hasta"><button type="button" class="pdf-sel" data-para="pdf-hasta"><span></span><i aria-hidden="true">▾</i></button></label>
+        <div class="pdf-lista" id="pdf-lista" hidden><input type="search" id="pdf-lq" placeholder="${esc({ es: "Buscar…", en: "Search…", he: "חיפוש…" }[(X().prefs && X().prefs.idiomaApp) || "es"] || "Buscar…")}"><div class="pdf-ops" id="pdf-ops"></div></div>
       </div>
       <p class="pdf-mucho" id="pdf-mucho" hidden></p>
       <h3 class="aj-grupo">${esc(T.textos)}</h3>${seg("textos", [["ambos", T.heEs], ["tr", T.soloEs], ["he", T.soloHe]])}
@@ -62,6 +63,30 @@
     </div>`, () => {
       const $ = (s) => document.querySelector(s), d = $("#pdf-desde"), h = $("#pdf-hasta");
       d.value = iSec; h.value = Math.min(secs.length - 1, iSec + (secId ? 0 : 0));
+      // Selector propio (el <select> nativo del iPhone se veía en blanco con listas largas)
+      const nomSec = (i) => nom(secs[i].titulo) || secs[i].id;
+      const pintarSel = () => document.querySelectorAll(".pdf-sel").forEach((b) => (b.firstElementChild.textContent = nomSec(+$("#" + b.dataset.para).value)));
+      let para = null;
+      const pintarOps = () => {
+        const q = ($("#pdf-lq").value || "").trim().toLowerCase(), act = para ? +$("#" + para).value : -1;
+        $("#pdf-ops").innerHTML = secs.map((x, i) => [i, nomSec(i)]).filter(([, t]) => !q || String(t).toLowerCase().includes(q))
+          .map(([i, t]) => `<button type="button" data-op="${i}" aria-pressed="${i === act}">${esc(t)}</button>`).join("");
+        const sel = $("#pdf-ops [aria-pressed=true]"); if (sel) sel.scrollIntoView({ block: "center" });
+      };
+      document.querySelectorAll(".pdf-sel").forEach((b) => (b.onclick = () => {
+        const l = $("#pdf-lista"), abrir = l.hidden || para !== b.dataset.para;
+        para = abrir ? b.dataset.para : null; l.hidden = !abrir;
+        document.querySelectorAll(".pdf-sel").forEach((x) => x.classList.toggle("abierto", abrir && x === b));
+        if (abrir) { $("#pdf-lq").value = ""; pintarOps(); }
+      }));
+      $("#pdf-lq").oninput = pintarOps;
+      $("#pdf-ops").onclick = (e) => {
+        const o = e.target.closest("[data-op]"); if (!o || !para) return;
+        $("#" + para).value = o.dataset.op; para = null; $("#pdf-lista").hidden = true;
+        document.querySelectorAll(".pdf-sel").forEach((x) => x.classList.remove("abierto"));
+        pintarSel(); avisoTam();
+      };
+      pintarSel();
       let alc = secId ? "este" : "rango";
       const lista = () => alc === "este" ? [secs[iSec]] : alc === "todo" ? secs : secs.slice(Math.min(+d.value, +h.value), Math.max(+d.value, +h.value) + 1);
       const avisoTam = () => { const n = lista().length, m = $("#pdf-mucho"); m.hidden = n < 60; m.textContent = T.mucho(n); };
@@ -69,7 +94,6 @@
         alc = b.dataset.alc; document.querySelectorAll("#pdf-alc button").forEach((x) => x.setAttribute("aria-pressed", x === b));
         $("#pdf-rango").hidden = alc !== "rango"; avisoTam();
       }));
-      d.onchange = h.onchange = avisoTam;
       document.querySelectorAll(".pdf-hoja [data-textos], .pdf-hoja [data-estilo], .pdf-hoja [data-tam]").forEach((b) => (b.onclick = () => {
         const k = b.dataset.textos ? "textos" : b.dataset.estilo ? "estilo" : "tam";
         op[k] = b.dataset[k]; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); guardarOp();
