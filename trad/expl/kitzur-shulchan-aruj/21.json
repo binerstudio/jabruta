@@ -1,0 +1,16 @@
+{
+ "obra": "kitzur-shulchan-aruj",
+ "seccion": "21",
+ "es": {
+  "kitzur-shulchan-aruj.21.1": "Quien no rezó por olvido o fuerza mayor (no a propósito) lo recupera en el rezo siguiente: primero dice la Amidá que toca en ese momento y después otra para la que faltó. Si faltó Arvit, se recupera en Shajarit y no se come antes de completarla.",
+  "kitzur-shulchan-aruj.21.2": "También cuenta como fuerza mayor haber calculado mal el tiempo, estar ocupado evitando una pérdida de dinero o haber estado borracho, aunque no corresponde llegar a eso.",
+  "kitzur-shulchan-aruj.21.3": "Sólo se puede recuperar el rezo inmediatamente anterior. Si faltaron Shajarit y Minjá, a la noche se recupera Minjá, y Shajarit ya se perdió.",
+  "kitzur-shulchan-aruj.21.4": "En días con Musaf, quien no rezó Shajarit puede recuperarlo después de Minjá, no después de Musaf. Si todavía es hora de Shajarit, lo reza normalmente aunque ya haya rezado Musaf.",
+  "kitzur-shulchan-aruj.21.5": "La recuperación va pegada al rezo que corresponde a esa hora. Si ya pasó mucho tiempo desde ese rezo, no se puede agregar después.",
+  "kitzur-shulchan-aruj.21.6": "La Amidá de recuperación es igual a la del momento: en Shabat o Rosh Jodesh se dicen dos con ese contenido. Si se recupera un rezo de Shabat en sábado a la noche, «Atá jonantanu» (la separación de Shabat) va sólo en la primera; y si se olvidó el Arvit de sábado a la noche, se dice en la recuperación.",
+  "kitzur-shulchan-aruj.21.7": "Si uno omitió «Iaalé veiavó» en Minjá de Rosh Jodesh y a la noche ya no es Rosh Jodesh, no repite: no ganaría nada, porque ya no podría agregarlo.",
+  "kitzur-shulchan-aruj.21.8": "Musaf no se recupera a la noche, porque reemplaza al sacrificio de ese día y ese sacrificio ya no se puede traer.",
+  "kitzur-shulchan-aruj.21.9": "El jazán que debe un rezo de Shajarit o Minjá lo cumple con la repetición en voz alta.",
+  "kitzur-shulchan-aruj.21.10": "Ante la duda de si ya rezó, hoy no se vuelve a rezar, porque ya no se rezan plegarias voluntarias."
+ }
+}

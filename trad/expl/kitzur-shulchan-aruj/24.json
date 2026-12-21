@@ -1,0 +1,18 @@
+{
+ "obra": "kitzur-shulchan-aruj",
+ "seccion": "24",
+ "es": {
+  "kitzur-shulchan-aruj.24.1": "Un error en el Séfer Torá que cambia cómo se lee o qué significa lo invalida, y se saca otro. Una diferencia de grafía que no cambia ninguna de las dos cosas (como una vav de más o de menos) no obliga a cambiarlo.",
+  "kitzur-shulchan-aruj.24.2": "También invalidan una palabra partida en dos, dos palabras pegadas, una palabra de más o una separación de párrafo mal hecha.",
+  "kitzur-shulchan-aruj.24.3": "Si dos letras están pegadas, depende de cuándo pasó: si fue después de escribirlas, o al terminar la letra, vale; si fue antes de completar la letra, no, aunque en día de semana se puede raspar y separarlas.",
+  "kitzur-shulchan-aruj.24.4": "Una letra que perdió su forma o cuya tinta saltó invalida. Un agujero hecho después de escribir no, si la letra sigue entera.",
+  "kitzur-shulchan-aruj.24.5": "Si hay duda sobre la forma de una letra, se la muestra a un chico que conoce las letras pero no entiende el texto: se acepta como la lea. Si a simple vista se ve que está mal, no sirve aunque él la lea.",
+  "kitzur-shulchan-aruj.24.6": "Al chico se le tapan las letras anteriores y los restos de tinta o de letra que podría completar en su cabeza, pero no lo que viene después.",
+  "kitzur-shulchan-aruj.24.7": "Si el defecto aparece entre un llamado y otro, se saca otro Séfer Torá y se sigue desde donde se había llegado, contando a los que ya subieron. En Shabat conviene, si se puede, que suban siete en el segundo.",
+  "kitzur-shulchan-aruj.24.8": "Si aparece en medio de una lectura, hay distintas costumbres. Donde no la hay, el Kitzur dice cortar, sacar otro, seguir desde ahí y decir sólo la berajá final.",
+  "kitzur-shulchan-aruj.24.9": "Si no hay otro Séfer Torá, se completan los llamados en el defectuoso, sin berajot.",
+  "kitzur-shulchan-aruj.24.10": "Hay quienes permiten leer con berajot si el error está en otro de los cinco libros que el que se va a leer. Se usa sólo en caso de necesidad, y no en la Minjá de Shabat.",
+  "kitzur-shulchan-aruj.24.11": "Si se descose la unión entre dos pergaminos, se puede leer si queda cosida la mayor parte. Si no, y no hay otro rollo, depende de cuántas puntadas queden y de si es en el libro que se lee.",
+  "kitzur-shulchan-aruj.24.12": "Si cayó cera sobre las letras, en día de semana se quita con cuidado, sobre todo sobre el Nombre de Dios. En Shabat o fiesta se lee si se ven; si tapan lo que hay que leer y no se quita con facilidad, no se lee ahí."
+ }
+}
