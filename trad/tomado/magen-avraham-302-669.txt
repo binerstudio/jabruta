@@ -1,2 +1,2 @@
 magen-avraham --desde 302 --hasta 669
-empezado, en curso: siman 302
+secciones 314-331 subidas; sigue en siman 332
