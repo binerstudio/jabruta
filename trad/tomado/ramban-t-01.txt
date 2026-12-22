@@ -1,1 +1,1 @@
-sesion vigilant-lovelace (modo agentes): tomado entero; arranca en seccion 2
+sesion vigilant-lovelace (modo agentes): hechas 1-21; en curso 22-30
