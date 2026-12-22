@@ -19,3 +19,17 @@ PROHIBIDO: usar cualquier API, script o servicio de traducción automática (ni 
 6. Resumen final, en la primera línea: "TERMINÉ: <libros>" si terminaste alguno, o "EN CURSO: <libro> sección N" si no.
 
 Commits con: git -c user.name="Biner Studio" -c user.email="binerstudio@users.noreply.github.com" commit
+
+## Modo agentes (cuando el pedido dice «con agentes»)
+
+Vos sos el coordinador. Agentes en paralelo, **4 a la vez como máximo**, con el mismo modelo que vos.
+
+1. Tomá el libro (paso 3) y bajá lo pendiente vos, una sola vez: `node tools/trad/pendientes.mjs <obra>`.
+2. Repartí las secciones: a cada agente un grupo **distinto**, de unas 40 mil letras hebreas (hojas o capítulos seguidos). Nunca dos agentes con la misma sección.
+3. A cada agente decile: que lea entera `trad/GUIA.md`; sus archivos exactos de `trad/pend/<obra>/`; que traduzca él mismo leyendo el original
+   (nada de scripts ni APIs de traducción); que escriba `trad/listo/<obra>/<seccion>.json` con todas las refs; que no use git; que no largue otros agentes;
+   y que al final te diga qué siglas o frases no tuvo seguras.
+4. Cuando un agente termina: `node tools/trad/validar.mjs <obra>` con 0 errores, compará vos **5 traducciones suyas al azar** contra el hebreo
+   (nombres, siglas, negaciones, prohibido/permitido, cantidades). Si hay errores, corregí y revisá más de ese agente. Recién ahí commit y push. Sólo vos usás git.
+   Si el push choca: `git pull --rebase` y de nuevo.
+5. Largá otro agente con el grupo que sigue, hasta terminar el libro.
