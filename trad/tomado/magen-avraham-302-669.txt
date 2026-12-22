@@ -1,0 +1,2 @@
+magen-avraham --desde 302 --hasta 669
+empezado, en curso: siman 302
