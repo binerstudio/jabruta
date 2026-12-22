@@ -212,7 +212,8 @@ window.LibroInit = function (J) {
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}
       ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}
-      ${secs.length && window.PDF ? window.PDF.boton(o.id, null, "portada-pdf") : ""}`;
+      ${secs.length && window.PDF ? window.PDF.boton(o.id, null, "portada-pdf") : ""}
+      ${o.id && !o.ejemplo && window.Extras && window.Extras.btnCompartir ? window.Extras.btnCompartir(nom(o.titulo), (o.autor && nom(o.autor)) || "", "#/obra/" + encodeURIComponent(o.id), { clase: "btn pdf-btn portada-pdf portada-comp", pie: { es: "Leelo gratis en Jabruta", en: "Read it free on Jabruta", he: "לקריאה חינם בחברותא" }[prefs.idiomaApp] }) : ""}`;
     // En dos páginas, la izquierda lleva el contenido como en un libro impreso; el detalle está en el panel
     const toc = dos && G.length > 1
       ? `<ol class="toc">${G.map((g) => {

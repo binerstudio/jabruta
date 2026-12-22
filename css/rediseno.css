@@ -1436,3 +1436,4 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 .en-card > .sx-acc { justify-content: flex-start; margin: 10px 0 2px; }
 .sx-comp svg { width: 17px; height: 17px; }
 .bj-carta { white-space: pre-line; }
+.portada-comp svg { width: 18px; height: 18px; }

@@ -185,15 +185,15 @@
   });
   // Botón "Compartir": abre el menú de compartir del teléfono (o copia el texto si no hay)
   const textosComp = {};
-  function btnCompartir(titulo, texto, ruta) {
-    const id = "c" + (++nOir); textosComp[id] = { titulo, texto, url: "https://jabruta.com/" + ruta };
-    return `<button class="sx-oir sx-comp" type="button" data-comp="${id}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>${L3({ es: "Compartir", en: "Share", he: "שיתוף" })}</span></button>`;
+  function btnCompartir(titulo, texto, ruta, op = {}) {
+    const id = "c" + (++nOir); textosComp[id] = { titulo, texto, pie: op.pie, url: "https://jabruta.com/" + ruta };
+    return `<button class="${op.clase || "sx-oir sx-comp"}" type="button" data-comp="${id}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>${L3({ es: "Compartir", en: "Share", he: "שיתוף" })}</span></button>`;
   }
   const acciones = (oir, comp) => `<div class="sx-acc">${oir}${comp}</div>`;
   document.addEventListener("click", async (e) => {
     const b = e.target.closest && e.target.closest("[data-comp]"); if (!b) return;
     e.preventDefault(); const c = textosComp[b.dataset.comp]; if (!c) return;
-    const txt = `${c.titulo}\n\n${c.texto}\n\n${L3({ es: "Más en Jabruta", en: "More on Jabruta", he: "עוד בג׳ברותא" })}: ${c.url}`;
+    const txt = `${c.titulo}\n${c.texto ? (c.pie ? "" : "\n") + c.texto + "\n" : ""}\n${c.pie || L3({ es: "Más en Jabruta", en: "More on Jabruta", he: "עוד בחברותא" })}: ${c.url}`;
     try { if (navigator.share) { await navigator.share({ title: c.titulo, text: txt }); return; } } catch (er) { if (er && er.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(txt); const sp = b.querySelector("span"), antes = sp.textContent; sp.textContent = L3({ es: "¡Copiado!", en: "Copied!", he: "הועתק!" }); setTimeout(() => (sp.textContent = antes), 1800); } catch (er) { /* nada */ }
   });
@@ -447,5 +447,5 @@
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { btnCompartir, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();

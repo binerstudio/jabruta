@@ -2461,7 +2461,7 @@
     const T = {
       es: ["Jabruta está en versión beta", "La app ya funciona y se puede usar todos los días, pero todavía la estamos terminando de armar.", ["Se siguen sumando libros, traducciones, explicaciones y nekudot.", "Algunas traducciones y explicaciones todavía se están revisando, así que puede haber errores.", "Puede que algo no ande del todo bien o cambie de lugar."], "Si ves un error o tenés una idea, contanos: nos ayuda muchísimo.", "Reportar un error"],
       en: ["Jabruta is in beta", "The app already works and can be used every day, but we're still finishing it.", ["Books, translations, explanations and vowels are still being added.", "Some translations and explanations are still being reviewed, so there may be mistakes.", "Some things may not work perfectly yet or may move around."], "If you spot a mistake or have an idea, let us know — it helps a lot.", "Report a mistake"],
-      he: ["ג׳ברותא בגרסת בטא", "האפליקציה כבר עובדת ואפשר להשתמש בה כל יום, אבל אנחנו עדיין משלימים אותה.", ["עדיין מתווספים ספרים, תרגומים, ביאורים וניקוד.", "חלק מהתרגומים והביאורים עדיין בבדיקה, ולכן ייתכנו טעויות.", "ייתכן שדברים מסוימים עוד לא יעבדו בצורה מושלמת או ישתנו."], "ראיתם טעות או יש לכם רעיון? ספרו לנו — זה עוזר מאוד.", "דיווח על טעות"],
+      he: ["חברותא בגרסת בטא", "האפליקציה כבר עובדת ואפשר להשתמש בה כל יום, אבל אנחנו עדיין משלימים אותה.", ["עדיין מתווספים ספרים, תרגומים, ביאורים וניקוד.", "חלק מהתרגומים והביאורים עדיין בבדיקה, ולכן ייתכנו טעויות.", "ייתכן שדברים מסוימים עוד לא יעבדו בצורה מושלמת או ישתנו."], "ראיתם טעות או יש לכם רעיון? ספרו לנו — זה עוזר מאוד.", "דיווח על טעות"],
     }[prefs.idiomaApp] || null;
     const x = T || [];
     abrirHoja(`<div class="beta-hoja"><span class="beta-chip grande">BETA</span><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><ul>${x[2].map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(x[3])}</p>
@@ -2541,7 +2541,7 @@
     resaltar: { es: "Resaltar", en: "Highlight", he: "הדגשה" },
     quitar: { es: "Quitar resaltado", en: "Remove highlight", he: "הסר הדגשה" },
     sobre: { es: "Sobre el texto que estás leyendo", en: "On the passage you're reading", he: "על הקטע שאתה קורא" },
-    ia: { es: "Preguntar a Jabruta IA", en: "Ask Jabruta AI", he: "לשאול את ג׳ברותא AI" }
+    ia: { es: "Preguntar a Jabruta IA", en: "Ask Jabruta AI", he: "לשאול את חברותא AI" }
   };
   const opc = (k) => OPC[k][prefs.idiomaApp] || OPC[k].es;
   const COLORES_RES = ["oro", "verde", "rosa", "azul"];
