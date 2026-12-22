@@ -1978,6 +1978,10 @@
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
   // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
   const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
+  // Voz de ElevenLabs por defecto: River (tranquila y neutra). Quien quiera otra la elige en los ajustes de voz
+  const VOZ_IA = "SAz9YHcvj6GT2YYXdXww";
+  if (prefs.vozBase !== VOZ_IA) { prefs.vozBase = VOZ_IA; delete prefs.vozIA; guardarPrefs(); }
+  const vozIA = () => prefs.vozIA || VOZ_IA;
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   const HOMBRES = /\b(jorge|juan|diego|carlos|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])\b/i;
   const esHombre = (v) => HOMBRES.test(v.name);
@@ -2211,18 +2215,18 @@
   }
   function pedirAudio(it) {
     if (it.extra) {
-      const k = ["x", it.extra.tipo, it.extra.id, it.extra.parte, it.lang, prefs.vozIA || ""].join("|");
+      const k = ["x", it.extra.tipo, it.extra.id, it.extra.parte, it.lang, vozIA()].join("|");
       if (audioCache.has(k)) return audioCache.get(k);
-      const pr = sb.functions.invoke("voz", { body: { accion: "extra", tipo: it.extra.tipo, id: it.extra.id, parte: it.extra.parte, lang: it.lang, voz: prefs.vozIA || undefined } })
+      const pr = sb.functions.invoke("voz", { body: { accion: "extra", tipo: it.extra.tipo, id: it.extra.id, parte: it.extra.parte, lang: it.lang, voz: vozIA() } })
         .then(({ data, error }) => { if (error || !data || data.error || !data.url) throw error || new Error((data && data.error) || "voz"); return data; });
       audioCache.set(k, pr); pr.catch(() => audioCache.delete(k));
       return pr;
     }
     // «t2» es la traducción en el segundo idioma: para el servidor es la traducción en ese idioma
     const parte = it.parte.replace(/t2$/, "t"), nikud = /[\u05B0-\u05BB]/.test(it.txt);
-    const clave = [it.ref, parte, it.lang, nikud ? 1 : 0, prefs.vozIA || ""].join("|");
+    const clave = [it.ref, parte, it.lang, nikud ? 1 : 0, vozIA()].join("|");
     if (audioCache.has(clave)) return audioCache.get(clave);
-    const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte, lang: it.lang, nikud, voz: prefs.vozIA || undefined } })
+    const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte, lang: it.lang, nikud, voz: vozIA() } })
       .then(({ data, error }) => { if (error || !data || data.error || !data.url) throw error || new Error((data && data.error) || "voz"); return data; });
     audioCache.set(clave, pr);
     pr.catch(() => audioCache.delete(clave));
@@ -2464,7 +2468,7 @@
       if (ia) cargarVocesIA().then((d) => {
         const $v = document.getElementById("voces-ia"); if (!$v) return;
         if (!d || !d.voces || !d.voces.length) { $v.innerHTML = `<p class="nota-voz">${esc(t("iaNoDisp"))}</p>`; return; }
-        const actual = prefs.vozIA || d.defecto;
+        const actual = vozIA();
         const orden = d.voces.slice().sort((a, b) => (b.genero === "male") - (a.genero === "male") || a.nombre.localeCompare(b.nombre));
         $v.innerHTML = `<div class="voz-fila"><select class="entrada" id="sel-vozia">${orden.map((v) => `<option value="${esc(v.id)}" ${v.id === actual ? "selected" : ""}>${esc(v.nombre)}${v.genero === "male" ? " · " + esc(t("hombre")) : v.genero === "female" ? " · " + esc(t("mujer")) : ""}${v.acento ? " · " + esc(v.acento) : ""}</option>`).join("")}</select>
           <button class="btn" id="probar-ia">${I.play}${esc(t("probar"))}</button></div>`;
