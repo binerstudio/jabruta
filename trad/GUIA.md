@@ -49,6 +49,24 @@ No toques nada fuera de `trad/listo/` (no cambies la app, ni `tools/`, ni la bas
 - Nombres: no corrijas a ojo entre Rabí Eliezer (אליעזר) y Rabí Elazar (אלעזר); si el contexto muestra que es el otro
   (por ejemplo, una Mishná conocida), usá el nombre correcto.
 
+## Nombres de meforshim y abreviaturas (obligatorio en halajá)
+
+Un nombre mal puesto en halajá es un error grave (ya pasó: ט״ז, el Taz, se tradujo con un nombre inventado).
+**Nunca inventes ni adivines un nombre.** Antes de traducir una abreviatura, buscala en la lista `ab` de `data/dic-es.json`:
+`node -e 'const a=JSON.parse(require("fs").readFileSync("data/dic-es.json")).ab;for(const k of process.argv.slice(1))console.log(k,JSON.stringify(a[k]))' 'ט"ז' 'ב"ח'`
+Si tiene varias lecturas, elegí por el contexto. Si no está y no sabés con certeza cuál es, dejala transliterada; no la completes a ojo.
+
+- ש״ך → el Shaj · ט״ז → el Taz (o dieciséis, si es un número) · ב״י → el Beit Iosef · ב״ח → el Baj · ד״מ → Darjei Moshé
+- רמ״א → el Ramá · רמב״ם → el Rambam · רמב״ן → el Ramban · רשב״א → el Rashbá · ריטב״א → el Ritvá · ר״ן → el Ran
+- רא״ש → el Rosh · רי״ף → el Rif · ראב״ד → el Raavad · ר״ת → Rabenu Tam · ר״ח → Rabenu Jananel (o Rosh Jódesh)
+- מ״א / מג״א → el Maguén Avraham · מ״ב → la Mishná Brurá · פר״ח → el Prí Jadash · פמ״ג → el Prí Megadim · א״ר → Eliá Rabá
+- רש״ל / מהרש״ל → el Maharshal · מהרי״ל → el Maharil · מהרי״ק → el Maharik · ת״ה → Terumat HaDeshen · או״ה → Isur VeHeter
+- סמ״ג → el Semag · סמ״ק → el Semak · סמ״ע → el Sma · ש״ד → Shaarei Dura (o «está bien», según el lugar) · כ״מ → Késef Mishné
+- סי׳ → siman · ס״ק → seif katán · ס״א, ס״ב… → seif 1, seif 2… · סק״ג → seif katán 3 · פ״ב → capítulo 2
+
+En halajá cuidá dos cosas más que cambian la ley: **prohibido/permitido** (אסור/מותר) y las negaciones, y las **cantidades y medidas**
+(60, kezáit, horas). Al terminar cada sección releé esas frases contra el original.
+
 ## Ejemplo (Bamidbar 16:1-2)
 
 ```json
