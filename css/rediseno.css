@@ -1447,3 +1447,45 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 .red-caja .btn { width: 100%; margin-top: 10px; justify-content: center; }
 @keyframes red-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .red-capa { animation: none; } }
+/* Instalar la app: fila en Ajustes y guía paso a paso */
+.ins-fila { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, #C9A24E 45%, transparent); background: color-mix(in srgb, #C9A24E 10%, transparent); }
+.ins-fila-ic svg { display: block; width: 28px; height: 28px; color: #A67F2B; }
+.ins-fila-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ins-fila-tx b { font-size: 15.5px; }
+.ins-fila-tx small { font-size: 12.5px; line-height: 1.35; color: var(--tinta-2); }
+.ins-fila .btn { flex: none; height: 42px; padding-inline: 14px; }
+.ins-ok { font-size: 20px; color: #2F7A4D; }
+.ins-capa { position: fixed; inset: 0; z-index: 880; display: grid; place-items: center; padding: 16px; background: rgba(10, 12, 10, .55); animation: red-in .18s ease-out; }
+.ins-caja { position: relative; width: min(390px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 22px 20px 16px; border-radius: 24px; background: var(--hoja, #FBF7EA); color: var(--tinta, #1B1A12); box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
+.ins-caja h2 { margin: 0 40px 4px 0; font-size: 22px; }
+[dir=rtl] .ins-caja h2, .ins-capa[dir=rtl] h2 { margin: 0 0 4px 40px; }
+.ins-intro { margin: 0; font-size: 15px; line-height: 1.4; color: var(--tinta-2); }
+.ins-x { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 28px; line-height: 1; cursor: pointer; }
+.ins-tira { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; margin-top: 12px; }
+.ins-tira::-webkit-scrollbar { display: none; }
+.ins-paso { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 6px; box-sizing: border-box; }
+.ins-paso small { margin-top: 10px; font-size: 13px; color: var(--tinta-2); }
+.ins-paso h3 { margin: 4px 0; font-size: 19px; }
+.ins-paso p { margin: 0; font-size: 15px; line-height: 1.45; min-height: 65px; }
+.ins-paso .btn { margin: 14px 0 6px; }
+.ins-dib { width: 160px; height: 210px; color: #1F3B2D; }
+.ins-dib.ins-ancho { width: 240px; height: 164px; }
+.ins-ico { margin: 26px 0 16px; border-radius: 20px; }
+.ins-dib .ins-marco { fill: #FFFDF6; stroke: #1F3B2D; stroke-width: 3; }
+.ins-dib .ins-lin { fill: #E4DCC4; }
+.ins-dib .ins-barra { fill: #EFE8D3; }
+.ins-dib .ins-menu { fill: #F3EDDC; stroke: #D9CFB2; }
+.ins-dib .ins-sel { fill: #E9D8A6; }
+.ins-dib text { fill: #1B1A12; font: 600 8.6px "Instrument Sans", system-ui, sans-serif; }
+.ins-dib .ins-url { font-weight: 500; font-size: 8.5px; fill: #5b5646; }
+.ins-aro { fill: none; stroke: #C9902B; stroke-width: 2.5; }
+.ins-pulso { fill: #C9902B; opacity: .35; transform-box: fill-box; transform-origin: center; animation: ins-pulso 1.6s ease-out infinite; }
+@keyframes ins-pulso { from { transform: scale(.7); opacity: .5; } to { transform: scale(1.5); opacity: 0; } }
+.ins-ptos { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }
+.ins-ptos i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--tinta) 22%, transparent); }
+.ins-ptos i.act { background: #C9902B; }
+.ins-sig { width: 100%; justify-content: center; min-height: 48px; margin-top: 4px; }
+.ins-no { display: block; margin: 4px auto 0; padding: 12px; border: 0; background: none; color: var(--tinta-2); font: inherit; font-size: 14.5px; text-decoration: underline; cursor: pointer; }
+.ins-ayuda { margin: 0 0 8px; font-size: 14.5px; line-height: 1.45; text-align: center; }
+@media (max-height: 640px) { .ins-dib { width: 118px; height: 155px; } }
+@media (prefers-reduced-motion: reduce) { .ins-capa, .ins-pulso { animation: none; } }
