@@ -1,1 +1,1 @@
-shulchan-aruj-harav --desde 287 --hasta 534 (ids 287-520 y 541-554): empezando por 287
+shulchan-aruj-harav --desde 287 --hasta 534 (ids 287-520 y 541-554): 289 en curso: hecho hasta 289
