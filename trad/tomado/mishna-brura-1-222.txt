@@ -1,1 +1,1 @@
-mishna-brura --desde 1 --hasta 222: sesión 2026-12-22 (claude), en curso; hecho hasta la sección 65
+mishna-brura --desde 1 --hasta 222: sesión 2026-12-22 (claude), en curso; hecho hasta la sección 71
