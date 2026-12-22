@@ -1,11 +1,11 @@
-// Jabruta · Diccionario sin internet (BETA): tocás una palabra en hebreo o arameo y aparece qué puede significar.
+// Jabruta · Diccionario sin internet (para todos): tocás una palabra en hebreo o arameo y aparece qué puede significar.
 // Fuentes: Klein (hebreo, CC BY-NC, vía Sefaria) y Jastrow (arameo y hebreo rabínico, dominio público).
 // Los significados en español se generaron una sola vez; el archivo se descarga y queda en el teléfono.
 (function () {
   const J = window.Jabruta, X = J.x, esc = J.esc;
   const ARCHIVO = "data/dic-es.json", CLAVE_IDB = "dic:es", ARCH_NIK = "data/nikud.txt", CLAVE_NIK = "dic:nik";
   const L = () => X.prefs.idiomaApp;
-  const VERSION_DIC = 6;
+  const VERSION_DIC = 7;
   const TX = {
     beta: { es: "Diccionario · beta", en: "Dictionary · beta", he: "מילון · בטא" },
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
@@ -27,9 +27,12 @@
     sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },
     expr: { es: "Expresión", en: "Expression", he: "ביטוי" },
     abrev: { es: "Abreviatura", en: "Abbreviation", he: "ראשי תיבות" },
-    lit: { es: "Traducción literal", en: "Literal translation", he: "תרגום מילולי" },
+    lit: { es: "Traducción", en: "Translation (Spanish)", he: "תרגום לספרדית" },
     aprox: { es: "Significado aproximado", en: "Approximate meaning", he: "משמעות משוערת" },
-    mas: { es: "Más significados", en: "More meanings", he: "עוד פירושים" }
+    mas: { es: "Más significados", en: "More meanings", he: "עוד פירושים" },
+    posibles: { es: "Todavía no la tengo revisada. Puede ser:", en: "Not reviewed yet. It could be:", he: "עדיין לא נבדק. ייתכן:" },
+    abNo: { es: "Es una abreviatura (rashei teivot), pero todavía no la tengo cargada.", en: "This is an abbreviation (rashei teivot) that isn't in the list yet.", he: "ראשי תיבות שעדיין אינם ברשימה." },
+    segun: { es: "Según el lugar, también puede ser:", en: "Depending on context, it can also be:", he: "לפי ההקשר, ייתכן גם:" }
   });
 
   // ---------- Normalización y búsqueda ----------
@@ -86,13 +89,13 @@
     })();
     const r = await cargando; cargando = null; return r;
   }
+  let bajando = null;
+  const bajarUna = () => bajando || (bajando = descargar().finally(() => { bajando = null; }));
   async function descargar() {
     const r = await fetch(ARCHIVO, { cache: "no-cache" });
     if (!r.ok) throw new Error("http " + r.status);
     const d = await r.json();
-    const rn = await fetch(ARCH_NIK, { cache: "no-cache" });
-    if (rn.ok) { const tn = await rn.text(); await X.idb.set(CLAVE_NIK, tn); nikTexto = tn; nikMapa = null; }
-    await X.idb.set(CLAVE_IDB, d);
+    try { await X.idb.set(CLAVE_IDB, d); } catch (e) { /* sin lugar en el teléfono: queda sólo en memoria */ }
     dic = d; indexar(d); return d;
   }
   const PREF = ["וכש", "ושה", "וה", "וב", "ול", "ומ", "וש", "וכ", "וד", "שה", "שב", "של", "שמ", "כש", "מה", "לה", "בה", "דב", "דל", "ו", "ה", "ב", "כ", "ל", "מ", "ש", "ד"];
@@ -211,20 +214,28 @@
     return out.replace(/\ba el\b/g, "al").replace(/\bde el\b/g, "del");
   }
   let aprox = false; // true cuando la traducción sale del diccionario general y no de la lista revisada
-  function literal(w) {
+  function literal(w, parte) {
     aprox = false;
     // Palabras unidas con makaf (אֶל־כָּל־יִשְׂרָאֵל): cada parte por separado; la marca del objeto directo no se traduce
-    if (/[־-]/.test(w)) { const ps = w.split(/[־-]/).filter((x) => /[א-ת]/.test(x)); if (ps.length > 1) { let ap = false; const r = ps.map((x) => { const t = literal(x); ap = ap || aprox; return t || X.sinNikud(x); }).map((x) => x.replace(/^(y )?\(?(marca del )?objeto directo\)?$|\(marca del objeto directo\)\s*/g, "$1").trim()).filter(Boolean).join(" "); aprox = ap; return r; } }
+    if (/[־-]/.test(w)) { const ps = w.split(/[־-]/).filter((x) => /[א-ת]/.test(x)); if (ps.length > 1) { let ap = false; const r = ps.map((x) => { const t = literal(x, true); ap = ap || aprox; return t || X.sinNikud(x); }).map((x) => x.replace(/^(y )?\(?(marca del )?objeto directo\)?$|\(marca del objeto directo\)\s*/g, "$1").trim()).filter(Boolean).join(" "); aprox = ap; return r; } }
     const k = X.sinNikud(w).replace(/[^א-ת]/g, ""); if (!k) return "";
     const bib = biblico(), lit = bib ? dic.bib || {} : dic.lit || {}, conNik = /[\u05B0-\u05BB]/.test(w);
     // En el Tanaj se controla que las vocales coincidan (בֹּקֶר «mañana» no es בָּקָר «ganado»)
     const coincide = (clave, palabra) => !bib || !conNik || !dic.bibv || !dic.bibv[clave] || vocS(dic.bibv[clave]) === vocS(palabra);
-    if (lit[k] && coincide(k, w)) return lit[k].split(";")[0].trim();
+    if (lit[k] && coincide(k, w)) return parte ? lit[k].split(";")[0].trim() : lit[k];
     const pt0 = participio(k); if (pt0) return pt0;
     for (let n = 1; n <= 3 && n < k.length - 1; n++) {
       const pre = k.slice(0, n), resto = k.slice(n);
       if (!PRE_OK.test(pre) || !prefijoValido(pre, w)) break;
       if (lit[resto] && coincide(resto, letrasDe(w).slice(n).map(([l, m]) => l + m).join(""))) return componer(pre, lit[resto].split(";")[0].trim(), w);
+    }
+    // Lo que no está en la lista principal se busca en la otra lista revisada (Guemará/halajá ↔ Tanaj)
+    const lit2 = bib ? dic.lit || {} : dic.bib || {};
+    if (lit2[k]) return parte ? lit2[k].split(";")[0].trim() : lit2[k];
+    for (let n = 1; n <= 3 && n < k.length - 1; n++) {
+      const pre = k.slice(0, n), resto = k.slice(n);
+      if (!PRE_OK.test(pre) || !prefijoValido(pre, w)) break;
+      if (resto.length > 1 && lit2[resto]) return componer(pre, lit2[resto].split(";")[0].trim(), w);
     }
     const r = buscar(w), vq = conNik ? vocales(w) : "";
     aprox = true;
@@ -237,18 +248,60 @@
     return pre && PRE_OK.test(pre) && prefijoValido(pre, w) ? componer(pre, primerSentido(e), w) : primerSentido(e);
   }
 
-  // Abreviaturas (ראשי תיבות): ז״ל, רמב״ם, וכו׳… también con prefijos (והרמב״ם, דרש״י)
+  // Abreviaturas (ראשי תיבות): ז״ל, רמב״ם, וכו׳… también con prefijos (והרמב״ם, דרש״י), números (כ״ז)
+  // y citas de lugar (פ״ב, סק״ג, סי״ד). Devuelve todas las lecturas conocidas, la más común primero.
+  const VAL = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80, צ: 90, ק: 100, ר: 200, ש: 300, ת: 400 };
+  function numero(x) { // sólo si está escrito como un número hebreo bien formado
+    if (!x) return 0; if (x === "טו") return 15; if (x === "טז") return 16;
+    let t = 0, ant = 1000;
+    for (const c of x) {
+      const v = VAL[c]; if (!v) return 0;
+      if (v === 400 && ant === 400) { t += v; continue; }
+      if (String(v).length >= String(ant).length && !(v >= 100 && ant >= 100 && v < ant)) return 0;
+      t += v; ant = v;
+    }
+    if (/י[הו]$/.test(x)) return 0;
+    return t;
+  }
+  const LUGAR = [["סק", "סעיף קטן", "inciso menor (seif katán)"], ["פ", "פרק", "capítulo"], ["סי", "סימן", "siman"], ["ס", "סימן", "siman"], ["דף", "דף", "hoja (daf)"]];
+  function lecturas(x) {
+    const ab = dic.ab || {}, out = (ab[x] || []).slice();
+    if (!/"/.test(x)) return out;
+    const p = x.replace(/"/g, "");
+    const n = numero(p);
+    if (n > 10 && !out.some((o) => o[1].includes("(" + n + ")"))) out.push([p.slice(0, -1) + "״" + p.slice(-1), "número " + n]);
+    if (!ab[x]) for (const [ini, he, es] of LUGAR) {
+      if (!p.startsWith(ini)) continue;
+      const num = numero(p.slice(ini.length));
+      if (num) { const l = p.slice(ini.length); out.unshift([he + " " + (l.length > 1 ? l.slice(0, -1) + "״" + l.slice(-1) : l + "׳"), es + " " + num]); break; }
+    }
+    return out;
+  }
+  const esAbrev = (w) => /[א-ת]["״“”][א-ת]|[א-ת]['׳‘’`][.,:;)\]]*$/.test(X.sinNikud(w).replace(/''|׳׳/g, '"'));
   function abreviatura(w) {
-    const ab = dic.ab || {};
-    const k = X.sinNikud(w).replace(/[״“”]/g, '"').replace(/[׳‘’`]/g, "'").replace(/[.,:;!?()[\]]+$/g, "").replace(/^[("[]+/, "").replace(/[^א-ת"']/g, "");
+    const k = X.sinNikud(w).replace(/''|׳׳/g, '"').replace(/[״“”]/g, '"').replace(/[׳‘’`]/g, "'").replace(/[^א-ת"']/g, "").replace(/^["']+|"+$/g, "");
     if (!/["']/.test(k)) return null;
-    for (let n = 0; n <= 2; n++) {
+    for (let n = 0; n <= 3; n++) {
       const pre = k.slice(0, n), resto = k.slice(n);
-      if (n && ![...pre].every((c) => "והדבלכשמ".includes(c))) break;
-      if (ab[resto]) return { k: resto, he: ab[resto][0], es: ab[resto][1], pre: n ? [...pre].map((c) => ({ "ו": "y", "ה": "", "ד": "de", "ב": "en", "ל": "a", "כ": "como", "ש": "que", "מ": "de" })[c]).filter(Boolean).join(" ") : "" };
+      if (resto.replace(/["']/g, "").length < (n > 1 ? 2 : 1) || (n && ![...pre].every((c) => "והדבלכשמ".includes(c)))) break;
+      const l = lecturas(resto);
+      if (l.length) return { n, l, pre: [...pre].map((c) => ({ "ו": "y", "ה": "", "ד": "que / de", "ב": "en", "ל": "a", "כ": "como", "ש": "que", "מ": "de" })[c]).filter(Boolean).join(" ") };
     }
     return null;
   }
+  // Palabras cortadas con una comilla (אמרי׳, לחתיכו׳): se completa y se traduce la palabra entera
+  function cortada(w) {
+    const k = X.sinNikud(w).replace(/[׳‘’`]/g, "'").replace(/[^א-ת']/g, "");
+    if (!/^[א-ת]{4,}'$/.test(k)) return null;
+    const b = k.slice(0, -1), L = dic.lit || {};
+    const FIN = ["ת", "ה", "ם", "ן", "ר", "נן", "ים", "ות", "ין", "א", "יה", "ב", "ד", "ל", "ך"];
+    for (let n = 0; n <= 2 && b.length - n >= 3; n++) {
+      if (n && !PRE_OK.test(b.slice(0, n))) break;
+      for (const f of FIN) if (L[b.slice(n) + f]) { const t = literal(b + f); if (t && !aprox) return { l: [[b + f, t]], pre: "" }; }
+    }
+    return null;
+  }
+  const leerAbrev = (w) => abreviatura(w) || cortada(w);
   function buscarFrase(ws) {
     const out = [];
     for (const n of [3, 2]) {
@@ -276,8 +329,12 @@
   let $pop = null;
   function cerrar() { if ($pop) { if (window.UI && window.UI.sonido) try { window.UI.sonido("cerrar"); } catch (e) { /* sin sonido */ } const p = $pop; $pop = null; p.classList.add("sale"); setTimeout(() => p.remove(), 160); } document.querySelectorAll(".w.dic-sel").forEach((x) => x.classList.remove("dic-sel")); }
   function ubicar(w) {
-    const r = w.getBoundingClientRect(), alto = $pop.offsetHeight, ancho = $pop.offsetWidth;
-    const abajo = r.bottom + alto + 16 < innerHeight - 80;
+    // nunca tapa la palabra tocada: va del lado donde hay más lugar y, si no entra, se desliza adentro
+    const r = w.getBoundingClientRect(), hayAb = innerHeight - 90 - r.bottom - 8, hayAr = r.top - 18;
+    $pop.style.maxHeight = "";
+    let alto = $pop.offsetHeight; const abajo = alto <= hayAb || hayAb >= hayAr, hay = Math.max(130, abajo ? hayAb : hayAr);
+    if (alto > hay) { $pop.style.maxHeight = hay + "px"; alto = hay; }
+    const ancho = $pop.offsetWidth;
     $pop.style.top = (abajo ? r.bottom + 8 : Math.max(10, r.top - alto - 8)) + "px";
     $pop.style.left = Math.max(10, Math.min(innerWidth - ancho - 10, r.left + r.width / 2 - ancho / 2)) + "px";
   }
@@ -289,36 +346,34 @@
     $pop = document.createElement("div"); $pop.className = "dic-pop"; $pop.setAttribute("role", "dialog");
     const limpia = palabra.replace(/[.,:;!?״"׳'()[\]]+$/g, "").replace(/^[("'[״׳“”]+/, "");
     const conNik = /[\u05B0-\u05BB]/.test(limpia);
-    const cab = `<div class="dic-cab"><b lang="he" dir="rtl" class="dic-pal">${esc(limpia)}</b><span class="dic-beta">${esc(tx("beta"))}</span></div>
+    const cab = `<div class="dic-cab"><b lang="he" dir="rtl" class="dic-pal">${esc(esAbrev(palabra) ? palabra.replace(/^[^א-ת]+|[.,:;)\]]+$/g, "") : limpia)}</b></div>
       <div class="dic-herr"><button class="dic-oir" type="button">${OIR}<span>${esc(tx("oir"))}</span></button>${conNik ? "" : `<button class="dic-gen" type="button">${NIK}<span>${esc(tx("gen"))}</span></button>`}<small class="dic-aprox" hidden>${esc(tx("aprox"))}</small></div>`;
     document.body.appendChild($pop);
-    const d = await cargar();
-    if (!$pop) return;
-    if (!d) {
-      $pop.innerHTML = cab + `<p class="dic-sub">${esc(tx("bajarSub"))}</p><button class="btn pri dic-bajar">${esc(tx("bajar"))}</button>`;
-      ubicar(w);
-      $pop.querySelector(".dic-bajar").onclick = async (e) => {
-        const b = e.currentTarget; b.disabled = true; b.textContent = tx("bajando");
-        try { await descargar(); if ($pop) abrir(w); }
-        catch (er) { b.disabled = false; b.textContent = tx("bajar"); J.aviso(tx("error")); }
-      };
-      return;
-    }
+    const mio = $pop;
+    if (!dic) { mio.innerHTML = cab + `<p class="dic-sub">${esc(tx("bajando"))}</p>`; ubicar(w); }
+    let d = null;
+    try { d = (await cargar()) || (await bajarUna()); } catch (e) { d = null; }
+    if ($pop !== mio) return;
+    if (!d) { mio.innerHTML = cab + `<p class="dic-sub">${esc(tx("error"))}</p>`; ubicar(w); return; }
     const res = buscar(palabra);
     // expresiones: la palabra tocada con las que siguen (o con la anterior)
-    const her = [...w.parentNode.querySelectorAll(":scope > .w")], pos = her.indexOf(w);
+    const her = w.virtual ? [] : [...w.parentNode.querySelectorAll(":scope > .w")], pos = her.indexOf(w);
     const textos = her.map((x) => x.textContent);
-    const fr = buscarFrase(textos.slice(pos, pos + 3)) || (pos > 0 ? buscarFrase(textos.slice(pos - 1, pos + 2)) : null);
+    const fr = w.virtual ? buscarFrase(w.siguen) : buscarFrase(textos.slice(pos, pos + 3)) || (pos > 0 ? buscarFrase(textos.slice(pos - 1, pos + 2)) : null);
     const htmlFrase = fr ? `<div class="dic-frase"><div class="dic-h"><b lang="he" dir="rtl">${esc(fr.frase.replace(/[.,:;!?״"׳'()[\]]+$/g, ""))}</b><small>${esc(tx("expr"))}</small></div>${fr.e.map((e) => `<p>${esc(e[2])}</p>`).join("")}</div>` : "";
-    const ab = abreviatura(palabra);
-    const htmlAb = ab ? `<div class="dic-ab"><small>${esc(tx("abrev"))}</small><b lang="he" dir="rtl">${esc(ab.he)}</b><span>${esc((ab.pre ? ab.pre + " " : "") + ab.es)}</span></div>` : "";
-    const lt = ab ? "" : literal(limpia);
-    const htmlLit = lt ? `<div class="dic-lit${aprox ? " aprox" : ""}"><small>${esc(tx(aprox ? "aprox" : "lit"))}</small><b>${esc(lt)}</b></div>` : "";
-    $pop.innerHTML = cab + htmlAb + htmlLit + htmlFrase + (res.length ? `<details class="dic-mas"${lt ? "" : " open"}><summary>${esc(tx("mas"))}</summary><ol class="dic-lista">${res.map((e) => {
+    const ab = leerAbrev(palabra), abNo = !ab && esAbrev(palabra);
+    const uno = ([he, es]) => `<b lang="he" dir="rtl">${esc(he)}</b><span>${esc((ab.pre ? ab.pre + " " : "") + es)}</span>`;
+    const htmlAb = ab ? `<div class="dic-ab"><small>${esc(tx("abrev"))}</small>${uno(ab.l[0])}${ab.l.length > 1 ? `<div class="dic-alt"><small>${esc(tx("segun"))}</small>${ab.l.slice(1, 4).map(uno).join("")}</div>` : ""}</div>`
+      : abNo ? `<div class="dic-ab"><small>${esc(tx("abrev"))}</small><span>${esc(tx("abNo"))}</span></div>` : "";
+    // Sólo se muestra como «Traducción» lo que está en la lista revisada; lo demás va como significados posibles
+    const lt = ab || abNo ? "" : literal(limpia), segura = !!lt && !aprox;
+    const htmlLit = segura ? `<div class="dic-lit"><small>${esc(tx("lit"))}</small><b>${esc(lt)}</b></div>` : "";
+    const otros = ab || abNo ? [] : segura ? res : res.slice(0, 3);
+    $pop.innerHTML = cab + htmlAb + htmlLit + htmlFrase + (otros.length ? `<details class="dic-mas"${segura ? "" : " open"}><summary>${esc(tx(segura ? "mas" : "posibles"))}</summary><ol class="dic-lista">${otros.map((e) => {
       const s = significado(e);
       return `<li><div class="dic-h"><b lang="he" dir="rtl">${esc(e[0])}</b><small>${esc(fuente(e[3]))}</small></div>
         <p>${s.ver ? `<span class="dic-ver">${esc(tx("ver"))} <b lang="he">${esc(s.ver)}</b></span>${s.s ? " · " : ""}` : ""}${esc(s.s)}</p></li>`;
-    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p></details>` : fr || lt ? "" : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
+    }).join("")}</ol><p class="dic-nota">${esc(tx("nota"))}</p></details>` : fr || segura || ab || abNo ? "" : `<p class="dic-sub">${esc(tx("nada"))}</p>`);
     ubicar(w);
     let paraOir = limpia;
     $pop.querySelector(".dic-oir").onclick = () => pronunciar(paraOir);
@@ -333,32 +388,42 @@
       bg.remove(); if (g.aprox) $pop.querySelector(".dic-aprox").hidden = false;
     };
   }
-  // Activo sólo para la cuenta del dueño mientras está en prueba
-  const habilitado = () => !!(window.Premium && window.Premium.puedeIA());
-  let lp = null, recien = 0;
-  document.addEventListener("pointerdown", (e) => {
-    if (e.button || !habilitado() || !location.hash.startsWith("#/leer/")) return;
-    const w = e.target.closest && e.target.closest(".original .w");
-    if (!w || e.target.closest("a, button")) return;
-    lp = { x: e.clientX, y: e.clientY, w };
-    lp.t = setTimeout(() => {
-      if (!lp) return;
-      lp.hecho = true; recien = Date.now();
-      document.body.classList.add("sin-sel");
-      try { getSelection().removeAllRanges(); } catch (er) { /* nada */ }
-      if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) { /* nada */ }
-      abrir(w);
-    }, 420);
-  }, { passive: true });
-  document.addEventListener("pointermove", (e) => { if (lp && !lp.hecho && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } }, { passive: true });
-  const finApretar = () => { if (!lp) return; clearTimeout(lp.t); if (lp.hecho) { recien = Date.now(); setTimeout(() => document.body.classList.remove("sin-sel"), 400); } lp = null; };
-  document.addEventListener("pointerup", finApretar, { passive: true });
-  document.addEventListener("pointercancel", finApretar, { passive: true });
-  document.addEventListener("contextmenu", (e) => { if (Date.now() - recien < 1500 && e.target.closest && e.target.closest(".original")) e.preventDefault(); });
+  // Un toque sobre una palabra hebrea abre su traducción (para todos)
+  const habilitado = () => true;
+  const TXT = '.vc-seg p[lang="he"], .ml-coment [lang="he"]';
+  // En los comentarios el texto no está separado palabra por palabra: se busca la palabra que está bajo el dedo
+  function palabraEn(x, y, cont) {
+    const tw = document.createTreeWalker(cont, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    const cae = () => [...rg.getClientRects()].find((q) => x >= q.left - 4 && x <= q.right + 4 && y >= q.top - 4 && y <= q.bottom + 4);
+    for (let nodo; (nodo = tw.nextNode());) {
+      rg.selectNodeContents(nodo); if (!cae()) continue;
+      const t = nodo.data;
+      for (const m of t.matchAll(/\S+/g)) {
+        rg.setStart(nodo, m.index); rg.setEnd(nodo, m.index + m[0].length);
+        const rc = cae(); if (!rc) continue;
+        if (!/[א-ת]/.test(m[0])) return null;
+        return { virtual: true, textContent: m[0], siguen: t.slice(m.index).split(/\s+/).slice(0, 3), getBoundingClientRect: () => rc, classList: { add() {}, remove() {} } };
+      }
+    }
+    return null;
+  }
+  // Safari sólo manda «click» si el elemento (o un padre) escucha clics: se lo marcamos al apoyar el dedo
+  document.addEventListener("pointerdown", (e) => { const c = e.target.closest && e.target.closest(TXT); if (c && !c.onclick) c.onclick = () => {}; }, true);
+  let tocada = null;
   document.addEventListener("click", (e) => {
-    if (!$pop || e.target.closest(".dic-pop")) return;
-    if (Date.now() - recien < 450) { e.preventDefault(); e.stopPropagation(); return; } // el clic de soltar el dedo
-    cerrar();
+    if (e.defaultPrevented || !e.target.closest || e.target.closest("a, button, summary, .dic-pop")) return;
+    if (String(getSelection ? getSelection() : "").trim()) return; // está seleccionando texto para resaltar
+    const w = e.target.closest(".original .w");
+    if (w) { if (tocada === w) { tocada = null; return; } tocada = w; abrir(w); return; }
+    tocada = null;
+    const c = e.target.closest(TXT); if (!c) return;
+    const v = palabraEn(e.clientX, e.clientY, c); if (v) abrir(v);
+  });
+  document.addEventListener("click", (e) => {
+    if (!$pop) { tocada = null; return; }
+    if (e.target.closest(".dic-pop")) return;
+    cerrar(); // si tocó otra palabra, el toque sigue y abre la nueva
+    if (!e.target.closest(".original .w, " + TXT)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   addEventListener("scroll", () => { if ($pop) cerrar(); }, { passive: true, capture: true });
   addEventListener("hashchange", cerrar);
