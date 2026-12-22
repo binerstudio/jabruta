@@ -2032,7 +2032,7 @@
     voz.motor = usarIA() ? "ia" : "dispositivo";
     if (voz.motor === "dispositivo" && !hayVoz) { aviso(t("sinVoz")); return; }
     pararAudio();
-    if (voz.motor === "ia") desbloquearAudio();
+    if (voz.motor === "ia") desbloquearAudio(); else destrabarAudio(true);
     const items = itemsDesde(ref, todo);
     if (!items.length) return;
     Object.assign(voz, { activa: true, pausado: false, todo, items, i: 0, pos: 0, ref: items[0].ref });
@@ -2287,7 +2287,7 @@
     if (saltarAPalabra(w)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   function detenerVoz() {
-    pararAudio();
+    pararAudio(); destrabarAudio(false);
     Object.assign(voz, { activa: false, pausado: false, items: [], i: 0, pos: 0 });
     document.querySelectorAll(".w.dicha").forEach((x) => x.classList.remove("dicha"));
     document.querySelectorAll(".bloque-activo").forEach((x) => x.classList.remove("bloque-activo"));
@@ -3407,6 +3407,16 @@
   // En iPhone, hablar justo después de cancel() o poner muchas frases en fila hace que no suene nada:
   // por eso se cancela solo si algo está sonando y se va encadenando frase por frase.
   let oirTurno = 0;
+  // En iPhone la voz del dispositivo no suena con el botón de silencio puesto. Si al mismo tiempo suena
+  // un <audio> (acá, silencio en bucle), el teléfono pasa a modo "reproducción" y la voz se escucha.
+  const SILENCIO = "data:audio/wav;base64,UklGRoQJAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YWAJAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=";
+  let audioMudo = null;
+  function destrabarAudio(on) {
+    try {
+      if (!audioMudo) { audioMudo = new Audio(SILENCIO); audioMudo.loop = true; audioMudo.setAttribute("playsinline", ""); audioMudo.volume = 0.01; }
+      if (on) { const p = audioMudo.play(); if (p && p.catch) p.catch(() => {}); } else audioMudo.pause();
+    } catch (e) { /* sin audio, sigue igual */ }
+  }
   function leerEnVoz(partes, btn) {
     if (!hayVoz) return false;
     const yaEste = oirBtn === btn && (speechSynthesis.speaking || speechSynthesis.pending);
@@ -3415,12 +3425,13 @@
     if (voz.activa) detenerVoz();
     document.querySelectorAll(".sx-oir.sonando").forEach((b) => b.classList.remove("sonando"));
     oirBtn = null;
-    if (yaEste) return true;
+    if (yaEste) { destrabarAudio(false); return true; }
     const trozos = [];
     partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim()) trozos.push({ txt: f.trim(), lang: x.lang }); }));
     if (!trozos.length) return false;
     oirBtn = btn; if (btn) btn.classList.add("sonando");
-    const fin = () => { if (turno !== oirTurno) return; if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
+    destrabarAudio(true);
+    const fin = () => { if (turno !== oirTurno) return; destrabarAudio(false); if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
     const decir = (i) => {
       if (turno !== oirTurno) return;
       if (i >= trozos.length) return fin();
