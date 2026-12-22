@@ -1,1 +1,1 @@
-shulchan-aruj-harav --desde 287 --hasta 534 (ids 287-520 y 541-554): 495 hecho, sigue 496
+shulchan-aruj-harav --desde 287 --hasta 534 (ids 287-520 y 541-554): 498 hecho, sigue 499
