@@ -64,6 +64,14 @@ Si tiene varias lecturas, elegí por el contexto. Si no está y no sabés con ce
 - סמ״ג → el Semag · סמ״ק → el Semak · סמ״ע → el Sma · ש״ד → Shaarei Dura (o «está bien», según el lugar) · כ״מ → Késef Mishné
 - סי׳ → siman · ס״ק → seif katán · ס״א, ס״ב… → seif 1, seif 2… · סק״ג → seif katán 3 · פ״ב → capítulo 2
 
+Abreviaturas que ya se tradujeron mal (sobre todo en el Maguén Avraham y la Mishná Brurá):
+- **ע״ש**: casi siempre «ver allí»; si «escribe» algo (ובע״ש כתב), es el libro **Olat Shabat**. · **ע״ה** (ובע״ה כתב) → Emek HaBerajá
+- **ש״כ** → el Shaj · **כ״ה** (כתב בכ״ה) → Kenéset HaGuedolá · **מגימ״י** → Maguid Meisharim · **הגהת י״נ** → glosa de Iesh Nojalín
+- **ר״י**: en la Guemará, Rabí Iehudá; citado por Tosafot, el Mordejai o la Agudá, **el Ri** · **ס״ג**: seif 3, o «comida grande» (סעודה גדולה)
+
+**Prohibido dejar marcas como «[?]» y prohibido completar con una frase inventada lo que no se entiende.** Se publica tal cual.
+Si después de buscar no sabés qué es una sigla, poné la sigla en hebreo (ej.: «en el סי״מ») y seguí.
+
 En halajá cuidá dos cosas más que cambian la ley: **prohibido/permitido** (אסור/מותר) y las negaciones, y las **cantidades y medidas**
 (60, kezáit, horas). Al terminar cada sección releé esas frases contra el original.
 
