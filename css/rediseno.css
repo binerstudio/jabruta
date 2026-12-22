@@ -1429,3 +1429,5 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 #pdf-ok, #pdf-x { touch-action: manipulation; }
 .pp-sigue > .pp-num { display: none; }
 .pp-pag .pp-es, .pp-pag .pp-com-es { text-align: left; hyphens: manual; }
+/* html2canvas no centra con grid: en el PDF del teléfono el número va centrado con line-height */
+.pp-pag .pp-num { display: block; text-align: center; line-height: 1; box-sizing: border-box; padding-top: 21px; }
