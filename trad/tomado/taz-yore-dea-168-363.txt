@@ -1,1 +1,1 @@
-taz-yore-dea --desde 168 --hasta 363 (simanim 168-402). En curso: listo hasta el 340, sigue 341.
+taz-yore-dea --desde 168 --hasta 363 (simanim 168-402). En curso: listo hasta el 344, sigue 351.
