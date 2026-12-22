@@ -245,17 +245,17 @@
       const b = id && d.brajot.find((x) => x.id === id);
       if (b) {
         barra({ titulo: L3(b.t), atras: "#/brajot" });
-        const info = b.tipo === "info";
-        const he = info ? "" : [d.inicio + ",", b.tipo === "mitzva" ? d.mitzva : "", b.fin].filter(Boolean).join(" ");
-        const tr = info || l === "he" ? "" : [d.tr_inicio[l] || d.tr_inicio.es, b.tipo === "mitzva" ? (d.tr_mitzva[l] || d.tr_mitzva.es) : "", b.tr[l] || b.tr.es].filter(Boolean).join(" ");
+        const info = b.tipo === "info", txt = b.tipo === "texto";
+        const he = info ? "" : txt ? b.he : [d.inicio + ",", b.tipo === "mitzva" ? d.mitzva : "", b.fin].filter(Boolean).join(" ");
+        const tr = info || l === "he" ? "" : txt ? (b.tr[l] || b.tr.es) : [d.tr_inicio[l] || d.tr_inicio.es, b.tipo === "mitzva" ? (d.tr_mitzva[l] || d.tr_mitzva.es) : "", b.tr[l] || b.tr.es].filter(Boolean).join(" ");
         const ashk = !!(X() && X().prefs.pron === "ashk");
-        const fon = !info && l !== "he" && window.Fonetica ? window.Fonetica.texto(he, ashk) : "";
+        const fon = !info && !txt && l !== "he" && window.Fonetica ? window.Fonetica.texto(he, ashk) : "";
         pintar(`<article class="ms-hist bj-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
           <h1>${esc(L3(b.t))}</h1><p class="ms-quien">${esc(L3(b.cuando))}</p>${acciones(btnOir(info ? [{ txt: L3(b.t) + ". " + L3(b.cuando), lang: l }] : [{ txt: he, lang: "he" }, { txt: tr, lang: l }]), btnCompartir(L3(b.t), [L3(b.cuando), he, fon, tr].filter(Boolean).join("\n\n"), "#/brajot/" + b.id))}<div class="ms-orn"><i></i></div>
-          ${he ? `<p class="bj-he" lang="he" dir="rtl">${esc(he)}</p>` : ""}
+          ${he ? `<p class="bj-he${txt ? " bj-carta" : ""}" lang="he" dir="rtl">${esc(he)}</p>` : ""}
           ${fon ? `<p class="bj-fon"><small>${esc(L3({ es: "Cómo se lee", en: "Transliteration", he: "תעתיק" }))}</small>${esc(fon)}</p>` : ""}
-          ${tr ? `<p class="bj-tr"><small>${esc(L3({ es: "Traducción", en: "Translation", he: "תרגום" }))}</small>${esc(tr)}</p>` : ""}
-          <p class="ms-fuente">${esc(L3(d.nota))}</p>
+          ${tr ? `<p class="bj-tr${txt ? " bj-carta" : ""}"><small>${esc(L3({ es: "Traducción", en: "Translation", he: "תרגום" }))}</small>${esc(tr)}</p>` : ""}
+          <p class="ms-fuente">${esc(txt ? L3({ es: "Carta general del Rebe de Lubavitch para las bodas.", en: "The Lubavitcher Rebbe's general letter for weddings.", he: "מכתב כללי של הרבי מליובאוויטש לחתונות." }) : L3(d.nota))}</p>
         </article>`);
         return;
       }

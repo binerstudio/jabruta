@@ -250,7 +250,11 @@
     b.disabled = true; b.textContent = T.arma;
     try {
       await Promise.all([cargarJs("js/vendor/jspdf.umd.min.js"), cargarJs("js/vendor/html2canvas.min.js")]);
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      if (document.fonts && document.fonts.ready) {
+        // Que las letras estén cargadas antes de dibujar (si no, la primera tanda sale con otra letra y corrida)
+        try { await Promise.all(['700 19px "Frank Ruhl Libre"', '400 21px "Frank Ruhl Libre"', '400 15px "Newsreader"', 'italic 400 15px "Newsreader"', '600 10px "Instrument Sans"'].map((f) => document.fonts.load(f, "אבג abc"))); } catch (e) { /* sigue */ }
+        await document.fonts.ready;
+      }
       // html2canvas falla con degradés de elementos de tamaño 0 (los adornos): se ignoran esos cortes
       if (!CanvasGradient.prototype.__jbr) { const o = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (p, c) { if (isFinite(p)) o.call(this, Math.min(1, Math.max(0, p)), c); }; CanvasGradient.prototype.__jbr = 1; }
       const a5 = op.tam === "a5", W = a5 ? 559 : 794, H = a5 ? 794 : 1123;
@@ -361,6 +365,20 @@
             const x = c2.getContext("2d"); x.fillStyle = fondo; x.fillRect(0, 0, c2.width, c2.height);
             if (largo) x.drawImage(cv, 0, Math.round((y0 + M.t + t * CH) * esc), c2.width, Math.round(CH * esc), 0, Math.round(M.t * esc), c2.width, Math.round(CH * esc));
             else x.drawImage(cv, 0, Math.round(y0 * esc), c2.width, c2.height, 0, 0, c2.width, c2.height);
+            // Los números de los seifim se dibujan aparte, bien centrados en su círculo (html2canvas los corría para arriba)
+            const pr = pg.getBoundingClientRect(), corr = largo ? M.t + t * CH - M.t : 0;
+            pg.querySelectorAll(".pp-num").forEach((nn) => {
+              const r = nn.getBoundingClientRect(), cs = getComputedStyle(nn), tx = nn.textContent.trim(); if (!tx || !r.width) return;
+              const cx = (r.left - pr.left + r.width / 2) * esc, cy = (r.top - pr.top + r.height / 2 - corr) * esc;
+              if (cy < 0 || cy > c2.height) return;
+              const bc = cs.borderTopColor || "";
+              x.save(); x.font = `700 ${parseFloat(cs.fontSize) * esc}px "Frank Ruhl Libre", serif`;
+              x.fillStyle = bc && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(bc) ? bc : "#222";
+              x.textAlign = "center"; x.textBaseline = "alphabetic";
+              const m = x.measureText(tx);
+              x.fillText(tx, cx, cy + ((m.actualBoundingBoxAscent || 0) - (m.actualBoundingBoxDescent || 0)) / 2);
+              x.restore();
+            });
             agregar(c2); c2.width = 0;
           }
         }

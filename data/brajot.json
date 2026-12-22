@@ -784,6 +784,28 @@
     "es": "que da buen aroma a los frutos.",
     "en": "Who gives a pleasant fragrance to fruits."
    }
+  },
+  {
+   "id": "carta-rebe-jupa",
+   "cats": [
+    "ocasiones"
+   ],
+   "tipo": "texto",
+   "t": {
+    "es": "Carta del Rebe para la jupá",
+    "en": "The Rebbe's letter for the chuppah",
+    "he": "מכתב הרבי לחתונה"
+   },
+   "cuando": {
+    "es": "Se lee bajo la jupá, en la boda.",
+    "en": "Read under the chuppah at the wedding.",
+    "he": "נקרא תחת החופה."
+   },
+   "he": "ב\"ה\nברוקלין, נ.י.\n\nשלום וברכה!\n\nבמענה על ההודעה מקביעות זמן חתונתם [ביום...] הנני בזה להביע ברכתי ברכת מזל טוב מזל טוב, ושתהי' בשעה טובה ומוצלחת, ויבנו בית בישראל בנין עדי עד על יסודי התורה והמצוה כפי שהם מוארים במאור שבתורה זוהי תורת החסידות.\n\nבברכת מזל טוב מזל טוב.",
+   "tr": {
+    "es": "Con la ayuda de Dios.\nBrooklyn, Nueva York.\n\n¡Paz y bendición!\n\nEn respuesta al aviso de que se fijó la fecha de su boda [para el día...], expreso por la presente mi bendición de mazal tov, mazal tov, y que sea en una hora buena y exitosa, y que construyan un hogar en Israel, un edificio eterno, sobre los cimientos de la Torá y las mitzvot, tal como están iluminados por la luz que hay en la Torá, que es la enseñanza de la jasidut.\n\nCon la bendición de mazal tov, mazal tov.",
+    "en": "With the help of G-d.\nBrooklyn, N.Y.\n\nGreetings and blessing!\n\nIn reply to the notice that the time of your wedding has been set [for the day...], I hereby extend my blessing of mazal tov, mazal tov. May it be in a good and auspicious hour, and may you build a home in Israel, an everlasting edifice founded on the Torah and mitzvot as they are illuminated by the light within the Torah, namely the teachings of Chassidus.\n\nWith the blessing of mazal tov, mazal tov."
+   }
   }
  ]
 }
