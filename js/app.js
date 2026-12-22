@@ -1975,7 +1975,7 @@
      ========================================================= */
   const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
-    motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1 };
+    motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
   // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
   const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
@@ -2055,37 +2055,72 @@
     u.rate = prefs.velocidad || 1;
     u.pitch = prefs.tono || 1;
     voz.bordes = false;
-    u.onstart = () => {
-      if (turno !== voz.turno) return;
-      iluminar(it, inicio);
-      // Si la voz no avisa palabra por palabra, se estima el ritmo
-      setTimeout(() => { if (turno === voz.turno && !voz.bordes) seguirEstimado(it, inicio, turno); }, 700);
-    };
-    u.onboundary = (e) => {
-      if (turno !== voz.turno || (e.name && e.name !== "word")) return;
-      voz.bordes = true; clearInterval(voz.timer);
-      voz.pos = inicio + e.charIndex;
-      iluminar(it, voz.pos);
-    };
-    u.onend = u.onerror = () => {
+    let t0 = 0, ult = 0;
+    const seguir = () => {
       if (turno !== voz.turno || voz.pausado) return;
       clearInterval(voz.timer);
       voz.i++; voz.pos = 0;
       hablarActual();
     };
-    speechSynthesis.speak(u);
+    u.onstart = () => {
+      if (turno !== voz.turno) return;
+      t0 = Date.now(); iluminar(it, inicio);
+      // Si la voz no avisa palabra por palabra, se estima el ritmo
+      setTimeout(() => { if (turno === voz.turno && !voz.bordes) seguirEstimado(it, inicio, turno, t0); }, 700);
+    };
+    u.onboundary = (e) => {
+      if (turno !== voz.turno || (e.name && e.name !== "word")) return;
+      // El iPhone a veces manda avisos de la frase anterior: se descartan los que van para atrás o muy adelante de lo que se pudo leer
+      const c = e.charIndex, seg = t0 ? (Date.now() - t0) / 1000 : 0;
+      if (c < ult || c >= texto.length || c > 45 + seg * 40 * (prefs.velocidad || 1)) return;
+      ult = c;
+      voz.bordes = true; clearInterval(voz.timer);
+      voz.pos = inicio + c;
+      iluminar(it, voz.pos);
+    };
+    u.onend = u.onerror = () => {
+      if (turno !== voz.turno || voz.pausado) return;
+      const seg = t0 ? (Date.now() - t0) / 1000 : 0;
+      // Un final instantáneo es de la frase que se cortó al saltar: se espera a ver si de verdad terminó
+      if (seg < .3 && texto.length > 12) { setTimeout(() => { if (turno === voz.turno && !speechSynthesis.speaking && !speechSynthesis.pending) seguir(); }, 500); return; }
+      if (seg > 1.5) voz.ritmo[it.lang] = Math.max(3, Math.min(30, letras(texto) / seg / (prefs.velocidad || 1)));
+      seguir();
+    };
+    // Si recién se cortó otra frase, el iPhone necesita un instante antes de hablar la nueva
+    const espera = 220 - (Date.now() - voz.corte);
+    const hablar = () => { if (turno === voz.turno && !voz.pausado) speechSynthesis.speak(u); };
+    if (espera > 0) { iluminar(it, inicio); setTimeout(hablar, espera); } else hablar();
   }
-  function seguirEstimado(it, inicio, turno) {
-    const el = document.getElementById(it.el); if (!el) return;
-    const spans = [...el.querySelectorAll(".w")].filter((s) => +s.dataset.o >= it.base + inicio && +s.dataset.o < it.base + it.txt.length);
-    let j = 0;
-    const porSeg = (it.lang === "he" ? 2.1 : 2.6) * (prefs.velocidad || 1);
+  const letras = (x) => sinNikud(x).length;
+  function cortarHabla() { if (hayVoz) { if (speechSynthesis.speaking || speechSynthesis.pending) voz.corte = Date.now(); speechSynthesis.cancel(); } }
+  function seguirEstimado(it, inicio, turno, t0) {
+    // Cada palabra dura según su largo; el ritmo se va aprendiendo de las frases que ya se leyeron
+    const ps = palabrasDe(it.txt).filter((x) => x.o >= inicio), base = letras(it.txt.slice(0, inicio));
+    let ult = -1;
     clearInterval(voz.timer);
     voz.timer = setInterval(() => {
-      if (turno !== voz.turno || voz.bordes || j >= spans.length) { clearInterval(voz.timer); return; }
-      voz.pos = +spans[j].dataset.o - it.base;
-      iluminar(it, voz.pos); j++;
-    }, 1000 / porSeg);
+      if (turno !== voz.turno || voz.bordes || !ps.length) { clearInterval(voz.timer); return; }
+      const van = (Date.now() - t0) / 1000 * (voz.ritmo[it.lang] || (it.lang === "he" ? 10 : 14)) * (prefs.velocidad || 1);
+      let j = 0; while (j + 1 < ps.length && letras(it.txt.slice(0, ps[j + 1].o)) - base <= van) j++;
+      if (j === ult) return;
+      ult = j; voz.pos = ps[j].o; iluminar(it, voz.pos);
+    }, 120);
+  }
+  const palabrasDe = (txt) => [...String(txt || "").matchAll(/\S+/g)].map((m) => ({ o: m.index, w: m[0] }));
+  // El audio puede venir de un texto escrito distinto al de la pantalla (con o sin nekudot): se empareja palabra por palabra
+  function tiemposPalabras(txt, dicho, ini) {
+    if (!ini || !ini.length) return [];
+    const A = palabrasDe(dicho || txt), B = palabrasDe(txt), limpia = (x) => sinNikud(x).replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+    if (!A.length || !B.length) return [];
+    const t = (k) => ini[Math.min(A[k].o, ini.length - 1)] || 0;
+    if (A.length === B.length) return B.map((x, k) => ({ o: x.o, t: t(k) }));
+    const NA = A.map((x) => limpia(x.w)); let i = 0;
+    return B.map((x, k) => {
+      const w = limpia(x.w); let h = -1;
+      if (w) for (let d = 0; d < 8 && i + d < A.length; d++) if (NA[i + d] === w) { h = i + d; break; }
+      if (h >= 0) { i = h + 1; return { o: x.o, t: t(h) }; }
+      return { o: x.o, t: t(Math.min(A.length - 1, Math.max(i, 0))) };
+    });
   }
   function iluminar(it, posEnTrozo) {
     const abs = it.base + posEnTrozo;
@@ -2106,7 +2141,7 @@
     if (!voz.activa) return;
     voz.pausado = true; voz.turno++; clearInterval(voz.timer);
     if (voz.motor === "ia") { if (audioEl) { audioEl.pause(); voz.tiempo = audioEl.currentTime; } cancelAnimationFrame(voz.raf); }
-    else speechSynthesis.cancel();
+    else cortarHabla();
     pintarReproductor(); marcarVoz();
   }
   function reanudarVoz() {
@@ -2125,7 +2160,7 @@
   function cambiarVelocidad(v) {
     prefs.velocidad = v; guardarPrefs(); pintarReproductor();
     if (voz.motor === "ia") { if (audioEl) audioEl.playbackRate = v; return; }
-    if (voz.activa && !voz.pausado) hablarActual(); // sigue desde la misma palabra
+    if (voz.activa && !voz.pausado) { voz.turno++; cortarHabla(); hablarActual(); } // sigue desde la misma palabra
   }
   // Si cambian las capas o el modo, se rearma la lista desde el seif actual
   function reconstruirVoz() {
@@ -2140,9 +2175,9 @@
   }
   function pararAudio() {
     voz.turno++; clearInterval(voz.timer); cancelAnimationFrame(voz.raf);
-    if (hayVoz) speechSynthesis.cancel();
+    cortarHabla();
     if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
-    voz.tiempo = 0; voz.cargando = false; voz.ultimoIdx = -1;
+    voz.tiempo = 0; voz.cargando = false; voz.ultimoIdx = -1; voz.meta = null; voz.desdeChar = null;
   }
 
   /* ---------- Motor de voces IA (ElevenLabs, vía función de Supabase) ---------- */
@@ -2183,9 +2218,11 @@
       audioCache.set(k, pr); pr.catch(() => audioCache.delete(k));
       return pr;
     }
-    const clave = [it.ref, it.parte, it.lang, prefs.capas.nikud ? 1 : 0, prefs.vozIA || ""].join("|");
+    // «t2» es la traducción en el segundo idioma: para el servidor es la traducción en ese idioma
+    const parte = it.parte.replace(/t2$/, "t"), nikud = /[\u05B0-\u05BB]/.test(it.txt);
+    const clave = [it.ref, parte, it.lang, nikud ? 1 : 0, prefs.vozIA || ""].join("|");
     if (audioCache.has(clave)) return audioCache.get(clave);
-    const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte: it.parte, lang: it.lang, nikud: !!prefs.capas.nikud, voz: prefs.vozIA || undefined } })
+    const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte, lang: it.lang, nikud, voz: prefs.vozIA || undefined } })
       .then(({ data, error }) => { if (error || !data || data.error || !data.url) throw error || new Error((data && data.error) || "voz"); return data; });
     audioCache.set(clave, pr);
     pr.catch(() => audioCache.delete(clave));
@@ -2210,7 +2247,7 @@
     if (turno !== voz.turno || voz.pausado) return;
     voz.cargando = false; pintarReproductor();
     const sig = voz.items[voz.i + 1]; if (sig) pedirAudio(sig).catch(() => {});
-    voz.inicios = d.inicios || []; voz.ultimoIdx = -1;
+    voz.inicios = d.inicios || []; voz.marcas = tiemposPalabras(it.txt, d.texto, voz.inicios); voz.ultimoIdx = -1;
     audioEl.onended = () => { if (turno !== voz.turno) return; voz.i++; voz.tiempo = 0; hablarActualIA(); };
     let reintento = false;
     audioEl.onerror = () => {
@@ -2222,20 +2259,29 @@
     audioEl.playbackRate = prefs.velocidad || 1;
     audioEl.preservesPitch = true; audioEl.webkitPreservesPitch = true;
     let desde = voz.tiempo || 0;
-    if (voz.desdeChar != null) { const ini = d.inicios || []; desde = ini.length ? ini[Math.min(voz.desdeChar, ini.length - 1)] || 0 : 0; voz.desdeChar = null; }
+    if (voz.desdeChar != null) { desde = tiempoDe(voz.desdeChar); voz.meta = { t: desde, o: voz.desdeChar, hasta: Date.now() + 4000 }; iluminar(it, voz.desdeChar); voz.desdeChar = null; }
+    // En iPhone a veces no hace caso al primer salto: se repite cuando ya está sonando
+    if (desde > .5) audioEl.addEventListener("playing", () => { if (turno === voz.turno && audioEl.currentTime < desde - .5) try { audioEl.currentTime = desde; } catch (e) { /* nada */ } }, { once: true });
     if (desde) audioEl.addEventListener("loadedmetadata", () => { try { audioEl.currentTime = desde; } catch (e) { /* nada */ } }, { once: true });
     try { await audioEl.play(); }
     catch (e) { if (turno === voz.turno) { voz.pausado = true; pintarReproductor(); marcarVoz(); } return; }
     seguirAudio(it, turno);
   }
+  const tiempoDe = (o) => { let t = 0; for (const m of voz.marcas) { if (m.o <= o) t = m.t; else break; } return t; };
   function seguirAudio(it, turno) {
     const paso = () => {
       if (turno !== voz.turno || voz.pausado) return;
-      const tt = audioEl.currentTime, ini = voz.inicios;
-      let idx = 0;
-      if (ini.length) { let lo = 0, hi = ini.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ini[m] <= tt) lo = m; else hi = m - 1; } idx = lo; }
-      else if (audioEl.duration) idx = Math.floor(it.txt.length * tt / audioEl.duration);
-      if (idx !== voz.ultimoIdx) { voz.ultimoIdx = idx; iluminar(it, idx); }
+      const tt = audioEl.currentTime, M = voz.marcas;
+      // Recién se saltó a una palabra: lo amarillo se queda en ella hasta que el audio llega ahí
+      if (voz.meta) {
+        if ((audioEl.seeking || Math.abs(tt - voz.meta.t) > 1) && Date.now() < voz.meta.hasta) { voz.raf = requestAnimationFrame(paso); return; }
+        if (tt < voz.meta.t && voz.meta.t - tt < 1) { voz.raf = requestAnimationFrame(paso); return; }
+        voz.meta = null;
+      }
+      let o = 0;
+      if (M.length) { let lo = 0, hi = M.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (M[m].t <= tt + .03) lo = m; else hi = m - 1; } o = M[lo].o; }
+      else if (audioEl.duration) o = Math.floor(it.txt.length * tt / audioEl.duration);
+      if (o !== voz.ultimoIdx) { voz.ultimoIdx = o; iluminar(it, o); }
       voz.raf = requestAnimationFrame(paso);
     };
     voz.raf = requestAnimationFrame(paso);
@@ -2269,19 +2315,20 @@
     if (idx < 0) return false;
     const it = voz.items[idx];
     if (voz.motor === "ia") {
-      const ini = voz.inicios || [];
-      if (idx === voz.i && ini.length && audioEl && !voz.cargando && !voz.pausado) {
-        try { audioEl.currentTime = ini[Math.min(o, ini.length - 1)] || 0; } catch (e) { /* nada */ }
-        voz.ultimoIdx = -1; iluminar(it, o);
+      if (idx === voz.i && voz.marcas.length && audioEl && !voz.cargando && !voz.pausado) {
+        const t = tiempoDe(o);
+        voz.meta = { t, o, hasta: Date.now() + 2500 }; voz.ultimoIdx = o;
+        try { audioEl.currentTime = t; } catch (e) { voz.meta = null; }
+        iluminar(it, o);
       } else {
         voz.turno++; cancelAnimationFrame(voz.raf);
         if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
         Object.assign(voz, { i: idx, tiempo: 0, pausado: false, ref: it.ref });
-        voz.desdeChar = o;
+        voz.desdeChar = o; voz.meta = null; iluminar(it, o);
         pintarReproductor(); hablarActualIA();
       }
     } else {
-      voz.turno++; clearInterval(voz.timer); speechSynthesis.cancel();
+      voz.turno++; clearInterval(voz.timer); cortarHabla();
       Object.assign(voz, { i: idx, pos: o - it.base, pausado: false, ref: it.ref });
       pintarReproductor(); hablarActual();
     }
