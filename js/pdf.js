@@ -100,20 +100,30 @@
       }));
       document.querySelectorAll(".pdf-hoja [data-com]").forEach((c) => (c.onchange = () => { op.coment[c.dataset.com] = c.checked; guardarOp(); }));
       $("#pdf-crear").onclick = async () => {
-        const b = $("#pdf-crear"), est = $("#pdf-estado"); b.disabled = true;
+        const b = $("#pdf-crear"), est = $("#pdf-estado"), elegidos = coms.filter((c) => op.coment[c.id]);
+        // Sin internet sólo se puede si todo lo elegido ya está guardado en el teléfono
+        if (window.Red.sin() && !(await todoGuardado(o, lista(), elegidos))) { window.Red.cartel("pdf"); return; }
+        b.disabled = true;
         try {
           const secsSel = lista();
           const datos = await cargarTodo(o, secsSel, coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
           const partes = partir(datos);
           if (partes.length === 1) { J().cerrarHoja(); mostrar(o, htmlDe(o, datos, secsSel), secsSel); return; }
           hojaPartes(o, partes, secsSel, new Set());
-        } catch (e) { est.textContent = T.error; b.disabled = false; }
+        } catch (e) { est.textContent = T.error; b.disabled = false; window.Red.fallo("pdf"); }
       };
       avisoTam();
     });
   }
 
   /* ---------- Armado del libro ---------- */
+  async function todoGuardado(o, secs, coms) {
+    for (const s of secs) for (const x of [o].concat(coms.filter((c) => (c.secciones || []).some((y) => y.id === s.id)))) {
+      const d = await X().idb.get("sec:" + x.id + "/" + s.id).catch(() => null);
+      if (!d || !d.segmentos || !d.segmentos.length) return false;
+    }
+    return true;
+  }
   async function cargar(obraId, secId) {
     try { const d = await X().cargarSeccion(obraId, secId); return (d && d.segmentos) || []; } catch (e) { return null; }
   }

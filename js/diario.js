@@ -359,7 +359,7 @@
     pintar(hero(`<div class="d-hero-main"><p class="diario-cargando">${esc(T.cargando)}</p></div>`));
     const hashAhora = location.hash;
     let items;
-    try { items = await plan(d); } catch (e) { pintar(hero("") + vacio(I.info, T.error)); return; }
+    try { items = await plan(d); } catch (e) { pintar(hero("") + vacio(I.info, T.error)); window.Red.fallo("leer"); return; }
     if (location.hash !== hashAhora) return;
     const h = hechos(iso(d)), hechas = items.filter((x) => h.includes(x.clave)).length, rach = racha();
     const par = (items.find((x) => x.parasha) || {}).parasha;
@@ -471,7 +471,7 @@
       if (!it) throw new Error("sin item");
       partes = await Promise.all(it.refs.map((r) => texto(r)));
       if (clave === "jumash") partes.rashi = await Promise.all(it.refs.map((r) => texto("Rashi on " + r).catch(() => null)));
-    } catch (e) { pintar(vacio(I.info, T.error)); return; }
+    } catch (e) { pintar(vacio(I.info, T.error)); window.Red.fallo("leer"); return; }
     if (location.hash !== hashAhora) return;
     barra({ titulo: T[clave], sub: it.muestra, atras });
     const pr = prefs(), conTr = pr.tr && document.documentElement.lang !== "he", esES = document.documentElement.lang === "es";

@@ -243,6 +243,7 @@
       cerrarHoja(); repintarConservandoScroll(); reconstruirVoz(); aviso(T[1]);
     } catch (e) {
       if (btn) { btn.disabled = false; btn.textContent = String(e.message) === "muy-larga" ? T[3] : T[2]; }
+      window.Red.fallo("nikud");
     }
   }
   const enLinea = () => !!sb && navigator.onLine !== false;
@@ -1132,8 +1133,8 @@
     if (location.hash !== hashC) return;
     }
     if (!d) {
-      if (navigator.onLine === false) { pintar(vacio(I.estudio, { es: "Estás sin internet y esta parte todavía no está guardada en el celu. Cuando tengas conexión, abrila una vez (o descargala en Ajustes → Sin internet) y después vas a poder leerla offline.", en: "You're offline and this part isn't saved on your device yet. Open it once while connected (or download it in Settings → Offline) to read it offline.", he: "אין חיבור לאינטרנט והחלק הזה עוד לא נשמר במכשיר. פתחו אותו פעם אחת עם חיבור (או הורידו בהגדרות ← ללא אינטרנט) כדי לקרוא בלי אינטרנט." }[prefs.idiomaApp])); return; }
-      pintar(vacio(I.estudio, t("textoNoDisp"))); return;
+      if (navigator.onLine === false) { window.Red.cartel("leer"); pintar(vacio(I.estudio, { es: "Estás sin internet y esta parte todavía no está guardada en el celu. Cuando tengas conexión, abrila una vez (o descargala en Ajustes → Sin internet) y después vas a poder leerla offline.", en: "You're offline and this part isn't saved on your device yet. Open it once while connected (or download it in Settings → Offline) to read it offline.", he: "אין חיבור לאינטרנט והחלק הזה עוד לא נשמר במכשיר. פתחו אותו פעם אחת עם חיבור (או הורידו בהגדרות ← ללא אינטרנט) כדי לקרוא בלי אינטרנט." }[prefs.idiomaApp])); return; }
+      pintar(vacio(I.estudio, t("textoNoDisp"))); window.Red.fallo("leer"); return;
     }
     Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "", tefila: null });
     marcarDia();
@@ -1303,7 +1304,7 @@
   async function pantallaTefila(o, cual, nomT) {
     const secs = (o.secciones || []).filter((x) => TEF_DE(x.id) === cual);
     barra({ titulo: nomT, sub: nom(o.titulo), atras: "#/", lector: true });
-    if (!secs.length) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    if (!secs.length) { pintar(vacio(I.estudio, t("textoNoDisp"))); window.Red.fallo("leer"); return; }
     const hashAhora = location.hash;
     let partes = [];
     // Todo el texto de la tefilá queda guardado en el teléfono: la primera vez se baja de una sola vez, y después abre al instante
@@ -1321,7 +1322,7 @@
     }
     try { partes = await Promise.all(secs.map((x, i) => guardadas[i] && guardadas[i].segmentos && guardadas[i].segmentos.length ? guardadas[i] : cargarSeccion(o.id, x.id, { fondo: false }))); } catch (e) { partes = []; }
     if (location.hash !== hashAhora) return;
-    if (!partes.length || partes.some((x) => !x)) { pintar(vacio(I.estudio, t("textoNoDisp"))); return; }
+    if (!partes.length || partes.some((x) => !x)) { pintar(vacio(I.estudio, t("textoNoDisp"))); window.Red.fallo("leer"); return; }
     // Lo que corresponde decir hoy (Tajanún, Torá, Halel, Iaalé veIavó, Al HaNisim, etc.)
     const LU = window.Luach, L = LU ? LU.paraTefila(cual) : null;
     const esJabad = o.id === "sidur-jabad";
@@ -1977,7 +1978,7 @@
   const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
   // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
-  const usarIA = () => !!sb && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
+  const usarIA = () => !!sb && navigator.onLine !== false && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
   // Voz de ElevenLabs por defecto: River (tranquila y neutra). Quien quiera otra la elige en los ajustes de voz
   const VOZ_IA = "SAz9YHcvj6GT2YYXdXww";
   if (prefs.vozBase !== VOZ_IA) { prefs.vozBase = VOZ_IA; delete prefs.vozIA; guardarPrefs(); }
@@ -2034,11 +2035,12 @@
   function empezarVoz(ref, todo) {
     if (!ref) return;
     voz.motor = usarIA() ? "ia" : "dispositivo";
-    if (voz.motor === "dispositivo" && !hayVoz) { aviso(t("sinVoz")); return; }
+    if (voz.motor === "dispositivo" && !hayVoz) { if (window.Red.sin()) window.Red.cartel("voz"); else aviso(t("sinVoz")); return; }
     pararAudio();
     if (voz.motor === "ia") desbloquearAudio(); else destrabarAudio(true);
     const items = itemsDesde(ref, todo);
-    if (!items.length) return;
+    if (!items.length) { if (window.Red.sin()) window.Red.cartel("voz"); return; }
+    if (window.Red.sin() && prefs.motor !== "dispositivo") aviso({ es: "Sin internet: leo con la voz del teléfono", en: "Offline: using your phone's voice", he: "אין אינטרנט: קריאה בקול של המכשיר" }[prefs.idiomaApp] || "Sin internet: leo con la voz del teléfono");
     Object.assign(voz, { activa: true, pausado: false, todo, items, i: 0, pos: 0, ref: items[0].ref });
     pintarReproductor();
     hablarActual();
@@ -2981,7 +2983,7 @@
           else r = await sb.auth.updateUser({ password: pass });
         } catch (x) { r = { error: x }; }
         $ok.disabled = false;
-        if (r.error) { $err.textContent = traducirError(r.error); return; }
+        if (r.error) { $err.textContent = traducirError(r.error); window.Red.fallo("cuenta"); return; }
         if (modo === "olvide") { cerrarHoja(); aviso(t("enlaceEnviado")); return; }
         if (modo === "nueva") { cerrarHoja(); aviso(t("contrasenaCambiada")); return; }
         if (modo === "crear" && !r.data.session) { cerrarHoja(); aviso(t("revisaCorreo")); return; }

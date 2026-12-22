@@ -73,8 +73,9 @@ window.Donar = (() => {
   const sb = () => window.Jabruta && window.Jabruta.sb;
   const avisar = (m) => (window.Jabruta && window.Jabruta.aviso ? window.Jabruta.aviso(m) : alert(m));
   const llamar = async (body) => {
+    if (window.Red.sin()) { window.Red.cartel("donar"); throw new Error("sin_red"); }
     const r = await sb().functions.invoke("donar", { body });
-    if (r.error) { let d = null; try { d = await r.error.context.json(); } catch (e) {} throw new Error((d && d.error) || "error"); }
+    if (r.error) { let d = null; try { d = await r.error.context.json(); } catch (e) { window.Red.fallo("donar"); } throw new Error((d && d.error) || "error"); }
     return r.data;
   };
   const ded = () => (est.ddTipo && est.ddNombre.trim() ? { dedic_tipo: est.ddTipo, dedic_nombre: est.ddNombre.trim().slice(0, 80) } : {});

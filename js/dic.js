@@ -354,7 +354,7 @@
     let d = null;
     try { d = (await cargar()) || (await bajarUna()); } catch (e) { d = null; }
     if ($pop !== mio) return;
-    if (!d) { mio.innerHTML = cab + `<p class="dic-sub">${esc(tx("error"))}</p>`; ubicar(w); return; }
+    if (!d) { mio.innerHTML = cab + `<p class="dic-sub">${esc(tx("error"))}</p>`; ubicar(w); if (await window.Red.fallo("dic")) cerrar(); return; }
     const res = buscar(palabra);
     // expresiones: la palabra tocada con las que siguen (o con la anterior)
     const her = w.virtual ? [] : [...w.parentNode.querySelectorAll(":scope > .w")], pos = her.indexOf(w);
@@ -382,7 +382,7 @@
       bg.disabled = true;
       const g = await generarNik(limpia);
       if (!$pop) return;
-      if (!g) { bg.disabled = false; J.aviso(tx("sinNik")); return; }
+      if (!g) { bg.disabled = false; if (nikTexto || !(await window.Red.fallo("nikud"))) J.aviso(tx("sinNik")); return; }
       paraOir = g.f;
       const b = $pop.querySelector(".dic-pal"); b.textContent = g.f; b.classList.add("vocalizada");
       bg.remove(); if (g.aprox) $pop.querySelector(".dic-aprox").hidden = false;

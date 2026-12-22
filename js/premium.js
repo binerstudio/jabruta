@@ -113,7 +113,7 @@ window.Premium = (() => {
           const d = await llamar({ modo: "chat", ref: ctx.ref, obra: ctx.obra, seccion: ctx.seccion, mensajes: hist });
           hist.push({ role: "assistant", content: d.respuesta });
           if (window.UI) window.UI.sonar("papel", 0);
-        } catch (e) { hist.pop(); J().aviso(msjError(e)); $q.value = q; }
+        } catch (e) { hist.pop(); $q.value = q; if (!(await window.Red.fallo("ia"))) J().aviso(msjError(e)); }
         ocupado = false; pintar(false); $q.focus();
       };
       $f.onsubmit = (e) => { e.preventDefault(); preguntar($q.value); };

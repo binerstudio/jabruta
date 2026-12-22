@@ -1437,3 +1437,13 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 .dic-ab .dic-alt { margin-top: 8px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, #C9A24E 35%, transparent); }
 .dic-ab .dic-alt b { font-size: 17px; }
 .dic-ab .dic-alt span { font-size: 14.5px; }
+/* Cartel «no tenés internet» */
+.red-capa { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: rgba(10, 12, 10, .5); animation: red-in .18s ease-out; }
+.red-caja { width: min(360px, 100%); padding: 26px 22px 20px; text-align: center; border-radius: 22px; background: var(--hoja, #FBF7EA); color: var(--tinta, #1B1A12); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.red-caja svg { display: block; margin: 0 auto; width: 54px; height: 54px; color: #C9A24E; }
+.red-caja h2 { margin: 8px 0 6px; font-size: 21px; }
+.red-caja p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+.red-caja .red-nota { font-size: 14px; color: var(--tinta-2, #666); }
+.red-caja .btn { width: 100%; margin-top: 10px; justify-content: center; }
+@keyframes red-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .red-capa { animation: none; } }

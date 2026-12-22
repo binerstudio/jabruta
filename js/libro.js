@@ -900,7 +900,7 @@ window.LibroInit = function (J) {
     let lista = null;
     try { const r = await fetch("https://www.sefaria.org/api/words/" + encodeURIComponent(w)); lista = r.ok ? await r.json() : null; } catch (e) { lista = null; }
     if (yo !== pedido || !hojaAbierta() || !$("#dic-res")) return; // la hoja ya se cerró o se pidió otra cosa
-    if (!Array.isArray(lista)) { $("#dic-res").textContent = tx("dicOffline"); return; }
+    if (!Array.isArray(lista)) { $("#dic-res").textContent = tx("dicOffline"); window.Red.fallo("refs"); return; }
     const sentidos = (c, out) => {
       if (!c || out.length >= 14) return out;
       if (c.definition) out.push(`${c.number ? `<b>${esc(c.number)}</b> ` : ""}${limpiaHTML(c.definition)}`);
@@ -932,7 +932,7 @@ window.LibroInit = function (J) {
     let lista = null;
     try { const r = await fetch(`https://www.sefaria.org/api/links/${encodeURIComponent(T[0].replace(/ /g, "_"))}.${encodeURIComponent(T[1])}.${encodeURIComponent(seg)}?with_text=0`); lista = r.ok ? await r.json() : null; } catch (e) { lista = null; }
     if (yo !== pedido || !hojaAbierta() || !$("#refs-ext")) return;
-    if (!Array.isArray(lista)) { $("#refs-ext").textContent = tx("refsOffline"); return; }
+    if (!Array.isArray(lista)) { $("#refs-ext").textContent = tx("refsOffline"); window.Red.fallo("refs"); return; }
     const vistos = new Set(), porCat = {}; let fuera = 0;
     lista.forEach((l) => {
       if (!l || !l.ref || l.category === "Commentary" || l.category === "Quoting Commentary") return;
@@ -1079,7 +1079,7 @@ window.LibroInit = function (J) {
     try {
       await X.descargarSecciones(o, ids, (h, tot) => { const p = Math.round((h / Math.max(1, tot)) * 100); if (p !== enCurso[k]) { enCurso[k] = p; refrescarBotones(k); } });
       delete enCurso[k]; refrescarBotones(k); aviso(txDesc("hecho"));
-    } catch (e) { delete enCurso[k]; refrescarBotones(k); aviso(txDesc("error")); }
+    } catch (e) { delete enCurso[k]; refrescarBotones(k); if (!(await window.Red.fallo("descargar"))) aviso(txDesc("error")); }
     $$(`[data-desc="${CSS.escape(o.id)}"]`).forEach((b) => { if (b.dataset.descK !== k) refrescarBotones(b.dataset.descK); });
     const est = $(".desc-espacio"); if (est) mostrarEspacio();
   }
@@ -1133,7 +1133,7 @@ window.LibroInit = function (J) {
           const ds = X.descargas();
           (window.OBRAS || []).filter((o) => o.categoria !== "guemara").forEach((o) => { ds[o.id] = (o.secciones || []).map((x) => x.id); });
           alm.set("descargas", ds); aviso(txDesc("hecho")); abrirDescargas();
-        } catch (er) { if (pr) pr.textContent = txDesc("error"); bt.disabled = false; }
+        } catch (er) { if (pr) pr.textContent = txDesc("error"); bt.disabled = false; window.Red.fallo("descargar"); }
       };
       const bb = $("#desc-borrar-todo");
       if (bb) bb.onclick = async () => {
