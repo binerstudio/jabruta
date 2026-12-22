@@ -1,0 +1,1 @@
+sesion vigilant-lovelace (modo agentes): tomado entero; arranca en seccion 1
