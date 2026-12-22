@@ -1,2 +1,2 @@
 magen-avraham --desde 302 --hasta 669
-secciones 314-515 subidas; sigue en siman 516
+secciones 314-521 subidas; sigue en siman 522
