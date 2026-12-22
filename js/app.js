@@ -2116,6 +2116,7 @@
   }
   function saltarSeif(paso) {
     if (!voz.activa) return;
+    if (voz.extra) { const k = voz.i + paso; if (k < 0 || k >= voz.items.length) return; pararAudio(); voz.i = k; voz.tiempo = 0; voz.pausado = false; hablarActual(); return; }
     const segs = (lec.d && lec.d.segmentos) || [];
     const k = segs.findIndex((g) => g.ref === voz.ref) + paso;
     if (k < 0 || k >= segs.length) return;
@@ -2174,6 +2175,14 @@
     return items;
   }
   function pedirAudio(it) {
+    if (it.extra) {
+      const k = ["x", it.extra.tipo, it.extra.id, it.extra.parte, it.lang, prefs.vozIA || ""].join("|");
+      if (audioCache.has(k)) return audioCache.get(k);
+      const pr = sb.functions.invoke("voz", { body: { accion: "extra", tipo: it.extra.tipo, id: it.extra.id, parte: it.extra.parte, lang: it.lang, voz: prefs.vozIA || undefined } })
+        .then(({ data, error }) => { if (error || !data || data.error || !data.url) throw error || new Error((data && data.error) || "voz"); return data; });
+      audioCache.set(k, pr); pr.catch(() => audioCache.delete(k));
+      return pr;
+    }
     const clave = [it.ref, it.parte, it.lang, prefs.capas.nikud ? 1 : 0, prefs.vozIA || ""].join("|");
     if (audioCache.has(clave)) return audioCache.get(clave);
     const pr = sb.functions.invoke("voz", { body: { accion: "audio", ref: it.ref, parte: it.parte, lang: it.lang, nikud: !!prefs.capas.nikud, voz: prefs.vozIA || undefined } })
@@ -2235,6 +2244,7 @@
   function pasarADispositivo() {
     voz.iaFalla = Date.now();
     aviso(t("iaNoDisp"));
+    if (voz.extra) { const ex = voz.extra, k = voz.extra.partes ? voz.items[voz.i] && voz.items[voz.i].extra ? voz.items[voz.i].extra.parte : 0 : 0; if (!hayVoz) { detenerVoz(); return; } empezarExtra(ex.partes.slice(k), ex.btn, ex.def, "dispositivo"); return; }
     if (!hayVoz) { detenerVoz(); return; }
     const ref = voz.ref, todo = voz.todo;
     pararAudio();
@@ -2288,6 +2298,8 @@
   }, true);
   function detenerVoz() {
     pararAudio(); destrabarAudio(false);
+    if (voz.extra && voz.extra.btn) voz.extra.btn.classList.remove("sonando");
+    voz.extra = null;
     Object.assign(voz, { activa: false, pausado: false, items: [], i: 0, pos: 0 });
     document.querySelectorAll(".w.dicha").forEach((x) => x.classList.remove("dicha"));
     document.querySelectorAll(".bloque-activo").forEach((x) => x.classList.remove("bloque-activo"));
@@ -2335,7 +2347,7 @@
       $repro.classList.add("fuera"); void $repro.offsetWidth;
     }
     $repro.classList.remove("fuera");
-    const g = (lec.d.segmentos || []).find((x) => x.ref === voz.ref);
+    const g = voz.extra ? { num: (voz.i + 1) + "/" + voz.extra.n } : ((lec.d && lec.d.segmentos) || []).find((x) => x.ref === voz.ref);
     const vel = prefs.velocidad || 1;
     $repro.innerHTML = `
       <div class="repro-info"><span class="ondas ${voz.pausado || voz.cargando ? "quietas" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -3417,7 +3429,29 @@
       if (on) { const p = audioMudo.play(); if (p && p.catch) p.catch(() => {}); } else audioMudo.pause();
     } catch (e) { /* sin audio, sigue igual */ }
   }
-  function leerEnVoz(partes, btn) {
+  function empezarExtra(partes, btn, extra, motor) {
+    if (oirBtn) { oirTurno++; speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; }
+    if (voz.activa) detenerVoz();
+    pararAudio();
+    if (motor === "ia") desbloquearAudio(); else destrabarAudio(true);
+    const items = [];
+    partes.forEach((x, i) => {
+      const lang = x.lang || extra.lang || "es", ref = `x:${extra.tipo}:${extra.id}:${i}`;
+      if (motor === "ia") items.push({ ref, extra: { tipo: extra.tipo, id: extra.id, parte: i }, lang, txt: x.txt, el: null, base: 0 });
+      else { const v = vozPara(lang); if (!v && lang === "he") return; trozos(x.txt).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
+    });
+    if (!items.length) { destrabarAudio(false); return false; }
+    Object.assign(voz, { activa: true, pausado: false, todo: true, items, i: 0, pos: 0, tiempo: 0, ref: items[0].ref, motor, extra: { btn, n: items.length, partes, def: extra } });
+    if (btn) btn.classList.add("sonando");
+    pintarReproductor(); hablarActual();
+    return true;
+  }
+  function leerEnVoz(partes, btn, extra) {
+    // Mismo reproductor que el lector: con ElevenLabs si está disponible, si no con la voz del teléfono
+    if (extra && (usarIA() || hayVoz)) {
+      if (voz.activa && voz.extra && voz.extra.btn === btn) { detenerVoz(); return true; }
+      return empezarExtra(partes, btn, extra, usarIA() ? "ia" : "dispositivo");
+    }
     if (!hayVoz) return false;
     const yaEste = oirBtn === btn && (speechSynthesis.speaking || speechSynthesis.pending);
     const turno = ++oirTurno;

@@ -174,14 +174,14 @@
   // Botón "Escuchar" (voz del dispositivo)
   const textosOir = {};
   let nOir = 0;
-  function btnOir(partes) {
-    if (!X() || !X().hayVozDisp || !X().hayVozDisp()) return "";
-    const id = "o" + (++nOir); textosOir[id] = partes;
+  function btnOir(partes, extra) {
+    if (!X() || !X().hayVozDisp || (!X().hayVozDisp() && !extra)) return "";
+    const id = "o" + (++nOir); textosOir[id] = { partes, extra };
     return `<button class="sx-oir" type="button" data-oir="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="o1" d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="o2" d="M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>${L3({ es: "Escuchar", en: "Listen", he: "האזנה" })}</span></button>`;
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-oir]"); if (!b) return;
-    e.preventDefault(); const p = textosOir[b.dataset.oir]; if (p && X()) X().leerEnVoz(p, b);
+    e.preventDefault(); const p = textosOir[b.dataset.oir]; if (p && X()) X().leerEnVoz(p.partes, b, p.extra);
   });
   // Botón "Compartir": abre el menú de compartir del teléfono (o copia el texto si no hay)
   const textosComp = {};
@@ -209,7 +209,7 @@
         barra({ titulo: m.t, atras: "#/maasiot" });
         const i = lista.indexOf(m), sig = lista[i + 1];
         pintar(`<article class="ms-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
-          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() }].concat(m.txt.map((p) => ({ txt: p, lang: lg() })))), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
+          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() }].concat(m.txt.map((p) => ({ txt: p, lang: lg() }))), { tipo: "maasiot", id: m.id, lang: "es" }), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
           ${m.txt.map((p) => `<p>${esc(p)}</p>`).join("")}
           <p class="ms-fuente">${esc(L3({ es: "Fuente", en: "Source", he: "מקור" }))}: ${esc(m.fuente)}</p>
           ${sig ? `<a class="btn pri ms-sig" href="#/maasiot/${esc(sig.id)}">${esc(L3({ es: "Siguiente historia", en: "Next story", he: "הסיפור הבא" }))}: ${esc(sig.t)} ›</a>` : ""}
@@ -251,7 +251,7 @@
         const ashk = !!(X() && X().prefs.pron === "ashk");
         const fon = !info && !txt && l !== "he" && window.Fonetica ? window.Fonetica.texto(he, ashk) : "";
         pintar(`<article class="ms-hist bj-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
-          <h1>${esc(L3(b.t))}</h1><p class="ms-quien">${esc(L3(b.cuando))}</p>${acciones(btnOir(info ? [{ txt: L3(b.t) + ". " + L3(b.cuando), lang: l }] : [{ txt: he, lang: "he" }, { txt: tr, lang: l }]), btnCompartir(L3(b.t), [L3(b.cuando), he, fon, tr].filter(Boolean).join("\n\n"), "#/brajot/" + b.id))}<div class="ms-orn"><i></i></div>
+          <h1>${esc(L3(b.t))}</h1><p class="ms-quien">${esc(L3(b.cuando))}</p>${acciones(btnOir(info ? [{ txt: L3(b.t) + ". " + L3(b.cuando), lang: l }] : [{ txt: he, lang: "he" }, { txt: tr, lang: l }].filter((x) => x.txt), { tipo: "brajot", id: b.id, lang: l }), btnCompartir(L3(b.t), [L3(b.cuando), he, fon, tr].filter(Boolean).join("\n\n"), "#/brajot/" + b.id))}<div class="ms-orn"><i></i></div>
           ${he ? `<p class="bj-he${txt ? " bj-carta" : ""}" lang="he" dir="rtl">${esc(he)}</p>` : ""}
           ${fon ? `<p class="bj-fon"><small>${esc(L3({ es: "Cómo se lee", en: "Transliteration", he: "תעתיק" }))}</small>${esc(fon)}</p>` : ""}
           ${tr ? `<p class="bj-tr${txt ? " bj-carta" : ""}"><small>${esc(L3({ es: "Traducción", en: "Translation", he: "תרגום" }))}</small>${esc(tr)}</p>` : ""}
@@ -289,7 +289,7 @@
       if (!x) return pantalla("ensenanzas-vacio");
       barra({ titulo: L3(v.t), atras: "#/" });
       const tarjeta = (y, grande) => `<article class="en-card${grande ? " en-hoy" : ""}"><div class="en-cab"><span class="en-par">${esc(L3(y.p))}</span><span class="en-fecha">${esc(fecha(y.f))}</span></div>
-        ${acciones(btnOir([{ txt: L3(y.t), lang: l }]), btnCompartir(L3(y.p) + " · " + fecha(y.f), L3(y.t) + "\n\n" + L3(y.s), "#/ensenanzas"))}<p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p></div></article>`;
+        ${acciones(btnOir([{ txt: L3(y.t), lang: l }], { tipo: "ensenanzas", id: y.f, lang: l }), btnCompartir(L3(y.p) + " · " + fecha(y.f), L3(y.t) + "\n\n" + L3(y.s), "#/ensenanzas"))}<p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p></div></article>`;
       const anteriores = pasadas.slice(1);
       pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p></section>
         ${tarjeta(x, true)}
