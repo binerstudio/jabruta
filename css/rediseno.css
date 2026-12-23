@@ -1489,3 +1489,5 @@ body:has(#hoja:not([hidden])) .volver-flota { display: none !important; }
 .ins-ayuda { margin: 0 0 8px; font-size: 14.5px; line-height: 1.45; text-align: center; }
 @media (max-height: 640px) { .ins-dib { width: 118px; height: 155px; } }
 @media (prefers-reduced-motion: reduce) { .ins-capa, .ins-pulso { animation: none; } }
+.pie2-ig svg { color: #C13584; } .pie2-fb svg { color: #1877F2; }
+[data-tema="oscuro"] .pie2-ig svg { color: #F06AAE; } [data-tema="oscuro"] .pie2-fb svg { color: #6AA9FF; }

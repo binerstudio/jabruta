@@ -903,6 +903,11 @@
       }, 1800);
     } catch (e) {}
   }
+  // Redes de Jabruta (pie del inicio). Si "url" está vacía, el botón no se muestra.
+  const REDES = [
+    { id: "ig", nombre: "Instagram", txt: "@jabrutaoficial", url: "https://www.instagram.com/jabrutaoficial/", svg: '<path fill="none" stroke="currentColor" stroke-width="1.9" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z M12 7.9a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2z"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/>' },
+    { id: "fb", nombre: "Facebook", txt: "Jabruta", url: "", svg: '<path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/>' },
+  ];
   function pieApp() {
     const TODAS = OBRAS.concat(window.COMENTARIOS || []);
     const nSec = TODAS.reduce((a, o) => a + (o.secciones || []).length, 0);
@@ -922,6 +927,7 @@
         <a class="pie2-btn" href="mailto:contact@jabruta.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4z M4 7l8 6 8-6"/></svg><span><b>${esc({ es: "Escribinos un mail", en: "Email us", he: "שלחו לנו מייל" }[prefs.idiomaApp])}</b><small dir="ltr">contact@jabruta.com</small></span></a>
         <a class="pie2-btn pie2-err" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, quiero reportar un error en Jabruta:\n\nDónde (libro y sección): \nQué pasa: ", en: "Hi, I want to report an error in Jabruta:\n\nWhere (book and section): \nWhat happens: ", he: "שלום, ברצוני לדווח על טעות בחברותא:\n\nאיפה (ספר ופרק): \nמה קורה: " }[prefs.idiomaApp] || "")}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 2.5 20h19L12 3z M12 10v4.5 M12 17.3v.2"/></svg><span><b>${esc({ es: "Reportar un error", en: "Report an error", he: "דיווח על טעות" }[prefs.idiomaApp])}</b><small>${esc({ es: "Te lleva a WhatsApp", en: "Opens WhatsApp", he: "נפתח בוואטסאפ" }[prefs.idiomaApp])}</small></span></a>
       </div>
+      <div class="pie2-mas">${REDES.filter((r) => r.url).map((r) => `<a class="pie2-btn pie2-${r.id}" href="${r.url}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg}</svg><span><b>${r.nombre}</b><small dir="ltr">${r.txt}</small></span></a>`).join("")}</div>
       <details class="pie2-sobre">
         <summary>${esc({ es: "Sobre Jabruta", en: "About Jabruta", he: "על חברותא" }[prefs.idiomaApp])}</summary>
         ${({ es: ["Jabruta es una app gratuita y sin publicidad para estudiar Torá en español, inglés y hebreo. Reúne el Tanaj, la Guemará, la Mishná, el Shulján Aruj, el Rambam, el Tania, sidurim de distintos nusajim y el Jitas diario, con el texto original siempre al lado de la traducción.",
