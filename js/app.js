@@ -1426,8 +1426,91 @@
     sig.onclick = () => menuPartes(T);
     vista.insertAdjacentHTML("beforeend", `<button class="brujula" id="brujula" hidden aria-label="Jerusalén"><span class="brj-rosa"><svg class="brj-flecha" viewBox="0 0 24 24"><path d="M12 2l5 14-5-3-5 3z" fill="currentColor"/></svg></span><small id="brj-txt">ירושלים</small></button>`);
     $("#brujula").onclick = activarBrujula;
+    limpiarSidur(vista);
     actualizarTefila();
   }
+  /* ---------- Sidur: página limpia y letra a gusto ---------- */
+  // La letra del sidur se guarda aparte: se agranda o achica pellizcando con dos dedos
+  const TEF_MIN = 17, TEF_MAX = 64;
+  const tamTef = () => prefs.tamTef || Math.max(27, (prefs.tam || 23) + 3);
+  const ponerTamTef = (px) => document.documentElement.style.setProperty("--tam-tef", px + "px");
+  function limpiarSidur(vista) {
+    ponerTamTef(tamTef());
+    // Lo que contesta el público, las fuentes y las indicaciones van más chicas y suaves; lo que se reza queda bien negro
+    const conNikud = /[\u05B0-\u05BC\u05C1\u05C2\u05C7]/, letra = /[א-ת]/;
+    const conNik = conNikud.test((vista.querySelector(".original") || {}).textContent || "");
+    vista.querySelectorAll(".original").forEach((p) => {
+      const ws = [...p.querySelectorAll(".w")]; if (!ws.length) return;
+      const nik = ws.filter((w) => conNikud.test(w.textContent)).length, hay = nik >= ws.length / 2;
+      // Una indicación suelta en su propio renglón («בימות החמה:»), corta y sin nikud
+      if (!nik && conNik && ws.length <= 12 && /:\s*$/.test(p.textContent)) { ws.forEach((w) => w.classList.add("w-ind")); return; }
+      let prof = 0;
+      // el texto entre palabras puede traer el paréntesis, así que se recorre todo en orden
+      const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const tx = n.data, w = n.parentElement && n.parentElement.closest(".w"), abre = (tx.match(/[(\[]/g) || []).length, cierra = (tx.match(/[)\]]/g) || []).length;
+        if (w && letra.test(tx)) {
+          const s = sinNikud(tx).replace(/[^א-ת]/g, "");
+          if (hay && !conNikud.test(tx) && !(/^(יי|יהוה|ה)$/.test(s) && !prof && !abre)) w.classList.add("w-ind");
+          else if (prof > 0 || abre) w.classList.add("w-par");
+        }
+        prof = Math.max(0, prof + abre - cierra);
+      }
+    });
+  }
+  // Pellizco: cambia el tamaño de la letra (no hace zoom de la pantalla) y el texto que estás leyendo queda en su lugar
+  let pz = null, pzCuadro = 0, pzTm = 0;
+  const distDedos = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  const enSidur = () => !!lec.tefila && document.body.classList.contains("en-tefila");
+  function carteltam(px) {
+    let c = document.getElementById("tef-tam"); if (!c) { c = document.createElement("div"); c.id = "tef-tam"; c.lang = "he"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); }
+    c.innerHTML = `<b style="font-size:${Math.round(20 + px * .5)}px">א</b><span dir="ltr">${Math.round(px / 27 * 100)}%</span>`;
+    c.classList.add("ver"); clearTimeout(pzTm); pzTm = setTimeout(() => c.classList.remove("ver"), 700);
+  }
+  // Aplica el tamaño sosteniendo un punto del texto a la misma altura
+  function tamConAncla(px, ancla) {
+    ponerTamTef(px);
+    if (ancla && ancla.el.isConnected) { const b = ancla.el.getBoundingClientRect(); const d = b.top + b.height * ancla.f - ancla.y; if (Math.abs(d) > .5) window.scrollBy({ top: d, behavior: "instant" }); }
+  }
+  function anclaEn(x, y) {
+    const e = document.elementFromPoint(x, y), el = e && (e.closest(".w") || e.closest("article.seif, .tef-cab"));
+    if (!el) return null;
+    const b = el.getBoundingClientRect(); return { el, y, f: b.height ? Math.max(0, Math.min(1, (y - b.top) / b.height)) : 0 };
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (!enSidur() || e.touches.length !== 2 || !e.target.closest("#app")) { if (e.touches.length !== 2) pz = null; return; }
+    const y = (e.touches[0].clientY + e.touches[1].clientY) / 2, x = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+    pz = { d: distDedos(e) || 1, base: tamTef(), px: tamTef(), ancla: anclaEn(x, y) };
+    clearTimeout(fijarTm);
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!pz || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    const px = Math.round(Math.max(TEF_MIN, Math.min(TEF_MAX, pz.base * distDedos(e) / pz.d)) * 2) / 2;
+    if (px === pz.px) return;
+    pz.px = px;
+    if (!pzCuadro) pzCuadro = requestAnimationFrame(() => { pzCuadro = 0; if (!pz) return; tamConAncla(pz.px, pz.ancla); carteltam(pz.px); });
+  }, { passive: false });
+  const soltarPz = () => {
+    if (!pz) return; const { px, base, ancla } = pz; pz = null;
+    if (px === base) return;
+    prefs.tamTef = px; guardarPrefs(); tamConAncla(px, ancla);
+  };
+  document.addEventListener("touchend", soltarPz, { passive: true }); document.addEventListener("touchcancel", soltarPz, { passive: true });
+  document.addEventListener("gesturestart", (e) => { if (enSidur()) e.preventDefault(); }); // iPhone: que no agrande toda la pantalla
+  function pasoTam(d) {
+    const px = Math.max(TEF_MIN, Math.min(TEF_MAX, tamTef() + d)), a = anclaEn(innerWidth / 2, 120);
+    prefs.tamTef = px; guardarPrefs(); tamConAncla(px, a); carteltam(px);
+  }
+  // Al bajar, la barra se esconde y queda sólo el texto; al subir un poco, vuelve
+  let yAntes = 0;
+  window.addEventListener("scroll", () => {
+    if (!enSidur()) { document.body.classList.remove("tef-solo"); return; }
+    const y = scrollY, d = y - yAntes; if (Math.abs(d) < 6) return;
+    if (!pz) document.body.classList.toggle("tef-solo", d > 0 && y > 160 && !document.querySelector(".tef-menu"));
+    yAntes = y;
+  }, { passive: true });
+
   // Menú con todas las partes de la tefilá: las importantes arriba y, debajo, cada sección
   // Lleva un elemento a cierta altura de la pantalla y lo sostiene ahí mientras los párrafos de alrededor
   // terminan de medirse (en el sidur se dibujan recién al acercarse y cambian de alto)
@@ -1460,12 +1543,16 @@
         <div class="tef-pron" role="group" aria-label="${esc(t("fonetica"))}"><small>${esc(t("fonetica"))}</small>
           <button data-pron="sef" aria-pressed="${!pronAshk()}">${esc({ es: "Sefaradí", en: "Sephardi", he: "ספרדי" }[lg])}</button><button data-pron="ashk" aria-pressed="${pronAshk()}">${esc({ es: "Ashkenazí", en: "Ashkenazi", he: "אשכנזי" }[lg])}</button></div></div>
       <button class="tef-menu-idi" id="tef-menu-idi">${I.mundo}<span>${esc({ es: "Idiomas, traducción y fonética", en: "Languages, translation and phonetics", he: "שפות, תרגום ותעתיק" }[lg])}</span></button>
+      <div class="tef-menu-tam"><button data-tam="-2" aria-label="${esc({ es: "Letra más chica", en: "Smaller text", he: "הקטנת האותיות" }[lg])}" lang="he"><span style="font-size:17px">א</span>−</button><small>${esc({ es: "También podés pellizcar la pantalla", en: "You can also pinch the screen", he: "אפשר גם לצבוט את המסך" }[lg])}</small><button data-tam="2" aria-label="${esc({ es: "Letra más grande", en: "Larger text", he: "הגדלת האותיות" }[lg])}" lang="he"><span style="font-size:25px">א</span>+</button>
+        ${document.getElementById("voz-todo") ? `<button class="tef-menu-oir" id="tef-menu-oir">${I.play || "▶"}<span>${esc({ es: "Escuchar la tefilá", en: "Listen", he: "האזנה" }[lg])}</span></button>` : ""}</div>
       ${T.hitos && T.hitos.length ? `<div class="tef-menu-hitos">${T.hitos.map((h, i) => `<button data-hito="${i}" lang="he" dir="rtl">${esc(h.et)}</button>`).join("")}</div>` : ""}
       <ol class="tef-menu-lista">${T.secs.map((x, i) => `<li><button data-sec="${i}" lang="he" dir="rtl" ${i === actual ? 'aria-current="true"' : ""}>${esc(x.he)}</button></li>`).join("")}</ol>`;
     document.body.appendChild(m); if (window.Extras) window.Extras.bloquear("partes", true);
     const cerrar = () => { if (window.Extras) window.Extras.bloquear("partes", false); m.remove(); document.removeEventListener("pointerdown", fuera, true); };
     const fuera = (e) => { if (!m.contains(e.target) && !e.target.closest("#tef-sigue, #b-lado")) cerrar(); };
     setTimeout(() => document.addEventListener("pointerdown", fuera, true), 0);
+    m.querySelectorAll("[data-tam]").forEach((b) => (b.onclick = () => pasoTam(+b.dataset.tam)));
+    const oir = m.querySelector("#tef-menu-oir"); if (oir) oir.onclick = () => { cerrar(); const v = document.getElementById("voz-todo"); if (v) v.click(); };
     m.querySelector("#tef-menu-idi").onclick = () => { cerrar(); hojaIdiomas(); };
     m.querySelectorAll("[data-hito]").forEach((b) => (b.onclick = () => { cerrar(); const h = T.hitos[+b.dataset.hito]; if (h) irAElemento(h.el); }));
     m.querySelectorAll("[data-sec]").forEach((b) => (b.onclick = () => { cerrar(); irAElemento(document.getElementById("tc-" + T.secs[+b.dataset.sec].id)); }));
