@@ -3,3 +3,4 @@ Tomado el 2026-12-23T19:03:15Z
 Subidas hasta 2026-12-23T19:05:24Z: 2a 2b 17b 18a 18b 19a
 Subidas hasta 2026-12-23T19:05:34Z: 9a 9b 10a 10b 11a 11b 24b 25a 25b 26a
 Subidas hasta 2026-12-23T19:06:46Z: 18a 12a 12b 13a 13b 14a 19b 20a 20b 21a 21b 3a 3b 4a 4b
+Subidas hasta 2026-12-23T19:07:28Z: 26b 27a 27b 28a 28b
