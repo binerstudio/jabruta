@@ -41,3 +41,17 @@ bavli-guitin.78a.15
 bavli-shabat.145a.9
 bavli-eruvin.40b.16
 bavli-beitza.10a.3
+bavli-ketubot.89a.8
+bavli-ketubot.90b.12
+bavli-ketubot.93b.5
+bavli-ketubot.93b.6
+bavli-ketubot.104b.7
+bavli-nedarim.91b.2
+bavli-avoda-zara.35b.20
+bavli-avoda-zara.40a.3
+bavli-avoda-zara.61b.14
+bavli-zevajim.50b.4
+bavli-nedarim.9a.4
+bavli-zevajim.38a.8
+bavli-ketubot.87a.6
+bavli-ketubot.87a.8
