@@ -1523,7 +1523,7 @@ body.en-tefila .idi1-btn .idi1-ic { width: 32px; height: 32px; font-size: 12px; 
 body.en-tefila .idi1-btn .idi1-txt small { display: none; } body.en-tefila .idi1-btn .idi1-txt b { font-size: 15px; }
 body.en-tefila .idi1-btn .idi1-fl { color: var(--tinta-3); }
 /* El texto */
-body.en-tefila .tef-unico .original { font-weight: 500; line-height: 1.62; color: var(--tinta); text-align: justify; text-align-last: right; text-wrap: pretty; letter-spacing: 0; }
+body.en-tefila .tef-unico .original { font-weight: 500; line-height: 1.62; color: var(--tinta); text-align: start; text-align-last: auto; text-wrap: pretty; letter-spacing: 0; }
 html:not([data-tema="oscuro"]):not([data-papel="noche"]) body.en-tefila .tef-unico .original { color: #0E0E0C; }
 body.en-tefila .lector.tef-unico .seif { margin: 0 0 calc(var(--tam) * .55); }
 body.en-tefila .tef-unico .capa { font-size: calc(var(--tam) * .66); line-height: 1.5; margin-block: .35em 0; }
@@ -1558,3 +1558,10 @@ body.en-tefila::before { content: ""; position: fixed; z-index: 19; top: 0; left
 html[data-papel="noche"]:not([data-tema="oscuro"]) body.en-tefila .barra, html[data-papel="noche"]:not([data-tema="oscuro"]) body.en-tefila::before { background: var(--papel); }
 /* Fonética: derecha y oscura, que es para leerla rezando */
 body.en-tefila .tef-unico .fonetica { font-style: normal; color: var(--tinta); font-size: calc(var(--tam) * .78); line-height: 1.6; }
+
+/* El menú de idioma queda siempre por encima del texto y de los botones que tiene abajo */
+.lector-cab:has(.idi1) { position: relative; z-index: 40; }
+.h-fila.h-col { flex-direction: column; align-items: stretch; gap: 8px; } .h-fila.h-col .seg { display: flex; } .h-fila.h-col .seg button { flex: 1; padding-inline: 4px; }
+.ind-tema { justify-content: flex-start; gap: 12px; } .ind-tema > i { flex: none; min-width: 30px; font: 600 17px/1 "Frank Ruhl Libre", serif; color: var(--laton-osc, #8A6B2E); text-align: center; } .ind-tema > span { text-align: start; }
+[data-tema="oscuro"] .ind-tema > i { color: #D9B566; }
+body:has(.volver-flota[data-fuera="1"]:not([hidden])) #app::before { content: ""; display: block; height: 50px; }

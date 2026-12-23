@@ -173,6 +173,13 @@
       for (const g of grupos) {
         const filas = await traerFilas("segmentos", "seccion_id, ref, num, orden, original, nikud, traduccion, explicacion, frases",
           (q) => { q = q.eq("obra_id", ob.id); if (g) q = q.in("seccion_id", g); return q.order("seccion_id").order("orden"); });
+        if (filas.some((f) => !f.nikud)) {
+          try {
+            const na = await traerFilas("nikud_auto", "seccion_id, ref, nikud", (q) => { q = q.eq("obra_id", ob.id); if (g) q = q.in("seccion_id", g); return q.order("ref"); });
+            const m = {}; na.forEach((x) => (m[x.ref] = x.nikud));
+            filas.forEach((f) => { if (!f.nikud && m[f.ref]) { f.nikud = limpiarAuto(m[f.ref]); f.nikudAuto = true; } });
+          } catch (e) { /* se guarda igual, sin nekudot */ }
+        }
         const por = {}; filas.forEach((f) => { const k = f.seccion_id; if (!set.has(k)) return; delete f.seccion_id; (por[k] = por[k] || []).push(f); });
         await idb.muchos(Object.keys(por).map((k) => { const sx = (ob.secciones || []).find((x) => x.id === k) || {}; return ["sec:" + ob.id + "/" + k, { titulo: sx.titulo || {}, segmentos: por[k] }]; }));
         if (ob === o) { const d = new Set(descargas[o.id] || []); (g || propias).forEach((k) => d.add(k)); descargas[o.id] = [...d]; guardarDescargas(); }
@@ -1431,8 +1438,9 @@
   }
   /* ---------- Sidur: página limpia y letra a gusto ---------- */
   // La letra del sidur se guarda aparte: se agranda o achica pellizcando con dos dedos
-  const TEF_MIN = 17, TEF_MAX = 64;
-  const tamTef = () => prefs.tamTef || Math.max(27, (prefs.tam || 23) + 3);
+  const TEF_MIN = 20, TEF_MAX = 42;
+  const enRango = (px) => Math.max(TEF_MIN, Math.min(TEF_MAX, px));
+  const tamTef = () => enRango(prefs.tamTef || Math.max(27, (prefs.tam || 23) + 3));
   const ponerTamTef = (px) => document.documentElement.style.setProperty("--tam-tef", px + "px");
   function limpiarSidur(vista) {
     ponerTamTef(tamTef());
@@ -1486,7 +1494,9 @@
   document.addEventListener("touchmove", (e) => {
     if (!pz || e.touches.length !== 2) return;
     if (e.cancelable) e.preventDefault();
-    const px = Math.round(Math.max(TEF_MIN, Math.min(TEF_MAX, pz.base * distDedos(e) / pz.d)) * 2) / 2;
+    // Suave: un movimiento chico no hace nada, y abrir los dedos el doble agranda la letra un 40 %, no el doble
+    let z = distDedos(e) / pz.d; if (!pz.ya) { if (Math.abs(z - 1) < .1) return; pz.ya = true; pz.d = distDedos(e); z = 1; }
+    const px = Math.round(enRango(pz.base * Math.sqrt(z)));
     if (px === pz.px) return;
     pz.px = px;
     if (!pzCuadro) pzCuadro = requestAnimationFrame(() => { pzCuadro = 0; if (!pz) return; tamConAncla(pz.px, pz.ancla); carteltam(pz.px); });
@@ -1499,7 +1509,7 @@
   document.addEventListener("touchend", soltarPz, { passive: true }); document.addEventListener("touchcancel", soltarPz, { passive: true });
   document.addEventListener("gesturestart", (e) => { if (enSidur()) e.preventDefault(); }); // iPhone: que no agrande toda la pantalla
   function pasoTam(d) {
-    const px = Math.max(TEF_MIN, Math.min(TEF_MAX, tamTef() + d)), a = anclaEn(innerWidth / 2, 120);
+    const px = enRango(tamTef() + d), a = anclaEn(innerWidth / 2, 120);
     prefs.tamTef = px; guardarPrefs(); tamConAncla(px, a); carteltam(px);
   }
   // Al bajar, la barra se esconde y queda sólo el texto; al subir un poco, vuelve
@@ -2796,6 +2806,16 @@
     v.push({ vuelta, destino: rutaDe(href) }); guardarVuelta(v);
     location.hash = href;
   }
+  // Al volver, deja la pantalla a la altura en la que estaba (espera a que el texto termine de cargar)
+  function volverAltura(y, ruta) {
+    let n = 0, quieto = 0; const cortar = () => { n = 99; }; ["touchstart", "wheel"].forEach((k) => window.addEventListener(k, cortar, { once: true, passive: true }));
+    const paso = () => {
+      if (++n > 40 || rutaDe(location.hash || "#/") !== ruta) return;
+      if (document.documentElement.scrollHeight >= y + innerHeight) { if (Math.abs(scrollY - y) > 4) { window.scrollTo({ top: y, behavior: "instant" }); quieto = 0; } else if (++quieto > 8) return; }
+      setTimeout(paso, 100);
+    };
+    setTimeout(paso, 150);
+  }
   function revisarVuelta(ruta) {
     const v = leerVuelta(); let b = document.getElementById("volver-flota");
     const ultimo = v[v.length - 1];
@@ -2809,22 +2829,23 @@
     if (!b) {
       b = document.createElement("button"); b.id = "volver-flota"; b.className = "volver-flota";
       b.innerHTML = `<span class="espejo">${I.atras}</span><span>${esc(opc("volver"))}</span>`;
-      b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) location.hash = u.vuelta; };
+      b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) { location.hash = u.vuelta; if (u.y > 150) volverAltura(u.y, rutaDe(u.vuelta)); } };
       document.body.appendChild(b);
     }
+    b.dataset.fuera = /^\/(leer|tefila)\b/.test(ruta) ? "" : "1"; // fuera del lector se le hace lugar arriba
     aplicarVolverFlota();
   }
   // Cualquier botón que lleve a otro apartado (no la barra de abajo ni la flecha de arriba) deja el "Volver" flotante
   // Por ahora el "Volver" flotante sólo aparece en los saltos de los comentarios (data-salto) y en enlaces marcados con data-volver
   document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest('a[href^="#/"][data-volver]');
-    if (!a || a.hasAttribute("data-salto") || e.metaKey || e.ctrlKey || a.closest("#nav, #barra")) return;
+    const a = e.target.closest && e.target.closest('a[href^="#/"][data-volver], a[href^="#/mi-estudio"]');
+    if (!a || a.hasAttribute("data-salto") || e.metaKey || e.ctrlKey || a.closest("#barra")) return;
     const dest = rutaDe(a.getAttribute("href")), aqui = rutaDe(location.hash || "#/");
     if (!dest || dest === aqui) return;
     const tipo = (r) => r.split("/")[1] || "", obraDe = (r) => r.split("/")[2] || "";
     // Moverse dentro del mismo apartado (pasar de capítulo, otra brajá, otra historia) no cuenta
     if (tipo(dest) === tipo(aqui) && (tipo(aqui) !== "leer" || obraDe(dest) === obraDe(aqui))) return;
-    const v = leerVuelta(); v.push({ vuelta: location.hash || "#/", destino: dest.split("?")[0] }); guardarVuelta(v);
+    const v = leerVuelta(); v.push({ vuelta: location.hash || "#/", destino: dest.split("?")[0], y: Math.round(scrollY) }); guardarVuelta(v);
   }, true);
   // Si la flecha de arriba ya vuelve al mismo lugar, el botón flotante sobra
   // (se guarda la flecha de la pantalla actual, porque el botón puede crearse después de pintar la barra)
@@ -3642,7 +3663,7 @@
     const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
-  window.Jabruta.x = { leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

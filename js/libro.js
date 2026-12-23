@@ -125,8 +125,28 @@ window.LibroInit = function (J) {
     if (m) return [m[1], he.replace(/\s+\S+$/, "").replace(/\s+פרק$/, "")];
     return [a, he];
   }
+  // La organización del libro; un comentario (Rashi, Tosafot, Taz, Bartenura…) usa la del libro que comenta
+  function estDe(o, vuelta) {
+    if (!EST || !o) return null;
+    const E = EST[o.id] || EST[(EST["="] || {})[o.id]];
+    if (E) return E;
+    return o.comenta && (vuelta || 0) < 3 ? estDe(X.obraPorId(o.comenta) || { id: o.comenta }, (vuelta || 0) + 1) : null;
+  }
+  // Shulján Aruj HaRav: el número de siman está en el título, no en el id
+  function gruposHarav(secs) {
+    const E = EST && EST["shulchan-aruj-oraj-jaim"], G = []; if (!E) return null;
+    const n = (s) => { const m = /^Oraj Jaim (\d+)$/.exec(tituloPlano(s)); return m ? +m[1] : 0; };
+    let otro = null;
+    secs.forEach((s) => {
+      const k = n(s), g = k && E.g.find((x) => k >= +x[2] && k <= +x[4]);
+      if (g) { let u = G.find((x) => x.k === g); if (!u) G.push(u = { k: g, he: g[0], alt: g[1], es: g[6], tipo: "hiljot", items: [] }); u.items.push(s); otro = null; return; }
+      const [p, he] = prefijo(s); if (!otro || otro.alt !== p) G.push(otro = { alt: p, he, tipo: "titulo", items: [] }); otro.items.push(s);
+    });
+    return G.map((g, i) => Object.assign(g, { n: i + 1 }));
+  }
   function grupos(o) {
-    const secs = o.secciones || [], E = EST && (EST[o.id] || EST[(EST["="] || {})[o.id]]);
+    if (o.id === "shulchan-aruj-harav") { const H = gruposHarav(o.secciones || []); if (H && H.length > 1) return H; }
+    const secs = o.secciones || [], E = estDe(o);
     const pos = {}; secs.forEach((s, i) => { pos[s.id] = i; });
     // Si falta justo esa sección, la más cercana que exista
     const cerca = (id, paso) => { if (pos[id] != null) return pos[id]; if (!/^\d+$/.test(id)) return null; for (let n = +id, k = 0; k < 40; k++, n += paso) if (pos[n] != null) return pos[n]; return null; };
@@ -135,10 +155,11 @@ window.LibroInit = function (J) {
       E.g.forEach((g, i) => {
         const a = cerca(g[2], 1), z = cerca(g[4], -1);
         if (a == null || z == null || z < a) return;
-        G.push({ n: i + 1, he: g[0], alt: g[1], tipo: g[5] || E.t, items: secs.slice(a, z + 1), ini: g[3] > 1 ? `${o.id}.${g[2]}.${g[3]}` : null });
+        G.push({ n: i + 1, he: g[0], alt: g[1], es: g[6], tipo: g[5] || E.t, items: secs.slice(a, z + 1), ini: g[3] > 1 ? `${o.id}.${g[2]}.${g[3]}` : null });
       });
       if (G.length > 1) return G;
     }
+    if (E && (E.r || (E.rs && prefs.idiomaApp === "es")) && secs.length <= 70) return [{ n: 1, tipo: "todo", items: secs }]; // capítulos con nombre propio: lista directa
     const G = []; let ult = null;
     secs.forEach((s) => { const [p, he] = prefijo(s); if (!ult || ult.alt !== p) G.push(ult = { alt: p, he, items: [], tipo: "titulo" }); ult.items.push(s); });
     if (G.length > 1 && G.length <= secs.length * 0.7) return G.map((g, i) => Object.assign(g, { n: i + 1 }));
@@ -146,11 +167,12 @@ window.LibroInit = function (J) {
     return [{ n: 1, tipo: "todo", items: secs }];
   }
   function tituloGrupo(g) {
-    const a = g.items[0], z = g.items[g.items.length - 1];
+    const a = g.items[0], z = g.items[g.items.length - 1], alt = (prefs.idiomaApp === "es" && g.es) || g.alt;
     const rango = a === z ? nom(a.titulo) : `${nom(a.titulo)} – ${ultimaPalabra(z)}`;
     if (g.tipo === "perek") return { he: `פרק ${gem(g.n)} · ${g.he}`, sub: prefs.idiomaApp === "he" ? rango : `${tx("perek")} ${g.n} · ${g.alt} · ${rango}` };
-    if (g.tipo === "parasha") return { he: `פרשת ${g.he}`, sub: prefs.idiomaApp === "he" ? rango : `${g.alt} · ${rango}` };
-    if (g.tipo === "hiljot") return { he: g.he, sub: (prefs.idiomaApp === "en" ? g.alt + " · " : "") + rango };
+    if (g.tipo === "parasha") return { he: `פרשת ${g.he}`, sub: prefs.idiomaApp === "he" ? rango : `${alt} · ${rango}` };
+    if (g.tipo === "dia" || g.tipo === "tomo") return { he: g.he, sub: prefs.idiomaApp === "he" ? rango : `${alt} · ${rango}` };
+    if (g.tipo === "hiljot") return { he: g.he, sub: (prefs.idiomaApp === "he" || (prefs.idiomaApp !== "en" && !g.es) ? "" : alt + " · ") + rango };
     if (g.tipo === "titulo") return { he: g.he, sub: prefs.idiomaApp === "he" && g.he ? "" : g.alt };
     return { he: "", sub: rango };
   }
@@ -160,8 +182,8 @@ window.LibroInit = function (J) {
     const marca = sAct ? sAct.id : ult;
     const est = (s) => (s.id === marca ? "act" : (P[s.id] || 0) >= 85 ? "ok" : (P[s.id] || 0) > 0 ? "medio" : "");
     const href = (s, i) => `#/leer/${esc(o.id)}/${esc(encodeURIComponent(s.id))}${i === 0 && g.ini ? "?s=" + encodeURIComponent(g.ini) : ""}`;
-    const rot = EST && EST[o.id] && EST[o.id].r;
-    const numerico = !rot && g.items.filter(esCorto).length >= g.items.length * 0.8;
+    const E0 = estDe(o), rot = E0 && E0.r, rs = E0 && prefs.idiomaApp === "es" && E0.rs;
+    const numerico = !rot && !rs && g.items.filter(esCorto).length >= g.items.length * 0.8;
     if (numerico) return `<div class="dafim">${g.items.map((s, i) => {
       const m = /(\d+)([ab]?)$/.exec(tituloPlano(s));
       if (!m || !esCorto(s)) return `<a class="daf largo ${est(s)}" href="${href(s, i)}">${esc(nom(s.titulo))}</a>`;
@@ -174,6 +196,7 @@ window.LibroInit = function (J) {
         if (g.he && he.startsWith(g.he)) he = he.slice(g.he.length).replace(/^\s*[·,]?\s*/, "") || he;
       }
       if (rot && rot[s.id]) he = rot[s.id];
+      if (rs && rs[s.id]) return `<li><a class="ind-it ind-tema ${est(s)}" href="${href(s, i)}"><i lang="he">${esc(sinPuntos(+s.id || i + 1))}</i><span>${esc(rs[s.id])}</span></a></li>`;
       return `<li><a class="ind-it ${est(s)}" href="${href(s, i)}"><span>${esc(nombre)}</span>${he && prefs.idiomaApp !== "he" ? `<b lang="he">${esc(he)}</b>` : ""}</a></li>`;
     }).join("")}</ul>`;
   }
@@ -577,7 +600,12 @@ window.LibroInit = function (J) {
     const refAct = leyendo ? refVisible() : null, hayMarc = refAct && marcs.some((m) => m.ref === refAct);
     const disp = leyendo ? L.disp || [] : [], cmAct = comActivo();
     const hayFrases = leyendo && lec.d && (lec.d.segmentos || []).some((g) => Array.isArray(g.frases) && g.frases.length);
-    let h = sec(t("buscar"), `${htmlIr()}<a class="h-enlace" href="#/buscar">${I.buscar}<span>${esc(tx("buscarTodo"))}</span></a>`);
+    let h = sec(t("buscar"), `${htmlIr()}<a class="h-enlace" data-volver href="#/buscar">${I.buscar}<span>${esc(tx("buscarTodo"))}</span></a>`);
+    // Idioma: en qué se lee (sidur y Jitas: uno; en los libros se pueden sumar) y el de la app
+    const enTexto = leyendo || enTefila(), uno = enTexto && X.capasArriba(), IL = enTexto && !uno ? X.idiomasLec() : null;
+    const ops = ["he", "es", "en"].concat(enTexto && X.conFonetica() ? ["fon"] : []), TI = { es: ["Idioma", "Leer en", "La app en"], en: ["Language", "Read in", "App in"], he: ["שפה", "קריאה ב", "האפליקציה ב"] }[prefs.idiomaApp];
+    h += sec(TI[0], `${enTexto ? `<div class="h-fila h-col"><span>${TI[1]}</span><div class="seg" role="group">${ops.map((k) => `<button data-idl="${k}" aria-pressed="${uno ? X.idiomaArriba() === k : !!IL[k]}">${esc(X.nomIdioma(k))}</button>`).join("")}</div></div>` : ""}
+      <div class="h-fila"><span>${TI[2]}</span>${seg("idapp", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>`);
     h += sec(tx("vista"), `
       ${leyendo ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
       <div class="h-fila"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>
@@ -605,9 +633,9 @@ window.LibroInit = function (J) {
       ${res.length ? `<h4>${esc(tx("resaltados"))} · ${res.length}</h4>${lista(res, "resaltados")}` : ""}
       ${notas.length ? `<h4>${esc(t("notas"))} · ${notas.length}</h4>${lista(notas)}` : ""}
       ${favs.length ? `<h4>${esc(tx("misFav"))} · ${favs.length}</h4>${lista(favs)}` : ""}
-      <a class="h-enlace" href="#/mi-estudio">${I.estudio}<span>${esc(t("misCosas"))}</span></a>`);
+      <a class="h-enlace" data-volver href="#/mi-estudio">${I.estudio}<span>${esc(t("misCosas"))}</span></a>`);
     h += sec(tx("dic"), `<p class="h-nota">${esc(tx("dicAyuda"))}</p>`, "");
-    h += sec(tx("calendario"), `<a class="h-enlace" href="#/diario">${IC.cal}<span><b lang="he">${esc(X.fechaHebrea(new Date()))}</b> · ${esc(tx("estudioDiario"))}</span></a>`);
+    h += sec(tx("calendario"), `<a class="h-enlace" data-volver href="#/diario">${IC.cal}<span><b lang="he">${esc(X.fechaHebrea(new Date()))}</b> · ${esc(tx("estudioDiario"))}</span></a>`);
     return h;
   }
   function clicPanel(e) {
@@ -620,6 +648,9 @@ window.LibroInit = function (J) {
     else if ("jitas" in d) { if (!fijo()) abrirPanel(false); X.hojaJitas(); }
     else if (d.lect) cambiarLectura(d.lect);
     else if (d.papel) ponerPapel(d.papel);
+    else if (d.idl) { if (X.capasArriba()) X.ponerIdiomaArriba(d.idl); else X.ponerIdiomas({ [d.idl]: !X.idiomasLec()[d.idl] }); pintarPanel(); }
+    else if (d.idapp) X.ponerIdiomaApp(d.idapp);
+    else if (d.tam && enTefila()) X.pasoTam(+d.tam * 2);
     else if (d.tam) { prefs.tam = Math.max(18, Math.min(34, (prefs.tam || 23) + +d.tam)); X.guardarPrefs(); reacomodar(); }
     else if ("foco" in d) concentrar(!prefs.concentracion);
     else if ("mas" in d) { if (!fijo()) abrirPanel(false); X.abrirAjustes(); }
