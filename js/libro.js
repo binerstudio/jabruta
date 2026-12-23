@@ -135,7 +135,7 @@ window.LibroInit = function (J) {
       E.g.forEach((g, i) => {
         const a = cerca(g[2], 1), z = cerca(g[4], -1);
         if (a == null || z == null || z < a) return;
-        G.push({ n: i + 1, he: g[0], alt: g[1], tipo: E.t, items: secs.slice(a, z + 1), ini: g[3] > 1 ? `${o.id}.${g[2]}.${g[3]}` : null });
+        G.push({ n: i + 1, he: g[0], alt: g[1], tipo: g[5] || E.t, items: secs.slice(a, z + 1), ini: g[3] > 1 ? `${o.id}.${g[2]}.${g[3]}` : null });
       });
       if (G.length > 1) return G;
     }
