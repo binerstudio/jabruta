@@ -5,3 +5,6 @@ bavli-sanhedrin.62b.10
 bavli-sanhedrin.65b.17
 bavli-sanhedrin.87a.10
 bavli-shevuot.45b.6
+bavli-bava-metzia.117a.5
+bavli-bava-batra.90b.3
+bavli-bava-batra.91a.13
