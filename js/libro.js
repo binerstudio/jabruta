@@ -725,7 +725,7 @@ window.LibroInit = function (J) {
       <p class="original" lang="he" dir="rtl">${hayDh ? `<b>${esc(he.slice(0, corte))}</b>${esc(he.slice(corte))}` : esc(he)}</p>
       ${c.traduccion && tr && dirDe(tr) === "ltr" ? `<p class="cm-tr" dir="ltr">${esc(tr)}</p>` : ""}
       ${c.explicacion && ex ? `<div class="capa explicacion" dir="${dirDe(ex)}"><span class="capa-etq">${esc(t("explicacion"))}</span>${esc(ex)}</div>` : ""}
-      ${(c.traduccion && !tr) || (c.explicacion && !ex) ? `<p class="cm-falta">${esc(t("capaNoDisp"))}</p>` : ""}
+      ${c.traduccion && !tr ? `<p class="cm-falta">${esc(t("capaNoDisp"))}</p>` : ""}
     </article>`;
   }
   function cerrarComentario() { const c = $(".ml-coment"); if (c) c.remove(); mostrarControles(); }

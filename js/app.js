@@ -1584,7 +1584,7 @@
       const ir = `#/leer/${esc(o.comenta)}/${esc(s.id)}?s=${encodeURIComponent(b)}&m=${encodeURIComponent(dh)}`;
       const txt = esSA ? (CAB[L] || CAB.es)(k, gem(+b.split(".")[2]))
         : (CAB2[L] || CAB2.es)(nom(etiquetaDe(o)), k, gem(+b.split(".")[2]), obB ? nom(obB.titulo) + " " + nom(s.titulo) : "");
-      art.insertAdjacentHTML("afterbegin", `<a class="coment-cab" data-salto href="${ir}"><span>${esc(txt)}</span><b lang="he" dir="rtl">${esc(dh)}</b></a>`);
+      art.insertAdjacentHTML("afterbegin", `<a class="coment-cab" data-salto href="${ir}"><span dir="${L === "he" ? "rtl" : "ltr"}">${esc(txt).replace(/[א-ת][א-ת׳״'"]*/g, "<bdi>$&</bdi>")}</span><b lang="he" dir="rtl">${esc(dh)}</b></a>`);
     });
     document.querySelectorAll(".coment-cab").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
   }
@@ -1906,7 +1906,7 @@
       const tr = pick(g.traduccion), ex = pick(g.explicacion);
       if (c.traduccion && !faltaArriba && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
       if (L2) B.push({ id: `b${k}-t2`, tipo: "tr", lang: L2, txt: (g.traduccion || {})[L2] || "", falta: !(g.traduccion || {})[L2] });
-      if (c.explicacion) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex ? ex[1] : LC, txt: ex ? ex[0] : "", falta: !ex });
+      if (c.explicacion && ex) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex[1], txt: ex[0] });
     }
     B.forEach((b) => { b.ref = g.ref; if (g._auto && g._auto[b.tipo]) b.auto = true; });
     return B;
