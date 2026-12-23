@@ -3359,6 +3359,36 @@
     } catch (e) { /* medir nunca rompe la app */ }
   }
 
+  // Aviso al entrar a un libro de halajá (Shulján Aruj, Kitzur, Rambam…): la traducción es automática.
+  // Sale una vez por cada vez que se abre la app; con «No volver a mostrar» no sale nunca más en ese dispositivo.
+  let avisoTrVisto = false, avisoTrT = null;
+  function avisoTraduccion(obraId) {
+    clearTimeout(avisoTrT);
+    if (avisoTrVisto || alm.get("avisoTrNo", false)) return;
+    let n = 0;
+    const enLibro = () => { const p = location.hash.split("?")[0].split("/"); return (p[1] === "obra" || p[1] === "leer") && decodeURIComponent(p[2] || "") === obraId; };
+    const probar = () => {
+      if (avisoTrVisto || !enLibro() || ++n > 150) return;
+      const o = obraPorId(obraId);
+      if (o && o.categoria !== "halaja") return;
+      // Nunca encima del tutorial ni de otra ventana: espera a que se cierren
+      const tutPend = location.hash.startsWith("#/leer/") && n < 10 && !alm.get("tutApagado", false) && !(alm.get("tutVistos", {}) || {}).lector;
+      if (!o || tutPend || document.querySelector(".tut-capa, .intro, #tef-modal") || (!$hoja.hidden && !$hoja.classList.contains("fuera"))) { avisoTrT = setTimeout(probar, 800); return; }
+      avisoTrVisto = true;
+      const T = {
+        es: ["Ojo con la traducción", "La traducción y las explicaciones de este libro se hicieron de forma <b>automática, con inteligencia artificial</b>. Puede haber errores.", "Para estudiar, compará siempre con el hebreo.", "Para saber qué hacer en la práctica, preguntale a tu rav.", "No volver a mostrar"],
+        en: ["About this translation", "The translation and explanations in this book were made <b>automatically, with artificial intelligence</b>. There may be mistakes.", "When studying, always compare with the Hebrew.", "For what to do in practice, ask your rav.", "Don't show again"],
+        he: ["שימו לב לתרגום", "התרגום והביאורים בספר זה נעשו באופן <b>אוטומטי, בעזרת בינה מלאכותית</b>. ייתכנו טעויות.", "בלימוד, השוו תמיד למקור בעברית.", "להלכה למעשה, שאלו את הרב שלכם.", "לא להציג שוב"],
+      };
+      const x = T[prefs.idiomaApp] || T.es, ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+      abrirHoja(`<div class="aviso-tr"><span class="aviso-tr-ic">${ic("M12 3.5 2.8 19.5h18.4L12 3.5z M12 10v4.4 M12 17.1v.2")}</span><h2>${x[0]}</h2><p>${x[1]}</p>
+        <ul><li>${ic("M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.500.2 8.500 1.800 2-1.600 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500z M12 6.500V20")}<span>${x[2]}</span></li><li>${ic("M4 5.500h16v11h-9l-4.500 3.500v-3.500H4z")}<span>${x[3]}</span></li></ul>
+        <button class="btn aviso-tr-no" type="button">${x[4]}</button></div>`,
+        () => { $hoja.querySelector(".aviso-tr-no").onclick = () => { alm.set("avisoTrNo", true); cerrarHoja(); }; });
+    };
+    avisoTrT = setTimeout(probar, 1500);
+  }
+
   function rutearAhora() {
     cerrarHoja();
     if (window.Libro) window.Libro.alRutear();
@@ -3376,6 +3406,7 @@
     if (ruta !== rutaAnterior) window.scrollTo(0, 0);
     if (p[0] === "leer" && rutaAnterior && !rutaAnterior.startsWith("/leer/") && !primera) abrirLibroAnim(p[1], p[2]);
     rutaAnterior = ruta;
+    if ((p[0] === "obra" || p[0] === "leer") && p[1]) avisoTraduccion(p[1]);
     switch (p[0]) {
       case "biblioteca": return pantallaBiblioteca(p[1]);
       case "obra": return pantallaObra(p[1]);
