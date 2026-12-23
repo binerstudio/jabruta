@@ -176,3 +176,13 @@ bavli-bava-kama.118b.11
 bavli-bava-kama.118b.20
 bavli-bava-kama.119b.4
 bavli-bava-kama.115a.23
+bavli-bava-metzia.84a.8
+bavli-bava-batra.22a.6
+bavli-bava-batra.32b.5
+bavli-bava-batra.41b.1
+bavli-bava-batra.53a.5
+bavli-bava-batra.56b.3
+bavli-sanhedrin.70a.22
+bavli-shevuot.23b.5
+bavli-shevuot.25a.23
+bavli-nazir.8b.10
