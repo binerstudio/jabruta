@@ -1,0 +1,16 @@
+{
+ "obra": "tur-jm",
+ "seccion": "54",
+ "es": {
+  "tur-jm.54.1": "Quien pagó parte de su deuda: si el prestamista quiere, el tribunal le hará un documento por lo que quedó debiéndole, y lo escribirán con la fecha original. Pero los testigos del documento no pueden hacerle un documento con la fecha original.",
+  "tur-jm.54.2": "[Si] quiere, le escribirá un recibo y su documento quedará entero como estaba. E incluso si el prestatario pagó toda la deuda y el prestamista dijo: «Perdí mi documento», el prestatario no puede decir: «No te pagaré hasta que me devuelvas mi documento», sino que [el prestamista] le escribirá un recibo.",
+  "tur-jm.54.3": "Pero si el prestamista dijo: «No tengo ahora mi documento en mi mano, porque está en otra ciudad, y te escribiré un recibo», no se le hace caso; como existe, no le pagará hasta que le devuelva su documento.",
+  "tur-jm.54.4": "Y cuando se escribe un recibo, si recuerdan la fecha del documento, escribirá un recibo sobre el documento cuya fecha es tal.",
+  "tur-jm.54.5": "Y si no la recuerdan, escribirán sin más: sobre el documento cuya suma es tanto y tanto; y no escribirán fecha en el recibo, no sea que los testigos hayan posdatado en el documento la fecha del préstamo, y resulte a veces que la fecha del recibo es anterior a la fecha del documento, y [el acreedor] vuelva a presentar su documento de deuda posdatado y embargue con él. Por eso los testigos no deben escribir fecha en el recibo a menos que recuerden la fecha del préstamo.",
+  "tur-jm.54.6": "Y un recibo escrito sin especificar, «Fulano pagó a Mengano», anula todo documento que este tenga contra aquel, pues el titular del documento tiene la mano inferior; y así escribió mi señor padre, el Rosh, de bendita memoria.",
+  "tur-jm.54.7": "Si la fecha del documento y la del recibo salen en un mismo día, el documento es inválido.",
+  "tur-jm.54.8": "Y si está escrito en él «denarios» sin especificar, anula todo documento que tenga contra él.",
+  "tur-jm.54.9": "Pero si estaba escrito «tantos y tantos denarios» y se borró la suma y quedó «denarios», o si la suma está escrita sobre un borrado y no fue ratificada, es inválido.",
+  "tur-jm.54.10": "Escribió el Rambam: el prestatario puede pronunciar un jérem genérico contra quien retiene su documento diciendo que se perdió. Y si el prestatario alega con certeza que el documento está en poder de aquel y que hace un momento lo guardó en su bolsillo, nuestros maestros dictaminaron que el prestamista jure que se le perdió el documento y le escriba un recibo."
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "obra": "tur-jm",
+ "seccion": "48",
+ "es": {
+  "tur-jm.48.1": "Un escriba que quiere escribir formularios de documentos, para tenerlos disponibles, tiene permiso, y puede escribir todo: el nombre del prestatario y del prestamista y el dinero, sólo que deje [en blanco] el lugar de la fecha, para que no resulte antedatado.",
+  "tur-jm.48.2": "Pero un documento que fue escrito por un préstamo y fue pagado no puede volver a usarse para tomar prestado con él, aunque todo sea en el mismo día, de modo que no está antedatado; pues como se condonó su gravamen, no se vuelve a tomar prestado con él."
+ }
+}
