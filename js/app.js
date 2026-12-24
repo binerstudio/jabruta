@@ -70,7 +70,17 @@
       const t = {}; b.secciones.forEach((x) => { t[x.id] = x.titulo; });
       cm.secciones.forEach((x) => { if (!x.titulo || !Object.keys(x.titulo).length) x.titulo = t[x.id] || {}; });
     });
+    aplicarTitulosEs();
     indice = null;
+  }
+  // Títulos en español de los libros que en la base los tienen en inglés (data/titulos_es.json)
+  let titulosEs = null;
+  function aplicarTitulosEs() {
+    if (!titulosEs) return;
+    (window.OBRAS || []).forEach((o) => {
+      const t = titulosEs[o.id]; if (!t) return;
+      (o.secciones || []).forEach((x) => { if (t[x.id]) x.titulo.es = t[x.id]; });
+    });
   }
   // El catálogo completo pesa casi 2 MB: se baja sólo cuando cambió (la base lleva un número de versión)
   // y se guarda en IndexedDB, que se lee sin trabar la pantalla.
@@ -3573,6 +3583,8 @@
   if (catViejo) { aplicarCatalogo(catViejo); catCargado = true; idb.set(CAT_IDB, catViejo).then(() => { try { localStorage.removeItem("jabruta.catalogo"); } catch (e) { /* nada */ } }); }
   const catListo = catViejo ? Promise.resolve() : idb.get(CAT_IDB).then((c) => { if (c && c.obras) { aplicarCatalogo(c); catCargado = true; } });
 
+  const titulosListos = fetch("data/titulos_es.json").then((r) => (r.ok ? r.json() : null)).then((j) => { titulosEs = j; aplicarTitulosEs(); }).catch(() => {});
+
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
   // Lee en voz alta textos sueltos (Enseñanzas, Maasiot, Brajot) con la voz del dispositivo
@@ -3663,7 +3675,7 @@
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };
   if (window.LibroInit) window.LibroInit(window.Jabruta);
-  catListo.catch(() => {}).then(() => {
+  Promise.all([catListo.catch(() => {}), titulosListos]).then(() => {
     window.addEventListener("hashchange", rutear);
     avisoDonar();
     rutear();
