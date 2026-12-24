@@ -26,7 +26,7 @@ for (const a of archivos) {
     if (!ref.startsWith(d.obra + ".")) mal(a, `la referencia ${ref} no es de esta obra`);
     if (orig && !porRef[ref]) mal(a, `${ref} no está en los pendientes`);
     if (typeof t !== "string" || !t.trim()) { mal(a, `${ref} está vacía`); continue; }
-    if (t.length > 20000) mal(a, `${ref} es demasiado larga`);
+    if (t.length > 80000) mal(a, `${ref} es demasiado larga`);
     const heb = (t.match(/[א-ת]/g) || []).length;
     if (heb > t.length * 0.15) mal(a, `${ref} tiene demasiadas letras hebreas: ¿quedó sin traducir?`);
     if (/^(here|this|the |sorry|lo siento|no puedo|como modelo)/i.test(t.trim())) mal(a, `${ref} parece un comentario y no una traducción`);

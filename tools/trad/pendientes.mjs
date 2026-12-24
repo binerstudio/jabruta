@@ -15,7 +15,13 @@ const desde = opt("--desde"), hasta = opt("--hasta");
 
 const [ob] = await rest(`obras?id=eq.${encodeURIComponent(obra)}&select=id,titulo,categoria,comenta`);
 if (!ob) { console.error("No existe la obra " + obra); process.exit(1); }
-const secs = (await rest(`secciones?obra_id=eq.${encodeURIComponent(obra)}&estado=eq.publicado&select=id,titulo,orden&order=orden`)).filter((s) => s.id !== "hakdama"); // las introducciones quedan sin traducir
+const todas = [];
+for (let off = 0; ; off += 1000) { // la base devuelve de a 1000: hay obras con más secciones
+  const lote = await rest(`secciones?obra_id=eq.${encodeURIComponent(obra)}&estado=eq.publicado&select=id,titulo,orden&order=orden&offset=${off}&limit=1000`);
+  todas.push(...lote);
+  if (lote.length < 1000) break;
+}
+const secs = todas.filter((s) => s.id !== "hakdama"); // las introducciones quedan sin traducir
 const enRango = secs.filter((s, i) => {
   const n = i + 1; // posición (1, 2, 3…) dentro de la obra
   return (!desde || n >= +desde) && (!hasta || n <= +hasta);

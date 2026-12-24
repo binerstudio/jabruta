@@ -29,7 +29,7 @@ El pedido dice «hacé el trabajo N». Buscalo acá y hacé **sólo ese**, sigui
 
 ## Tanda 3
 
-- **13.** `halaja-sefer-mitzvot-gadol` --desde 479 --hasta 646
+- **13.** `musar-sefer-jasidim` --desde 1001 --hasta 1172 y después `halaja-sefer-mitzvot-gadol` --desde 479 --hasta 646
 - **14.** `musar-shenei-lujot-haberit` --desde 1 --hasta 64
 - **15.** `musar-shenei-lujot-haberit` --desde 65 --hasta 102
 - **16.** `musar-shenei-lujot-haberit` --desde 103 --hasta 140
