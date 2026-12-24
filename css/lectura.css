@@ -78,3 +78,79 @@ html[data-lec="noche"] { --papel: #000; --hoja: #000; --hoja-2: #0D0B07; --tinta
 [data-lec="noche"] #app .lector .seif:is(.activo, .leyendo) { background: #14100A; }
 [data-lec="noche"] #app .lector .capa.explicacion { background: #0F0C07; color: var(--tinta-2); }
 [data-lec="noche"] #app .barra, [data-lec="noche"] .barra { background: #000; }
+
+/* ---------- La explicación, distinta en cada tipo ---------- */
+.exp-cerrada:not(:has(.bloque-activo)) > :not(.capa-etq) { display: none; }
+.capa.explicacion > .capa-etq[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Libro: como el comentario al pie de un sefer, bajo una rayita */
+[data-lec="libro"] #app .lector .capa.explicacion { position: relative; background: none; border-radius: 0; margin-block: 14px 4px; padding: 11px 0 0; font-family: var(--f-serif); font-size: calc(var(--tam) * .61); line-height: 1.55; color: var(--tinta-2); }
+[data-lec="libro"] #app .lector .capa.explicacion::before { content: ""; position: absolute; top: 0; inset-inline-start: 0; width: 74px; height: 1px; background: var(--laton); }
+[data-lec="libro"] #app .lector .capa.explicacion .capa-etq { display: inline; margin: 0; font: italic 600 1em/1 var(--f-serif); letter-spacing: 0; text-transform: none; color: var(--laton); }
+[data-lec="libro"] #app .lector .capa.explicacion .capa-etq::before { display: none; } [data-lec="libro"] #app .lector .capa.explicacion .capa-etq::after { content: " · "; }
+
+/* Lado a lado: todo el ancho, con una barra dorada */
+[data-lec="columnas"] #app .lector .capa.explicacion { background: none; border-radius: 0; padding: 2px 0 2px 13px; border-inline-start: 3px solid var(--laton-claro); font-size: calc(var(--tam) * .6); line-height: 1.55; color: var(--tinta-2); }
+[data-lec="columnas"] #app .lector .capa.explicacion .capa-etq { color: var(--laton); margin-block-end: 3px; } [data-lec="columnas"] #app .lector .capa.explicacion .capa-etq::before { display: none; }
+
+/* De a uno: un botón que se despliega */
+[data-lec="uno"] #app .lector .capa.explicacion { padding: 0; background: none; border-radius: 18px; box-shadow: inset 0 0 0 1.5px var(--verde-vivo); overflow: hidden; }
+[data-lec="uno"] #app .lector .capa.explicacion .capa-etq { margin: 0; min-height: 48px; padding: 0 16px; font-size: 14.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--verde-vivo); }
+[data-lec="uno"] #app .lector .capa.explicacion .capa-etq::before { display: none; }
+[data-lec="uno"] #app .lector .capa.explicacion .capa-etq::after { content: ""; width: 8px; height: 8px; margin: 3px 3px 0 auto; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); transition: transform .25s; }
+[data-lec="uno"] #app .lector .capa.explicacion.exp-cerrada .capa-etq::after { margin-top: -5px; transform: rotate(225deg); }
+[data-lec="uno"] #app .lector .capa.explicacion > :not(.capa-etq) { display: block; padding: 0 16px 16px; }
+[data-lec="uno"] #app .lector .capa.explicacion.exp-cerrada:not(:has(.bloque-activo)) > :not(.capa-etq) { display: none; }
+
+/* De corrido: una estrellita al final del párrafo; al tocarla se abre */
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.capa { display: block; clear: none; direction: ltr; text-align: start; margin: 8px 0 16px; padding: 12px 15px 14px; border-radius: 4px 16px 16px; background: var(--hoja); box-shadow: 0 0 0 1px var(--hilo-2), 0 6px 18px rgba(30, 22, 8, .1); line-height: 1.6; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.capa[dir="rtl"] { direction: rtl; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.capa > .capa-etq { display: flex; color: var(--laton); } [data-lec="corrido"] #app .lector .seif > .capa.explicacion.capa > .capa-etq::before { content: "✦"; width: auto; height: auto; background: none; font-size: 14px; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.exp-cerrada:not(:has(.bloque-activo)) { display: inline; padding: 0; margin: 0; background: none; box-shadow: none; animation: none; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.exp-cerrada:not(:has(.bloque-activo)) > .capa-etq { display: inline; position: relative; font-size: 0; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.exp-cerrada:not(:has(.bloque-activo)) > .capa-etq::before { display: inline; font-size: calc(var(--tam) * .74); margin-inline: 5px; }
+[data-lec="corrido"] #app .lector .seif > .capa.explicacion.exp-cerrada > .capa-etq::after { content: ""; position: absolute; inset: -14px -12px; }
+
+/* Para repasar: ficha con borde punteado */
+[data-lec="repaso"] #app .lector .capa.explicacion { background: none; border: 1.5px dashed var(--laton-claro); border-radius: 14px; }
+[data-lec="repaso"] #app .lector .capa.explicacion .capa-etq { color: var(--laton); }
+[data-lec="repaso"] #app .lector .capa.explicacion.tapada > .capa-etq { filter: none; opacity: 1; margin: 0; } [data-lec="repaso"] #app .lector .capa.explicacion.tapada > :not(.capa-etq) { display: block; max-height: 62px; margin-top: 8px; overflow: hidden; }
+[data-lec="repaso"] #app .lector .capa.explicacion.tapada::after { top: calc(50% + 14px); }
+
+/* Foco: un papelito de nota */
+[data-lec="foco"] #app .lector .capa.explicacion { position: relative; color: #3A2F12; background: #FBE9AE; border-radius: 3px 3px 20px 3px; box-shadow: 0 5px 14px rgba(60, 42, 8, .16); padding: 15px 17px 18px; }
+[data-lec="foco"] #app .lector .capa.explicacion::after { content: ""; position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; border-radius: 6px 0 20px 0; background: linear-gradient(135deg, #E2C76F, #F3DC95); }
+[data-lec="foco"] #app .lector .capa.explicacion .capa-etq { color: #7A5A12; }
+
+/* Letra grande: título en una franja, bien a la vista */
+[data-lec="grande"] #app .lector .capa.explicacion { padding: 0 16px 18px; border-radius: 18px; overflow: hidden; }
+[data-lec="grande"] #app .lector .capa.explicacion .capa-etq { margin: 0 -16px 14px; padding: 12px 16px; font-size: 17px; letter-spacing: 0; text-transform: none; color: #fff; background: #1F4A38; } [data-lec="grande"] #app .lector .capa.explicacion .capa-etq::before { display: none; }
+
+/* De noche: sin recuadro, en dorado suave */
+[data-lec="noche"] #app .lector .capa.explicacion { background: none; border-radius: 0; padding: 0 0 0 14px; border-inline-start: 2px dotted #8A6F35; color: #BFA468; font-family: var(--f-serif); font-size: calc(var(--tam) * .67); }
+[data-lec="noche"] #app .lector .capa.explicacion .capa-etq { color: #8A6F35; }
+
+/* ---------- Tipos de lectura para imprimir (js/pdf.js) ---------- */
+.tl-pdf { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-block: 6px 4px; }
+.tl-pdf .tl { padding: 6px 6px 10px; border-radius: 15px; } .tl-pdf .tl b { font-size: 13.5px; padding-inline: 3px; } .tl-pdf .tl small { font-size: 11.5px; padding-inline: 3px; } .tl:disabled { opacity: .38; pointer-events: none; }
+.pdf-chk[hidden] { display: none; }
+.pp-ex { clear: both; margin: 3mm 0 0; padding-top: 2mm; font: 400 9.8pt/1.5 "Newsreader", serif; color: var(--pp-gris); text-align: justify; }
+.pp-seif > .pp-ex { border-top: .6px solid var(--pp-acento2); }
+.pp-ex b { color: var(--pp-acento); font-style: italic; } .pp-a5 .pp-ex { font-size: 8.6pt; }
+.pp-tit { clear: both; margin: 9mm 0 4mm; padding-top: 4mm; border-top: 1.4px solid var(--pp-filete); text-align: center; font: 700 12pt "Newsreader", serif; color: var(--pp-acento); break-after: avoid; }
+.pp-n2 { font: 700 .74em "Frank Ruhl Libre", serif; color: var(--pp-acento2); }
+.pp-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; direction: ltr; }
+.pp-dos .pp-es { margin: 0; padding-right: 7mm; border-right: .6px solid #aaa; text-align: left; hyphens: auto; } .pp-dos .pp-he { font-size: 14pt; } .pp-dos .pp-n2 { font-size: .9em; margin-left: 1.5mm; }
+.pp-l-columnas .pp-num { float: none; margin: 0 0 2mm auto; }
+.pp-a5 .pp-dos { gap: 4mm; } .pp-a5 .pp-dos .pp-es { padding-right: 4mm; font-size: 8.8pt; } .pp-a5 .pp-dos .pp-he { font-size: 11.6pt; }
+.pp-l-corrido .pp-he { font-size: 14.5pt; line-height: 1.7; } .pp-l-corrido .pp-ex { margin-top: 1.6mm; padding: 0; }
+.pp-tit-hoja { break-before: page; border: 0; padding: 0; margin-top: 0; }
+.pp-resp { margin-bottom: 3mm; } .pp-resp .pp-es { margin: 0; } .pp-resp .pp-ex { margin-top: 1.5mm; }
+.pp-ren { clear: both; padding-top: 3mm; } .pp-ren i { display: block; height: 8.5mm; border-bottom: .7px solid #b5b0a4; }
+.pp-l-grande .pp-he { font-size: 22pt; line-height: 1.7; text-align: right; } .pp-l-grande .pp-es { font-size: 16pt; text-align: left; } .pp-l-grande .pp-ex { font-size: 14pt; text-align: left; } .pp-l-grande .pp-num { width: 11mm; height: 11mm; }
+.pp-a5.pp-l-grande .pp-he { font-size: 18pt; } .pp-a5.pp-l-grande .pp-es { font-size: 13.5pt; } .pp-a5.pp-l-grande .pp-ex { font-size: 12pt; }
+/* En el iPhone el PDF se dibuja con html2canvas, que sube un poco las letras y no sabe cortar palabras */
+.pp-pag .pp-dos .pp-es, .pp-pag .pp-ex { hyphens: manual; text-align: left; }
+.pp-pag .pp-seif > .pp-ex { padding-top: 4mm; }
+.pp:is(.pp-l-clasico, .pp-l-notas, .pp-l-repaso) .pp-pag .pp-he { padding-top: 1.6mm; }
+.pp-l-grande .pp-pag .pp-he { padding-top: 4mm; } .pp-l-grande .pp-pag .pp-num { margin-top: 0; } .pp-l-grande .pp-pag .pp-seif > .pp-ex { padding-top: 5.5mm; }

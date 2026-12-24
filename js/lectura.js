@@ -52,6 +52,12 @@
     const lector = $("#app .lector"); if (!lector || !enLeer()) return;
     const tipo = actual();
     if (tipo === "repaso") $$(".capa, .frase-tr", lector).forEach((c) => { c.classList.add("tapada"); c.dataset.ver = L(T.ver); });
+    // En «De a uno» y «De corrido» la explicación viene cerrada: se abre tocando su título
+    if (tipo === "uno" || tipo === "corrido") $$(".capa.explicacion", lector).forEach((c) => {
+      const e = $(".capa-etq", c); if (!e) return;
+      c.classList.add("exp-cerrada"); e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-expanded", "false");
+      if (tipo === "corrido") e.setAttribute("aria-label", e.textContent);
+    });
     if (tipo === "uno") montarUno(lector);
   }
 
@@ -109,6 +115,14 @@
     e.preventDefault(); e.stopPropagation(); c.classList.remove("tapada"); c.classList.add("destapada");
   }, true);
 
+  function abrirExp(e) {
+    const b = e.target.closest && e.target.closest('#app .capa.explicacion > .capa-etq[role="button"]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    b.setAttribute("aria-expanded", String(!b.parentElement.classList.toggle("exp-cerrada")));
+  }
+  document.addEventListener("click", abrirExp, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") abrirExp(e); }, true);
+
   /* ---------- Elegir ---------- */
   // Dibujito de cada tipo: renglones de hebreo (oscuros) y de traducción (dorados)
   function dibujo(id) {
@@ -122,6 +136,7 @@
       corrido: [12, 21, 30, 39, 48, 57, 66].map((y, i) => r(i === 6 ? 48 : 16, y, i === 6 ? 46 : 78, "a")).join(""),
       repaso: `<rect x="16" y="8" width="78" height="64" rx="7" class="hoja"/>${r(26, 18, 58, "a")}${r(40, 27, 44, "a")}<rect x="25" y="40" width="60" height="22" rx="6" class="velo"/><path d="M47 51c2.5-4 13.500-4 16 0-2.500 4-13.500 4-16 0z" class="ojo"/><circle cx="55" cy="51" r="1.8" class="a"/>`,
       foco: `<g opacity=".28">${r(26, 12, 58, "a")}${r(40, 20, 44, "a")}${r(26, 60, 58, "a")}${r(40, 68, 44, "a")}</g><rect x="16" y="29" width="78" height="25" rx="6" class="hoja luz"/>${r(26, 35, 58, "a")}${r(26, 44, 46, "b", 3)}`,
+      notas: `<rect x="16" y="6" width="78" height="68" rx="4" class="hoja"/>${r(26, 14, 58, "a")}${r(40, 22, 44, "a")}${r(26, 31, 48, "b", 3)}${[45, 54, 63].map((y) => `<rect x="24" y="${y}" width="62" height="1" class="linea"/>`).join("")}<path d="M66 60l14-14 4 4-14 14-5 1z" class="b"/>`,
       grande: r(16, 14, 78, "a", 10) + r(34, 32, 60, "a", 10) + r(16, 50, 60, "b", 7) + r(16, 62, 44, "b", 7),
       noche: `<rect width="110" height="80" class="negro"/><path d="M26 14a8 8 0 1 0 8 10 6.500 6.500 0 0 1-8-10z" class="luna"/>${r(44, 18, 48, "n")}${r(20, 36, 72, "n")}${r(34, 45, 58, "n")}${r(20, 57, 56, "m", 3)}${r(20, 64, 40, "m", 3)}`
     };
@@ -145,5 +160,5 @@
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-tipolec]"); if (b) { e.preventDefault(); e.stopPropagation(); hoja(); } }, true);
   addEventListener("hashchange", () => setTimeout(marcar, 0));
 
-  window.Lectura = { marcar, montar, hoja, actual, nombre, htmlFila };
+  window.Lectura = { dibujo, marcar, montar, hoja, actual, nombre, htmlFila };
 })();

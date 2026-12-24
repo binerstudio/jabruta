@@ -20,15 +20,33 @@
       partesTit: (n) => `The book is very large: I split it into ${n} PDFs`, partesNota: "That way your phone can save it without freezing. Create each part separately: tap one, save it, then continue with the next.", parte: (k, n) => `Part ${k} of ${n}`, hecha: "Saved", error: "Part of the book could not be loaded. Check your connection and try again." },
   };
   TX.he = Object.assign({}, TX.es, { partesTit: (n) => `הספר גדול מאוד: חולק ל־${n} קובצי PDF`, partesNota: "כך המכשיר יוכל לשמור אותו בלי להיתקע. צרו כל חלק בנפרד.", parte: (k, n) => `חלק ${k} מתוך ${n}`, hecha: "נשמר", pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה" });
+  // Tipos de lectura para imprimir (los mismos gustos que en la pantalla, pensados para el papel)
+  const TIPOS = [
+    ["clasico", "libro", { es: "Clásico", en: "Classic", he: "קלאסי" }, { es: "El texto y abajo la traducción", en: "Text, translation below", he: "המקור ומתחתיו התרגום" }],
+    ["columnas", "columnas", { es: "Lado a lado", en: "Side by side", he: "זה לצד זה" }, { es: "En dos columnas", en: "Two columns", he: "בשני טורים" }],
+    ["corrido", "corrido", { es: "De corrido", en: "Continuous", he: "ברצף" }, { es: "Todo seguido, ocupa menos hojas", en: "No breaks, fewer pages", he: "ברצף, פחות דפים" }],
+    ["repaso", "repaso", { es: "Para repasar", en: "Review", he: "לחזרה" }, { es: "La traducción, al final del capítulo", en: "Translation at the end", he: "התרגום בסוף הפרק" }],
+    ["notas", "notas", { es: "Para anotar", en: "For notes", he: "לכתיבת הערות" }, { es: "Con renglones para escribir", en: "Lines to write on", he: "עם שורות לכתיבה" }],
+    ["grande", "grande", { es: "Letra grande", en: "Large print", he: "אותיות גדולות" }, { es: "Para leer de lejos", en: "Easy to read", he: "נוח לעיניים" }]
+  ];
+  const TL = { tit: { es: "Tipo de lectura", en: "Reading style", he: "סגנון קריאה" }, exp: { es: "Con explicaciones", en: "With explanations", he: "עם הסברים" }, expl: { es: "Explicación", en: "Explanation", he: "הסבר" }, trad: { es: "Traducción", en: "Translation", he: "תרגום" } };
+  const l3 = (o) => o[X().prefs.idiomaApp] || o.es;
+  const LARGO = { grande: 1.9, notas: 1.6, columnas: 1.15 }; // cuánto más papel ocupa cada tipo (para partir los libros grandes)
+  // Si todavía no eligió ninguno para imprimir, arranca con el que usa en la pantalla
+  const tipoIni = () => { const a = window.Lectura ? window.Lectura.actual() : ""; return TIPOS.some((x) => x[0] === a) ? a : "clasico"; };
+  const tipo = () => (TIPOS.some((x) => x[0] === op.lec) ? op.lec : tipoIni());
+  // Lado a lado y Para repasar necesitan el hebreo y la traducción
+  const tipoReal = () => (op.textos !== "ambos" && (tipo() === "columnas" || tipo() === "repaso") ? "clasico" : tipo());
   const L = () => TX[X().prefs.idiomaApp] || TX.es;
   const lenguaTr = () => (X().prefs.idiomaApp === "en" ? "en" : "es");
   const op = Object.assign({ textos: "ambos", estilo: "byn", tam: "a4", coment: {} }, (() => { try { return JSON.parse(localStorage.getItem("jabruta.pdf") || "{}"); } catch (e) { return {}; } })());
-  const guardarOp = () => { try { localStorage.setItem("jabruta.pdf", JSON.stringify({ textos: op.textos, estilo: op.estilo, tam: op.tam, coment: op.coment })); } catch (e) {} };
+  const guardarOp = () => { try { localStorage.setItem("jabruta.pdf", JSON.stringify({ textos: op.textos, estilo: op.estilo, tam: op.tam, coment: op.coment, lec: op.lec, exp: op.exp })); } catch (e) {} };
 
   const sinTags = (s) => String(s || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   // Glosas entre paréntesis (el Rema, las fuentes) van en letra más chica, como en los libros impresos
   const conGlosas = (html) => html.replace(/\(([^()]{2,})\)/g, '<span class="g">($1)</span>');
   const tr = (seg) => { const t = seg.traduccion; return sinTags(t && (t[lenguaTr()] || (typeof t === "string" ? t : ""))); };
+  const exp = (seg) => { const t = op.exp && op.textos !== "he" && seg.explicacion; return sinTags(t && (t[lenguaTr()] || "")); };
   const heb = (seg) => sinTags(seg.nikud || seg.original);
 
   /* ---------- Hoja de opciones ---------- */
@@ -55,6 +73,8 @@
       </div>
       <p class="pdf-mucho" id="pdf-mucho" hidden></p>
       <h3 class="aj-grupo">${esc(T.textos)}</h3>${seg("textos", [["ambos", T.heEs], ["tr", T.soloEs], ["he", T.soloHe]])}
+      <label class="pdf-chk pdf-exp" ${op.textos === "he" ? "hidden" : ""}><input type="checkbox" id="pdf-exp" ${op.exp ? "checked" : ""}><span>${esc(l3(TL.exp))}</span></label>
+      <h3 class="aj-grupo">${esc(l3(TL.tit))}</h3><div class="tl-grilla tl-pdf" role="group">${TIPOS.map(([id, dib, n, dd]) => `<button type="button" class="tl" data-plec="${id}" aria-pressed="${id === tipoReal()}" ${op.textos !== "ambos" && (id === "columnas" || id === "repaso") ? "disabled" : ""}><span class="tl-dib">${window.Lectura.dibujo(dib)}</span><b>${esc(l3(n))}</b><small>${esc(l3(dd))}</small></button>`).join("")}</div>
       ${coms.length ? `<h3 class="aj-grupo">${esc(T.coment)}</h3><div class="pdf-coms">${coms.map((c) => `<label class="pdf-chk"><input type="checkbox" data-com="${esc(c.id)}" ${op.coment[c.id] ? "checked" : ""}><span>${esc(nom(c.titulo))}</span></label>`).join("")}</div>` : ""}
       <h3 class="aj-grupo">${esc(T.estilo)}</h3>${seg("estilo", [["byn", T.byn], ["color", T.color]])}
       <h3 class="aj-grupo">${esc(T.tam)}</h3>${seg("tam", [["a4", T.a4], ["a5", T.a5]])}
@@ -96,8 +116,14 @@
       }));
       document.querySelectorAll(".pdf-hoja [data-textos], .pdf-hoja [data-estilo], .pdf-hoja [data-tam]").forEach((b) => (b.onclick = () => {
         const k = b.dataset.textos ? "textos" : b.dataset.estilo ? "estilo" : "tam";
-        op[k] = b.dataset[k]; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); guardarOp();
+        op[k] = b.dataset[k]; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); guardarOp(); pintarTipos();
       }));
+      const pintarTipos = () => {
+        document.querySelectorAll(".pdf-hoja [data-plec]").forEach((b) => { b.disabled = op.textos !== "ambos" && /columnas|repaso/.test(b.dataset.plec); b.setAttribute("aria-pressed", b.dataset.plec === tipoReal()); });
+        $(".pdf-exp").hidden = op.textos === "he";
+      };
+      document.querySelectorAll(".pdf-hoja [data-plec]").forEach((b) => (b.onclick = () => { op.lec = b.dataset.plec; guardarOp(); pintarTipos(); }));
+      $("#pdf-exp").onchange = (e) => { op.exp = e.target.checked; guardarOp(); };
       document.querySelectorAll(".pdf-hoja [data-com]").forEach((c) => (c.onchange = () => { op.coment[c.dataset.com] = c.checked; guardarOp(); }));
       $("#pdf-crear").onclick = async () => {
         const b = $("#pdf-crear"), est = $("#pdf-estado"), elegidos = coms.filter((c) => op.coment[c.id]);
@@ -129,7 +155,7 @@
   }
   // Tope por PDF: más o menos 250 páginas A4. Más que eso, Safari en el iPhone se cuelga al imprimir.
   const TOPE_LETRAS = +(localStorage.getItem("jabruta.pdfTope") || 650000);
-  const letrasDe = (d) => [d.base].concat(d.cs.map((x) => x[1])).reduce((n, segs) => n + segs.reduce((m, g) => m + heb(g).length + tr(g).length, 0), 0);
+  const letrasDe = (d) => [d.base].concat(d.cs.map((x) => x[1])).reduce((n, segs) => n + segs.reduce((m, g) => m + heb(g).length + tr(g).length + exp(g).length, 0), 0) * (LARGO[tipoReal()] || 1);
   function partir(datos) {
     const partes = []; let act = [], n = 0;
     datos.forEach((d) => { const l = letrasDe(d); if (act.length && n + l > TOPE_LETRAS) { partes.push(act); act = []; n = 0; } act.push(d); n += l; });
@@ -185,14 +211,7 @@
           <p class="pp-cab-n">${esc(T.contiene(segs.length))}</p>
           <div class="pp-orn"><i></i></div>
         </div>
-        ${segs.map((g, k) => {
-          const h = heb(g), e = tr(g), num = g.num || "";
-          return `<article class="pp-seif">
-            ${num ? `<span class="pp-num" lang="he">${esc(num)}</span>` : ""}
-            ${lado !== "tr" && h ? `<p class="pp-he" lang="he" dir="rtl">${conGlosas(esc(h))}</p>` : ""}
-            ${lado !== "he" && e ? `<p class="pp-es">${conGlosas(esc(e))}</p>` : ""}
-          </article>${k < segs.length - 1 ? '<div class="pp-sep"></div>' : ""}`;
-        }).join("")}
+        ${textoSec(segs, lado)}
         ${cs.length ? `<div class="pp-coms pp-coms-${Math.min(cs.length, 2)}">${cs.map(([c, sc]) => `<div class="pp-com">
           <h3 lang="he" dir="rtl"><span>${esc((c.titulo && c.titulo.he) || nom(c.titulo))}</span></h3>
           ${sc.map((g) => { const h = heb(g), e = tr(g); return `<div class="pp-com-it">
@@ -202,6 +221,27 @@
       </section>`;
     }).join("");
     return tapa + cuerpo;
+  }
+
+  // El texto de un capítulo, según el tipo de lectura elegido
+  function textoSec(segs, lado) {
+    const { esc } = J(), tp = tipoReal(), SEP = '<div class="pp-sep"></div>';
+    const num = (g) => (g.num ? `<span class="pp-num" lang="he">${esc(g.num)}</span>` : "");
+    const he = (h) => `<p class="pp-he" lang="he" dir="rtl">${conGlosas(esc(h))}</p>`, es = (e) => `<p class="pp-es">${conGlosas(esc(e))}</p>`;
+    const ex = (g) => { const x = exp(g); return x ? `<p class="pp-ex"><b>${esc(l3(TL.expl))}.</b> ${esc(x)}</p>` : ""; };
+    if (tp === "corrido") {
+      const junto = (f, cls, at) => { const t = segs.filter(f).map((g) => `${g.num && cls === "pp-he" ? `<b class="pp-n2">${esc(g.num)}</b> ` : ""}${conGlosas(esc(f(g)))}`).join(" "); return t ? `<p class="${cls} pp-seguido" ${at}>${t}</p>` : ""; };
+      const H = lado !== "tr" ? junto(heb, "pp-he", 'lang="he" dir="rtl"') : "", E = lado !== "he" ? junto(tr, "pp-es", "") : "";
+      const X2 = segs.map((g) => { const x = exp(g); return x ? `<p class="pp-ex">${g.num ? `<b>${esc(g.num)}</b> ` : ""}${esc(x)}</p>` : ""; }).join("");
+      return H + (H && E ? SEP : "") + E + (X2 ? `<h3 class="pp-tit">${esc(l3(TL.expl))}</h3>${X2}` : "");
+    }
+    if (tp === "repaso") return segs.map((g) => (heb(g) ? `<article class="pp-seif">${num(g)}${he(heb(g))}</article>` : "")).join(SEP)
+      + `<h3 class="pp-tit pp-tit-hoja">${esc(l3(TL.trad))}</h3>` + segs.map((g) => (tr(g) || exp(g) ? `<article class="pp-seif pp-resp">${tr(g) ? `<p class="pp-es">${g.num ? `<b class="pp-n2">${esc(g.num)}</b> ` : ""}${conGlosas(esc(tr(g)))}</p>` : ""}${ex(g)}</article>` : "")).join("");
+    const ren = tp === "notas" ? `<div class="pp-ren">${"<i></i>".repeat(4)}</div>` : "";
+    return segs.map((g, k) => {
+      const h = lado !== "tr" ? heb(g) : "", e = lado !== "he" ? tr(g) : "";
+      return `<article class="pp-seif">${tp === "columnas" && h && e ? "" : num(g)}${tp === "columnas" && h && e ? `<div class="pp-dos">${es(e)}${he(h).replace(">", `>${g.num ? `<b class="pp-n2">${esc(g.num)}</b> ` : ""}`)}</div>` : (h ? he(h) : "") + (e ? es(e) : "")}${ex(g)}${ren}</article>${k < segs.length - 1 ? SEP : ""}`;
+    }).join("");
   }
 
   // Libro dividido en partes: un botón por PDF, con el rango de cada uno
@@ -225,7 +265,7 @@
     const { esc, nom } = J(), T = L();
     cerrarVista();
     const v = document.createElement("div");
-    v.id = "pdf-vista"; v.className = `pp pp-${op.estilo} pp-${op.tam}`;
+    v.id = "pdf-vista"; v.className = `pp pp-${op.estilo} pp-${op.tam} pp-l-${tipoReal()}`;
     v.innerHTML = `<div class="pdf-barra"><button class="btn" id="pdf-x">${esc(T.cerrar)}</button><span>${esc(T.ayuda)}</span><button class="btn pri" id="pdf-ok">${ICONO} ${esc(T.guardar)}</button></div>
       <div class="pp-papel">${html}</div>`;
     document.body.appendChild(v);
@@ -301,6 +341,14 @@
         const n = bloque.cloneNode(true); dest().appendChild(n);
         if (entra()) return;
         n.remove();
+        if (/\bpp-sep\b/.test(bloque.className || "")) return; // un adorno no abre hoja nueva
+        // Dos columnas: si entra en una hoja nueva, pasa entero; si es más largo que una hoja, va uno abajo del otro
+        if (/\bpp-seif\b/.test(bloque.className || "") && bloque.querySelector(".pp-dos")) {
+          nueva(); const m2 = bloque.cloneNode(true); dest().appendChild(m2);
+          if (entra()) return;
+          m2.remove(); const plano = bloque.cloneNode(true), dos = plano.querySelector(".pp-dos"); dos.replaceWith(...[...dos.children].reverse());
+          bloque = plano;
+        }
         const libre = CH - cur.c.scrollHeight;
         // Si es chico, mejor pasarlo entero a la hoja siguiente
         if (!PARTIBLE.test(bloque.className || "") && bloque.tagName !== "P") {
@@ -340,7 +388,7 @@
           // Cada siman empieza en hoja nueva sólo si en la actual queda poco lugar
           if (!cur || CH - cur.c.scrollHeight < CH * 0.35) nueva();
           else { const sep = document.createElement("div"); sep.style.height = "26px"; cur.c.appendChild(sep); }
-          [...el.children].forEach((h) => { if (!h.classList.contains("pp-run")) poner(h); });
+          [...el.children].forEach((h) => { if (h.classList.contains("pp-tit-hoja") && cur.c.childElementCount) nueva(); if (!h.classList.contains("pp-run")) poner(h); });
           return;
         }
         poner(el);
@@ -365,7 +413,10 @@
         await new Promise((r) => setTimeout(r, 0));
         const lote = document.createElement("div"); lote.style.cssText = "width:" + W + "px";
         arma.appendChild(lote); grupo.forEach((x) => lote.appendChild(x.pg));
-        const cv = await window.html2canvas(lote, { scale: ESC, backgroundColor: fondo, useCORS: true, logging: false, ignoreElements: ignorar });
+        let posNum = [];
+        const cv = await window.html2canvas(lote, { scale: ESC, backgroundColor: fondo, useCORS: true, logging: false, ignoreElements: ignorar,
+          // Dónde quedó cada número en la copia que se dibuja (puede correrse unos píxeles respecto de la original)
+          onclone: (doc, el) => { posNum = [...el.querySelectorAll(".pp-pag")].map((q) => { const o = q.getBoundingClientRect(); return [...q.querySelectorAll(".pp-num")].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left - o.left, top: r.top - o.top, width: r.width, height: r.height }; }); }); } });
         const esc = cv.width / lote.offsetWidth;
         for (const { pg, largo } of grupo) {
           const y0 = pg.offsetTop - lote.offsetTop;
@@ -376,10 +427,10 @@
             if (largo) x.drawImage(cv, 0, Math.round((y0 + M.t + t * CH) * esc), c2.width, Math.round(CH * esc), 0, Math.round(M.t * esc), c2.width, Math.round(CH * esc));
             else x.drawImage(cv, 0, Math.round(y0 * esc), c2.width, c2.height, 0, 0, c2.width, c2.height);
             // Los números de los seifim se dibujan aparte, bien centrados en su círculo (html2canvas los corría para arriba)
-            const pr = pg.getBoundingClientRect(), corr = largo ? M.t + t * CH - M.t : 0;
-            pg.querySelectorAll(".pp-num").forEach((nn) => {
-              const r = nn.getBoundingClientRect(), cs = getComputedStyle(nn), tx = nn.textContent.trim(); if (!tx || !r.width) return;
-              const cx = (r.left - pr.left + r.width / 2) * esc, cy = (r.top - pr.top + r.height / 2 - corr) * esc;
+            const pos = posNum[[...lote.querySelectorAll(".pp-pag")].indexOf(pg)] || [], corr = largo ? M.t + t * CH - M.t : 0;
+            pg.querySelectorAll(".pp-num").forEach((nn, iN) => {
+              const r = pos[iN], cs = getComputedStyle(nn), tx = nn.textContent.trim(); if (!tx || !r || !r.width) return;
+              const cx = (r.left + r.width / 2) * esc, cy = (r.top + r.height / 2 - corr) * esc;
               if (cy < 0 || cy > c2.height) return;
               const bc = cs.borderTopColor || "";
               x.save(); x.font = `700 ${parseFloat(cs.fontSize) * esc}px "Frank Ruhl Libre", serif`;

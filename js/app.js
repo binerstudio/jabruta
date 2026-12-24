@@ -3743,7 +3743,9 @@
     rutear();
     // Sin catálogo guardado (primera vez) se espera la descarga; con catálogo, se revisa por detrás
     recargarCatalogo().then((cambio) => {
-      if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
+      // Leyendo no se repinta, salvo que se haya entrado por un link directo sin catálogo (faltaban el título y los botones)
+      const sinLibro = location.hash.startsWith("#/leer/") && !lec.obra;
+      if ((cambio || sinLibro) && !location.hash.startsWith("#/panel") && (sinLibro || !location.hash.startsWith("#/leer/"))) {
         const y = scrollY; repintadoSilencioso = true; rutearAhora(); repintadoSilencioso = false; scrollTo(0, y);
       }
     });
