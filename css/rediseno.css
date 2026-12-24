@@ -1630,3 +1630,5 @@ details.tef-horas .th-lugar { justify-content: flex-end; margin-block: 8px 0; }
 /* En oscuro, sin la textura de papel crema: tapaba el fondo y dejaba títulos y números ilegibles */
 [data-tema="oscuro"] :is(.atajo, .campo-busqueda, .numeros2 .numero, .d-card, .d-card.hecho, .d-personalizar, .donar2, .dn-caja, .pr-acc, .pr-func, .st-tarj, .st-caja, .pl-tarj, .pl-hoy-it, .dn-cont, .d-ded, .dd-home) { background-image: none; background-color: var(--hoja); }
 [data-tema="oscuro"] .pie2-btn:not(.pie2-err) { background: var(--hoja); }
+.portada-intro { max-width: 34ch; margin: 10px auto 4px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: pretty; }
+[data-tema="oscuro"] .ml-pag .portada-btn { color: #F6F1E7; }

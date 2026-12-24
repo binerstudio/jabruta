@@ -1,0 +1,110 @@
+tanaj-01|La creación del mundo, el diluvio y la vida de Avraham, Itzjak, Iaakov y sus hijos, hasta la bajada a Egipto.
+tanaj-02|La esclavitud y la salida de Egipto, la entrega de la Torá en Sinaí y la construcción del Mishkán.
+tanaj-03|Los korbanot, el servicio de los kohanim, la pureza y las leyes de santidad, como «amarás a tu prójimo».
+tanaj-04|El camino por el desierto: los censos, los espías, la rebelión de Kóraj y las guerras antes de entrar a la Tierra.
+tanaj-05|Las últimas palabras de Moshé al pueblo: repasa el camino, repite mitzvot, da su berajá y se despide.
+tanaj-06|Iehoshúa entra con el pueblo a la Tierra de Israel, la conquista y la reparte entre las tribus.
+tanaj-07|La época de los jueces: Devorá, Guidón, Shimshón y otros, que salvaban al pueblo cuando volvía a Hashem.
+tanaj-08|Shmuel el profeta, Shaúl, el primer rey, y los comienzos de David.
+tanaj-09|El reinado de David: sus victorias, sus pruebas y la promesa de que el reinado queda en su familia.
+tanaj-10|El reinado de Shlomó, la construcción del Beit Hamikdash, la división del reino y Eliahu Hanaví.
+tanaj-11|Elishá, los últimos reyes de Israel y de Iehudá, y el exilio hasta la destrucción del Beit Hamikdash.
+tanaj-12|Reproches al pueblo y, sobre todo, grandes profecías de consuelo y de la gueulá.
+tanaj-13|El profeta que avisó sobre la destrucción de Ierushaláim, la vio con sus ojos y prometió el regreso.
+tanaj-14|Profecías desde el exilio en Bavel: la visión de la Merkavá, los huesos secos y el futuro Beit Hamikdash.
+tanaj-15|El amor de Hashem por Israel aunque el pueblo falle, y el llamado a volver a Él.
+tanaj-16|La plaga de langostas, el llamado a la teshuvá y el día en que la profecía llegará a todos.
+tanaj-17|Un pastor que se volvió profeta y reclamó justicia para los pobres.
+tanaj-18|El libro más corto del Tanaj: una profecía contra Edom.
+tanaj-19|Ioná escapa de su misión, lo traga un pez y al final Ninvé hace teshuvá. Se lee en Iom Kipur.
+tanaj-20|Reproches a los líderes, promesas de redención y qué pide Hashem de la persona.
+tanaj-21|La profecía sobre la caída de Ninvé, la capital de Ashur.
+tanaj-22|El profeta pregunta por qué prosperan los malvados, y aprende que el justo vive por su emuná.
+tanaj-23|El día del juicio de Hashem y la promesa de que todos los pueblos lo van a servir juntos.
+tanaj-24|El profeta que animó al pueblo a reconstruir el Beit Hamikdash al volver de Bavel.
+tanaj-25|Visiones sobre la reconstrucción de Ierushaláim y sobre los tiempos del Mashíaj.
+tanaj-26|El último de los profetas: el respeto por el servicio a Hashem y la llegada de Eliahu Hanaví.
+tanaj-27|Las 150 plegarias y alabanzas de David Hamélej. Para agradecer, para pedir y para cada momento de la vida.
+tanaj-28|Los consejos de Shlomó Hamélej para vivir con sabiduría. Termina con Éshet Jáil.
+tanaj-29|Iov, un hombre justo, sufre sin saber por qué, y discute con sus amigos sobre la justicia de Hashem.
+tanaj-30|Una canción de amor que es un mashal del amor entre Hashem y el pueblo de Israel. Se lee en Pésaj.
+tanaj-31|Rut elige unirse al pueblo de Israel, y de ella desciende David. Se lee en Shavuot.
+tanaj-32|El llanto por la destrucción de Ierushaláim y del Beit Hamikdash. Se lee en Tishá BeAv.
+tanaj-33|Shlomó Hamélej busca qué vale la pena en este mundo. Se lee en Sucot.
+tanaj-34|El milagro de Purim: Ester, Mordejai y la caída de Hamán.
+tanaj-35|Daniel y sus compañeros se mantienen firmes en Bavel, y sus visiones sobre el final de los días.
+tanaj-36|El regreso del exilio de Bavel y la construcción del segundo Beit Hamikdash.
+tanaj-37|Nejemiá reconstruye la muralla de Ierushaláim y fortalece al pueblo en la Torá.
+tanaj-38|La historia desde Adam, con las familias de Israel y el reinado de David.
+tanaj-39|El Beit Hamikdash de Shlomó y los reyes de Iehudá, hasta el exilio y el permiso para volver.
+rambam-01|El primer libro del Mishné Torá: los fundamentos de la fe, el carácter, el estudio de la Torá, la idolatría y la teshuvá.
+rambam-02|El amor a Hashem de todos los días: Shemá, tefilá, tefilín, mezuzá, tzitzit, berajot y milá.
+rambam-03|Los tiempos sagrados: Shabat, las fiestas, los ayunos, Purim y Janucá.
+rambam-04|El casamiento, el divorcio, el ibum y las leyes de la familia.
+rambam-05|La santidad en la vida: las relaciones prohibidas, las comidas prohibidas y la shejitá.
+rambam-06|El peso de la palabra: juramentos, votos, el nazir y las donaciones al Beit Hamikdash.
+rambam-07|Las leyes de la tierra: kilaim, regalos a los pobres, terumot, maasrot y shemitá.
+rambam-08|El Beit Hamikdash, sus utensilios y el servicio de los kohanim.
+rambam-09|Los korbanot que trae cada persona: Pésaj, los de las fiestas y los de expiación.
+rambam-10|Las leyes de pureza e impureza y las mikvaot.
+rambam-11|Los daños, el robo, los objetos perdidos y el cuidado de la vida.
+rambam-12|Compras y ventas, regalos, vecinos, socios y enviados.
+rambam-13|Alquileres, préstamos, deudas, demandas y herencias.
+rambam-14|El Sanhedrín, los testigos, el duelo y los reyes. Cierra con las leyes del Mashíaj.
+midrash-01|Enseñanzas de los sabios sobre Bereshit, casi versículo por versículo. Uno de los midrashim más antiguos.
+midrash-02|Enseñanzas de los sabios sobre Shemot: la esclavitud, la salida de Egipto y el Mishkán.
+midrash-03|Discursos de los sabios sobre Vaikrá. Arrancan con un versículo de otro libro y llegan a la parashá.
+midrash-04|Enseñanzas de los sabios sobre Bamidbar y el camino por el desierto.
+midrash-05|Discursos de los sabios sobre Devarim. Muchos empiezan con una pregunta de halajá.
+midrash-06|El midrash lee Shir HaShirim como la historia de amor entre Hashem e Israel.
+midrash-07|La historia de Rut, Naomí y Bóaz contada por los sabios.
+midrash-08|Relatos y enseñanzas sobre la destrucción de Ierushaláim y la esperanza de la gueulá.
+midrash-09|Enseñanzas y relatos de los sabios sobre las palabras de Shlomó en Kohelet.
+midrash-10|Lo que pasó detrás de la historia de Purim, contado por los sabios.
+shulchan-aruj-oraj-jaim|El código de halajá de Rabí Iosef Caro, con las notas del Ramá para la costumbre ashkenazí. Esta parte trata la vida diaria: tefilá, berajot, Shabat y fiestas.
+shulchan-aruj-yore-dea|El código de halajá de Rabí Iosef Caro, con las notas del Ramá. Esta parte trata lo permitido y lo prohibido: kashrut, nidá, votos, tzedaká y duelo.
+shulchan-aruj-even-haezer|El código de halajá de Rabí Iosef Caro, con las notas del Ramá. Esta parte trata la familia: casamiento, ketubá y divorcio.
+shulchan-aruj-joshen-mishpat|El código de halajá de Rabí Iosef Caro, con las notas del Ramá. Esta parte trata la plata: jueces, préstamos, ventas, robos y daños.
+tur-oj|El código de Rabí Iaakov ben Asher, que ordenó la halajá en cuatro partes y fue la base del Shulján Aruj. Esta parte trata la vida diaria, Shabat y las fiestas.
+tur-yd|El código de Rabí Iaakov ben Asher, base del Shulján Aruj. Esta parte trata kashrut, nidá, votos y duelo.
+tur-eh|El código de Rabí Iaakov ben Asher, base del Shulján Aruj. Esta parte trata el casamiento y el divorcio.
+tur-jm|El código de Rabí Iaakov ben Asher, base del Shulján Aruj. Esta parte trata los juicios y los temas de plata.
+beit-iosef-*|El gran comentario de Rabí Iosef Caro sobre el Tur. Busca la fuente de cada halajá, compara opiniones y llega a una conclusión. De acá salió después el Shulján Aruj.
+aruj-hashuljan-*|Rabí Iejiel Mijel Epstein recorre el Shulján Aruj y explica cada halajá desde su fuente en la Guemará hasta la práctica de su época.
+shulchan-aruj-harav|El Shulján Aruj del Alter Rebe, el fundador de Jabad. Da la halajá junto con su motivo, en un lenguaje claro. Es la base de la práctica de Jabad.
+kitzur-shulchan-aruj|Rabí Shlomó Ganzfried resumió la halajá de todos los días en un lenguaje simple, para que cualquiera pueda estudiarla.
+mishna-brura|El comentario del Jafetz Jaim sobre Oraj Jaim. Explica cada halajá y resume lo que dijeron los poskim después del Shulján Aruj.
+magen-avraham|El comentario de Rabí Avraham Gombiner sobre Oraj Jaim, uno de los más importantes. Es breve y profundo.
+taz-*|El comentario Turei Zahav, de Rabí David Halevi Segal. Explica el Shulján Aruj, pregunta y muchas veces trae su propia opinión.
+shaj-yore-dea|El comentario Siftei Kohén, de Rabí Shabetai Hakohén. Busca las fuentes y define la halajá en kashrut y en el resto de Ioré Deá.
+halaja-sefer-hamitzvot|El Rambam enumera las 613 mitzvot, con catorce reglas para saber qué se cuenta como mitzvá y qué no.
+sefer-hajinuj|Las 613 mitzvot en el orden de las parashiot. De cada una explica en qué consiste, una razón para acercarla al corazón y sus leyes principales.
+sidur-ashkenaz|Las tefilot de todo el año según la costumbre ashkenazí.
+sidur-sefard|Las tefilot según el nusaj sefard, que adoptaron muchos jasidim.
+sidur-edot|Las tefilot según la costumbre de las comunidades sefaradíes y de Oriente.
+sidur-jabad|Las tefilot según el nusaj del Arizal, como las ordenó el Alter Rebe.
+hagada-pesaj|El orden de la noche del Séder: contar la salida de Egipto, la matzá, el maror y las cuatro copas.
+ein-iaakov|Rabí Iaakov ibn Javiv juntó los relatos y las enseñanzas de la Guemará, sin las discusiones de halajá. Ideal para entrar al mundo de los sabios.
+rashbam-bava-batra|El nieto de Rashi completó el comentario a este tratado desde donde Rashi lo dejó. Explica más largo que su abuelo.
+rashi-*|La explicación de Rashi, la que acompaña a todo el que estudia Guemará. Aclara las palabras y el hilo de la discusión.
+tosafot-*|Los alumnos y descendientes de Rashi preguntan, comparan con otros lugares del Talmud y proponen respuestas. Va más a fondo que el sentido simple.
+rashi-t-*|El comentario más estudiado de la Torá. Rashi explica el sentido simple del versículo y trae los midrashim que ayudan a entenderlo.
+onkelos-*|La traducción de la Torá al arameo, de Onkelós el converso. Es también una explicación: aclara el sentido y evita que Hashem parezca tener cuerpo.
+ramban-t-*|El Ramban explica el sentido profundo de los versículos, discute con Rashi e Ibn Ezra y agrega alusiones de Kabalá.
+ibn-ezra-*|Rabí Avraham ibn Ezra busca el sentido exacto del versículo a partir de la gramática y la lógica. Es corto y agudo.
+or-hajaim-*|Rabí Jaim ibn Atar hace muchas preguntas sobre cada versículo y las responde con profundidad. Muy querido entre los jasidim.
+sforno-*|Rabí Ovadiá Sforno explica el sentido simple del texto y la enseñanza que deja para la persona.
+bartenura-*|La explicación clásica de la Mishná, de Rabí Ovadiá de Bartenura. Es clara y directa, y se basa en Rashi y el Rambam.
+musar-mesilat-iesharim|El Ramjal arma una escalera para crecer en el servicio a Hashem, desde el cuidado hasta la santidad, un escalón por vez.
+musar-orjot-tzadikim|Un libro clásico sobre el carácter, de autor desconocido. Cada portal toma una cualidad y enseña cuándo usarla y cuándo cuidarse de ella.
+musar-jovot-halevavot|Rabeinu Bajia ibn Pakuda habla de las obligaciones del corazón: la emuná, la confianza en Hashem, la humildad y el amor. Fue escrito en árabe hace casi mil años.
+musar-shaarei-teshuva|Rabeinu Ioná de Gerona enseña los pasos de la teshuvá, qué despierta a la persona a volver y qué tan serio es cada pecado.
+musar-kuzari|Rabí Iehudá Haleví cuenta el diálogo entre el rey de los kuzarim y un sabio judío, que le explica los fundamentos del judaísmo.
+musar-more-nevujim|El Rambam responde a quien estudió filosofía y encuentra dificultades en la Torá: cómo entender a Hashem, la profecía y el sentido de las mitzvot. Es un libro difícil.
+zohar|El libro central de la Kabalá, enseñanzas de Rabí Shimón bar Iojai y sus compañeros sobre la Torá. Está en arameo y habla en alusiones.
+jasidut-tania|El libro base de Jabad, del Alter Rebe. Explica la lucha entre las dos almas y cómo cualquier persona puede servir a Hashem con amor y alegría.
+jasidut-tora-or|Maamarim del Alter Rebe sobre Bereshit, Shemot y las fiestas de ese tiempo. Llevan las ideas profundas de la Torá al servicio de cada día.
+jasidut-likutei-tora|Maamarim del Alter Rebe sobre Vaikrá, Bamidbar, Devarim, Shir HaShirim y las fiestas. Es la continuación de Torá Or.
+jasidut-derej-mitzvoteja|El Tzemaj Tzedek explica el sentido interior de muchas mitzvot, según la Jasidut y la Kabalá.
+jasidut-shaar-hayijud|El Miteler Rebe enseña a meditar en la unidad de Hashem, paso a paso, por todo el orden de los mundos. Es un texto avanzado.
+jasidut-kuntres-hahitpaalut|El Miteler Rebe explica qué emoción en la tefilá es verdadera y cuál es sólo imaginación, y los niveles que hay en cada una.
