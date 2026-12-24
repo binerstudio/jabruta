@@ -512,6 +512,7 @@
     h.style.setProperty("--interlinea", prefs.interlinea);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = { claro: "#F4F0E6", oscuro: "#111412", pergamino: "#EADDBF" }[prefs.tema];
+    if (window.Lectura) window.Lectura.marcar();
     $(".saltar").textContent = { es: "Saltar al contenido", en: "Skip to content", he: "דלג לתוכן" }[prefs.idiomaApp];
   }
 
@@ -3234,23 +3235,26 @@
     const am = q.match(/^(.+?)\s+(\d+)\s*([abאב])$/i);
     if (am) {
       const nm = normal(am[1]), lado = /[aא]/i.test(am[3]) ? "a" : "b";
-      const og = OBRAS.find((x) => x.categoria === "guemara" && Object.values(x.titulo).some((v) => normal(v).includes(nm) || nm.includes(normal(v))));
+      const og = OBRAS.find((x) => x.categoria === "guemara" && Object.values(x.titulo).some((v) => normal(v).includes(nm) || nm.includes(normal(v)))) || (window.Buscador && window.Buscador.obraDe(am[1], true));
       const sg = og && (og.secciones || []).find((x) => x.id === am[2] + lado);
       if (sg) return { o: og, s: sg, ref: null };
     }
     const m = q.match(/^(.+?)\s+(\d+)\s*[:.,\s]\s*(\d+)$/) || q.match(/^(.+?)\s+(\d+)$/);
     if (!m) return null;
     const nombre = normal(m[1]);
-    const o = OBRAS.find((x) => Object.values(x.titulo).some((v) => normal(v).includes(nombre) || nombre.includes(normal(v))));
+    // Primero el título exacto; después, por cómo suena o por otro nombre («salmos 23», «kiddushin 2»); y al final, lo que lo contenga
+    const o = OBRAS.find((x) => Object.values(x.titulo).some((v) => normal(v) === nombre)) || (window.Buscador && window.Buscador.obraDe(m[1], false))
+      || OBRAS.find((x) => Object.values(x.titulo).some((v) => normal(v).includes(nombre) || nombre.includes(normal(v))));
     if (!o) return null;
-    const s = (o.secciones || [])[+m[2] - 1];
+    const SS = o.secciones || [];
+    const s = SS.find((x) => x.id === m[2] + "a") || SS.find((x) => new RegExp("(^|\\s)" + m[2] + "$").test((x.titulo || {}).es || "")) || SS[+m[2] - 1];
     if (!s) return null;
     return { o, s, ref: m[3] ? `${o.id}.${s.id}.${m[3]}` : null };
   }
 
   const vacioBusq = (tit, sub) => `<div class="busq-vacio"><img src="assets/ui/buscar.webp" alt="" width="520" height="407"><b>${esc(tit)}</b><p>${esc(sub)}</p></div>`;
   const SUGERIDAS = {
-    es: ["Berajot 2", "Bereshit 1", "Tehilim 23", "Shabat", "Pirkei Avot", "Tania"],
+    es: ["Jumash", "Shabat", "Tehilim 23", "Kashrut", "Brajot", "Berajot 2", "Tzedaká", "Tefilín", "Mashíaj", "Pirkei Avot", "Casamiento", "Por dónde empezar"],
     en: ["Berakhot 2", "Genesis 1", "Psalms 23", "Shabbat", "Pirkei Avot", "Tanya"],
     he: ["ברכות 2", "בראשית 1", "תהילים 23", "שבת", "אבות", "תניא"]
   };
@@ -3262,7 +3266,7 @@
     pintar(`
       <form class="campo-busqueda" role="search" id="f-busq">
         ${I.buscar}<label class="oculto" for="q">${esc(t("buscar"))}</label>
-        <input id="q" type="search" value="${esc(q0)}" placeholder="${esc({ es: "Buscar libro, perek o sección…", en: "Search a book, chapter or section…", he: "חיפוש ספר, פרק או סימן…" }[prefs.idiomaApp])}" autocomplete="off" enterkeyhint="search">
+        <input id="q" type="search" value="${esc(q0)}" placeholder="${esc({ es: "Libro, tema, fiesta, mitzvá…", en: "Book, topic, holiday, mitzvah…", he: "חיפוש ספר, פרק או סימן…" }[prefs.idiomaApp])}" autocomplete="off" enterkeyhint="search">
         <button type="button" class="btn-ic" id="q-limpiar" aria-label="${esc(t("borrar"))}" ${q0 ? "" : "hidden"}>${I.cerrar}</button>
       </form>
       <div class="chips" style="margin-block-start:14px" role="group" id="filtros">
@@ -3271,7 +3275,7 @@
       </div>
       <div id="res"></div>`);
     const $q = $("#q"), $res = $("#res"), $limpiar = $("#q-limpiar");
-    let timer, ultimaGuardada = "";
+    let timer, ultimaGuardada = "", turnoB = 0;
 
     const guardarBusqueda = (v) => {
       if (!v || v === ultimaGuardada) return;
@@ -3279,7 +3283,7 @@
       datos.busq = [v, ...datos.busq.filter((x) => x !== v)].slice(0, 8); persistir("busq");
     };
     async function buscar() {
-      const v = $q.value.trim();
+      const v = $q.value.trim(), turno = ++turnoB;
       $limpiar.hidden = !v;
       history.replaceState(null, "", "#/buscar" + (v ? "?q=" + encodeURIComponent(v) : ""));
       if (!v) {
@@ -3297,6 +3301,9 @@
         const bb = $("#b-borrar"); if (bb) bb.onclick = () => { datos.busq = []; ultimaGuardada = ""; persistir("busq"); buscar(); };
         return;
       }
+      // Temas y palabras de referencia (js/buscador.js)
+      const B = window.Buscador ? await window.Buscador.buscar(v).catch(() => null) : null;
+      if (turno !== turnoB) return; // siguió escribiendo: vale la búsqueda más nueva
       const nq = normal(v), palabras = nq.split(" ").filter(Boolean);
       const ref = buscarReferencia(v);
       const coincide = (txt) => { const n = normal(txt || ""); return palabras.every((w) => n.includes(w)); };
@@ -3305,7 +3312,7 @@
         if (cat && o.categoria !== cat) return;
         const c = catPorId(o.categoria) || {};
         const nomObra = [o.titulo.es, o.titulo.en, o.titulo.he, o.id.replace(/-/g, " "), (c.nombre || {}).es, (c.nombre || {}).en, c.heb].join(" ");
-        if (coincide(nomObra)) libros.push(o);
+        if (coincide(nomObra) || (B && B.obras.includes(o))) libros.push(o);
         else (o.secciones || []).forEach((x) => {
           if (secs.length < 60 && coincide(nomObra + " " + [(x.titulo || {}).es, (x.titulo || {}).en, (x.titulo || {}).he].join(" "))) secs.push({ o, s: x });
         });
@@ -3313,13 +3320,30 @@
       let html = "";
       if (ref) html += `<a class="busq-ref" href="#/leer/${esc(ref.o.id)}/${esc(ref.s.id)}${ref.ref ? "?s=" + encodeURIComponent(ref.ref) : ""}">
           <span class="busq-ref-ic">${I.libroAbierto || I.biblioteca}</span><span class="fila-txt"><small>${esc({ es: "Ir directo a", en: "Go straight to", he: "מעבר ישיר אל" }[prefs.idiomaApp])}</small><b>${esc(nom(ref.o.titulo))} · ${esc(nom(ref.s.titulo))}</b><small lang="he">${esc(ref.o.titulo.he || "")} ${esc(ref.s.titulo.he || "")}</small></span>${flechaAdelante()}</a>`;
-      if (!libros.length && !secs.length && !ref) { $res.innerHTML = vacioBusq(t("sinResultados"), t("sinResultadosSub")); return; }
+      // Los grupos del tema: sus libros en un estante y los lugares justos donde se habla de eso
+      const deCat = (o) => !cat || (o && o.categoria === cat), vistos = new Set(), lgB = prefs.idiomaApp;
+      const filaTema = (x) => `<li><a class="fila" href="${esc(x.href)}">${x.o ? `<span class="busq-mini"><img src="assets/tapas/${tapaDe(x.o)}.webp" alt="" loading="lazy" width="400" height="600"></span>` : `<span class="busq-mini busq-app">${I.libroAbierto || I.biblioteca}</span>`}
+          <span class="fila-txt"><b>${esc(x.t)}</b>${x.sub && x.sub !== x.t ? `<small>${esc(x.sub)}</small>` : ""}</span>${flechaAdelante()}</a></li>`;
+      if (B) B.grupos.forEach((g) => {
+        const obs = g.obras.filter(deCat), lug = g.lug.filter((x) => !cat || deCat(x.o));
+        if (!obs.length && !lug.length) return;
+        html += `<section class="busq-tema"><div class="busq-cab"><h2>${esc(lgB === "es" ? g.n : v)}</h2>${obs.length > 1 ? `<span>${obs.length} ${esc({ es: "libros", en: "books", he: "ספרים" }[lgB])}</span>` : ""}</div>
+          ${obs.length ? `<div class="${obs.length <= 6 ? "busq-libros" : "busq-tira"}">${obs.slice(0, 24).map((o) => { vistos.add(o.id); return `<div class="busq-libro">${libro(o)}</div>`; }).join("")}</div>` : ""}
+          ${lug.length ? `<ul class="lista busq-secs">${lug.slice(0, 4).map(filaTema).join("")}</ul>${lug.length > 4 ? `<details class="busq-mas"><summary>${esc({ es: "Ver más", en: "See more", he: "עוד" }[lgB])} (${lug.length - 4})</summary><ul class="lista busq-secs">${lug.slice(4).map(filaTema).join("")}</ul></details>` : ""}` : ""}</section>`;
+      });
+      const partes = B ? B.partes.filter((x) => deCat(x.o)) : [];
+      if (partes.length) html += `<div class="busq-cab"><h2>${esc({ es: "En los índices", en: "In the contents", he: "בתוכן העניינים" }[lgB])}</h2></div><ul class="lista busq-secs">${partes.slice(0, 5).map(filaTema).join("")}</ul>${partes.length > 5 ? `<details class="busq-mas"><summary>${esc({ es: "Ver más", en: "See more", he: "עוד" }[lgB])} (${partes.length - 5})</summary><ul class="lista busq-secs">${partes.slice(5).map(filaTema).join("")}</ul></details>` : ""}`;
+      const hayTema = html.includes("busq-tema") || partes.length;
+      for (let i = libros.length - 1; i >= 0; i--) if (vistos.has(libros[i].id)) libros.splice(i, 1);
+      const masTemas = B && B.otros.length && lgB === "es" ? `<div class="busq-cab"><h2>También te puede servir</h2></div><div class="chips busq-chips">${B.otros.map((n) => `<button class="chip" data-tema-b="${esc(n)}">${I.buscar}${esc(n)}</button>`).join("")}</div>` : "";
+      if (!libros.length && !secs.length && !ref && !hayTema) { $res.innerHTML = vacioBusq(t("sinResultados"), t("sinResultadosSub")); return; }
       if (libros.length) html += `<div class="busq-cab"><h2>${esc({ es: "Libros", en: "Books", he: "ספרים" }[prefs.idiomaApp])}</h2><span>${libros.length}</span></div>
         <div class="busq-libros">${libros.slice(0, 40).map((o) => `<div class="busq-libro">${libro(o)}<small>${esc(nom((catPorId(o.categoria) || {}).nombre))}</small></div>`).join("")}</div>`;
       if (secs.length) html += `<div class="busq-cab"><h2>${esc({ es: "Capítulos y secciones", en: "Chapters and sections", he: "פרקים וסימנים" }[prefs.idiomaApp])}</h2><span>${secs.length}</span></div>
         <ul class="lista busq-secs">${secs.map(({ o, s: x }) => `<li><a class="fila" href="#/leer/${esc(o.id)}/${esc(x.id)}"><span class="busq-mini"><img src="assets/tapas/${tapaDe(o)}.webp" alt="" loading="lazy" width="400" height="600"></span>
           <span class="fila-txt"><b>${esc(nom(x.titulo))}</b><small>${esc(nom(o.titulo))}${x.titulo && x.titulo.he ? ` · <span lang="he">${esc(x.titulo.he)}</span>` : ""}</small></span>${flechaAdelante()}</a></li>`).join("")}</ul>`;
-      $res.innerHTML = html;
+      $res.innerHTML = html + masTemas;
+      $res.querySelectorAll("[data-tema-b]").forEach((b) => b.onclick = () => { $q.value = b.dataset.temaB; buscar(); scrollTo(0, 0); });
       clearTimeout(timer); timer = setTimeout(() => guardarBusqueda(v), 1200);
     }
     // si se toca un resultado antes de que pase el tiempo de guardado, igual queda en recientes
@@ -3748,7 +3772,9 @@
     rutear();
     // Sin catálogo guardado (primera vez) se espera la descarga; con catálogo, se revisa por detrás
     recargarCatalogo().then((cambio) => {
-      if (cambio && !location.hash.startsWith("#/panel") && !location.hash.startsWith("#/leer/")) {
+      // Leyendo no se repinta, salvo que se haya entrado por un link directo sin catálogo (faltaban el título y los botones)
+      const sinLibro = location.hash.startsWith("#/leer/") && !lec.obra;
+      if ((cambio || sinLibro) && !location.hash.startsWith("#/panel") && (sinLibro || !location.hash.startsWith("#/leer/"))) {
         const y = scrollY; repintadoSilencioso = true; rutearAhora(); repintadoSilencioso = false; scrollTo(0, y);
       }
     });
