@@ -154,3 +154,13 @@ html[data-lec="noche"] { --papel: #000; --hoja: #000; --hoja-2: #0D0B07; --tinta
 .pp-pag .pp-seif > .pp-ex { padding-top: 4mm; }
 .pp:is(.pp-l-clasico, .pp-l-notas, .pp-l-repaso) .pp-pag .pp-he { padding-top: 1.6mm; }
 .pp-l-grande .pp-pag .pp-he { padding-top: 4mm; } .pp-l-grande .pp-pag .pp-num { margin-top: 0; } .pp-l-grande .pp-pag .pp-seif > .pp-ex { padding-top: 5.5mm; }
+
+/* ---------- Buscador por temas (js/buscador.js) ---------- */
+.busq-tema { margin-block-end: 8px; }
+.busq-tira { display: flex; gap: 14px; overflow-x: auto; padding: 4px 20px 14px; margin-inline: -20px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.busq-tira::-webkit-scrollbar { display: none; }
+.busq-tira .busq-libro { flex: none; width: 104px; scroll-snap-align: start; scroll-margin-inline: 20px; }
+.busq-app { display: grid; place-items: center; background: var(--verde-suave); color: var(--verde-vivo); border-radius: 8px; } .busq-app svg { width: 20px; height: 20px; }
+.busq-mas { margin-block-start: 8px; } .busq-mas > summary { list-style: none; cursor: pointer; width: max-content; margin-inline: auto; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--verde-vivo); } .busq-mas > summary::-webkit-details-marker { display: none; } .busq-mas[open] > summary { display: none; }
+.busq-chips { flex-wrap: wrap; }
+.busq-tema > .busq-libros { margin-block-end: 18px; }
