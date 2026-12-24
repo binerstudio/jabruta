@@ -1,0 +1,11 @@
+{
+ "obra": "tur-jm",
+ "seccion": "403",
+ "es": {
+  "tur-jm.403.1": "Se tasan los pedazos en los daños: si le rompió un utensilio, no decimos que [el dañador] le dé un utensilio entero y tome los pedazos, sino que se tasa cuánto disminuyó su valor a causa de la rotura, y el damnificado toma los pedazos y el dañador los completa.",
+  "tur-jm.403.2": "Y asimismo, si mató un buey, da lo que disminuyó a causa de la muerte, y el cadáver le queda a [el damnificado]; y se tasa [el cadáver] en cuanto valía en el momento en que éste se enteró del daño.",
+  "tur-jm.403.3": "Y si disminuyó entre el momento en que se enteró y la comparecencia en juicio, la pérdida es para el damnificado. Por ejemplo, si su buey valía doscientos, y en el momento en que se enteró el cadáver valía cien, y en el momento de la comparecencia en juicio no vale sino ochenta, [el dañador] le paga cien si es muad, y si es tam, cincuenta; porque [el damnificado] no debía dejarlo demorar hasta que se echara a perder.",
+  "tur-jm.403.4": "Aunque el trabajo del cadáver recae sobre el dañador —por ejemplo, si un buey cayó en su pozo, está obligado a subirlo y dárselo al damnificado—, de todos modos, desde que el damnificado se enteró, debía esforzarse en subirlo, y el dañador debe darle el gasto.",
+  "tur-jm.403.5": "Y lo mismo si se abarató entre el momento en que se enteró y la comparecencia en juicio: no se tasa como en el momento de la comparecencia en juicio sino como en el momento en que se enteró. Y si mejoró [de valor] —por ejemplo, en el momento en que se enteró valía cien y en el momento de la comparecencia en juicio vale ciento veinte—, se reparten [la mejora]; y si es muad, le paga noventa, y si es tam, cuarenta y cinco. Pero si mejoró tanto que, si [el dañador] toma parte en la mejora, resultaría más que su perjuicio —por ejemplo, un buey que vale cinco selas que corneó a un buey que vale cinco selas, y el cadáver vale treinta zuz—, en este caso ciertamente no toma la mejora, pues no tiene por qué ganar."
+ }
+}
