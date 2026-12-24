@@ -554,9 +554,19 @@
     };
     alScroll();
   }
+  // Barra de abajo: se achica al bajar y vuelve a su tamaño al subir (o al llegar arriba de todo)
+  let navY = 0;
+  function achicarNav() {
+    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const y = Math.max(0, Math.min(max, window.scrollY)), d = y - navY; // sin contar el rebote de las puntas en iPhone
+    if (y < 24) { $nav.classList.remove("chica"); navY = y; return; }
+    if (Math.abs(d) < 10) return;
+    $nav.classList.toggle("chica", d > 0); navY = y;
+  }
   let ultimoY = 0;
   function alScroll() {
     const y = window.scrollY;
+    achicarNav();
     $barra.classList.toggle("solida", y > 6);
     if (document.body.classList.contains("inmersivo")) {
       if (y > ultimoY + 8 && y > 140) document.body.classList.add("ocultar");

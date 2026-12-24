@@ -1637,3 +1637,10 @@ body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-chi
 /* La letra de cada párrafo se tiene que ver bien en todos los libros */
 body:not(.en-tefila) .ml-flujo .seif-cab .seif-num { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 9px; font-size: 18px; line-height: 1; opacity: 1; color: var(--laton); background: color-mix(in srgb, var(--laton-claro) 20%, transparent); }
 body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; padding: 5px 10px; opacity: 1; }
+
+/* ---------- Barra de abajo: se achica al bajar y se agranda al subir ---------- */
+@media (max-width: 1023px) {
+  .nav { transition: transform .42s cubic-bezier(.3, 1.45, .5, 1), opacity .3s; }
+  .nav.chica { transform: scale(.84); transition: transform .3s cubic-bezier(.3, .8, .3, 1), opacity .3s; }
+}
+@media (prefers-reduced-motion: reduce) { .nav, .nav.chica { transition: none; } }
