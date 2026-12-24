@@ -1612,3 +1612,4 @@ a.vc-n { display: inline-block; padding: 2px 10px 2px 0; }
 body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) { font-size: var(--tam); margin: 0 0 calc(var(--tam) * .55); direction: rtl; text-align: start; }
 body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) :is(.seif, .original-caja, .original) { display: inline; margin: 0; padding: 0; border: 0; }
 body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-child { font-size: 1.32em; font-weight: 700; line-height: 1; }
+.pie2-canal svg { color: #1FA855; } [data-tema="oscuro"] .pie2-canal svg { color: #4CD07D; }
