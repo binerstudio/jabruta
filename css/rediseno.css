@@ -1626,3 +1626,14 @@ body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-chi
 .pie2-redes .pie2-btn { flex-direction: column; justify-content: center; gap: 7px; padding: 14px 6px 12px; }
 .pie2-redes .pie2-btn svg { width: 28px; height: 28px; } .pie2-redes .pie2-btn span { text-align: center; }
 @media (max-width: 374px) { .pie2-mas:not(.pie2-redes) { grid-template-columns: 1fr; } .pie2-mas:not(.pie2-redes) .pie2-btn { justify-content: center; } }
+
+/* ---------- Jitas: Rashi del día abajo de cada versículo ---------- */
+.lector-cab .cab-sub { display: block; margin-block-start: 3px; }
+.rashi-dia { border-inline-start: 3px solid var(--laton-claro); padding: 3px 12px; font-size: calc(var(--tam) * .66); line-height: 1.6; color: var(--tinta-2); }
+.rashi-dia.primero { margin-block-start: 12px; padding-block-start: 0; }
+.rashi-dia p { margin: 0; font-size: inherit; line-height: inherit; }
+.rashi-dia[dir="rtl"] { font-family: "Frank Ruhl Libre", serif; font-size: calc(var(--tam) * .82); }
+.rashi-etq { display: block; font-size: 15px; color: var(--laton); margin-block-end: 2px; }
+/* La letra de cada párrafo se tiene que ver bien en todos los libros */
+body:not(.en-tefila) .ml-flujo .seif-cab .seif-num { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 9px; font-size: 18px; line-height: 1; opacity: 1; color: var(--laton); background: color-mix(in srgb, var(--laton-claro) 20%, transparent); }
+body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; padding: 5px 10px; opacity: 1; }

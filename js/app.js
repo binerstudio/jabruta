@@ -1832,7 +1832,7 @@
       <header class="lector-cab">
         <div class="eyebrow">${esc(o ? nom((catPorId(o.categoria) || {}).nombre) : "")}</div>
         <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
-        <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
+        <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? (o && o.id === "jitas" ? `<span class="cab-sub" dir="ltr">${esc(nom(s.titulo))}</span>` : ` · ${esc(nom(s.titulo))}`) : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
         <div class="lector-acciones">
           ${hayVoz ? `<button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button>` : ""}
@@ -2053,6 +2053,11 @@
       if (c.traduccion && !faltaArriba && !(LC === "he" && !en(g.traduccion)) && !(tr && tr[1] === "he")) B.push({ id: `b${k}-t`, tipo: "tr", lang: tr ? tr[1] : LC, txt: tr ? tr[0] : "", falta: !tr });
       if (L2) B.push({ id: `b${k}-t2`, tipo: "tr", lang: L2, txt: (g.traduccion || {})[L2] || "", falta: !(g.traduccion || {})[L2] });
       if (c.explicacion && ex) B.push({ id: `b${k}-e`, tipo: "ex", lang: ex[1], txt: ex[0] });
+      // Jumash del día: Rashi abajo de cada versículo, en el idioma elegido (si falta, en hebreo)
+      if (g.rashi && capasArriba() && idiomaArriba() !== "fon") {
+        const u = idiomaArriba();
+        g.rashi.forEach((x, i) => { const l = x[u] ? u : "he"; B.push({ id: `b${k}-r${i}`, tipo: "rashi", lang: l, txt: x[l], primero: !i }); });
+      }
     }
     B.forEach((b) => { b.ref = g.ref; if (g._auto && g._auto[b.tipo]) b.auto = true; });
     return B;
@@ -2081,6 +2086,7 @@
     if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
     if (b.tipo === "fon") return `<p class="fonetica" id="${b.id}" lang="und-Latn" dir="ltr">${esc(b.txt)}</p>`;
     if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
+    if (b.tipo === "rashi") return `<div class="rashi-dia${b.primero ? " primero" : ""}" lang="${b.lang}" dir="${dir}">${b.primero ? `<b class="rashi-etq">${b.lang === "he" ? "רש״י" : "Rashi"}</b>` : ""}<p id="${b.id}">${cuerpo}</p></div>`;
     const cls = b.tipo === "tr" ? "traduccion" : "explicacion";
     return `<div class="capa ${cls}" lang="${b.lang}" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas][cls])}</span><span id="${b.id}">${cuerpo}</span></div>`;
   }
