@@ -97,3 +97,20 @@ El pedido dice «hacé el trabajo N». Buscalo acá y hacé **sólo ese**, sigui
 - **57.** `aruj-hashuljan-jm` --desde 90 --hasta 187
 - **58.** `aruj-hashuljan-jm` --desde 188 --hasta 292
 - **59.** `aruj-hashuljan-jm` --desde 293 --hasta 427
+
+## Correcciones (hacer ANTES que las tandas): traducciones resumidas o cortadas
+
+Hay pasajes donde en vez de la traducción quedó un «[Resumen:]» de un renglón, o falta parte del texto. Hay que traducirlos de nuevo, enteros.
+
+- **60.** `trad/corregir/trabajo-60.json` — Mishná y Bartenura, de Berajot a Arajín (777 pasajes)
+- **61.** `trad/corregir/trabajo-61.json` — Mishná y Bartenura, de Temurá a Uktzín, con Nidá entera (775 pasajes)
+- **62.** `trad/corregir/trabajo-62.json` — Shaj Yore Deá, Zohar, Mesilat Iesharim, Orjot Tzadikim y pasajes sueltos (291 pasajes)
+
+Cómo se hacen (distinto de los otros trabajos):
+
+1. Cada archivo es una lista de `{ref, he, es_actual}`. `es_actual` es la traducción mala: sirve sólo para ver el estilo. Traducí **todo** `he` desde el original, de principio a fin, siguiendo `trad/GUIA.md`.
+2. Prohibido resumir, saltear o escribir «[Resumen:]», aunque el tema sea nidá, partos, relaciones prohibidas o impureza: lenguaje sobrio, traducción completa. Los párrafos muy largos se traducen por partes, enteros.
+3. Si `es_actual` ya está completa y bien (hebreo muy conciso no da más largo), se puede copiar igual. Si no corresponde a ese texto, se traduce de nuevo.
+4. Escribí `trad/corregido/trabajo-N/<parte>.json` con `{ "es": { "<ref>": "traducción" } }` (varios archivos, uno por grupo). **No toques** `trad/listo/`.
+5. `node tools/trad/validar-corregir.mjs N` tiene que dar 0 errores y «faltan 0». Lo que marque como «corta» se compara otra vez con el hebreo; si está completa y es sólo concisa, anotala en el commit.
+6. Tomado, commits y push igual que los otros trabajos. Estas correcciones no se cargan solas: se cargan después desde el chat.
