@@ -128,6 +128,9 @@
     if (y && y.b < y.toks.length - 1) ult.he = [y.toks.slice(0, y.b + 1).join(" ")];
     return us;
   }
+  // Nombres de las parashiot en castellano (el calendario los da en inglés)
+  const PARASHA_ES = { Bereshit: "Bereshit", Noach: "Noaj", "Lech-Lecha": "Lej Lejá", "Lech Lecha": "Lej Lejá", Vayera: "Vaierá", "Chayei Sara": "Jaiei Sará", "Chayei Sarah": "Jaiei Sará", Toldot: "Toldot", Vayetzei: "Vaietzé", Vayishlach: "Vaishlaj", Vayeshev: "Vaiéshev", Miketz: "Mikétz", Vayigash: "Vaigash", Vayechi: "Vaiejí", Shemot: "Shemot", Vaera: "Vaerá", Bo: "Bo", Beshalach: "Beshalaj", Yitro: "Itró", Mishpatim: "Mishpatim", Terumah: "Terumá", Tetzaveh: "Tetzavé", "Ki Tisa": "Ki Tisá", Vayakhel: "Vaiakhel", Pekudei: "Pekudei", Vayikra: "Vaikrá", Tzav: "Tzav", Shmini: "Sheminí", Shemini: "Sheminí", Tazria: "Tazría", Metzora: "Metzorá", "Achrei Mot": "Ajarei Mot", Kedoshim: "Kedoshim", Emor: "Emor", Behar: "Behar", Bechukotai: "Bejukotai", Bamidbar: "Bamidbar", Nasso: "Nasó", "Beha'alotcha": "Behaalotjá", "Sh'lach": "Shlaj", Shelach: "Shlaj", Korach: "Kóraj", Chukat: "Jukat", Balak: "Balak", Pinchas: "Pinjás", Matot: "Matot", Masei: "Masei", Devarim: "Devarim", Vaetchanan: "Vaetjanán", Eikev: "Ékev", "Re'eh": "Reé", Shoftim: "Shoftim", "Ki Teitzei": "Ki Tetzé", "Ki Tavo": "Ki Tavó", Nitzavim: "Nitzavim", Vayeilech: "Vaiélej", "Ha'Azinu": "Haazinu", "Ha'azinu": "Haazinu", "V'Zot HaBerachah": "Vezot HaBrajá" };
+  const parashaEs = (n) => (document.documentElement.lang !== "es" ? n : PARASHA_ES[n] || String(n || "").split("-").map((x) => PARASHA_ES[x] || x).join("-"));
   const ORD_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שביעי"];
   // Jumash del Jitas: la aliá del día de la parashá de la semana; en parashiot dobles, la aliá de las dos;
   // de Iom Kipur a Simjat Torá, Vezot HaBrajá (en Simjat Torá se termina), y al día siguiente se completa Bereshit hasta ese día
@@ -155,7 +158,7 @@
     const refs = [].concat(...partes);
     const rango = desde === hasta ? (desde === 6 ? "שביעי" : ORD_HE[desde]) : `${ORD_HE[desde]}–${ORD_HE[hasta]}`;
     const rangoEs = desde === hasta ? L().aliya(desde + 1) : `${L().aliya(desde + 1)}–${hasta + 1}`;
-    return { clave: "jumash", refs, muestra: `${nombre} · ${rangoEs}`, he: `פרשת ${nombreHe} · ${rango}`, parasha: nombreHe };
+    return { clave: "jumash", refs, muestra: `${parashaEs(nombre)} · ${rangoEs}`, he: `פרשת ${nombreHe} · ${rango}`, parasha: nombreHe };
   }
 
   // Sefer HaMitzvot del día (calendario de Hebcal, CC BY 4.0) con el texto de Sefaria
@@ -211,7 +214,7 @@
     }
     const lista = [];
     try { const j = await jumashDe(d, par, p); if (j) lista.push(j); } catch (e) {
-      if (par && par.extraDetails && par.extraDetails.aliyot) lista.push({ clave: "jumash", refs: [par.extraDetails.aliyot[dow]], muestra: `${par.displayValue.en} · ${L().aliya(dow + 1)}`, he: `פרשת ${par.displayValue.he || ""}`, parasha: par.displayValue.he });
+      if (par && par.extraDetails && par.extraDetails.aliyot) lista.push({ clave: "jumash", refs: [par.extraDetails.aliyot[dow]], muestra: `${parashaEs(par.displayValue.en)} · ${L().aliya(dow + 1)}`, he: `פרשת ${par.displayValue.he || ""}`, parasha: par.displayValue.he });
     }
     const th = refTehilim(d);
     if (th) lista.push({ clave: "tehilim", refs: th.map((r) => "Psalms " + r), muestra: th.join(", "), he: th.map(tehilimHe).join(" · ") });
@@ -248,6 +251,21 @@
       const cap = (sec[0] || 1) + i, desde = i === 0 && sec.length > 1 ? sec[1] : 1;
       (capHe || []).forEach((v, j) => out.push({ cap, num: desde + j, he: plano(v), en: plano(capEn[j]) }));
     });
+    return out;
+  }
+
+  // Rashi tiene un nivel más (capítulo > versículo > comentarios) y viene «isSpanning» aunque sea un solo capítulo:
+  // si se lo lee como al texto, los comentarios quedan corridos a otros versículos
+  function unidadesRashi(r) {
+    const sec = r.sections || [], fin = r.toSections || sec, out = [];
+    const lista = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+    let he = lista(r.he), en = lista(r.text);
+    if (sec.length > 2 || (sec[0] === fin[0] && sec[1] === fin[1] && !he.some(Array.isArray))) { he = [[he]]; en = [[en]]; } // un solo versículo
+    else if (sec[0] === fin[0]) { he = [he]; en = [en]; } // un solo capítulo
+    he.forEach((capHe, i) => lista(capHe).forEach((v, j) => {
+      const h = lista(v).flat(Infinity); if (!h.some(Boolean)) return;
+      out.push({ cap: (sec[0] || 1) + i, num: (i === 0 && sec.length > 1 ? sec[1] : 1) + j, he: h, en: lista(lista(en[i])[j]).flat(Infinity) });
+    }));
     return out;
   }
 
@@ -293,12 +311,51 @@
     } catch (e) { /* sin conexión: queda el inglés */ }
     return refs.map((r) => (r && m.get(r)) || "");
   }
+  // Rambam: si el texto hebreo no coincide letra por letra (otra edición: «אלא אם כן» / «אא״כ»), se busca
+  // la misma halajá por nombre de las hiljot, perek y número, y se controla que se parezca
+  const palabrasDe = (t) => new Set(String(t || "").replace(/[\u0591-\u05C7]/g, "").split(/[^א-ת]+/).map((w) => w.replace(/[וי]/g, "")).filter((w) => w.length > 1));
+  function parecido(a, b) {
+    const A = palabrasDe(a), B = palabrasDe(b); if (!A.size || !B.size) return 0;
+    let n = 0; A.forEach((w) => { if (B.has(w)) n++; });
+    return n / Math.min(A.size, B.size);
+  }
+  const cachePerek = new Map();
+  async function perekRambam(nombre, cap) {
+    const k = nombre.toLowerCase() + " " + cap; if (cachePerek.has(k)) return cachePerek.get(k);
+    const sb = J().sb;
+    const { data: ss, error } = await sb.from("secciones").select("obra_id, id").like("obra_id", "rambam-%").ilike("titulo->>en", k.replace(/[%_\\]/g, ""));
+    if (error) throw error;
+    let gs = [];
+    if (ss && ss[0]) {
+      const { data, error: e2 } = await sb.from("segmentos").select("original, orden, traduccion").eq("obra_id", ss[0].obra_id).eq("seccion_id", ss[0].id).order("orden");
+      if (e2) throw e2;
+      gs = data || [];
+    }
+    cachePerek.set(k, gs); return gs;
+  }
+  async function completarRambam(it, grupos) {
+    if (!J().sb) return;
+    const heDe = (u) => u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
+    await Promise.all(grupos.map(async (g, ip) => {
+      const m = /^Mishneh Torah, (.+?) [\d:\-]+$/.exec(it.refs[ip] || ""); if (!m || SIN_PEREK.test(m[1])) return;
+      const caps = [...new Set(g.filter((u) => !u.es && u.cap).map((u) => u.cap))];
+      await Promise.all(caps.map(async (cap) => {
+        let gs; try { gs = await perekRambam(m[1], cap); } catch (e) { return; }
+        g.filter((u) => u.cap === cap && !u.es).forEach((u) => {
+          const h = heDe(u), mismo = gs[u.num - 1];
+          let mejor = mismo, p = mismo ? parecido(h, mismo.original) : 0;
+          if (p < 0.5) gs.forEach((x) => { const q = parecido(h, x.original); if (q > p) { p = q; mejor = x; } });
+          if (mejor && p >= 0.4) u.es = (mejor.traduccion || {}).es || "";
+        });
+      }));
+    }));
+  }
   // Une las unidades de todas las partes con su español (y el de Rashi en el Jumash)
   async function conEspanol(clave, it, partes, rashiR) {
     const grupos = partes.map((r, ip) => unid(r, ip, it));
     const todas = [].concat(...grupos), heDe = (u) => u.he.map((x) => limpio(x, true)).filter(Boolean).join(" ");
     const rashi = {};
-    (rashiR || []).forEach((rr) => { if (rr) unidades(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
+    (rashiR || []).forEach((rr) => { if (rr) unidadesRashi(rr).forEach((u) => (rashi[u.cap + ":" + u.num] = u)); });
     const rashiLista = [];
     todas.forEach((u) => { const ra = rashi[u.cap + ":" + u.num]; if (ra) ra.he.forEach((x) => rashiLista.push(limpio(x, true))); });
     const libroDe = (r) => LIBRO_TANAJ[String((r && (r.book || r.indexTitle || r.ref)) || "").replace(/\s.*$/, "")];
@@ -306,6 +363,7 @@
     const porRef = clave === "jumash" || clave === "tehilim";
     const [es, esR] = await Promise.all([porRef ? espanolPorRef(refsT) : espanol(clave, todas.map(heDe)), clave === "jumash" ? espanol("rashi", rashiLista) : Promise.resolve([])]);
     todas.forEach((u, k) => (u.es = es[k]));
+    if (clave === "r3" || clave === "r1") await completarRambam(it, grupos);
     let n = 0;
     todas.forEach((u) => { const ra = rashi[u.cap + ":" + u.num]; if (ra) { u.rashi = ra; u.rashiEs = ra.he.map(() => esR[n++] || ""); } });
     return grupos;
@@ -558,6 +616,7 @@
           nikud, original: nikud.replace(/[\u05B0-\u05C7]/g, ""),
           traduccion: Object.assign({}, en ? { en } : {}, u.es ? { es: u.es } : {}),
           explicacion: Object.assign({}, rhe ? { he: rhe } : {}, res ? { es: res } : {}),
+          ...(ra ? { rashi: ra.he.map((x, k) => ({ he: limpio(x, true), es: (u.rashiEs || [])[k] || "", en: limpio((ra.en || [])[k] || "") })).filter((x) => x.he) } : {}),
           ...(primero ? { encabezado: primero } : {})
         });
         primero = "";
