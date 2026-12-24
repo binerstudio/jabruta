@@ -6,3 +6,4 @@ hecho: secciones 220-321 2026-12-24T12:10:12Z
 hecho: secciones 531-605 2026-12-24T12:12:34Z
 hecho: secciones 322-438 2026-12-24T12:13:12Z
 hecho: secciones 439-530 2026-12-24T12:14:55Z
+hecho: secciones 606-718 2026-12-24T12:18:04Z
