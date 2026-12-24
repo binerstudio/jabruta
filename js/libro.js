@@ -411,7 +411,7 @@ window.LibroInit = function (J) {
       const c = L.flujo.cloneNode(true); c.style.transform = pos(pag);
       const cs = $$(".seif", c); let corte = -1;
       for (let i = 0; i < cs.length; i++) if (paginas[i] > pag) { if (corte < 0) corte = i; cs[i].remove(); }
-      if (corte >= 0) $$(".lector-pie, .fin, .jitas-fin", c).forEach((x) => x.remove());
+      if (corte >= 0) $$(".lector-pie, .fin, .jitas-fin, .ded-lec", c).forEach((x) => x.remove());
       const d = document.createElement("div"); d.className = "ml-dentro " + mitad; d.appendChild(c); return d;
     };
     const quieta = document.createElement("div"); quieta.className = "ml-mitad " + otro; quieta.appendChild(copia(antes, otro));

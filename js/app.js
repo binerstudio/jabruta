@@ -1095,7 +1095,7 @@
   // ---------- Lector ----------
   const lec = { obra: null, seccion: null, d: null, q: "", obs: null };
 
-  // Dedicaciones de este libro: se muestran arriba de cada apartado mientras estén vigentes
+  // Dedicaciones de este libro: se muestran al final de cada apartado mientras estén vigentes
   const dedObra = {};
   async function llenarDedLec(obraId) {
     let l = dedObra[obraId];
@@ -1103,16 +1103,17 @@
       try { const { data } = await sb.rpc("dedicaciones_obra", { p_obra: obraId }); l = dedObra[obraId] = { t: Date.now(), d: data || [] }; } catch (e) { return; }
     }
     for (let i = 0; i < 30; i++) {
+      if (!lec.obra || lec.obra.id !== obraId) return; // ya se pasó a otro libro
       const el = document.getElementById("ded-lec");
       if (el) {
         const LN = { es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "";
         const lnk = `<a class="ln-inv" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(obraId)}"><span lang="he">לעילוי נשמת</span>${esc(LN)}</a>`;
-        if (!l.d.length) { el.innerHTML = lnk; el.classList.add("ln-solo"); el.hidden = false; return; }
+        if (!l.d.length) { el.innerHTML = lnk; el.classList.add("ln-solo"); el.hidden = false; if (window.Libro) window.Libro.reacomodar(); return; }
         el.classList.remove("ln-solo");
         const T = txDed(), HE = TXD.he.dd;
         el.innerHTML = `<small>${esc({ es: "Este estudio está dedicado", en: "This learning is dedicated", he: "לימוד זה מוקדש" }[prefs.idiomaApp] || "Este estudio está dedicado")}</small>` +
           l.d.map((x) => `<p><span lang="he">${esc(HE[x.tipo] || "")}</span><b>${esc(x.nombre)}</b>${prefs.idiomaApp !== "he" ? `<i>${esc(T.dd[x.tipo] || "")}</i>` : ""}</p>`).join("") + lnk;
-        el.hidden = false; return;
+        el.hidden = false; if (window.Libro) window.Libro.reacomodar(); return;
       }
       await new Promise((r) => setTimeout(r, 100));
     }
@@ -1123,7 +1124,6 @@
       const n = NUSAJIM.find((x) => x.obra === obraId); if (n && !prefs.nusaj) { prefs.nusaj = n.id; guardarPrefs(); }
       location.replace("#/tefila/" + tefL[1]); return;
     }
-    llenarDedLec(obraId);
     let o = obraPorId(obraId);
     pintarNav("biblioteca");
     const esJitas = obraId === "jitas", atrasJ = "#/diario?d=" + String(seccionId).split("_")[1];
@@ -1718,16 +1718,17 @@
     }
     document.querySelectorAll("article.seif").forEach((art) => {
       const m = mapa[art.dataset.ref]; if (!m || art.querySelector(".coment-btns")) return;
-      const btns = disp.filter((c) => m[c.id]).flatMap((cm) => m[cm.id].map((c) => `<a class="coment-btn" data-salto href="#/leer/${cm.id}/${esc(s.id)}?s=${encodeURIComponent(c)}&v=${encodeURIComponent(art.dataset.ref)}">${esc(nom(etiquetaDe(cm)))} <span lang="he">${gem(+c.split(".")[2])}</span></a>`)).join("");
+      // Un botón por comentarista, con la cantidad; al tocarlo se abre la lista de sus comentarios
+      const btns = disp.filter((c) => m[c.id]).map((cm) => `<button type="button" class="coment-btn" dir="${prefs.idiomaApp === "he" ? "rtl" : "ltr"}" data-vc="${esc(art.dataset.ref)}" data-vccm="${esc(cm.id)}" aria-haspopup="dialog"><bdi>${esc(nom(etiquetaDe(cm)))}</bdi><span aria-hidden="true">·</span><span>${m[cm.id].length}</span></button>`).join("");
       if (btns) art.insertAdjacentHTML("afterbegin", `<div class="coment-btns">${btns}</div>`);
     });
-    document.querySelectorAll(".coment-btn").forEach((a) => a.addEventListener("click", (e) => e.stopPropagation()));
+    document.querySelectorAll(".coment-btn").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); hojaComentarios(b.dataset.vc, b.dataset.vccm); }));
   }
 
-  // Todos los comentarios de un solo seif/pasuk, juntos en una hoja
-  async function hojaComentarios(baseRef) {
+  // Los comentarios de un solo seif/pasuk, juntos en una hoja: todos, o sólo los de un comentarista
+  async function hojaComentarios(baseRef, soloCm) {
     const o = lec.obra, s = lec.seccion, m = (lec.comMapa || {})[baseRef]; if (!o || !s || !m) return;
-    const disp = (lec.comDisp || []).filter((c) => m[c.id]), g = segPorRef(baseRef), lg = prefs.idiomaApp;
+    const disp = (lec.comDisp || []).filter((c) => m[c.id] && (!soloCm || c.id === soloCm)), g = segPorRef(baseRef), lg = prefs.idiomaApp;
     const T = { tit: { es: "Comentarios", en: "Commentaries", he: "מפרשים" }, abrir: { es: "Abrir completo", en: "Open in full", he: "לפתיחה מלאה" }, err: { es: "No pude cargar este comentario.", en: "This commentary could not be loaded.", he: "לא ניתן לטעון את הפירוש." } };
     const cab = `<div class="aj-cab"><span class="aj-cab-ic">${I.nota}</span><h2>${esc(T.tit[lg])}</h2></div>
       ${g ? `<blockquote class="vc-base" lang="he" dir="rtl">${esc(prefs.capas.nikud && g.nikud ? g.nikud : (g.original || sinNikud(g.nikud || "")))}</blockquote>` : ""}
@@ -1744,12 +1745,12 @@
         ${segs.length ? segs.map((x) => {
           const he = c.nikud && x.nikud ? x.nikud : (x.original || sinNikud(x.nikud || ""));
           const tr = c.traduccion && x.traduccion ? x.traduccion[LC] || null : null;
-          return `<div class="vc-seg"><span class="vc-n" lang="he">${esc(x.num || "")}</span><p lang="he" dir="rtl">${esc(he)}</p>${tr ? `<p class="vc-tr">${esc(tr)}</p>` : ""}</div>`;
+          return `<div class="vc-seg"><a class="vc-n" lang="he" href="#/leer/${esc(cm.id)}/${encodeURIComponent(s.id)}?s=${encodeURIComponent(x.ref)}&v=${encodeURIComponent(baseRef)}">${esc(x.num || gem(+x.ref.split(".")[2]))}</a><p lang="he" dir="rtl">${esc(he)}</p>${tr ? `<p class="vc-tr">${esc(tr)}</p>` : ""}</div>`;
         }).join("") : `<p class="h-nota">${esc(T.err[lg])}</p>`}
         <a class="btn vc-abrir" href="${esc(ruta)}">${esc(T.abrir[lg])} · ${esc(nom(et))}</a></section>`;
     }));
     const el = document.getElementById("vc-lista"); if (el) el.innerHTML = partes.join("");
-    $hoja.querySelectorAll(".vc-abrir").forEach((a) => (a.onclick = () => cerrarHoja()));
+    $hoja.querySelectorAll(".vc-abrir, a.vc-n").forEach((a) => (a.onclick = () => cerrarHoja()));
   }
 
   function pintarLector() {
@@ -1792,7 +1793,6 @@
         <div class="heb-grande" lang="he">${esc((o && o.titulo.he) || "")}</div>
         <small>${s.titulo && s.titulo.he ? `<span lang="he">${esc(s.titulo.he)}</span>` : ""}${prefs.idiomaApp !== "he" ? ` · ${esc(nom(s.titulo))}` : ""}</small>
         <div class="ornamento" aria-hidden="true">${I.rombo}</div>
-        <div class="ded-lec" id="ded-lec" hidden></div>
         <div class="lector-acciones">
           ${hayVoz ? `<button class="voz-todo" id="voz-todo">${I.play}<span>${esc(t("escucharTodo"))}</span></button>` : ""}
           ${hayFrases ? `<div class="seg" role="group" aria-label="${esc(t("modoLectura"))}">
@@ -1824,7 +1824,8 @@
       ${o && o.id === "jitas" && window.Diario ? (() => { const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
         return `<div class="jitas-fin"><button class="btn pri" id="jitas-hecho" aria-pressed="${ya}">${ya ? I.check + " " + esc(window.Diario.L().hecho) : esc(window.Diario.L().marcar)}</button></div>`; })() : ""}
       ${o && o.id !== "jitas" && window.PDF ? `<div class="pdf-fin">${window.PDF.boton(o.id, s.id)}</div>` : ""}
-      <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}`, doble);
+      <p class="fin">${esc(t("finSeccion"))}</p>${window.Premium ? window.Premium.botonFinCapitulo() : ""}
+      <div class="ded-lec" id="ded-lec" hidden></div>`, doble);
     const jh = $("#jitas-hecho");
     if (jh) jh.onclick = () => {
       const [cl, di] = s.id.split("_"), ya = window.Diario.hechos(di).includes(cl);
@@ -1886,6 +1887,7 @@
     });
     observarLectura();
     alScroll();
+    if (o && !lec.tefila) llenarDedLec(o.id); // con la página ya pintada: así también queda al volver o cambiar de capa
   }
 
   // En el Jitas y en el sidur abiertos desde el inicio, los idiomas van arriba (sin barra abajo)
