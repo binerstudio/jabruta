@@ -102,8 +102,8 @@ El pedido dice «hacé el trabajo N». Buscalo acá y hacé **sólo ese**, sigui
 
 Hay pasajes donde en vez de la traducción quedó un «[Resumen:]» de un renglón, o falta parte del texto. Hay que traducirlos de nuevo, enteros.
 
-- **60.** `trad/corregir/trabajo-60.json` — Mishná y Bartenura, de Berajot a Arajín (777 pasajes)
-- **61.** `trad/corregir/trabajo-61.json` — Mishná y Bartenura, de Temurá a Uktzín, con Nidá entera (775 pasajes)
+- **60.** `trad/corregir/trabajo-60.json` — Mishná y Bartenura, de Berajot a Temurá (777 pasajes)
+- **61.** `trad/corregir/trabajo-61.json` — Mishná y Bartenura, de Keritot a Uktzín, con casi todo Nidá (775 pasajes)
 - **62.** `trad/corregir/trabajo-62.json` — Shaj Yore Deá, Zohar, Mesilat Iesharim, Orjot Tzadikim y pasajes sueltos (291 pasajes)
 
 Cómo se hacen (distinto de los otros trabajos):
