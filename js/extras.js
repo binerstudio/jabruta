@@ -111,16 +111,15 @@
     if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Ver horarios de tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
     const { l, z, hm } = h;
     const fila = (he, nm, de, a) => `<div class="th-fila"><b lang="he">${he}</b><small>${esc(L3(nm))}</small><span>${esc(de)}${a ? " – " + esc(a) : ""}</span></div>`;
-    return `<details class="tile b-ancho tef-horas">
-      <summary class="th-cab"><span>${esc(L3({ es: "Horarios de hoy", en: "Today's times", he: "זמני היום" }))}</span></summary>
-      <div class="th-cab th-lugar"><button id="tef-lugar">${esc(L3(l.n))} ›</button></div>
+    return `<section class="tile b-ancho tef-horas">
+      <div class="th-cab"><span>${esc(L3({ es: "Horarios de hoy", en: "Today's times", he: "זמני היום" }))}</span><button id="tef-lugar">${esc(L3(l.n))} ›</button></div>
       <div class="th-filas">
         ${fila("שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }, hm(z.netz), hm(z.szt))}
         ${fila("מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }, hm(z.minjaG), hm(z.shkia))}
         ${fila("ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }, L3({ es: "desde ", en: "from ", he: "מ־" }) + hm(z.tzeit), "")}
       </div>
       <p class="th-nota">${esc(L3({ es: "Shajarit: de la salida del sol al fin del horario de la tefilá. Horarios aproximados: verificá con el luaj de tu comunidad.", en: "Approximate times: check your community's calendar.", he: "זמנים משוערים: בדוק בלוח הקהילה." }))}</p>
-    </details>`;
+    </section>`;
   }
   function atarHorarios(repintar) {
     const b = document.getElementById("tef-lugar"); if (b) b.onclick = () => elegirLugar(repintar);

@@ -689,14 +689,24 @@
         <span class="mesa-pie"><span class="btn pri mesa-btn">${esc(t("explorar"))} ${flechaAdelante()}</span></span></a>`;
     }
 
+    // Un libro por categoría, para entrar a la biblioteca
+    const lomos = CATEGORIAS.filter((c) => OBRAS.some((o) => o.categoria === c.id)).map((c) => {
+      const tp = TAPA_CAT[c.id] || "guemara";
+      return `<a class="lib ${TAPAS_CLARAS[tp] || ""}" href="#/biblioteca/${c.id}" aria-label="${esc(nom(c.nombre))}"><img src="assets/tapas/${tp}.webp" alt="" loading="lazy" width="400" height="600"><span class="lib-tit"><b lang="he">${esc(c.heb)}</b>${prefs.idiomaApp !== "he" ? `<i></i><small>${esc(nom(c.nombre))}</small>` : ""}</span></a>`;
+    }).join("");
+
+    const recientes = OBRAS.slice(-4).reverse();
+
+    const nNotas = Object.keys(datos.notas).length;
+    const atajo = (href, ic, num, txt, tono) => `<a class="tile atajo atajo-${tono}" href="${href}"><span class="atajo-ic">${ic}</span><span><b>${num}</b><small>${esc(txt)}</small></span><span class="atajo-flecha" aria-hidden="true">${flechaAdelante()}</span></a>`;
     pintar(`
-      ${mesa}
       <div class="inicio-grid">
         <div class="inicio-col">
           <section class="saludo">
             <div class="saludo-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
-            <h1><span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
+            <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}<span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
           </section>
+          ${mesa}
           ${window.Premium ? window.Premium.tarjetaPlanHoy() : ""}
         </div>
         <div class="bento">
@@ -711,6 +721,17 @@
           </div>
           ${window.Extras ? window.Extras.htmlMedallas() : ""}
         </div>
+      </div>
+
+      <div class="estanteria">
+        <section class="est">
+          <div class="est-cab"><h2>${esc(t("biblioteca"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
+          <div class="est-fila">${lomos}</div><div class="est-tabla"></div>
+        </section>
+        ${recientes.length ? `<section class="est">
+          <div class="est-cab"><h2>${esc(t("recientes"))}</h2></div>
+          <div class="est-fila">${recientes.map((o) => libro(o)).join("")}</div><div class="est-tabla"></div>
+        </section>` : ""}
       </div>
 
       <section class="sec">${tarjetaDonar()}</section>
@@ -910,11 +931,12 @@
     const T = { es: ["libros", "secciones", "idiomas", "Creada por", "Hecha con cariño para el estudio de la Torá"], en: ["books", "sections", "languages", "Created by", "Made with care for Torah study"], he: ["ספרים", "סימנים", "שפות", "נוצר על ידי", "נעשה באהבה ללימוד התורה"] }[prefs.idiomaApp] || [];
     const num = (n) => n.toLocaleString(prefs.idiomaApp === "he" ? "he-IL" : prefs.idiomaApp);
     return `<footer class="pie2">
+      <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
+      <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
       <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>BETA</button></p>
       <div class="pie2-datos"><span><b>${num(totalLibros())}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
-      <details class="pie2-sobre">
-      <summary>${esc({ es: "Contacto y sobre Jabruta", en: "Contact and about Jabruta", he: "צור קשר ועל חברותא" }[prefs.idiomaApp])}</summary>
       <p class="pie2-frase">${esc(T[4])}</p>
+      ${btnDonar()}
       <a class="pie2-wa" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, les escribo por Jabruta", en: "Hi, I'm writing about Jabruta", he: "שלום, אני כותב לגבי חברותא" }[prefs.idiomaApp] || "Hola")}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12c0-3.2-1.2-6.1-3.6-8.4z"/></svg>
         <span><b>${esc({ es: "Escribinos por WhatsApp", en: "Message us on WhatsApp", he: "כתבו לנו בוואטסאפ" }[prefs.idiomaApp])}</b><small dir="ltr">+972 53-932-5551</small></span></a>
@@ -923,6 +945,8 @@
         <a class="pie2-btn pie2-err" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, quiero reportar un error en Jabruta:\n\nDónde (libro y sección): \nQué pasa: ", en: "Hi, I want to report an error in Jabruta:\n\nWhere (book and section): \nWhat happens: ", he: "שלום, ברצוני לדווח על טעות בחברותא:\n\nאיפה (ספר ופרק): \nמה קורה: " }[prefs.idiomaApp] || "")}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 2.5 20h19L12 3z M12 10v4.5 M12 17.3v.2"/></svg><span><b>${esc({ es: "Reportar un error", en: "Report an error", he: "דיווח על טעות" }[prefs.idiomaApp])}</b><small>${esc({ es: "Te lleva a WhatsApp", en: "Opens WhatsApp", he: "נפתח בוואטסאפ" }[prefs.idiomaApp])}</small></span></a>
       </div>
       <div class="pie2-mas">${REDES.filter((r) => r.url).map((r) => `<a class="pie2-btn pie2-${r.id}" href="${r.url}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg}</svg><span><b>${r.nombre}</b><small dir="ltr">${r.txt}</small></span></a>`).join("")}</div>
+      <details class="pie2-sobre">
+        <summary>${esc({ es: "Sobre Jabruta", en: "About Jabruta", he: "על חברותא" }[prefs.idiomaApp])}</summary>
         ${({ es: ["Jabruta es una app gratuita y sin publicidad para estudiar Torá en español, inglés y hebreo. Reúne el Tanaj, la Guemará, la Mishná, el Shulján Aruj, el Rambam, el Tania, sidurim de distintos nusajim y el Jitas diario, con el texto original siempre al lado de la traducción.",
             "Muchas traducciones y explicaciones se hicieron con ayuda de herramientas automáticas y se van revisando de a poco. No todos los textos fueron verificados por un rav: pueden tener errores. Usá Jabruta para estudiar, compará siempre con el texto original y, en cuestiones prácticas de halajá, consultá a tu rav.",
             "Si encontrás un error, tocá los tres puntitos del párrafo y reportalo, o escribinos por WhatsApp: nos ayuda muchísimo.",
@@ -935,8 +959,8 @@
             "חלק מהתרגומים נעשו בעזרת כלים אוטומטיים ונבדקים בהדרגה. לא כל הטקסטים נבדקו על ידי רב. בשאלות הלכה למעשה יש לשאול רב.",
             "מצאתם טעות? דווחו דרך שלוש הנקודות או בוואטסאפ.",
             "חברותא מתקיימת מתרומות."] }[prefs.idiomaApp] || []).map((x) => `<p>${esc(x)}</p>`).join("")}
-      <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
       </details>
+      <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
     </footer>`;
   }
   const EMBLEMA = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "smitzvot" };
