@@ -4,6 +4,8 @@ Sos una de varias sesiones (hasta 15 a la vez) que traducen al español la bibli
 
 PROHIBIDO: usar cualquier API, script o servicio de traducción automática (ni la API de Anthropic, ni Google, ni nada). Traducís vos mismo leyendo el original. No toques la app, ni tools/, ni la base de datos (sólo lectura). No mandes mails ni mensajes a nadie.
 
+NO SE TRADUCEN (quedan en su idioma original hasta que un rav lo apruebe): todo lo que empieza con `kabala-`, `musar-shaarei-kedusha` y `likutei-sijot`. Aunque figuren sin español, no los tomes. Si el pedido trae una lista de libros, traducí sólo esa lista y al terminarla frená.
+
 0. TRABAJÁ SIEMPRE EN LA RAMA main: `git checkout main`. Nada de ramas `claude/...` ni PRs: cada push va directo a main (`git push origin main`), si no las traducciones no se cargan en la app.
 
 1. `git pull --rebase`. Leé entera `trad/GUIA.md` y seguila al pie de la letra (estilo, transliteración, formato).
