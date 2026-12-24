@@ -97,20 +97,23 @@ ${hermanos.length ? `<h2>Más de ${esc(c.es)} en español</h2><ul class="libros"
   return { ruta, html: pagina({ ruta, titulo: `${t} en español · Jabruta`, desc, cuerpo, ld }) };
 }
 
+// La misma cuenta que muestra la app: sin los comentarios, y los sidurim contados como las 3 tefilot
+const totalLibros = (obras) => obras.filter((o) => !o.comenta && !["shaj-yore-dea", "taz-yore-dea"].includes(o.id) && !/^sidur-/.test(o.id)).length + 3;
+
 function indice(obras) {
   const grupos = ORDEN_CAT.filter((k) => obras.some((o) => o.categoria === k)).concat([...new Set(obras.map((o) => o.categoria))].filter((k) => !ORDEN_CAT.includes(k)));
   const cuerpo = `<nav class="migas"><a href="/">Jabruta</a></nav><h1>Libros de Torá en español</h1>
-<p>Todos los libros que podés estudiar gratis en Jabruta, con el texto original y traducción al español: ${obras.length} libros entre Tanaj, Guemará, Mishná, halajá, Jasidut, musar y sidurim.</p>
+<p>Todos los libros que podés estudiar gratis en Jabruta, con el texto original y traducción al español: ${totalLibros(obras)} libros entre Tanaj, Guemará, Mishná, halajá, Jasidut, musar y sidurim.</p>
 <a class="cta" href="/">Abrir la app</a>
 ${grupos.map((k) => `<h2 id="${esc(k)}">${esc((CAT[k] || { es: k }).es)}</h2><ul class="libros">${obras.filter((o) => o.categoria === k).map((o) => `<li><a href="/libros/${esc(o.id)}/">${esc(nom(o))}</a></li>`).join("")}</ul>`).join("")}`;
-  return pagina({ ruta: "/libros/", titulo: "Libros de Torá en español · Jabruta", desc: `${obras.length} libros de Torá para estudiar gratis en español: Tanaj, Guemará, Mishná, Shulján Aruj, Rambam, Tania y sidurim, con el texto original al lado.`, cuerpo });
+  return pagina({ ruta: "/libros/", titulo: "Libros de Torá en español · Jabruta", desc: `${totalLibros(obras)} libros de Torá para estudiar gratis en español: Tanaj, Guemará, Mishná, Shulján Aruj, Rambam, Tania y sidurim, con el texto original al lado.`, cuerpo });
 }
 
 function llms(obras) {
   const porCat = ORDEN_CAT.map((k) => [k, obras.filter((o) => o.categoria === k)]).filter(([, l]) => l.length);
   return `# Jabruta
 
-> Jabruta (${SITIO}) es una app web gratuita para estudiar Torá en español. Tiene ${obras.length} libros con el texto original en hebreo o arameo al lado de la traducción al español: Tanaj con Rashi, Guemará con Rashi y Tosafot, Mishná, Shulján Aruj, Kitzur Shulján Aruj, Mishné Torá (Rambam), Tania, sidurim de varios nusajim con fonética, y el Jitas diario (Jumash, Tehilim, Tania y Rambam del día). Funciona en el celular y en la compu, se instala como app y se puede usar sin conexión.
+> Jabruta (${SITIO}) es una app web gratuita para estudiar Torá en español. Tiene ${totalLibros(obras)} libros con el texto original en hebreo o arameo al lado de la traducción al español: Tanaj con Rashi, Guemará con Rashi y Tosafot, Mishná, Shulján Aruj, Kitzur Shulján Aruj, Mishné Torá (Rambam), Tania, sidurim de varios nusajim con fonética, y el Jitas diario (Jumash, Tehilim, Tania y Rambam del día). Funciona en el celular y en la compu, se instala como app y se puede usar sin conexión.
 
 Es útil para quien busca estudiar Guemará, halajá, Jasidut o rezar en español, sobre todo hispanohablantes de comunidades judías y de Jabad. Las traducciones son en gran parte automáticas y se van revisando; en cuestiones prácticas de halajá hay que consultar a un rav.
 

@@ -1585,3 +1585,48 @@ body:not(.en-tefila) .ml-flujo .seif-cab .seif-est { order: 2; }
 body:not(.en-tefila) .ml-flujo .seif-cab .seif-num, body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { order: 3; margin: 0 0 0 6px; }
 .ded-lec { margin-block: 22px 8px; }
 a.vc-n { display: inline-block; padding: 2px 10px 2px 0; }
+
+/* ---------- Inicio corto: "Seguí donde quedaste" arriba de todo ---------- */
+.sigue { display: flex; align-items: center; gap: 12px; margin-block: 0 14px; padding: 12px; border-radius: var(--r-l); background: var(--hoja); box-shadow: var(--sombra); color: inherit; text-decoration: none; }
+.sigue img { flex: none; width: 52px; height: 78px; object-fit: cover; border-radius: 6px; }
+.sigue-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sigue-txt small { font-size: 12px; font-weight: 700; color: var(--laton); }
+.sigue-txt b { font-size: 18px; line-height: 1.2; }
+.sigue-txt > span { font-size: 13.5px; color: var(--tinta-3); }
+.sigue-txt .sigue-barra { display: block; height: 4px; margin-block-start: 6px; border-radius: 2px; background: var(--hilo); overflow: hidden; }
+.sigue-barra i { display: block; height: 100%; background: var(--laton); }
+.sigue-ir { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--verde); color: var(--sobre-verde, #fff); }
+.sigue-ir svg { width: 20px; height: 20px; }
+[data-tema="oscuro"] .sigue-ir { background: var(--laton-claro); color: #1B1A12; }
+details.tef-horas summary { cursor: pointer; list-style: none; margin: 0; }
+details.tef-horas summary::-webkit-details-marker { display: none; }
+details.tef-horas summary::after { content: "▾"; color: var(--tinta-3); }
+details.tef-horas[open] summary::after { content: "▴"; }
+details.tef-horas .th-lugar { justify-content: flex-end; margin-block: 8px 0; }
+.inicio-grid ~ .sec .dd-home { padding: 14px 12px; }
+.inicio-grid ~ .sec .dd-home-cab p { display: none; }
+.inicio-grid ~ .sec .dd-home-cab h2 { margin-block-end: 10px; font-size: 18px; }
+.inicio-grid ~ .sec .dd-home-op img { width: 38px; }
+.inicio-grid ~ .pie2 { margin-block-start: 20px; }
+.medallas .medalla img { width: 44px; height: auto; }
+.pie2 .pie2-sobre { margin-block-start: 4px; text-align: center; }
+.pie2-sobre > p { text-align: start; }
+/* ---------- Buscar vacío ---------- */
+.busq-nada { margin: 0; font-size: 14px; color: var(--tinta-3); }
+/* ---------- Mi estudio sin datos ---------- */
+.empezar-est { display: grid; justify-items: center; gap: 10px; margin-block: 18px; text-align: center; }
+.empezar-est img { width: 170px; height: auto; }
+.empezar-est h2 { margin: 0; font-size: 22px; }
+.empezar-est p { margin: 0 0 6px; max-width: 320px; font-size: 14.5px; line-height: 1.5; color: var(--tinta-3); }
+.empezar-est .btn { justify-content: center; width: min(100%, 300px); }
+.empezar-plan { padding: 8px; font-size: 14px; font-weight: 600; color: var(--tinta-2); }
+/* ---------- Portada del libro: un botón principal y el resto en íconos ---------- */
+.portada-iconos { display: flex; justify-content: center; align-items: flex-start; gap: 4px; width: min(100%, 340px); margin: 14px auto 0; }
+.portada-iconos > *, .ml-pag .portada-iconos .desc-btn.grande { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; height: auto; min-height: 0; margin: 0; padding: 0 2px; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--tinta-2); font: 600 11.5px/1.25 var(--f-ui, inherit); text-align: center; text-decoration: none; cursor: pointer; }
+.portada-iconos > * > svg, .ml-pag .portada-iconos .desc-btn.grande > svg { box-sizing: content-box; width: 20px; height: 20px; padding: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hilo); background: var(--hoja); }
+.portada-iconos .desc-btn.ok > svg { color: var(--verde-2); background: var(--verde-suave); }
+.portada-iconos .desc-btn.bajando > svg { color: var(--laton); background: var(--laton-suave); }
+.portada-iconos small { font-size: 10.5px; }
+/* En oscuro, sin la textura de papel crema: tapaba el fondo y dejaba títulos y números ilegibles */
+[data-tema="oscuro"] :is(.atajo, .campo-busqueda, .numeros2 .numero, .d-card, .d-card.hecho, .d-personalizar, .donar2, .dn-caja, .pr-acc, .pr-func, .st-tarj, .st-caja, .pl-tarj, .pl-hoy-it, .dn-cont, .d-ded, .dd-home) { background-image: none; background-color: var(--hoja); }
+[data-tema="oscuro"] .pie2-btn:not(.pie2-err) { background: var(--hoja); }

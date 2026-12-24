@@ -231,12 +231,14 @@ window.LibroInit = function (J) {
       <i class="portada-orn"></i>
       ${p.sub ? `<h1 class="portada-es tinta" style="--i:${i++}">${esc(p.sub)}</h1>` : ""}
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
-      ${o.id && !o.ejemplo ? `<a class="ln-portada tinta" style="--i:${i++}" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(o.id)}"><span lang="he">לעילוי נשמת</span>${esc({ es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "")}</a>` : ""}
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}
-      ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}
-      ${secs.length && window.PDF ? window.PDF.boton(o.id, null, "portada-pdf") : ""}
-      ${o.id && !o.ejemplo && window.Extras && window.Extras.btnCompartir ? window.Extras.btnCompartir(nom(o.titulo), (o.autor && nom(o.autor)) || "", "#/obra/" + encodeURIComponent(o.id), { clase: "btn pdf-btn portada-pdf portada-comp", pie: { es: "Leelo gratis en Jabruta", en: "Read it free on Jabruta", he: "לקריאה חינם בחברותא" }[prefs.idiomaApp] }) : ""}`;
+      <div class="portada-iconos tinta" style="--i:${i++}">
+        ${J.sb && secs.length ? botonDesc(o, null, "libro") : ""}
+        ${secs.length && window.PDF ? window.PDF.boton(o.id, null, "portada-pdf") : ""}
+        ${o.id && !o.ejemplo && window.Extras && window.Extras.btnCompartir ? window.Extras.btnCompartir(nom(o.titulo), (o.autor && nom(o.autor)) || "", "#/obra/" + encodeURIComponent(o.id), { clase: "btn pdf-btn portada-comp", pie: { es: "Leelo gratis en Jabruta", en: "Read it free on Jabruta", he: "לקריאה חינם בחברותא" }[prefs.idiomaApp] }) : ""}
+        ${o.id && !o.ejemplo ? `<a class="portada-ded" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(o.id)}" aria-label="${esc({ es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "")}">${I.corazon || "♥"}<span>${esc({ es: "Dedicar", en: "Dedicate", he: "הקדשה" }[prefs.idiomaApp] || "")}</span></a>` : ""}
+      </div>`;
     // En dos páginas, la izquierda lleva el contenido como en un libro impreso; el detalle está en el panel
     const toc = dos && G.length > 1
       ? `<ol class="toc">${G.map((g) => {

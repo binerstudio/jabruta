@@ -111,15 +111,16 @@
     if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Seleccioná acá para ver de qué hora a qué hora hacer la tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
     const { l, z, hm } = h;
     const fila = (he, nm, de, a) => `<div class="th-fila"><b lang="he">${he}</b><small>${esc(L3(nm))}</small><span>${esc(de)}${a ? " – " + esc(a) : ""}</span></div>`;
-    return `<section class="tile b-ancho tef-horas">
-      <div class="th-cab"><span>${esc(L3({ es: "Horarios de hoy", en: "Today's times", he: "זמני היום" }))}</span><button id="tef-lugar">${esc(L3(l.n))} ›</button></div>
+    return `<details class="tile b-ancho tef-horas">
+      <summary class="th-cab"><span>${esc(L3({ es: "Horarios de hoy", en: "Today's times", he: "זמני היום" }))}</span></summary>
+      <div class="th-cab th-lugar"><button id="tef-lugar">${esc(L3(l.n))} ›</button></div>
       <div class="th-filas">
         ${fila("שחרית", { es: "Shajarit", en: "Shacharit", he: "שחרית" }, hm(z.netz), hm(z.szt))}
         ${fila("מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }, hm(z.minjaG), hm(z.shkia))}
         ${fila("ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }, L3({ es: "desde ", en: "from ", he: "מ־" }) + hm(z.tzeit), "")}
       </div>
       <p class="th-nota">${esc(L3({ es: "Shajarit: de la salida del sol al fin del horario de la tefilá. Horarios aproximados: verificá con el luaj de tu comunidad.", en: "Approximate times: check your community's calendar.", he: "זמנים משוערים: בדוק בלוח הקהילה." }))}</p>
-    </section>`;
+    </details>`;
   }
   function atarHorarios(repintar) {
     const b = document.getElementById("tef-lugar"); if (b) b.onclick = () => elegirLugar(repintar);
@@ -327,7 +328,7 @@
         ["saluda", { es: "¡Shalom! Soy tu jabruta. Te muestro en un minuto cómo funciona la app. Podés saltearlo cuando quieras.", en: "Shalom! I'm your study partner. Let me show you around in a minute.", he: "שלום! אני החברותא שלך. אראה לך איך האפליקציה עובדת." }],
         ["arriba", { es: "Arriba elegís el idioma de la app y abrís los ajustes: tamaño de letra, colores, sonidos y más.", en: "Up here you choose the app language and open settings.", he: "למעלה בוחרים שפה ופותחים הגדרות." }, "#b-ajustes"],
         ["pulgar", { es: "Este fueguito es tu racha: los días seguidos que estudiaste. ¡Tocalo para ver cuántos llevás!", en: "This little flame is your streak of days in a row.", he: "האש הזאת היא הרצף שלך." }, "#racha-fuego"],
-        ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מאיפה שעצרת." }, ".mesa"],
+        ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מאיפה שעצרת." }, ".sigue"],
         ["reloj", { es: "El Jitas y el Rambam de hoy, y la tefilá que corresponde ahora con sus horarios.", en: "Today's Chitas and Rambam, and the prayer for now with its times.", he: "החת״ת והרמב״ם של היום, והתפילה של עכשיו." }, ".jitas-hoy"],
         ["abajo", { es: "Abajo está el menú: Inicio, Biblioteca, Buscar, Mi estudio y más.", en: "Down here is the menu: Home, Library, Search, My study.", he: "למטה התפריט." }, "#nav"],
         ["gracias", { es: "Jabruta es gratis y sin publicidad. ¡Que te sea de mucho provecho! Podés volver a ver esto en Ajustes → Tutoriales.", en: "Jabruta is free and ad-free. You can see this again in Settings → Tutorials.", he: "חברותא חינמית וללא פרסומות. אפשר לראות שוב בהגדרות." }],
@@ -352,7 +353,7 @@
     estudio: {
       t: { es: "Mi estudio", en: "My study", he: "הלימוד שלי" },
       pasos: [
-        ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial. Tocá un cuadro para verlo.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן כל מה ששמרת." }, ".numeros"],
+        ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן כל מה ששמרת." }, ".numeros"],
         ["pulgar", { es: "Y los libros que fuiste marcando como estudiados, con su progreso.", en: "And the books you marked as studied.", he: "והספרים שסימנת כנלמדו." }],
       ] },
     tefila: {

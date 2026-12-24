@@ -653,50 +653,33 @@
           ${claves.map((k) => `<a class="jitas-pie ${hoyH.includes(k) ? "hecho" : ""}" href="${hrefJ(k)}" data-clave="${k}"><b>${esc(nomJ(k))}</b></a>`).join("")}
         </div></section>` : "";
 
-    // La mesa: el libro abierto donde quedaste
-    const tam = (s) => (s.length > 13 ? "t-s" : s.length > 7 ? "t-m" : "");
-    const imgMesa = `<img src="assets/libro-abierto.webp" alt="" width="1000" height="556">`;
-    let mesa;
+    // Lo primero del inicio: volver al texto donde quedaste (sin historial, invita a elegir un libro)
+    let sigue;
     if (ultimo) {
       const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: {} };
       const i = secs.indexOf(s), pct = i >= 0 ? Math.max(2, Math.round(((i + 1) / secs.length) * 100)) : Math.round(ultimo.pct || 0);
-      const he = ((o.titulo || {}).he || nom(o.titulo)).split(/\s*[·(]\s*/)[0];
       const tefM = /^tefila-(\w+)/.exec(ultimo.seccion || "");
-      const hrefMesa = tefM ? `#/tefila/${tefM[1]}` : `#/leer/${o.id}/${ultimo.seccion}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}`;
-      mesa = `<a class="mesa" href="${esc(hrefMesa)}">
-        <span class="mesa-etq">${esc(t("continuar"))} · ${esc(cuando(ultimo.at))}</span>
-        <span class="mesa-libro">${imgMesa}
-          <span class="mesa-pag der ${tam(he)}" lang="he" dir="rtl"><b>${esc(he)}</b>${prefs.idiomaApp === "he" ? "" : `<i></i><small>${esc((s.titulo || {}).he || "")}</small>`}</span>
-          <span class="mesa-pag izq ${tam(nom(o.titulo))}">${prefs.idiomaApp === "he" ? `<b>${esc(nom(s.titulo))}</b>` : `<b>${esc(nom(o.titulo))}</b><small>${esc(nom(s.titulo))}</small>`}</span>
-        </span>
-        <span class="mesa-pie"><span class="mesa-barra"><i style="width:${pct}%"></i></span><span class="btn pri mesa-btn">${esc(t("seguirLeyendo"))} ${flechaAdelante()}</span></span></a>`;
+      const href = tefM ? `#/tefila/${tefM[1]}` : `#/leer/${o.id}/${ultimo.seccion}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}`;
+      sigue = `<a class="sigue" href="${esc(href)}">
+        <img src="assets/tapas/${tapaDe(o)}.webp" alt="" width="400" height="600">
+        <span class="sigue-txt"><small>${esc({ es: "Seguí donde quedaste", en: "Pick up where you left off", he: "להמשיך מאיפה שעצרת" }[prefs.idiomaApp])} · ${esc(cuando(ultimo.at))}</small>
+          <b>${esc(nom(o.titulo))}</b><span>${esc(nom(s.titulo))}</span><span class="sigue-barra"><i style="width:${pct}%"></i></span></span>
+        <span class="sigue-ir" aria-hidden="true">${flechaAdelante()}</span></a>`;
     } else {
-      mesa = `<a class="mesa" href="#/biblioteca">
-        <span class="mesa-libro">${imgMesa}
-          <span class="mesa-pag der" lang="he" dir="rtl"><b>חברותא</b><i></i><small>בואו נלמד</small></span>
-          <span class="mesa-pag izq t-s"><b>${esc(t("empezar"))}</b></span>
-        </span>
-        <span class="mesa-pie"><span class="btn pri mesa-btn">${esc(t("explorar"))} ${flechaAdelante()}</span></span></a>`;
+      sigue = `<a class="sigue" href="#/biblioteca">
+        <img src="assets/tapas/guemara.webp" alt="" width="400" height="600">
+        <span class="sigue-txt"><small>${esc(t("empezar"))}</small><b>${esc(t("explorar"))}</b></span>
+        <span class="sigue-ir" aria-hidden="true">${flechaAdelante()}</span></a>`;
     }
 
-    // Un libro por categoría, para entrar a la biblioteca
-    const lomos = CATEGORIAS.filter((c) => OBRAS.some((o) => o.categoria === c.id)).map((c) => {
-      const tp = TAPA_CAT[c.id] || "guemara";
-      return `<a class="lib ${TAPAS_CLARAS[tp] || ""}" href="#/biblioteca/${c.id}" aria-label="${esc(nom(c.nombre))}"><img src="assets/tapas/${tp}.webp" alt="" loading="lazy" width="400" height="600"><span class="lib-tit"><b lang="he">${esc(c.heb)}</b>${prefs.idiomaApp !== "he" ? `<i></i><small>${esc(nom(c.nombre))}</small>` : ""}</span></a>`;
-    }).join("");
-
-    const recientes = OBRAS.slice(-4).reverse();
-
-    const nNotas = Object.keys(datos.notas).length;
-    const atajo = (href, ic, num, txt, tono) => `<a class="tile atajo atajo-${tono}" href="${href}"><span class="atajo-ic">${ic}</span><span><b>${num}</b><small>${esc(txt)}</small></span><span class="atajo-flecha" aria-hidden="true">${flechaAdelante()}</span></a>`;
     pintar(`
+      ${sigue}
       <div class="inicio-grid">
         <div class="inicio-col">
           <section class="saludo">
             <div class="saludo-fecha"><span class="heb" lang="he">${esc(fechaHebrea(ahora))}</span><i></i><span>${esc(civil)}</span></div>
-            <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}<span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
+            <h1><span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
           </section>
-          ${mesa}
           ${window.Premium ? window.Premium.tarjetaPlanHoy() : ""}
         </div>
         <div class="bento">
@@ -711,17 +694,6 @@
           </div>
           ${window.Extras ? window.Extras.htmlMedallas() : ""}
         </div>
-      </div>
-
-      <div class="estanteria">
-        <section class="est">
-          <div class="est-cab"><h2>${esc(t("biblioteca"))}</h2><a href="#/biblioteca">${esc(t("verTodo"))}${flechaAdelante()}</a></div>
-          <div class="est-fila">${lomos}</div><div class="est-tabla"></div>
-        </section>
-        ${recientes.length ? `<section class="est">
-          <div class="est-cab"><h2>${esc(t("recientes"))}</h2></div>
-          <div class="est-fila">${recientes.map((o) => libro(o)).join("")}</div><div class="est-tabla"></div>
-        </section>` : ""}
       </div>
 
       <section class="sec">${tarjetaDonar()}</section>
@@ -921,12 +893,11 @@
     const T = { es: ["libros", "secciones", "idiomas", "Creada por", "Hecha con cariño para el estudio de la Torá"], en: ["books", "sections", "languages", "Created by", "Made with care for Torah study"], he: ["ספרים", "סימנים", "שפות", "נוצר על ידי", "נעשה באהבה ללימוד התורה"] }[prefs.idiomaApp] || [];
     const num = (n) => n.toLocaleString(prefs.idiomaApp === "he" ? "he-IL" : prefs.idiomaApp);
     return `<footer class="pie2">
-      <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
-      <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
       <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>BETA</button></p>
-      <div class="pie2-datos"><span><b>${num(TODAS.length)}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
+      <div class="pie2-datos"><span><b>${num(totalLibros())}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
+      <details class="pie2-sobre">
+      <summary>${esc({ es: "Contacto y sobre Jabruta", en: "Contact and about Jabruta", he: "צור קשר ועל חברותא" }[prefs.idiomaApp])}</summary>
       <p class="pie2-frase">${esc(T[4])}</p>
-      ${btnDonar()}
       <a class="pie2-wa" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, les escribo por Jabruta", en: "Hi, I'm writing about Jabruta", he: "שלום, אני כותב לגבי חברותא" }[prefs.idiomaApp] || "Hola")}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm8.4-18.2A11.8 11.8 0 0 0 1.8 17.8L.1 24l6.3-1.7A11.8 11.8 0 0 0 24 12c0-3.2-1.2-6.1-3.6-8.4z"/></svg>
         <span><b>${esc({ es: "Escribinos por WhatsApp", en: "Message us on WhatsApp", he: "כתבו לנו בוואטסאפ" }[prefs.idiomaApp])}</b><small dir="ltr">+972 53-932-5551</small></span></a>
@@ -935,8 +906,6 @@
         <a class="pie2-btn pie2-err" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, quiero reportar un error en Jabruta:\n\nDónde (libro y sección): \nQué pasa: ", en: "Hi, I want to report an error in Jabruta:\n\nWhere (book and section): \nWhat happens: ", he: "שלום, ברצוני לדווח על טעות בחברותא:\n\nאיפה (ספר ופרק): \nמה קורה: " }[prefs.idiomaApp] || "")}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3 2.5 20h19L12 3z M12 10v4.5 M12 17.3v.2"/></svg><span><b>${esc({ es: "Reportar un error", en: "Report an error", he: "דיווח על טעות" }[prefs.idiomaApp])}</b><small>${esc({ es: "Te lleva a WhatsApp", en: "Opens WhatsApp", he: "נפתח בוואטסאפ" }[prefs.idiomaApp])}</small></span></a>
       </div>
       <div class="pie2-mas">${REDES.filter((r) => r.url).map((r) => `<a class="pie2-btn pie2-${r.id}" href="${r.url}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${r.svg}</svg><span><b>${r.nombre}</b><small dir="ltr">${r.txt}</small></span></a>`).join("")}</div>
-      <details class="pie2-sobre">
-        <summary>${esc({ es: "Sobre Jabruta", en: "About Jabruta", he: "על חברותא" }[prefs.idiomaApp])}</summary>
         ${({ es: ["Jabruta es una app gratuita y sin publicidad para estudiar Torá en español, inglés y hebreo. Reúne el Tanaj, la Guemará, la Mishná, el Shulján Aruj, el Rambam, el Tania, sidurim de distintos nusajim y el Jitas diario, con el texto original siempre al lado de la traducción.",
             "Muchas traducciones y explicaciones se hicieron con ayuda de herramientas automáticas y se van revisando de a poco. No todos los textos fueron verificados por un rav: pueden tener errores. Usá Jabruta para estudiar, compará siempre con el texto original y, en cuestiones prácticas de halajá, consultá a tu rav.",
             "Si encontrás un error, tocá los tres puntitos del párrafo y reportalo, o escribinos por WhatsApp: nos ayuda muchísimo.",
@@ -949,8 +918,8 @@
             "חלק מהתרגומים נעשו בעזרת כלים אוטומטיים ונבדקים בהדרגה. לא כל הטקסטים נבדקו על ידי רב. בשאלות הלכה למעשה יש לשאול רב.",
             "מצאתם טעות? דווחו דרך שלוש הנקודות או בוואטסאפ.",
             "חברותא מתקיימת מתרומות."] }[prefs.idiomaApp] || []).map((x) => `<p>${esc(x)}</p>`).join("")}
-      </details>
       <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
+      </details>
     </footer>`;
   }
   const EMBLEMA = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "smitzvot" };
@@ -1001,6 +970,8 @@
   const obrasDeCat = (id) => id === "tefila"
     ? TEF_LISTA.map(([tid, he, nm]) => ({ id: "tef-" + tid, tef: tid, categoria: "tefila", titulo: Object.assign({}, nm, { he }) })).concat(OBRAS.filter((o) => o.categoria === "tefila" && !/^sidur-/.test(o.id)))
     : OBRAS.filter((o) => o.categoria === id);
+  // La única cuenta de "libros" de la app: lo que se ve en la Biblioteca (los comentarios van dentro de su libro)
+  const totalLibros = () => CATEGORIAS.reduce((n, c) => n + obrasDeCat(c.id).length, 0);
   function libro(o) {
     const tapa = tapaDe(o), p = partesTitulo(o);
     if (o.tef) return `<a class="lib ${TAPAS_CLARAS[tapa] || ""} ${tamTitulo(p.a)}" href="#/tefila/${o.tef}" data-tapa="${tapa}" aria-label="${esc(nom(o.titulo))}">
@@ -1023,7 +994,7 @@
   const librosPorFila = () => Math.max(3, Math.min(8, Math.floor((Math.min(innerWidth, 1100) - 30) / 118)));
   function pantallaBiblioteca(catId) {
     const cat = catPorId(catId);
-    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(cat ? obrasDeCat(cat.id).length : CATEGORIAS.reduce((n, c) => n + obrasDeCat(c.id).length, 0), "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
+    barra({ titulo: cat ? nom(cat.nombre) : t("biblioteca"), sub: cuenta(cat ? obrasDeCat(cat.id).length : totalLibros(), "obra1", "obras"), atras: cat ? "#/biblioteca" : null });
     pintarNav("biblioteca");
     const chips = `<div class="chips" role="group">
       <a class="chip" href="#/biblioteca" aria-pressed="${!cat}">${esc(t("todo"))}</a>
@@ -3203,6 +3174,11 @@
   }
 
   const vacioBusq = (tit, sub) => `<div class="busq-vacio"><img src="assets/ui/buscar.webp" alt="" width="520" height="407"><b>${esc(tit)}</b><p>${esc(sub)}</p></div>`;
+  const SUGERIDAS = {
+    es: ["Berajot 2", "Génesis 1", "Tehilim 23", "Shabat", "Pirkei Avot", "Tania"],
+    en: ["Berakhot 2", "Genesis 1", "Psalms 23", "Shabbat", "Pirkei Avot", "Tanya"],
+    he: ["ברכות 2", "בראשית 1", "תהילים 23", "שבת", "אבות", "תניא"]
+  };
   function pantallaBuscar(q0, cat0) {
     barra({ titulo: t("buscar") });
     pintarNav("buscar");
@@ -3232,12 +3208,18 @@
       $limpiar.hidden = !v;
       history.replaceState(null, "", "#/buscar" + (v ? "?q=" + encodeURIComponent(v) : ""));
       if (!v) {
-        $res.innerHTML = datos.busq.length
-          ? `<div class="sec-cab" style="margin-block:24px 10px"><h2 style="font-size:18px">${esc(t("recientesBusq"))}</h2><button class="chip" id="b-borrar">${esc(t("borrar"))}</button></div>
-             <div class="chips" style="flex-wrap:wrap">${datos.busq.map((b) => `<button class="chip" data-rec="${esc(b)}">${I.historial}${esc(b)}</button>`).join("")}</div>`
-          : vacioBusq(t("buscarVacio"), { es: "Escribí el nombre de un libro, un perek o una sección (por ejemplo: Berajot 2, Tania, Hiljot Shabat)", en: "Type the name of a book, chapter or section (e.g. Berachot 2, Tanya, Laws of Shabbat)", he: "כתבו שם של ספר, פרק או סימן (למשל: ברכות ב, תניא, הלכות שבת)" }[prefs.idiomaApp]);
-        $res.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => { $q.value = b.dataset.rec; buscar(); });
-        const bb = $("#b-borrar"); if (bb) bb.onclick = () => { datos.busq = []; persistir("busq"); buscar(); };
+        const lg = prefs.idiomaApp;
+        const cab = (txt, extra = "") => `<div class="sec-cab" style="margin-block:24px 10px"><h2 style="font-size:18px">${esc(txt)}</h2>${extra}</div>`;
+        const chips = (l, ic) => `<div class="chips" style="flex-wrap:wrap">${l.map((b) => `<button class="chip" data-rec="${esc(b)}">${ic}${esc(b)}</button>`).join("")}</div>`;
+        $res.innerHTML = cab(t("recientesBusq"), datos.busq.length ? `<button class="chip" id="b-borrar">${esc(t("borrar"))}</button>` : "")
+          + (datos.busq.length ? chips(datos.busq, I.historial) : `<p class="busq-nada">${esc({ es: "Acá van a aparecer tus últimas búsquedas.", en: "Your latest searches will show up here.", he: "כאן יופיעו החיפושים האחרונים." }[lg])}</p>`)
+          + cab({ es: "Sugerencias", en: "Suggestions", he: "הצעות" }[lg]) + chips(SUGERIDAS[lg] || SUGERIDAS.es, I.buscar);
+        $res.querySelectorAll("[data-rec]").forEach((b) => b.onclick = () => {
+          // la sugerencia busca en toda la biblioteca, sin el filtro que haya quedado puesto
+          cat = ""; $("#filtros").querySelectorAll("[data-cat]").forEach((x) => x.setAttribute("aria-pressed", !x.dataset.cat));
+          $q.value = b.dataset.rec; buscar();
+        });
+        const bb = $("#b-borrar"); if (bb) bb.onclick = () => { datos.busq = []; ultimaGuardada = ""; persistir("busq"); buscar(); };
         return;
       }
       const nq = normal(v), palabras = nq.split(" ").filter(Boolean);
@@ -3265,6 +3247,8 @@
       $res.innerHTML = html;
       clearTimeout(timer); timer = setTimeout(() => guardarBusqueda(v), 1200);
     }
+    // si se toca un resultado antes de que pase el tiempo de guardado, igual queda en recientes
+    $res.addEventListener("click", (e) => { if (e.target.closest("a[href]")) guardarBusqueda($q.value.trim()); });
     $q.oninput = () => { clearTimeout(timer); timer = setTimeout(buscar, 180); };
     $("#f-busq").onsubmit = (e) => { e.preventDefault(); buscar().then(() => guardarBusqueda($q.value.trim())); $q.blur(); };
     $limpiar.onclick = () => { $q.value = ""; buscar(); $q.focus(); };
@@ -3284,6 +3268,15 @@
     pintarNav("misCosas");
     const nNotas = Object.keys(datos.notas).length;
     const tabs = [["fav", t("favoritos"), datos.fav.length], ["notas", t("notas"), nNotas], ["cols", t("colecciones"), datos.cols.length], ["hist", t("historial"), datos.hist.length]];
+    const sinDatos = tabs.every((x) => !x[2]) && !Object.keys(datos.est).length;
+    const lg = prefs.idiomaApp;
+    const invitacion = `<section class="empezar-est">
+      <img src="assets/ui/buscar.webp" alt="" width="520" height="407">
+      <h2>${esc({ es: "Tu estudio empieza acá", en: "Your study starts here", he: "הלימוד שלך מתחיל כאן" }[lg])}</h2>
+      <p>${esc({ es: "Abrí un libro y en esta pantalla vas a encontrar lo que guardes, tus notas y por dónde vas.", en: "Open a book and this screen will keep what you save, your notes and where you are.", he: "פתחו ספר, וכאן יישמרו הסימניות, ההערות וההתקדמות שלכם." }[lg])}</p>
+      <a class="btn pri" href="#/biblioteca">${esc({ es: "Elegir un libro", en: "Choose a book", he: "בחירת ספר" }[lg])} ${flechaAdelante()}</a>
+      <a class="btn" href="#/diario">${esc({ es: "Estudiar el Jitas de hoy", en: "Study today's Chitas", he: "חת״ת להיום" }[lg])}</a>
+      <a class="empezar-plan" href="#/planes">${esc({ es: "Armar un plan de estudio", en: "Make a study plan", he: "בניית תוכנית לימוד" }[lg])}</a></section>`;
     pintar(`
       ${sesionCta.usuario
         ? `<div class="perfil perfil2"><span class="avatar">${esc((sesionCta.nombre || sesionCta.usuario.email || "?").trim().charAt(0).toUpperCase())}</span>
@@ -3291,10 +3284,10 @@
             <button class="btn-ic" id="b-salir" aria-label="${esc(t("salir"))}" style="color:inherit">${I.salir}</button></div>`
         : `<div class="perfil perfil2"><span class="avatar" lang="he">ח</span><div style="flex:1;min-width:0"><b>${esc(t("cuenta"))}</b><p class="perfil-sub">${esc(t("entrarSub2"))}</p></div>
             <button class="btn" id="b-entrar" style="background:var(--laton-claro);color:#1B1A12;box-shadow:none;position:relative;z-index:1">${esc(t("entrarCorto"))}</button></div>`}
-      <div class="numeros numeros2" role="tablist">${tabs.map(([id, txt, n]) => `<button class="numero" role="tab" data-tab="${id}" aria-selected="${pestana === id}"><span class="numero-ic">${{ fav: I.marcador, notas: I.nota, cols: I.coleccion, hist: I.historial }[id]}</span><b>${n}</b><small>${esc(txt)}</small></button>`).join("")}</div>
+      ${sinDatos ? invitacion : `<div class="numeros numeros2" role="tablist">${tabs.map(([id, txt, n]) => `<button class="numero" role="tab" data-tab="${id}" aria-selected="${pestana === id}"><span class="numero-ic">${{ fav: I.marcador, notas: I.nota, cols: I.coleccion, hist: I.historial }[id]}</span>${n ? `<b>${n}</b>` : ""}<small>${esc(txt)}</small></button>`).join("")}</div>
       <div id="tab-cont" class="tab-cont" role="tabpanel"></div>
       ${htmlEstudiados()}
-      ${window.Premium ? window.Premium.accesosMiEstudio() : ""}
+      ${window.Premium ? window.Premium.accesosMiEstudio() : ""}`}
       <div style="margin-block:14px">${tarjetaDonar()}</div>`);
     const be = $("#b-entrar"); if (be) be.onclick = () => hojaLogin("entrar");
     const bs = $("#b-salir"); if (bs) bs.onclick = salir;
@@ -3303,7 +3296,7 @@
       $app.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
       pintarPestana();
     });
-    pintarPestana();
+    if (!sinDatos) pintarPestana();
   }
   function htmlEstudiados() {
     const por = {};
