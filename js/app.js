@@ -663,27 +663,34 @@
           ${claves.map((k) => `<a class="jitas-pie ${hoyH.includes(k) ? "hecho" : ""}" href="${hrefJ(k)}" data-clave="${k}"><b>${esc(nomJ(k))}</b></a>`).join("")}
         </div></section>` : "";
 
-    // Lo primero del inicio: volver al texto donde quedaste (sin historial, invita a elegir un libro)
-    let sigue;
+    // La mesa: el libro abierto donde quedaste
+    const tam = (s) => (s.length > 13 ? "t-s" : s.length > 7 ? "t-m" : "");
+    const imgMesa = `<img src="assets/libro-abierto.webp" alt="" width="1000" height="556">`;
+    let mesa;
     if (ultimo) {
-      const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: {} };
+      const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: { shajarit: { es: "Shajarit", en: "Shacharit", he: "שחרית" }, minja: { es: "Minjá", en: "Mincha", he: "מנחה" }, maariv: { es: "Maariv", en: "Maariv", he: "ערבית" } }[(ultimo.seccion || "").replace("tefila-", "")] || {} };
       const i = secs.indexOf(s), pct = i >= 0 ? Math.max(2, Math.round(((i + 1) / secs.length) * 100)) : Math.round(ultimo.pct || 0);
+      const he = ((o.titulo || {}).he || nom(o.titulo)).split(/\s*[·(]\s*/)[0];
       const tefM = /^tefila-(\w+)/.exec(ultimo.seccion || "");
-      const href = tefM ? `#/tefila/${tefM[1]}` : `#/leer/${o.id}/${ultimo.seccion}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}`;
-      sigue = `<a class="sigue" href="${esc(href)}">
-        <img src="assets/tapas/${tapaDe(o)}.webp" alt="" width="400" height="600">
-        <span class="sigue-txt"><small>${esc({ es: "Seguí donde quedaste", en: "Pick up where you left off", he: "להמשיך מאיפה שעצרת" }[prefs.idiomaApp])} · ${esc(cuando(ultimo.at))}</small>
-          <b>${esc(nom(o.titulo))}</b><span>${esc(nom(s.titulo))}</span><span class="sigue-barra"><i style="width:${pct}%"></i></span></span>
-        <span class="sigue-ir" aria-hidden="true">${flechaAdelante()}</span></a>`;
+      const hrefMesa = tefM ? `#/tefila/${tefM[1]}` : `#/leer/${o.id}/${ultimo.seccion}${ultimo.ref ? "?s=" + encodeURIComponent(ultimo.ref) : ""}`;
+      mesa = `<a class="mesa" href="${esc(hrefMesa)}">
+        <span class="mesa-etq">${esc(t("continuar"))} · ${esc(cuando(ultimo.at))}</span>
+        <span class="mesa-libro">${imgMesa}
+          <span class="mesa-pag der ${tam(he)}" lang="he" dir="rtl"><b>${esc(he)}</b>${prefs.idiomaApp === "he" ? "" : `<i></i><small>${esc((s.titulo || {}).he || "")}</small>`}</span>
+          <span class="mesa-pag izq ${tam(nom(o.titulo))}">${prefs.idiomaApp === "he" ? `<b>${esc(nom(s.titulo))}</b>` : `<b>${esc(nom(o.titulo))}</b><small>${esc(nom(s.titulo))}</small>`}</span>
+        </span>
+        <span class="mesa-pie"><span class="mesa-barra"><i style="width:${pct}%"></i></span><span class="btn pri mesa-btn">${esc(t("seguirLeyendo"))} ${flechaAdelante()}</span></span></a>`;
     } else {
-      sigue = `<a class="sigue" href="#/biblioteca">
-        <img src="assets/tapas/guemara.webp" alt="" width="400" height="600">
-        <span class="sigue-txt"><small>${esc(t("empezar"))}</small><b>${esc(t("explorar"))}</b></span>
-        <span class="sigue-ir" aria-hidden="true">${flechaAdelante()}</span></a>`;
+      mesa = `<a class="mesa" href="#/biblioteca">
+        <span class="mesa-libro">${imgMesa}
+          <span class="mesa-pag der" lang="he" dir="rtl"><b>חברותא</b><i></i><small>בואו נלמד</small></span>
+          <span class="mesa-pag izq t-s"><b>${esc(t("empezar"))}</b></span>
+        </span>
+        <span class="mesa-pie"><span class="btn pri mesa-btn">${esc(t("explorar"))} ${flechaAdelante()}</span></span></a>`;
     }
 
     pintar(`
-      ${sigue}
+      ${mesa}
       <div class="inicio-grid">
         <div class="inicio-col">
           <section class="saludo">
