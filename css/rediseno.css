@@ -1613,3 +1613,16 @@ body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) { font-size: var(--tam); ma
 body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) :is(.seif, .original-caja, .original) { display: inline; margin: 0; padding: 0; border: 0; }
 body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-child { font-size: 1.32em; font-weight: 700; line-height: 1; }
 .pie2-canal svg { color: #1FA855; } [data-tema="oscuro"] .pie2-canal svg { color: #4CD07D; }
+
+/* Pie: contacto y redes, todo en la misma grilla */
+.pie2-wa, .pie2-mas { box-sizing: border-box; width: min(100%, 372px); }
+.pie2-wa { justify-content: center; }
+.pie2-mas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
+.pie2-mas .pie2-btn { min-width: 0; padding: 11px 10px 11px 12px; gap: 9px; }
+.pie2-mas .pie2-btn svg { width: 22px; height: 22px; }
+.pie2-mas .pie2-btn b { font-size: 13.5px; } .pie2-mas .pie2-btn small { font-size: 11.5px; }
+.pie2-seg { margin: 16px 0 0; font-size: 14px; font-weight: 600; color: var(--tinta-2); }
+.pie2-mas.pie2-redes { grid-template-columns: repeat(3, 1fr); }
+.pie2-redes .pie2-btn { flex-direction: column; justify-content: center; gap: 7px; padding: 14px 6px 12px; }
+.pie2-redes .pie2-btn svg { width: 28px; height: 28px; } .pie2-redes .pie2-btn span { text-align: center; }
+@media (max-width: 374px) { .pie2-mas:not(.pie2-redes) { grid-template-columns: 1fr; } .pie2-mas:not(.pie2-redes) .pie2-btn { justify-content: center; } }
