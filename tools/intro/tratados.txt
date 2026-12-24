@@ -1,0 +1,63 @@
+01 berajot|Berajot|Las berajot, el Shemá, la tefilá y el Birkat Hamazón: cómo y cuándo hablarle a Hashem.
+02 -|Peá|Lo que se deja en el campo para los pobres: las esquinas, las espigas caídas y las gavillas olvidadas.
+03 -|Demai|Qué hacer con los productos de los que hay duda si se les separó el maaser.
+04 -|Kilaim|Las mezclas prohibidas: de semillas, de árboles, de animales y de lana con lino.
+05 -|Sheviit|El año de shemitá: el descanso de la tierra, sus frutos y la cancelación de las deudas.
+06 -|Terumot|La parte de la cosecha que se le da al kohén y qué pasa si se mezcla con otra comida.
+07 -|Maasrot|Qué productos llevan maaser y a partir de qué momento.
+08 -|Maaser Shení|El segundo diezmo, que se comía en Ierushaláim, y los frutos del cuarto año.
+09 -|Jalá|La parte de la masa que se separa: qué harinas, qué cantidad y quién está obligado.
+10 -|Orlá|Los frutos prohibidos de los tres primeros años del árbol, y qué pasa si se mezclan.
+11 -|Bikurim|Los primeros frutos que se llevaban al Beit Hamikdash, con cantos y alegría.
+12 shabat|Shabat|Las 39 melajot prohibidas en Shabat, las velas, la comida caliente y también Janucá.
+13 eruvin|Eruvín|Hasta dónde se puede caminar y llevar cosas en Shabat, y cómo se hace un eruv.
+14 pesajim|Pesajim|El jametz, la matzá, el Korbán Pésaj y el orden de la noche del Séder.
+15 -|Shekalim|El medio shékel anual y en qué se gastaba la plata del Beit Hamikdash.
+16 yoma|Iomá|El servicio del Kohén Gadol en Iom Kipur, el ayuno y la teshuvá.
+17 suka|Sucá|Cómo se construye la sucá, las cuatro especies y la alegría de Sucot.
+18 beitza|Beitzá|Lo que se puede y no se puede hacer en Iom Tov, sobre todo al preparar la comida.
+19 rosh-hashana|Rosh Hashaná|La santificación del mes nuevo, los testigos de la luna y el shofar.
+20 taanit|Taanit|Los ayunos por la lluvia y por las desgracias, y el 17 de Tamuz y Tishá BeAv.
+21 meguila|Meguilá|La lectura de la Meguilá en Purim, la lectura de la Torá y la santidad del Beit Hakneset.
+22 moed-katan|Moed Katán|El trabajo en Jol Hamoed y las leyes de duelo.
+23 jaguiga|Jaguigá|La subida a Ierushaláim en las fiestas, los korbanot y los temas más profundos de la Torá.
+24 yevamot|Ievamot|El ibum y la jalitzá, los casamientos prohibidos y la conversión.
+25 ketubot|Ketubot|La ketubá y lo que marido y mujer se deben uno al otro.
+26 nedarim|Nedarim|Los votos: cómo se hacen, qué significan y cómo se anulan.
+27 nazir|Nazir|El que promete ser nazir: no toma vino, no se corta el pelo ni se acerca a un muerto.
+28 sota|Sotá|La mujer sospechada de infidelidad, y también qué partes se dicen en hebreo y qué guerras son mitzvá.
+29 guitin|Guitín|El divorcio y el documento del guet. Trae los relatos de la destrucción del Beit Hamikdash.
+30 kidushin|Kidushín|Cómo se concreta el casamiento, y las obligaciones entre padres e hijos.
+31 bava-kama|Bava Kama|Los daños: los que causa la persona, sus animales y sus cosas, y también el robo.
+32 bava-metzia|Bava Metziá|Los objetos perdidos, la compra y venta, el interés, los cuidadores y los trabajadores.
+33 bava-batra|Bava Batra|Vecinos y socios, propiedades, ventas, herencias y documentos.
+34 sanhedrin|Sanhedrín|Los tribunales, los testigos y las penas. El último perek habla del Mundo Venidero y del Mashíaj.
+35 makot|Makot|Los falsos testigos, las ciudades de refugio y el castigo de latigazos.
+36 shevuot|Shevuot|Los juramentos, tanto los personales como los que se toman en un juicio.
+37 -|Ediot|Testimonios de los sabios sobre halajot de todo tipo, y las discusiones entre Beit Shamai y Beit Hilel.
+38 avoda-zara|Avodá Zará|Cómo alejarse de la idolatría, el trato con los idólatras y el vino prohibido.
+39 horaiot|Horaiot|Qué pasa cuando el tribunal o el líder se equivocan en una halajá.
+40 -|Pirkei Avot|Las enseñanzas de los sabios sobre cómo ser mejor persona. Se acostumbra leerlo los Shabatot de verano.
+41 zevajim|Zevajim|Los korbanot de animales: cómo se ofrecen y qué los invalida.
+42 menajot|Menajot|Las ofrendas de harina, y también tzitzit, tefilín y mezuzá.
+43 julin|Julín|La shejitá, las terefot, la carne con leche y otras leyes de la comida kasher.
+44 bejorot|Bejorot|El primogénito, tanto de los animales como de las personas, y los defectos que lo invalidan.
+45 arajin|Arajín|Las promesas de donar al Beit Hamikdash el valor fijo de una persona.
+46 temura|Temurá|La prohibición de cambiar un korbán por otro animal.
+47 keritot|Keritot|Los pecados que llevan karet y los korbanot que los expían.
+48 meila|Meilá|El uso indebido de las cosas consagradas al Beit Hamikdash.
+49 tamid|Tamid|El servicio de cada día en el Beit Hamikdash, paso a paso.
+50 -|Midot|Las medidas y la estructura del Beit Hamikdash.
+51 -|Kinim|Las ofrendas de aves y qué se hace cuando se mezclan entre sí.
+52 -|Kelim|Qué utensilios pueden volverse impuros y cómo. Es el tratado más largo de la Mishná.
+53 -|Ohalot|La impureza que transmite un muerto cuando está bajo el mismo techo.
+54 -|Negaim|La tzaraat en la piel, en la ropa y en las casas.
+55 -|Pará|La vaca roja y la preparación del agua que purifica.
+56 -|Taharot|La impureza de las comidas y las bebidas, y qué se hace en caso de duda.
+57 -|Mikvaot|Qué agua sirve para una mikve y cómo se hace la inmersión.
+58 nida|Nidá|Las leyes de nidá y de pureza familiar.
+59 -|Majshirín|Los líquidos que hacen que una comida pueda volverse impura.
+60 -|Zavim|La impureza del zav y cómo se transmite.
+61 -|Tevul Iom|El que ya se sumergió en la mikve y espera la puesta del sol para quedar puro.
+62 -|Iadaim|La impureza de las manos y la netilat iadaim.
+63 -|Uktzín|Los tallos, las cáscaras y los carozos: cuándo se cuentan como parte del fruto.

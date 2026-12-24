@@ -103,6 +103,9 @@ window.LibroInit = function (J) {
   const oActual = () => (enObra() ? X.obraPorId(decodeURIComponent((location.hash.split("?")[0].split("/")[2]) || "")) : enLector() ? lec.obra : null);
 
   // Organización real de los libros: perakim, parashiot, hiljot (data/estructura.json, tomada de Sefaria)
+  // Presentación corta de cada libro, para la portada (data/intros.json)
+  let INTROS = null;
+  fetch("data/intros.json").then((r) => (r.ok ? r.json() : null)).then((j) => { INTROS = j; if (j && enObra() && !$(".portada-intro")) X.rutearAhora(); }).catch(() => {});
   let EST = alm.get("estructura", null), mapaSef = null;
   fetch("data/estructura.json").then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j) return;
@@ -231,6 +234,7 @@ window.LibroInit = function (J) {
       <i class="portada-orn"></i>
       ${p.sub ? `<h1 class="portada-es tinta" style="--i:${i++}">${esc(p.sub)}</h1>` : ""}
       <p class="portada-meta tinta" style="--i:${i++}">${esc(meta)}</p>
+      ${prefs.idiomaApp === "es" && INTROS && INTROS[o.id] ? `<p class="portada-intro tinta" style="--i:${i++}">${esc(INTROS[o.id])}</p>` : ""}
       ${o.id && !o.ejemplo ? `<a class="ln-portada tinta" style="--i:${i++}" href="#/dedicar?t=nishmat&lugar=${encodeURIComponent(o.id)}"><span lang="he">לעילוי נשמת</span>${esc({ es: "Dedicá este libro en memoria de un ser querido", en: "Dedicate this book in memory of a loved one", he: "הקדישו ספר זה לעילוי נשמת יקיריכם" }[prefs.idiomaApp] || "")}</a>` : ""}
       ${iUlt >= 0 ? `<span class="mesa-barra"><i style="width:${Math.max(2, Math.round(((iUlt + 1) / secs.length) * 100))}%"></i></span>` : ""}
       ${destino ? `<a class="btn pri portada-btn" href="${destino}">${esc(sUlt ? t("seguirLeyendo") + " · " + nom(sUlt.titulo) : tx("empezar"))} ${J.flechaAdelante()}</a>` : ""}

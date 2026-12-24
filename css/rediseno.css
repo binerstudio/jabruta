@@ -1585,3 +1585,4 @@ body:not(.en-tefila) .ml-flujo .seif-cab .seif-est { order: 2; }
 body:not(.en-tefila) .ml-flujo .seif-cab .seif-num, body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { order: 3; margin: 0 0 0 6px; }
 .ded-lec { margin-block: 22px 8px; }
 a.vc-n { display: inline-block; padding: 2px 10px 2px 0; }
+.portada-intro { max-width: 34ch; margin: 10px auto 4px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: pretty; }
