@@ -512,6 +512,7 @@
     h.style.setProperty("--interlinea", prefs.interlinea);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = { claro: "#F4F0E6", oscuro: "#111412", pergamino: "#EADDBF" }[prefs.tema];
+    if (window.Lectura) window.Lectura.marcar();
     $(".saltar").textContent = { es: "Saltar al contenido", en: "Skip to content", he: "דלג לתוכן" }[prefs.idiomaApp];
   }
 

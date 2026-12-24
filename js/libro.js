@@ -273,6 +273,7 @@ window.LibroInit = function (J) {
     if (L.obs) { L.obs.disconnect(); L.obs = null; }
     L.flujo = L.hojas = L.ml = null;
     if (v && librito()) envolverDesplazable(v);
+    window.Lectura.montar();
     if (!v || !activo()) { pintarPanel(); return; }
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; } // acá el avance se anota al pasar de página
     const o = lec.obra, s = lec.seccion, capas = $(".capas-flotante", v);
@@ -480,35 +481,36 @@ window.LibroInit = function (J) {
 
   /* ---------- Barra: lectura cómoda / libro, índice y herramientas ---------- */
   function htmlBarra(op) {
-    const com = prefs.lectura === "comodo";
-    return (op.lector ? `<button class="btn-modo" id="b-lect">${com ? IC.libro : IC.rollo}<span>${esc(tx(com ? "modoLibro" : "comoda"))}</span></button>` : "")
+    return (op.lector ? `<button class="btn-modo" id="b-lect" aria-haspopup="dialog">${htmlTipo()}</button>` : "")
       + `<button class="btn-ic" id="b-lado" aria-label="${esc(tx("indiceHerr"))}">${IC.indice}</button>`;
   }
+  const htmlTipo = () => `${prefs.lectura === "comodo" ? IC.rollo : IC.libro}<span>${esc(window.Lectura.nombre(window.Lectura.actual()))}</span><i class="flechita" aria-hidden="true"></i>`;
   function atarBarra() {
-    const a = $("#b-lect"); if (a) a.onclick = () => cambiarLectura(prefs.lectura === "comodo" ? "libro" : "comodo");
+    const a = $("#b-lect"); if (a) a.onclick = () => window.Lectura.hoja();
     const b = $("#b-lado"); if (b) b.onclick = () => abrirPanel();
   }
-  function cambiarLectura(m) {
+  function cambiarLectura(m, nombre) {
+    if (!nombre) prefs.tipoLec = m;
     const ref = enLector() ? refVisible() : null;
     prefs.lectura = m; X.guardarPrefs();
-    const b = $("#b-lect"); if (b) b.innerHTML = `${m === "comodo" ? IC.libro : IC.rollo}<span>${esc(tx(m === "comodo" ? "modoLibro" : "comoda"))}</span>`;
+    const b = $("#b-lect"), dice = nombre || tx(m === "comodo" ? "comoda" : "modoLibro"); if (b) b.innerHTML = htmlTipo();
     if (enTefila()) {
       // Se queda en el mismo párrafo, a la misma altura de la pantalla
       const v0 = [...document.querySelectorAll("#app article.seif")].find((el) => el.getBoundingClientRect().bottom > 140);
       const ref0 = v0 && v0.dataset.ref, off = v0 ? v0.getBoundingClientRect().top : 0;
       X.pintarLector(); X.$app.firstElementChild.classList.add("sin-anim");
       if (ref0) X.fijarScroll(() => document.getElementById("s-" + ref0), off); else scrollTo(0, 0);
-      aviso(tx(m === "comodo" ? "comoda" : "modoLibro")); return;
+      aviso(dice); return;
     }
-    if (!enLector() || lec.tefila) { pintarPanel(); return; }
+    if (!enLector() || lec.tefila) { window.Lectura.marcar(); pintarPanel(); return; }
     X.pintarLector(); X.$app.firstElementChild.classList.add("sin-anim");
     if (activo()) irARef(ref, false);
     else { scrollTo(0, 0); const el = ref && document.getElementById("s-" + ref); if (el && el !== $(".seif", X.$app)) el.scrollIntoView({ block: "start" }); }
-    aviso(tx(m === "comodo" ? "comoda" : "modoLibro"));
+    aviso(dice);
   }
   function htmlAjustes() {
     const P = tx("papeles");
-    return `${true ? `<div class="ajuste"><span>${esc(tx("lectura"))}</span><div class="seg" role="group"><button data-lect="libro" aria-pressed="${prefs.lectura !== "comodo"}">${esc(tx("libroOp"))}</button><button data-lect="comodo" aria-pressed="${prefs.lectura === "comodo"}">${esc(tx("comodaOp"))}</button></div></div>` : ""}
+    return `${window.Lectura.htmlFila()}
       <div class="ajuste"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>`;
   }
   function atarAjustes(re) {
@@ -613,7 +615,7 @@ window.LibroInit = function (J) {
     h += sec(TI[0], `${enTexto ? `<div class="h-fila h-col"><span>${TI[1]}</span><div class="seg" role="group">${ops.map((k) => `<button data-idl="${k}" aria-pressed="${uno ? X.idiomaArriba() === k : !!IL[k]}">${esc(X.nomIdioma(k))}</button>`).join("")}</div></div>` : ""}
       <div class="h-fila"><span>${TI[2]}</span>${seg("idapp", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>`);
     h += sec(tx("vista"), `
-      ${leyendo ? `<div class="h-fila"><span>${esc(tx("lectura"))}</span>${seg("lect", [["libro", esc(tx("libroOp"))], ["comodo", esc(tx("comodaOp"))]], prefs.lectura === "comodo" ? "comodo" : "libro")}</div>` : ""}
+      ${leyendo ? window.Lectura.htmlFila() : ""}
       <div class="h-fila"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>
       <div class="h-fila"><span>${esc(tx("letra"))}</span><div class="seg" role="group"><button data-tam="-1" aria-label="−">א−</button><button data-tam="1" aria-label="+">א+</button></div></div>
       ${leyendo ? `<button class="btn h-ancho" data-foco>${IC.foco}${esc(tx(prefs.concentracion ? "salirFoco" : "foco"))}</button>` : ""}
@@ -1256,6 +1258,6 @@ window.LibroInit = function (J) {
     if (enLector() && !lec.tefila && lec.d && !!L.flujo !== activo()) { const ref = refVisible(); X.pintarLector(); if (activo()) irARef(ref, false); else { const el = ref && document.getElementById("s-" + ref); if (el) el.scrollIntoView({ block: "start" }); } return; }
     if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
 
-  window.Libro = { activo, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
+  window.Libro = { activo, cambiarLectura, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
     marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, htmlRehacer, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
 };
