@@ -1438,7 +1438,18 @@
   const enRango = (px) => Math.max(TEF_MIN, Math.min(TEF_MAX, px));
   const tamTef = () => enRango(prefs.tamTef || Math.max(27, (prefs.tam || 23) + 3));
   const ponerTamTef = (px) => document.documentElement.style.setProperty("--tam-tef", px + "px");
+  // Ashrei viene con un párrafo por versículo: se junta para leerlo de corrido (con traducción queda versículo por versículo)
+  function juntarAshrei(vista) {
+    const A = [...vista.querySelectorAll("article.seif")], tx = (x) => sinNikud((x.querySelector(".original") || x).textContent).replace(/[^א-ת ]/g, "").trim();
+    A.forEach((x, i) => {
+      if (x.parentElement.classList.contains("tef-parr") || !tx(x).startsWith("אשרי יושבי ביתך") || tx(x).length > 120) return;
+      const f = A.slice(i, i + 26).findIndex((y) => /^תהלת (יי|יהוה|ה) ידבר/.test(tx(y))); if (f < 2) return;
+      const d = document.createElement("div"); d.className = "tef-parr"; x.before(d);
+      A.slice(i, i + f + 1).forEach((y) => d.append(y, " "));
+    });
+  }
   function limpiarSidur(vista) {
+    juntarAshrei(vista);
     ponerTamTef(tamTef());
     // Lo que contesta el público, las fuentes y las indicaciones van más chicas y suaves; lo que se reza queda bien negro
     const conNikud = /[\u05B0-\u05BC\u05C1\u05C2\u05C7]/, letra = /[א-ת]/;

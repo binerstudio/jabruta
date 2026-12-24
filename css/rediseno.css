@@ -1632,3 +1632,8 @@ details.tef-horas .th-lugar { justify-content: flex-end; margin-block: 8px 0; }
 [data-tema="oscuro"] .pie2-btn:not(.pie2-err) { background: var(--hoja); }
 .portada-intro { max-width: 34ch; margin: 10px auto 4px; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: pretty; }
 [data-tema="oscuro"] .ml-pag .portada-btn { color: #F6F1E7; }
+
+/* Ashrei de corrido, como en el sidur impreso */
+body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) { font-size: var(--tam); margin: 0 0 calc(var(--tam) * .55); direction: rtl; text-align: start; }
+body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) :is(.seif, .original-caja, .original) { display: inline; margin: 0; padding: 0; border: 0; }
+body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-child { font-size: 1.32em; font-weight: 700; line-height: 1; }
