@@ -176,7 +176,7 @@ window.LibroInit = function (J) {
     if (g.tipo === "parasha") return { he: `פרשת ${g.he}`, sub: prefs.idiomaApp === "he" ? rango : `${alt} · ${rango}` };
     if (g.tipo === "dia" || g.tipo === "tomo") return { he: g.he, sub: prefs.idiomaApp === "he" ? rango : `${alt} · ${rango}` };
     if (g.tipo === "hiljot") return { he: g.he, sub: (prefs.idiomaApp === "he" || (prefs.idiomaApp !== "en" && !g.es) ? "" : alt + " · ") + rango };
-    if (g.tipo === "titulo") return { he: g.he, sub: prefs.idiomaApp === "he" && g.he ? "" : g.alt };
+    if (g.tipo === "titulo") return { he: g.he, sub: prefs.idiomaApp === "he" && g.he ? "" : alt };
     return { he: "", sub: rango };
   }
   function htmlItems(o, g, sAct) {
