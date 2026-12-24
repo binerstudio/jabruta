@@ -108,7 +108,7 @@
   }
   function htmlHorarios(zmanim) {
     const { esc } = J(), h = horas(zmanim);
-    if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Seleccioná acá para ver de qué hora a qué hora hacer la tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
+    if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Ver horarios de tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
     const { l, z, hm } = h;
     const fila = (he, nm, de, a) => `<div class="th-fila"><b lang="he">${he}</b><small>${esc(L3(nm))}</small><span>${esc(de)}${a ? " – " + esc(a) : ""}</span></div>`;
     return `<details class="tile b-ancho tef-horas">

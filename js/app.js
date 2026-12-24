@@ -3175,7 +3175,7 @@
 
   const vacioBusq = (tit, sub) => `<div class="busq-vacio"><img src="assets/ui/buscar.webp" alt="" width="520" height="407"><b>${esc(tit)}</b><p>${esc(sub)}</p></div>`;
   const SUGERIDAS = {
-    es: ["Berajot 2", "Génesis 1", "Tehilim 23", "Shabat", "Pirkei Avot", "Tania"],
+    es: ["Berajot 2", "Bereshit 1", "Tehilim 23", "Shabat", "Pirkei Avot", "Tania"],
     en: ["Berakhot 2", "Genesis 1", "Psalms 23", "Shabbat", "Pirkei Avot", "Tanya"],
     he: ["ברכות 2", "בראשית 1", "תהילים 23", "שבת", "אבות", "תניא"]
   };
