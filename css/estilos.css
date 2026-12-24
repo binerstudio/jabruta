@@ -911,6 +911,7 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .est-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px; min-height: 44px; }
 .est-cab h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .est-cab h2 small { margin-inline-start: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--tinta-3); }
+.sub-cat + .sub-cat { margin-block-start: 18px; }
 .est-cab a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--verde-vivo); }
 .est-cab a svg { width: 16px; height: 16px; }
 .est-fila { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 14px 24px 0; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 24px; }

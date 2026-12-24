@@ -1001,6 +1001,17 @@
   });
 
   // ---------- Biblioteca ----------
+  // Subcategorías (data/subcategorias.json): las vacías no se muestran y lo que no tiene una va al final, en «Otros»
+  let subcats = {};
+  function gruposDe(catId, obras) {
+    const subs = subcats[catId];
+    if (!subs) return [{ obras }];
+    const usadas = new Set(subs.flatMap((s) => s.obras));
+    const otros = subs.find((s) => s.id === "otros") || { id: "otros", nombre: { es: "Otros", en: "Others", he: "אחרים" }, obras: [] };
+    return subs.filter((s) => s !== otros).concat(otros)
+      .map((s) => ({ id: s.id, nombre: s.nombre, obras: obras.filter((o) => s.obras.includes(o.id) || (s === otros && !usadas.has(o.id))) }))
+      .filter((g) => g.obras.length);
+  }
   const librosPorFila = () => Math.max(3, Math.min(8, Math.floor((Math.min(innerWidth, 1100) - 30) / 118)));
   function pantallaBiblioteca(catId) {
     const cat = catPorId(catId);
@@ -1011,11 +1022,15 @@
       ${CATEGORIAS.map((c) => `<a class="chip" href="#/biblioteca/${c.id}" aria-pressed="${cat === c}" style="--c:${c.lomo}"><span class="punto"></span>${esc(nom(c.nombre))}</a>`).join("")}
     </div>`;
     if (cat) {
-      // Una categoría: todos sus libros, estante por estante
-      const obras = obrasDeCat(cat.id), n = librosPorFila(), filas = [];
-      for (let i = 0; i < obras.length; i += n) filas.push(obras.slice(i, i + n));
+      // Una categoría: todos sus libros, estante por estante (separados por subcategoría si las tiene)
+      const obras = obrasDeCat(cat.id), n = librosPorFila();
+      const estantes = (lista) => {
+        let h = "";
+        for (let i = 0; i < lista.length; i += n) h += `<div class="est"><div class="est-fila fija" style="--n:${n}">${lista.slice(i, i + n).map(libro).join("")}</div><div class="est-tabla"></div></div>`;
+        return h;
+      };
       pintar(`${chips}<div class="estanteria">${obras.length
-        ? filas.map((f) => `<div class="est"><div class="est-fila fija" style="--n:${n}">${f.map(libro).join("")}</div><div class="est-tabla"></div></div>`).join("")
+        ? gruposDe(cat.id, obras).map((g) => (g.nombre ? `<section class="sub-cat" data-sub="${esc(g.id)}"><div class="est-cab"><h2>${esc(nom(g.nombre))}<small>${g.obras.length}</small></h2></div>${estantes(g.obras)}</section>` : estantes(g.obras))).join("")
         : vacio(I.biblioteca, t("sinObrasCat"), t("sinObrasCatSub"))}</div>`);
       return;
     }
@@ -3584,6 +3599,8 @@
   const catListo = catViejo ? Promise.resolve() : idb.get(CAT_IDB).then((c) => { if (c && c.obras) { aplicarCatalogo(c); catCargado = true; } });
 
   const titulosListos = fetch("data/titulos_es.json").then((r) => (r.ok ? r.json() : null)).then((j) => { titulosEs = j; aplicarTitulosEs(); }).catch(() => {});
+
+  fetch("data/subcategorias.json").then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; subcats = j; if (location.hash.startsWith("#/biblioteca/")) rutear(); }).catch(() => {});
 
   // Lo que el panel de administración necesita de la app
   window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };

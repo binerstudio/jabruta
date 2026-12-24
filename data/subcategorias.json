@@ -1,0 +1,27 @@
+{
+  "jasidut": [
+    {"id": "jabad", "nombre": {"es": "Jabad", "en": "Chabad", "he": "חב\"ד"}, "obras": ["likutei-sijot", "jasidut-tania", "jasidut-tora-or", "jasidut-likutei-tora", "jasidut-derej-mitzvoteja", "jasidut-kuntres-hahitpaalut", "jasidut-shaar-hayijud"]},
+    {"id": "general", "nombre": {"es": "Jasidut general", "en": "General Chassidut", "he": "חסידות כללית"}, "obras": ["jasidut-keter-shem-tov", "jasidut-tzavaat-harivash", "jasidut-maguid-devarav-leiaakov", "jasidut-toldot-iaakov-iosef", "jasidut-deguel-majane-efraim", "jasidut-kedushat-levi", "jasidut-meor-einaim", "jasidut-noam-elimelej", "jasidut-yosher-divrei-emet", "jasidut-shivjei-habesht"]}
+  ],
+  "kabala": [
+    {"id": "zohar", "nombre": {"es": "Zohar", "en": "Zohar", "he": "זוהר"}, "obras": ["zohar", "kabala-tikunei-zohar"]},
+    {"id": "ramak", "nombre": {"es": "Ramak", "en": "Ramak", "he": "רמ\"ק"}, "obras": []},
+    {"id": "arizal", "nombre": {"es": "Arizal", "en": "Arizal", "he": "האר\"י"}, "obras": ["kabala-etz-jaim", "kabala-shaar-hagilgulim"]},
+    {"id": "otros", "nombre": {"es": "Otros", "en": "Others", "he": "אחרים"}, "obras": ["kabala-sefer-yetzira", "kabala-sefer-habahir"]}
+  ],
+  "musar": [
+    {"id": "rishonim", "nombre": {"es": "Rishonim", "en": "Rishonim", "he": "ראשונים"}, "obras": ["musar-jovot-halevavot", "musar-sefer-jasidim", "musar-shaarei-teshuva", "musar-menorat-hamaor", "musar-orjot-tzadikim"]},
+    {"id": "ajaronim", "nombre": {"es": "Ajaronim", "en": "Acharonim", "he": "אחרונים"}, "obras": ["musar-shaarei-kedusha", "musar-shenei-lujot-haberit", "musar-mesilat-iesharim"]}
+  ],
+  "halaja": [
+    {"id": "rambam", "nombre": {"es": "Rambam", "en": "Rambam", "he": "רמב\"ם"}, "obras": ["rambam-01", "rambam-02", "rambam-03", "rambam-04", "rambam-05", "rambam-06", "rambam-07", "rambam-08", "rambam-09", "rambam-10", "rambam-11", "rambam-12", "rambam-13", "rambam-14"]},
+    {"id": "tur", "nombre": {"es": "Tur", "en": "Tur", "he": "טור"}, "obras": ["tur-oj", "tur-yd", "tur-eh", "tur-jm", "beit-iosef-oj", "beit-iosef-yd", "beit-iosef-eh", "beit-iosef-jm"]},
+    {"id": "shulchan-aruj", "nombre": {"es": "Shulján Aruj y comentarios", "en": "Shulchan Aruch and commentaries", "he": "שולחן ערוך ונושאי כליו"}, "obras": ["shulchan-aruj-oraj-jaim", "shulchan-aruj-yore-dea", "shulchan-aruj-even-haezer", "shulchan-aruj-joshen-mishpat", "mishna-brura", "magen-avraham", "taz-oraj-jaim", "taz-yore-dea", "shaj-yore-dea", "shulchan-aruj-harav", "kitzur-shulchan-aruj", "aruj-hashuljan-oj", "aruj-hashuljan-yd", "aruj-hashuljan-eh", "aruj-hashuljan-jm"]},
+    {"id": "mitzvot", "nombre": {"es": "Libros de mitzvot", "en": "Books of mitzvot", "he": "ספרי המצוות"}, "obras": ["halaja-sefer-hamitzvot", "halaja-sefer-mitzvot-gadol", "halaja-sefer-mitzvot-katan", "sefer-hajinuj", "halaja-minjat-jinuj"]}
+  ],
+  "majshava": [
+    {"id": "rishonim", "nombre": {"es": "Rishonim", "en": "Rishonim", "he": "ראשונים"}, "obras": ["majshava-emunot-vedeot", "musar-kuzari", "musar-more-nevujim"]},
+    {"id": "maharal", "nombre": {"es": "Maharal", "en": "Maharal", "he": "מהר\"ל"}, "obras": ["majshava-netivot-olam", "majshava-tiferet-israel"]},
+    {"id": "ramjal", "nombre": {"es": "Ramjal", "en": "Ramchal", "he": "רמח\"ל"}, "obras": ["majshava-derej-hashem"]}
+  ]
+}
