@@ -678,7 +678,11 @@
     const tam = (s) => (s.length > 13 ? "t-s" : s.length > 7 ? "t-m" : "");
     const imgMesa = `<img src="assets/libro-abierto.webp" alt="" width="1000" height="556">`;
     let mesa;
-    if (ultimo) {
+    if (esDiaPausa()) {
+      const P = { es: ["Hoy no es recomendable estudiar, pero podés ver los maises interesantes que tenemos.", "Ver los maises"], en: ["Studying is not recommended today, but you can enjoy the interesting stories we have.", "See the stories"], he: ["היום לא מומלץ ללמוד, אבל אפשר לקרוא את הסיפורים המעניינים שלנו.", "לסיפורים"] }[prefs.idiomaApp] || [];
+      mesa = `<section class="mesa pausa"><img src="assets/ui/med-maasiot.webp" alt="" width="300" height="300"><p>${esc(P[0])}</p><a class="btn pri mesa-btn" href="#/maasiot">${esc(P[1])} ${flechaAdelante()}</a></section>`;
+      vigilarPausa();
+    } else if (ultimo) {
       const o = obraPorId(ultimo.obra), secs = o.secciones || [], s = secs.find((x) => x.id === ultimo.seccion) || { titulo: { shajarit: { es: "Shajarit", en: "Shacharit", he: "שחרית" }, minja: { es: "Minjá", en: "Mincha", he: "מנחה" }, maariv: { es: "Maariv", en: "Maariv", he: "ערבית" } }[(ultimo.seccion || "").replace("tefila-", "")] || {} };
       const i = secs.indexOf(s), pct = i >= 0 ? Math.max(2, Math.round(((i + 1) / secs.length) * 100)) : Math.round(ultimo.pct || 0);
       const he = ((o.titulo || {}).he || nom(o.titulo)).split(/\s*[·(]\s*/)[0];
@@ -764,6 +768,20 @@
     if (D) D.plan(ahora).then((items) => {
 
     }).catch(() => {});
+  }
+
+  // Día de pausa: en lugar del libro del inicio va un cartel con los maises. Vale sólo ese día, según la hora
+  // de cada dispositivo; a las 00:00 el libro vuelve solo (aunque la app haya quedado abierta o dormida)
+  const DIA_PAUSA = "2026-12-25";
+  const esDiaPausa = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` === DIA_PAUSA; };
+  let relojPausa = 0;
+  function vigilarPausa() {
+    if (relojPausa) return;
+    relojPausa = setInterval(() => {
+      if (esDiaPausa()) return;
+      clearInterval(relojPausa); relojPausa = 0;
+      if (document.querySelector(".mesa.pausa")) { const y = scrollY; pantallaInicio(); scrollTo(0, y); }
+    }, 15000);
   }
 
   // Salida y puesta del sol aproximadas (algoritmo NOAA simplificado), Jerusalén por defecto
