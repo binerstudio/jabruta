@@ -59,6 +59,7 @@
       if (tipo === "corrido") e.setAttribute("aria-label", e.textContent);
     });
     if (tipo === "uno") montarUno(lector);
+    if (tipo === "foco") requestAnimationFrame(() => document.dispatchEvent(new Event("scroll"))); // ilumina enseguida el párrafo del medio
   }
 
   /* ---------- De a uno ---------- */

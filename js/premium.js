@@ -166,24 +166,10 @@ window.Premium = (() => {
   }
 
   /* ---------- Imprimir / PDF ---------- */
+  // El mismo armado de PDF que el botón del final del capítulo: window.print() no hace nada en el iPhone con la app instalada
   function imprimir() {
-    const L = X().lec; if (!L || !L.d) return;
-    const p = X().prefs, LC = p.idiomaCapas || lang(), c = p.capas || {};
-    const segs = L.d.segmentos || [];
-    const html = `<div id="impresion" dir="ltr">
-      <header><img src="assets/logo.png" alt=""><div><h1>${esc(nom(L.obra.titulo))} · ${esc(nom(L.seccion.titulo))}</h1><p lang="he">${esc(L.obra.titulo.he || "")} ${esc((L.seccion.titulo || {}).he || "")}</p></div></header>
-      ${segs.map((g) => `<section class="imp-seg">
-        <p class="imp-he" lang="he" dir="rtl">${esc(c.nikud ? g.nikud || g.original : g.original || g.nikud)}</p>
-        ${c.traduccion !== false && g.traduccion && g.traduccion[LC] ? `<p class="imp-tr" ${LC === "he" ? 'dir="rtl"' : ""}>${esc(g.traduccion[LC])}</p>` : ""}
-        ${c.explicacion && g.explicacion && g.explicacion[LC] ? `<p class="imp-ex" ${LC === "he" ? 'dir="rtl"' : ""}>${esc(g.explicacion[LC])}</p>` : ""}
-      </section>`).join("")}
-      <footer>Jabruta · jabruta.com</footer></div>`;
-    document.getElementById("impresion")?.remove();
-    document.body.insertAdjacentHTML("beforeend", html);
-    document.body.classList.add("imprimiendo");
-    const fin = () => { document.body.classList.remove("imprimiendo"); document.getElementById("impresion")?.remove(); removeEventListener("afterprint", fin); };
-    addEventListener("afterprint", fin);
-    setTimeout(() => window.print(), 300);
+    const L = X().lec; if (!L || !L.d || !window.PDF) return;
+    window.PDF.abrir(L.obra ? L.obra.id : "", L.seccion ? L.seccion.id : null, L);
   }
 
   /* ---------- Estadísticas ---------- */

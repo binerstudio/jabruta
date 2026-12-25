@@ -393,7 +393,7 @@ window.LibroInit = function (J) {
   function alCambiarPagina() {
     const f = $$(".ml-fol span", L.ml), n = L.pag * L.cols;
     if (f[0]) f[0].textContent = n + 1; if (f[1]) f[1].textContent = L.cols === 2 ? n + 2 : "";
-    const pg = $("#prog"); if (pg) pg.style.width = ((L.pag + 1) / L.total) * 100 + "%";
+    const pg = $("#prog"); if (pg) pg.style.transform = `scaleX(${(L.pag + 1) / L.total})`;
     const ref = refVisible();
     if (lec.obra && ref && !L.quieto) X.registrarLectura(lec.obra.id, lec.seccion.id, ((L.pag + 1) / L.total) * 100, ref);
     const cinta = $(".ml-cinta", L.ml);
@@ -631,7 +631,7 @@ window.LibroInit = function (J) {
         ? `<div class="chips h-chips"><button class="chip" data-com="" aria-pressed="${!cmAct}">${esc(tx("ninguno"))}</button>${disp.map((cm) => `<button class="chip" data-com="${esc(cm.id)}" aria-pressed="${cmAct === cm}">${esc(nom(X.etiquetaDe(cm)))}</button>`).join("")}</div>${activo() ? `<p class="h-nota">${esc(tx("comentAyuda"))}</p>` : ""}`
         : `<p class="h-nota">${esc(tx("sinComent"))}</p>`);
       h += sec(tx("audio"), `<button class="btn pri h-ancho" data-oir>${X.voz.activa && !X.voz.pausado ? I.pausa + esc(t("pausar")) : I.play + esc(X.voz.activa ? t("reanudar") : tx("oirPag"))}</button>
-        <div class="h-fila"><span>${esc(t("velocidad"))}</span><div class="seg" role="group">${[0.75, 1, 1.25, 1.5, 2].map((v) => `<button data-vel="${v}" aria-pressed="${(prefs.velocidad || 1) === v}">${String(v).replace(".", ",")}×</button>`).join("")}</div></div>
+        <div class="h-fila h-col"><span>${esc(t("velocidad"))}</span><div class="seg" role="group">${[0.75, 1, 1.25, 1.5, 2].map((v) => `<button data-vel="${v}" aria-pressed="${(prefs.velocidad || 1) === v}">${String(v).replace(".", ",")}×</button>`).join("")}</div></div>
         <button class="h-enlace" data-voz>${I.parlante}<span>${esc(t("elegirVoz"))}</span></button>`);
     }
     if (leyendo && window.Premium) h += window.Premium.seccionHerramientas();

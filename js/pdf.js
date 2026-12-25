@@ -50,17 +50,23 @@
   const heb = (seg) => sinTags(seg.nikud || seg.original);
 
   /* ---------- Hoja de opciones ---------- */
-  function abrir(obraId, secId) {
-    const { esc, nom, abrirHoja } = J(), o = X().obraPorId(obraId);
+  // «directo»: lo que está abierto en el lector (Jitas, sidur), que no es un libro del catálogo con capítulos
+  function abrir(obraId, secId, directo) {
+    const { esc, nom, abrirHoja } = J(); let o = X().obraPorId(obraId), dir = null;
+    if (directo && directo.d && !(o && (o.secciones || []).some((x) => x.id === secId))) {
+      const sec = Object.assign({ id: "actual", titulo: {} }, directo.seccion);
+      dir = { s: sec, base: directo.d.segmentos || [], cs: [] };
+      o = Object.assign({ titulo: {} }, directo.obra || o, { secciones: [sec] }); secId = sec.id;
+    }
     if (!o || !(o.secciones || []).length) return;
-    const T = L(), secs = o.secciones, coms = X().comentariosDe(o.id);
+    const T = L(), secs = o.secciones, coms = dir ? [] : X().comentariosDe(o.id);
     const seg = (k, ops) => `<div class="seg" role="group">${ops.map(([v, txt]) => `<button data-${k}="${v}" aria-pressed="${op[k] === v}">${esc(txt)}</button>`).join("")}</div>`;
     const opcion = (i, s) => `<option value="${i}">${esc(nom(s.titulo) || s.id)}</option>`;
     const iSec = Math.max(0, secs.findIndex((s) => s.id === secId));
     abrirHoja(`<div class="pdf-hoja">
       <div class="aj-cab"><span class="aj-cab-ic">${ICONO}</span><h2>${esc(T.titulo)}</h2></div>
       <p class="pdf-libro"><b>${esc(nom(o.titulo))}</b></p>
-      <h3 class="aj-grupo">${esc(T.que)}</h3>
+      <div ${dir ? "hidden" : ""}><h3 class="aj-grupo">${esc(T.que)}</h3>
       <div class="seg" role="group" id="pdf-alc">
         ${secId ? `<button data-alc="este" aria-pressed="true">${esc(T.este)}</button>` : ""}
         <button data-alc="rango" aria-pressed="${!secId}">${esc(T.rango)}</button>
@@ -71,7 +77,7 @@
         <label>${esc(T.hasta)}<input type="hidden" id="pdf-hasta"><button type="button" class="pdf-sel" data-para="pdf-hasta"><span></span><i aria-hidden="true">▾</i></button></label>
         <div class="pdf-lista" id="pdf-lista" hidden><input type="search" id="pdf-lq" placeholder="${esc({ es: "Buscar…", en: "Search…", he: "חיפוש…" }[(X().prefs && X().prefs.idiomaApp) || "es"] || "Buscar…")}"><div class="pdf-ops" id="pdf-ops"></div></div>
       </div>
-      <p class="pdf-mucho" id="pdf-mucho" hidden></p>
+      <p class="pdf-mucho" id="pdf-mucho" hidden></p></div>
       <h3 class="aj-grupo">${esc(T.textos)}</h3>${seg("textos", [["ambos", T.heEs], ["tr", T.soloEs], ["he", T.soloHe]])}
       <label class="pdf-chk pdf-exp" ${op.textos === "he" ? "hidden" : ""}><input type="checkbox" id="pdf-exp" ${op.exp ? "checked" : ""}><span>${esc(l3(TL.exp))}</span></label>
       <h3 class="aj-grupo">${esc(l3(TL.tit))}</h3><div class="tl-grilla tl-pdf" role="group">${TIPOS.map(([id, dib, n, dd]) => `<button type="button" class="tl" data-plec="${id}" aria-pressed="${id === tipoReal()}" ${op.textos !== "ambos" && (id === "columnas" || id === "repaso") ? "disabled" : ""}><span class="tl-dib">${window.Lectura.dibujo(dib)}</span><b>${esc(l3(n))}</b><small>${esc(l3(dd))}</small></button>`).join("")}</div>
@@ -128,11 +134,11 @@
       $("#pdf-crear").onclick = async () => {
         const b = $("#pdf-crear"), est = $("#pdf-estado"), elegidos = coms.filter((c) => op.coment[c.id]);
         // Sin internet sólo se puede si todo lo elegido ya está guardado en el teléfono
-        if (window.Red.sin() && !(await todoGuardado(o, lista(), elegidos))) { window.Red.cartel("pdf"); return; }
+        if (!dir && window.Red.sin() && !(await todoGuardado(o, lista(), elegidos))) { window.Red.cartel("pdf"); return; }
         b.disabled = true;
         try {
           const secsSel = lista();
-          const datos = await cargarTodo(o, secsSel, coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
+          const datos = dir ? [dir] : await cargarTodo(o, secsSel, coms.filter((c) => op.coment[c.id]), (n, tot) => (est.textContent = `${T.armando} ${n}/${tot}`));
           const partes = partir(datos);
           if (partes.length === 1) { J().cerrarHoja(); mostrar(o, htmlDe(o, datos, secsSel), secsSel); return; }
           hojaPartes(o, partes, secsSel, new Set());
@@ -286,6 +292,7 @@
       setTimeout(() => (document.title = tituloAntes), 1500);
     };
     window.scrollTo(0, 0);
+    if (esIOS()) armarPDF(v, nombre); // se arma solo: queda un único botón, «Compartir / guardar»
   }
 
   /* ---------- PDF armado en el teléfono (iPhone / iPad) ---------- */

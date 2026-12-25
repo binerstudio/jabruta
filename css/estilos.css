@@ -132,7 +132,8 @@ body.inmersivo.ocultar .barra { transform: translateY(-110%); }
 .espejo { display: inline-block; }
 [dir="rtl"] .espejo { transform: scaleX(-1); }
 .progreso-lectura { position: absolute; inset-inline: 0; bottom: -1px; height: 2px; }
-.progreso-lectura i { display: block; height: 100%; width: 0; background: var(--laton-claro); border-radius: 2px; transition: width .15s linear; }
+.progreso-lectura i { display: block; height: 100%; width: 100%; background: var(--laton-claro); transform: scaleX(0); transform-origin: 0 50%; }
+[dir="rtl"] .progreso-lectura i { transform-origin: 100% 50%; }
 
 /* ---------- Navegación (píldora flotante) ---------- */
 .nav {
@@ -604,7 +605,7 @@ body.con-audio .capas-flotante { transform: translateY(150%); opacity: 0; pointe
   position: fixed; z-index: 50; inset-inline: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 560px; margin-inline: auto;
   background: var(--hoja); border-radius: 30px; padding: 10px 20px 22px;
   box-shadow: var(--sombra-alta); max-height: 86vh; overflow-y: auto;
-  transform: translateY(0); transition: transform 450ms var(--ease-drawer); will-change: transform;
+  transform: translateY(0); transition: transform 340ms var(--ease-drawer); will-change: transform;
 }
 @keyframes subir { from { transform: translateY(105%); } }
 .hoja.fuera { transform: translateY(calc(100% + 24px)); }

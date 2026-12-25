@@ -61,7 +61,6 @@ p.tapada { color: transparent !important; text-shadow: 0 0 12px var(--tinta-3); 
 /* Foco */
 [data-lec="foco"] #app .lector .seif { opacity: .24; transition: opacity .3s, box-shadow .3s; }
 [data-lec="foco"] #app .lector .seif:is(.centro, .leyendo, .activo) { opacity: 1; box-shadow: 0 0 0 1.5px var(--laton-claro), var(--sombra-alta); }
-[data-lec="foco"] #app .lector:not(:has(.centro)) .seif:first-of-type { opacity: 1; }
 
 /* Letra grande */
 [data-lec="grande"] #app .lector .original { font-size: calc(var(--tam) * 1.5); line-height: 1.75; text-align: right; }

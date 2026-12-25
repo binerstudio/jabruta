@@ -223,10 +223,12 @@
     if (enCamino[clave]) return enCamino[clave];
     enCamino[clave] = (async () => {
       try {
+        // El texto y las nekudot automáticas se piden juntos (antes uno esperaba al otro)
+        const auto = Promise.resolve(sb.from("nikud_auto").select("ref, nikud").eq("obra_id", obraId).eq("seccion_id", secId)).then((x) => x.data, () => null);
         const { data, error } = await sb.from("segmentos").select("ref, num, orden, original, nikud, traduccion, explicacion, frases")
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
         if (error || !data || !data.length) return null;
-        if (data.some((g) => !g.nikud)) await mezclarNikudAuto(obraId, secId, data);
+        if (data.some((g) => !g.nikud)) mezclarNikudAuto(data, await auto);
         const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
         const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
         revisada[clave] = Date.now(); idb.set(clave, r);
@@ -237,13 +239,16 @@
   }
   // Nekudot automáticas (Dicta): las que ya se generaron para esta sección se suman a los textos sin nikud
   const limpiarAuto = (x) => String(x || "").replace(/\u05BD/g, "");
-  async function mezclarNikudAuto(obraId, secId, segs) {
-    try {
-      const { data } = await sb.from("nikud_auto").select("ref, nikud").eq("obra_id", obraId).eq("seccion_id", secId);
-      const m = {}; (data || []).forEach((x) => (m[x.ref] = x.nikud));
-      segs.forEach((g) => { if (!g.nikud && m[g.ref]) { g.nikud = limpiarAuto(m[g.ref]); g.nikudAuto = true; } });
-    } catch (e) { /* sin nikud automático no pasa nada */ }
+  function mezclarNikudAuto(segs, data) {
+    const m = {}; (data || []).forEach((x) => (m[x.ref] = x.nikud));
+    segs.forEach((g) => { if (!g.nikud && m[g.ref]) { g.nikud = limpiarAuto(m[g.ref]); g.nikudAuto = true; } });
   }
+  // Apenas se apoya el dedo en un capítulo se empieza a traer: cuando se suelta, ya está (o casi)
+  document.addEventListener("pointerdown", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/leer/"]'); if (!a || !enLinea()) return;
+    const p = a.getAttribute("href").split("?")[0].split("/").slice(2).map(decodeURIComponent); if (!p[1] || p[0] === "jitas" || /^tefila-/.test(p[1])) return;
+    idb.get("sec:" + p[0] + "/" + p[1]).then((g) => { if (!g) traerSeccion(p[0], p[1]); });
+  }, { passive: true });
   const faltaNikud = () => !!(lec.d && !lec.tefila && (lec.d.segmentos || []).some((g) => !g.nikud && /[א-ת]/.test(g.original || "")));
   async function generarNikud(btn) {
     const o = lec.obra, s = lec.seccion; if (!o || !s || !lec.d) return;
@@ -525,7 +530,7 @@
   }
 
   /* ---------- Navegación y barra ---------- */
-  const marcaHTML = `<img class="logo logo-claro" src="assets/logo-h.png" alt="Jabruta" width="168" height="36"><img class="logo logo-oscuro" src="assets/logo-h-oscuro.png" alt="Jabruta" width="168" height="36">`;
+  const marcaHTML = `<img class="logo logo-claro" src="assets/logo-h.webp" alt="Jabruta" width="168" height="36"><img class="logo logo-oscuro" loading="lazy" src="assets/logo-h-oscuro.webp" alt="Jabruta" width="168" height="36">`;
   function pintarNav(actual) {
     const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
     if (sesionCta.rol === "admin") items.push(["#/panel", "panel", I.panel]);
@@ -552,21 +557,22 @@
       if (window.UI) window.UI.menuIdioma(bi, prefs.idiomaApp, elegir, { titulo: esc({ es: "Idioma de la app", en: "App language", he: "שפת האפליקציה" }[prefs.idiomaApp]) });
       else { const o = ["es", "en", "he"]; elegir(o[(o.indexOf(prefs.idiomaApp) + 1) % 3]); }
     };
-    alScroll();
+    pedirScroll();
   }
   // Barra de abajo: se achica al bajar y vuelve a su tamaño al subir (o al llegar arriba de todo)
   let navY = 0;
-  function achicarNav() {
-    const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  function achicarNav(max) {
+    max = Math.max(0, max);
     const y = Math.max(0, Math.min(max, window.scrollY)), d = y - navY; // sin contar el rebote de las puntas en iPhone
     if (y < 24) { $nav.classList.remove("chica"); navY = y; return; }
     if (Math.abs(d) < 10) return;
     $nav.classList.toggle("chica", d > 0); navY = y;
   }
-  let ultimoY = 0;
+  let ultimoY = 0, cuadroScroll = 0;
   function alScroll() {
     const y = window.scrollY;
-    achicarNav();
+    const max = document.documentElement.scrollHeight - innerHeight; // se mide antes de cambiar nada
+    achicarNav(max);
     $barra.classList.toggle("solida", y > 6);
     if (document.body.classList.contains("inmersivo")) {
       if (y > ultimoY + 8 && y > 140) document.body.classList.add("ocultar");
@@ -575,11 +581,12 @@
     ultimoY = y;
     const p = $("#prog");
     if (p && !document.body.classList.contains("modo-libro")) {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      p.style.width = (max > 0 ? Math.min(100, (scrollY / max) * 100) : 100) + "%";
+      p.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, y / max)).toFixed(4) : 1})`;
     }
   }
-  window.addEventListener("scroll", alScroll, { passive: true });
+  // Como mucho una vez por cuadro
+  function pedirScroll() { if (!cuadroScroll) cuadroScroll = requestAnimationFrame(() => { cuadroScroll = 0; alScroll(); }); }
+  window.addEventListener("scroll", pedirScroll, { passive: true });
 
   const vacio = (ic, titulo, sub, extra = "") =>
     `<div class="vacio"><div class="vacio-ic">${ic}</div><b>${esc(titulo)}</b>${sub ? `<p>${esc(sub)}</p>` : ""}${extra}</div>`;
@@ -2883,12 +2890,13 @@
       if (ultimo && rutaDe(ultimo.vuelta) === ruta) v.pop(); else if (ultimo) v.length = 0;
       guardarVuelta(v);
       if (b) b.remove();
+      document.body.classList.remove("con-volver");
       return;
     }
     if (!b) {
       b = document.createElement("button"); b.id = "volver-flota"; b.className = "volver-flota";
       b.innerHTML = `<span class="espejo">${I.atras}</span><span>${esc(opc("volver"))}</span>`;
-      b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); if (u) { location.hash = u.vuelta; if (u.y > 150) volverAltura(u.y, rutaDe(u.vuelta)); } };
+      b.onclick = () => { const w = leerVuelta(), u = w.pop(); guardarVuelta(w); b.remove(); document.body.classList.remove("con-volver"); if (u) { location.hash = u.vuelta; if (u.y > 150) volverAltura(u.y, rutaDe(u.vuelta)); } };
       document.body.appendChild(b);
     }
     b.dataset.fuera = /^\/(leer|tefila)\b/.test(ruta) ? "" : "1"; // fuera del lector se le hace lugar arriba
@@ -2910,9 +2918,10 @@
   let atrasBarra = "";
   function ajustarVolverConBarra(atras) { atrasBarra = atras || ""; aplicarVolverFlota(); }
   function aplicarVolverFlota() {
-    const b = document.getElementById("volver-flota"); if (!b) return;
+    const b = document.getElementById("volver-flota"); if (!b) { document.body.classList.remove("con-volver"); return; }
     const u = leerVuelta().slice(-1)[0];
     b.hidden = !!(u && atrasBarra && rutaDe(atrasBarra) === rutaDe(u.vuelta));
+    document.body.classList.toggle("con-volver", !b.hidden && b.dataset.fuera === "1");
   }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a[data-salto]");
@@ -3510,8 +3519,8 @@
     document.body.appendChild(el);
     const fin = () => { if (!el.isConnected) return; el.classList.add("sale"); setTimeout(() => el.remove(), 380); };
     el.addEventListener("pointerdown", fin);
-    setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 260);
-    setTimeout(fin, 1750);
+    setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 120);
+    setTimeout(fin, 900);
   }
   function rutear() {
     if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(rutearAhora); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }

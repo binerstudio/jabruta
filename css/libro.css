@@ -363,7 +363,7 @@ i.punto-res { width: 10px; height: 10px; }
 .ml[data-cols="1"] .ml-flujo .original { text-align: right; }
 /* Táctil: en las hojas, el deslizamiento lo maneja el libro (pasar de página); se puede seguir haciendo zoom con dos dedos */
 .ml-hojas { touch-action: pinch-zoom; }
-html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; }
+@media (min-width: 900px) { html:has(body.modo-libro) { overflow: hidden; overscroll-behavior: none; } }
 /* Modo libro en el celular: el mismo papel, pero se baja con el dedo */
 .ml-desliza { display: block; height: auto; }
 .ml-desliza .ml-escena { display: block; padding: 4px 0 0; }
