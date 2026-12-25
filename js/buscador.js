@@ -244,7 +244,7 @@ Sueños|sueno,suenos,sonar,dreams,interpretacion de suenos,hatavat jalom|bavli-b
 Dormir|antes de dormir,noche,acostarse,kriat shema al hamita,bedtime,hamapil||k71~La noche y el Shemá de dormir,oj239~Shulján Aruj
 Mujeres|mujer judia,mujeres en la tora,mitzvot de la mujer,women||b:nerot-shabat~Las velas,b:jala~Jalá,k162~La tevilá,t7.4~Devorá,t8.1~Jana,t28.31~Éshet jáil
 
-Historias|historia,historias,maase,maasiot,maises,mases,cuento,cuentos,relatos,stories,tzadik,tzadikim,milagros de tzadikim,para contar,מעשיות|ein-iaakov,jasidut-shivjei-habesht|#/maasiot~Las 70 historias,m:flauta-iom-kipur,m:kamtza-y-bar-kamtza,m:rabi-akiva-y-rajel,m:el-principe-pavo
+Historias|historia,historias,maase,maasiot,maises,mases,cuento,cuentos,relatos,stories,tzadik,tzadikim,milagros de tzadikim,para contar,מעשיות|ein-iaakov,jasidut-shivjei-habesht|#/maasiot~Las 150 historias,m:flauta-iom-kipur,m:kamtza-y-bar-kamtza,m:rabi-akiva-y-rajel,m:el-principe-pavo
 Rabí Akiva|rabi akiva,rabbi akiva,akiva,akiba|bavli-berajot|m:rabi-akiva-y-rajel,m:todo-es-para-bien,m:la-gota-y-la-piedra,g:bavli-berajot.61b~Rabí Akiva y el Shemá
 Hilel y Shamai|hilel,hillel,shamai,shammai,beit hilel,beit shamai,no hagas a otro,lo que no te gusta|mishna-40|m:en-un-solo-pie,m:hilel-en-el-techo,g:bavli-shabat.31a~Las historias de Hilel (Guemará),g:mishna-40.1~«Si yo no soy para mí…»
 Rabí Najman|rabi najman,najman,nachman,breslov,breslev,rebe najman||m:el-principe-pavo,m:el-sabio-y-el-simple
