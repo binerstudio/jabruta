@@ -1644,8 +1644,3 @@ body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; paddi
   .nav.chica { transform: scale(.84); transition: transform .3s cubic-bezier(.3, .8, .3, 1), opacity .3s; }
 }
 @media (prefers-reduced-motion: reduce) { .nav, .nav.chica { transition: none; } }
-
-/* ---------- Inicio: cartel del día de pausa (en lugar del libro) ---------- */
-.mesa.pausa { gap: 14px; margin-block: 14px 8px; padding: 22px 20px 24px; border-radius: 24px; background: var(--papel, #fff); border: 1px solid var(--laton-claro); box-shadow: 0 10px 26px rgba(50, 30, 10, .08); text-align: center; }
-.mesa.pausa img { width: 132px; height: 132px; object-fit: contain; }
-.mesa.pausa p { margin: 0; max-width: 30ch; font-size: 19px; font-weight: 600; line-height: 1.4; text-wrap: balance; color: var(--tinta); }
