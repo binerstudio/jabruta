@@ -301,6 +301,22 @@
   const TXA = { es: { arma: "Armando PDF…", hojas: (a, b) => `Armando PDF… hoja ${a} de ${b}`, listo: "Compartir / guardar PDF", error: "No se pudo armar el PDF. Probá con menos secciones." },
     en: { arma: "Building PDF…", hojas: (a, b) => `Building PDF… page ${a} of ${b}`, listo: "Share / save PDF", error: "Couldn't build the PDF. Try fewer sections." },
     he: { arma: "מכין PDF…", hojas: (a, b) => `מכין PDF… עמוד ${a} מתוך ${b}`, listo: "שיתוף / שמירת PDF", error: "לא ניתן ליצור את ה-PDF. נסו פחות פרקים." } };
+  // El iPhone dibuja en el canvas las palabras con ךְ o ךָ (דרך, צריך) corridas para arriba. Se mide cuánto las corre
+  // (en los demás navegadores da 0) y se las baja esa misma medida.
+  function arreglarJafFinal() {
+    const P = CanvasRenderingContext2D.prototype; if (P.__jaf) return; P.__jaf = 1;
+    const pie = (w) => {
+      const c = document.createElement("canvas"); c.width = 160; c.height = 200; const x = c.getContext("2d", { willReadFrequently: true });
+      x.font = '400 80px "Frank Ruhl Libre", serif'; x.direction = "rtl"; x.textAlign = "left"; x.fillText(w, 30, 110);
+      const d = x.getImageData(0, 0, 160, 200).data; for (let i = d.length - 1; i > 0; i -= 4) if (d[i] > 90) return Math.floor(i / 640); return 0;
+    };
+    const corre = (pie("ך") - pie("ך\u05B0")) / 80; if (!(corre > 0.03 && corre < 0.5)) return;
+    const orig = P.fillText;
+    P.fillText = function (t, x, y, m) {
+      if (/ך[\u05B0\u05B8]/.test(t)) y += corre * (parseFloat((/([\d.]+)px/.exec(this.font) || [])[1]) || 0);
+      return m === undefined ? orig.call(this, t, x, y) : orig.call(this, t, x, y, m);
+    };
+  }
   async function armarPDF(v, nombre) {
     const T = TXA[(X().prefs && X().prefs.idiomaApp) || "es"] || TXA.es, b = v.querySelector("#pdf-ok");
     if (b.dataset.listo) return;
@@ -314,6 +330,7 @@
       }
       // html2canvas falla con degradés de elementos de tamaño 0 (los adornos): se ignoran esos cortes
       if (!CanvasGradient.prototype.__jbr) { const o = CanvasGradient.prototype.addColorStop; CanvasGradient.prototype.addColorStop = function (p, c) { if (isFinite(p)) o.call(this, Math.min(1, Math.max(0, p)), c); }; CanvasGradient.prototype.__jbr = 1; }
+      arreglarJafFinal();
       const a5 = op.tam === "a5", W = a5 ? 559 : 794, H = a5 ? 794 : 1123;
       const M = a5 ? { t: 49, s: 45, b: 57 } : { t: 64, s: 60, b: 72 }, CH = H - M.t - M.b;
       const papel = v.querySelector(".pp-papel");
