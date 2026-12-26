@@ -897,13 +897,16 @@
   // a que no haya ninguno abierto, y a que pasen al menos 2 días desde la primera visita
   const tutLibre = (k = "inicio") => { try { const v = alm.get("tutVistos", {}) || {}; return !document.querySelector(".tut-capa, .intro") && (alm.get("tutApagado", false) || (!!v.inicio && (k === "inicio" || !!v[k]))); } catch (e) { return false; } };
   const veteranoDon = () => { const p = leerN("jabruta.primeraVisita"); if (!p) { localStorage.setItem("jabruta.primeraVisita", ahora()); return false; } return ahora() - p > 48 * hora; };
+  // El cartelito chico puede salir desde el primer día, pero solo a quien ya entró a un libro y salió, y un buen rato después del cartel del mail
+  const yaLeyo = () => veteranoDon() || leerN("jabruta.salioDeLibro") > 0;
+  const trasCorreo = () => !window.Correo || window.Correo.dejaDonar();
   function avisoDonar() {
     try {
       // Una visita cuenta una sola vez cada 30 minutos (recargar no suma)
       let n = leerN("jabruta.visitas");
       if (ahora() - leerN("jabruta.ultimaVisita") > 0.5 * hora) { n++; localStorage.setItem("jabruta.visitas", n); }
       localStorage.setItem("jabruta.ultimaVisita", ahora());
-      if (!veteranoDon() || esDonante() || n < 3 || n % 3 !== 0 || ahora() - leerN("jabruta.donarVisto") < 30 * hora) return;
+      if (!veteranoDon() || !trasCorreo() || esDonante() || n < 3 || n % 3 !== 0 || ahora() - leerN("jabruta.donarVisto") < 30 * hora) return;
       setTimeout(() => {
         if (location.hash && location.hash !== "#/") return;
         if (!tutLibre("inicio")) return;
@@ -920,11 +923,11 @@
   let bannerT = null;
   function bannerDonar() {
     try {
-      if (!veteranoDon() || esDonante() || leerN("jabruta.visitas") < 2 || ahora() - leerN("jabruta.bannerVisto") < 8 * hora) return;
+      if (!yaLeyo() || !trasCorreo() || esDonante() || ahora() - leerN("jabruta.bannerVisto") < 8 * hora) return;
       clearTimeout(bannerT);
       bannerT = setTimeout(() => {
         const h = location.hash;
-        if (!(h.startsWith("#/obra/") || h.startsWith("#/biblioteca")) || document.querySelector(".donar-banner") || !tutLibre("biblioteca")) return;
+        if (!(h.startsWith("#/obra/") || h.startsWith("#/biblioteca")) || document.querySelector(".donar-banner") || !tutLibre("biblioteca") || !trasCorreo() || (!$hoja.hidden && !$hoja.classList.contains("fuera"))) return;
         localStorage.setItem("jabruta.bannerVisto", ahora());
         const T = TX_AV[prefs.idiomaApp] || TX_AV.es, el = document.createElement("div");
         el.className = "donar-banner"; el.setAttribute("role", "status");

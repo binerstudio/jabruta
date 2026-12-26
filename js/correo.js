@@ -100,22 +100,31 @@
     const f = document.querySelector(".correo-fila"); if (f) f.innerHTML = dentro();
   });
 
-  /* ---------- Cartel: al salir de un libro, a quien ya usó la app otro día ---------- */
+  /* ---------- Cartel: apenas sale de un libro, ya desde el primer día ---------- */
   let antes = location.hash, visto = false, reloj = null;
   const leyendo = (h) => /^#\/(leer|tefila)/.test(h);
-  function toca() {
-    const hoy = Math.floor(Date.now() / DIA), d = leer("dias", []); if (!d.includes(hoy)) { d.push(hoy); poner("dias", d.slice(-5)); }
-    return !visto && navigator.onLine !== false && d.length >= 2 && !leer("no", false) && !leer("alta", null) && Date.now() - leer("cuando", 0) > CADA;
-  }
+  const pendiente = () => !leer("no", false) && !leer("alta", null) && Date.now() - leer("cuando", 0) > CADA;
+  const toca = () => !visto && navigator.onLine !== false && pendiente();
+  const ocupado = () => {
+    const h = document.getElementById("hoja"), x = J() && J().x;
+    return document.hidden || (x && x.voz && x.voz.activa) || !!document.querySelector(".tut-capa, .intro, #tef-modal, .donar-banner, .abre-libro") || (h && !h.hidden && !h.classList.contains("fuera")) || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "");
+  };
   addEventListener("hashchange", () => {
-    const vengo = antes; antes = location.hash; clearTimeout(reloj);
-    if (!leyendo(vengo) || leyendo(location.hash) || /^#\/(donar|cuenta|panel)/.test(location.hash) || !toca()) return;
-    reloj = setTimeout(() => {
-      const h = document.getElementById("hoja"), x = J() && J().x;
-      if (document.hidden || leyendo(location.hash) || (x && x.voz && x.voz.activa) || document.querySelector(".tut-capa, .intro, #tef-modal") || (h && !h.hidden && !h.classList.contains("fuera")) || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
-      visto = true; poner("cuando", Date.now()); abrir("cartel");
-    }, 1500);
+    const vengo = antes; antes = location.hash;
+    if (leyendo(location.hash)) { clearInterval(reloj); return; }
+    if (!leyendo(vengo)) return;
+    try { if (!localStorage.getItem("jabruta.salioDeLibro")) localStorage.setItem("jabruta.salioDeLibro", Date.now()); } catch (e) { /* sin guardado */ }
+    clearInterval(reloj); if (!toca()) return;
+    // Si justo hay un tutorial u otra ventana, espera a que la cierren (hasta 3 minutos) en vez de perderse
+    let libre = 0, n = 0;
+    reloj = setInterval(() => {
+      if (++n > 360 || !toca()) return clearInterval(reloj);
+      libre = ocupado() || /^#\/(donar|cuenta|panel)/.test(location.hash) ? 0 : libre + 1;
+      if (libre < 3) return;
+      clearInterval(reloj); visto = true; poner("cuando", Date.now()); abrir("cartel");
+    }, 500);
   });
-  toca();
-  window.Correo = { abrir, htmlAjustes: () => `<div class="correo-fila">${dentro()}</div>` };
+  // Los carteles de donar van después: nunca antes que este ni pegados a él
+  const dejaDonar = () => !pendiente() && Date.now() - leer("cuando", 0) > 20 * 6e4;
+  window.Correo = { abrir, dejaDonar, htmlAjustes: () => `<div class="correo-fila">${dentro()}</div>` };
 })();
