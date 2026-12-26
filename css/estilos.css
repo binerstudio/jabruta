@@ -96,9 +96,11 @@ img, svg { display: block; }
 .vista .obras > :nth-child(n+6), .vista .carrusel > :nth-child(n+6), .vista .bento > :nth-child(n+6), .vista .lista > li:nth-child(n+6) { animation-delay: 165ms; }
 .vista > .capas-flotante, .vista.sin-anim > *, .vista.sin-anim .obras > *, .vista.sin-anim .carrusel > *, .vista.sin-anim .bento > *, .vista.sin-anim .lista > li, .vista.sin-anim .capa, .vista.sin-anim .frase-tr, .vista.sin-anim .lomo { animation: none; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-::view-transition-old(root) { animation: .18s ease-out both salir-vt; }
-::view-transition-new(root) { animation: none; }
-@keyframes salir-vt { to { opacity: 0; } }
+/* La pantalla vieja se desvanece por encima mientras la nueva va entrando: así no se ve un instante en blanco */
+.sale-vista { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; background: var(--papel); transition: opacity .15s ease-out; will-change: opacity; contain: strict; }
+.sale-vista > div { position: absolute; margin: 0; }
+.sale-vista * { animation: none !important; transition: none !important; }
+.sale-vista.ya { opacity: 0; }
 
 /* ---------- Barra superior ---------- */
 .barra {

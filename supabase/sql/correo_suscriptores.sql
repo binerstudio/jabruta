@@ -39,3 +39,6 @@ revoke all on function public.correo_alta(text, uuid, text, text, boolean, text)
 revoke all on function public.correo_baja(uuid) from public;
 grant execute on function public.correo_alta(text, uuid, text, text, boolean, text) to anon, authenticated;
 grant execute on function public.correo_baja(uuid) to anon, authenticated;
+
+-- 26/12/2026: huso horario de cada persona, baja escribiendo el mail y registro de lo enviado (tabla correo_envios).
+-- Ver la migración correo_zona_envios_y_baja_por_mail.

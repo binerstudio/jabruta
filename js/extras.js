@@ -419,7 +419,7 @@
   }
   // Primera vez en cada pantalla: aparece solo (si no hay otra ventana abierta)
   function alEntrar(k) {
-    if (!TUT[k] || visto(k) || X().alm.get("tutApagado", false)) return;
+    if (!TUT[k] || visto(k) || X().alm.get("tutApagado", false) || window.vieneDeBaja) return;
     const foto = rabino(TUT[k].pasos[0][0]).lista, ruta = location.hash;
     setTimeout(async () => {
       await Promise.race([foto, espera(4000)]);

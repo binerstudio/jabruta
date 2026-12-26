@@ -3521,11 +3521,57 @@
     const fin = () => { if (!el.isConnected) return; el.classList.add("sale"); setTimeout(() => el.remove(), 380); };
     el.addEventListener("pointerdown", fin);
     setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 120);
-    setTimeout(fin, 900);
+    // Termina cuando el libro terminó de abrirse de verdad (un reloj fijo la cortaba si la pantalla tardaba en dibujarse)
+    el.querySelector(".al-escena").addEventListener("animationend", (e) => { if (e.animationName === "al-zoom") fin(); });
+    setTimeout(fin, 3500);
   }
+  // Las tapas se tienen bajadas y listas desde el arranque, para que no aparezcan de golpe al abrir una pantalla
+  const tapasListas = [];
+  setTimeout(() => ["sidur", "jumash", "tehilim", "tania", "rambam", "halaja", "guemara", "mishna", "maamarim"].map((x) => "tapas/" + x).concat("libro-abierto", "estante", "cielo-manana", "cielo-tarde", "cielo-noche").forEach((x) => { const im = new Image(); im.src = `assets/${x}.webp`; im.decode().catch(() => {}); tapasListas.push(im); }), 1200);
+  // Espera (muy poquito) a que estén listas las imágenes que se van a ver primero
+  function imagenesListas(ms) {
+    const alto = innerHeight, ims = [...$app.querySelectorAll("img")].filter((im) => { const q = im.getBoundingClientRect(); return q.width && q.top < alto && q.bottom > 0 && q.left < innerWidth && q.right > 0; });
+    ims.forEach((im) => { im.loading = "eager"; im.decoding = "sync"; });
+    return Promise.race([Promise.all(ims.map((im) => im.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, ms))]);
+  }
+  // Las animaciones de entrada esperan, quietas en el primer cuadro, a que la pantalla esté lista, y arrancan todas juntas.
+  // Lo que queda fuera de la vista (cientos de libros en la biblioteca) no se anima: eso era lo que las trababa.
+  function prepararEntradas() {
+    if (!$app.getAnimations) return [];
+    const alto = innerHeight, ancho = innerWidth, van = [], cajas = new Map();
+    const lista = $app.getAnimations({ subtree: true }).filter((a) => a.effect && a.effect.target && !a.effect.pseudoElement && a.effect.getTiming().iterations === 1);
+    lista.forEach((a) => { const e = a.effect.target; if (!cajas.has(e)) cajas.set(e, e.getBoundingClientRect()); });
+    lista.forEach((a) => {
+      const q = cajas.get(a.effect.target);
+      if (q.top > alto + 40 || q.bottom < -40 || q.left > ancho + 40 || q.right < -40) a.cancel();
+      else { a.pause(); a.currentTime = 0; van.push(a); }
+    });
+    return van;
+  }
+  // Cambio de pantalla. (El efecto propio del navegador, startViewTransition, en iPhone congela las animaciones de adentro.)
+  let hashVisto = null, turnoPant = 0;
+  const pantallaLisa = (h) => !/^#\/(leer|tefila|obra|panel)/.test(h || "");
   function rutear() {
-    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(rutearAhora); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }
-    else rutearAhora();
+    const antes = hashVisto, turno = ++turnoPant; hashVisto = location.hash;
+    document.querySelectorAll(".sale-vista").forEach((x) => x.remove());
+    if (primera || matchMedia("(prefers-reduced-motion: reduce)").matches) rutearAhora();
+    else {
+      const vieja = pantallaLisa(antes) && pantallaLisa(location.hash) ? $app.querySelector(":scope > .vista") : null; let sale = null;
+      if (vieja) {
+        const q = $app.getBoundingClientRect(), dentro = document.createElement("div"); sale = document.createElement("div");
+        sale.className = "sale-vista"; sale.setAttribute("aria-hidden", "true"); sale.inert = true;
+        dentro.className = $app.className; dentro.style.cssText = `top:${q.top}px;left:${q.left}px;width:${q.width}px;max-width:none`;
+        dentro.append(vieja); sale.append(dentro); document.body.append(sale);
+      }
+      rutearAhora();
+      const entradas = prepararEntradas();
+      // Dos cuadros de margen: lo nuevo se dibuja tapado por lo viejo, y recién ahí arranca el movimiento
+      const cuadro = () => new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 120); });
+      imagenesListas(160).then(cuadro).then(cuadro).then(() => {
+        if (turno === turnoPant && sale) { sale.classList.add("ya"); setTimeout(() => sale.remove(), 200); }
+        entradas.forEach((a) => { try { a.play(); } catch (e) { /* ya no está */ } });
+      });
+    }
     primera = false;
     setTimeout(contadores, 500);
     if (/^#\/(obra|biblioteca)/.test(location.hash)) bannerDonar();
