@@ -260,6 +260,7 @@ window.Premium = (() => {
         <p class="h-nota" id="pl-calc"></p>
         <button class="btn pri" id="pl-crear" style="width:100%;justify-content:center">${esc(t.crear)}</button></section></div>`;
     const calc = () => { const o = X().obraPorId(el.querySelector("#pl-obra").value), d = +el.querySelector("#pl-plazo").value; if (o) el.querySelector("#pl-calc").textContent = t.porDiaTxt(Math.max(1, Math.ceil((o.secciones || []).length / d))); };
+    if (window.UI) window.UI.mejorar(el);
     el.querySelector("#pl-obra").onchange = calc; el.querySelector("#pl-plazo").onchange = calc; calc();
     el.querySelector("#pl-crear").onclick = () => {
       const d = +el.querySelector("#pl-plazo").value, f = new Date(); f.setDate(f.getDate() + d - 1);

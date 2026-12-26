@@ -508,10 +508,9 @@ window.LibroInit = function (J) {
     else { scrollTo(0, 0); const el = ref && document.getElementById("s-" + ref); if (el && el !== $(".seif", X.$app)) el.scrollIntoView({ block: "start" }); }
     aviso(dice);
   }
-  function htmlAjustes() {
+  function htmlAjustes(ic, que) {
     const P = tx("papeles");
-    return `${window.Lectura.htmlFila()}
-      <div class="ajuste"><span>${esc(tx("fondo"))}</span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>`;
+    return `<div class="ajuste aj-fila ancha">${ic}<span class="aj-tx"><b>${esc(tx("fondo"))}</b><small>${que}</small></span><div class="papeles">${Object.keys(PAPELES).map((k) => `<button class="papel p-${k}" data-papel="${k}" aria-pressed="${(prefs.papel || "crema") === k}" aria-label="${esc(P[k])}" title="${esc(P[k])}"></button>`).join("")}</div></div>`;
   }
   function atarAjustes(re) {
     $$("#hoja [data-lect]").forEach((b) => b.onclick = () => { cambiarLectura(b.dataset.lect); re(); });

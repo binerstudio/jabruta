@@ -2020,7 +2020,9 @@
     const T = { tit: { es: "Idiomas y capas", en: "Languages and layers", he: "שפות ושכבות" }, cap: { es: "Qué mostrar", en: "Show", he: "מה להציג" }, idi: { es: "Idiomas · combiná los que quieras", en: "Languages · combine any", he: "שפות · אפשר לשלב" },
       he: { es: "Hebreo", en: "Hebrew", he: "עברית" }, es: { es: "Español", en: "Spanish", he: "ספרדית" }, en: { es: "Inglés", en: "English", he: "אנגלית" }, fon: { es: "Fonética", en: "Phonetics", he: "תעתיק" },
       fonSub: { es: "Cómo se lee, en letras latinas (automática)", en: "How it sounds, in Latin letters (automatic)", he: "איך קוראים, באותיות לטיניות" }, mas: { es: "Resaltar y más opciones", en: "Highlight and more", he: "הדגשה ועוד" } };
-    const fila = (k, txt, on, sub, extra) => `<label class="ajuste aj-switch"><span><b ${extra || ""}>${esc(txt)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><input type="checkbox" class="d-switch" data-hi="${k}" ${on ? "checked" : ""}></label>`;
+    const MAS = { he: ["עב", "El texto original", "The original text", "הטקסט המקורי"], es: ["ES", "La traducción al español", "The Spanish translation", "התרגום לספרדית"], en: ["EN", "La traducción al inglés", "The English translation", "התרגום לאנגלית"], fon: ["Aa"],
+      nikud: ["אָ", "Los puntitos que marcan las vocales", "The dots that mark the vowels", "הנקודות שמסמנות את התנועות"], explicacion: ["?", "Un comentario corto debajo de cada párrafo", "A short note under each paragraph", "הערה קצרה מתחת לכל פסקה"] };
+    const fila = (k, txt, on, sub, extra) => `<label class="ajuste aj-fila aj-switch"><i class="aj-ic aj-ic-tx" aria-hidden="true">${MAS[k][0]}</i><span class="aj-tx"><b ${extra || ""}>${esc(txt)}</b><small>${esc(sub || MAS[k][lg === "en" ? 2 : lg === "he" ? 3 : 1])}</small></span><input type="checkbox" class="d-switch" data-hi="${k}" ${on ? "checked" : ""}></label>`;
     abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.mundo}</span><h2>${esc(T.tit[lg])}</h2></div>
       <h3 class="aj-grupo">${esc(T.idi[lg])}</h3>
       ${fila("he", T.he[lg], L.he, "", 'lang="he"')}${fila("es", T.es[lg], L.es)}${fila("en", T.en[lg], L.en)}${conFonetica() ? fila("fon", T.fon[lg], L.fon, T.fonSub[lg]) : ""}
@@ -2039,7 +2041,7 @@
         // si quedó todo apagado, se vuelve a prender el hebreo: se refleja en la hoja
         const n = idiomasLec(); $hoja.querySelectorAll("[data-hi=he]").forEach((y) => (y.checked = n.he));
       }));
-      $("#hi-mas").onclick = () => { cerrarHoja(); setTimeout(hojaResaltarMas, 250); };
+      $("#hi-mas").onclick = () => hojaResaltarMas();
       const gn = $("#hi-genik"); if (gn) gn.onclick = () => generarNikud(gn);
     });
   }
@@ -2693,13 +2695,24 @@
       <a class="btn pri beta-err" href="https://wa.me/972539325551?text=${encodeURIComponent("Hola, encontré un error en Jabruta: ")}" target="_blank" rel="noopener">${esc(x[4])}</a></div>`);
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-beta]"); if (b) { e.preventDefault(); hojaBeta(); } });
+  // Todas las ventanas que suben desde abajo pasan por acá: el título y la cruz quedan siempre a la vista,
+  // se arrastran desde cualquier lado y, si cambia lo de adentro, el alto se acomoda suave.
+  let tituloHoja = "", altoAnim = null;
+  const suave = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function abrirHoja(html, alAbrir) {
-    const yaAbierta = !$hoja.hidden && !$hoja.classList.contains("fuera");
+    const yaAbierta = !$hoja.hidden && !$hoja.classList.contains("fuera"), alto0 = yaAbierta ? $hoja.offsetHeight : 0;
     if (!yaAbierta) focoPrevio = document.activeElement;
-    $hoja.innerHTML = `<div class="asa" aria-hidden="true"></div><button class="hoja-cerrar btn-ic" type="button" aria-label="${esc(t("cerrar"))}">${I.cerrar}</button>${html}`;
+    $hoja.classList.remove("alta");
+    $hoja.innerHTML = `<div class="hoja-tope"><div class="asa" aria-hidden="true"></div><button class="hoja-cerrar btn-ic" type="button" aria-label="${esc(t("cerrar"))}">${I.cerrar}</button></div>${html}`;
+    const tope = $hoja.firstElementChild, prim = tope.nextElementSibling, esTit = (x) => x && x.matches("h2, .aj-cab");
+    const tit = esTit(prim) ? prim : prim && prim.matches(".desc-hoja, .pdf-hoja") && esTit(prim.firstElementChild) ? prim.firstElementChild : null;
+    if (tit) { tope.insertBefore(tit, tope.lastElementChild); tope.classList.add("con-titulo"); }
+    const h2 = $hoja.querySelector("h2"), nuevo = h2 ? h2.textContent : "", otra = nuevo !== tituloHoja; tituloHoja = nuevo;
+    if (h2) $hoja.setAttribute("aria-label", nuevo); else $hoja.removeAttribute("aria-label");
     $hoja.querySelector(".hoja-cerrar").onclick = cerrarHoja;
-    clearTimeout(cierreHoja);
+    clearTimeout(cierreHoja); arrastre = null; $hoja.classList.remove("arrastrando"); $hojaFondo.classList.remove("arrastrando");
     $hoja.style.transitionDuration = ""; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
+    const bd = document.querySelector(".donar-banner:not(.sale) .donar-banner-x"); if (bd) bd.onclick(); // nunca encima de una ventana
     if (!yaAbierta) {
       $hoja.hidden = $hojaFondo.hidden = false;
       $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
@@ -2707,49 +2720,73 @@
       $hoja.classList.remove("fuera"); $hojaFondo.classList.remove("oculta");
     }
     if (window.Extras) window.Extras.bloquear("hoja", true);
+    if (!yaAbierta || otra) $hoja.scrollTop = 0;
     if (alAbrir) alAbrir();
-    const f = $hoja.querySelector("textarea, input, button");
-    if (f) f.focus({ preventScroll: true });
+    if (window.UI) window.UI.mejorar($hoja);
+    if (yaAbierta && otra && $hoja.animate && suave()) {
+      const alto1 = $hoja.offsetHeight; if (altoAnim) altoAnim.cancel();
+      if (Math.abs(alto1 - alto0) > 6) altoAnim = $hoja.animate([{ height: alto0 + "px" }, { height: alto1 + "px" }], { duration: 340, easing: "cubic-bezier(.32,.72,0,1)" });
+      [...$hoja.children].forEach((x) => { if (x !== tope) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); });
+    }
+    marcarTope();
+    $hoja.focus({ preventScroll: true });
   }
-  function cerrarHoja() {
+  const marcarTope = () => { const x = $hoja.querySelector(".hoja-tope"); if (x) x.classList.toggle("bajo", $hoja.scrollTop > 3); };
+  $hoja.tabIndex = -1;
+  $hoja.addEventListener("scroll", marcarTope, { passive: true });
+  function cerrarHoja(ms) {
     if ($hoja.hidden || $hoja.classList.contains("fuera")) return;
     if (window.UI && window.UI.sonido) try { window.UI.sonido("cerrar"); } catch (er) { /* sin sonido */ }
-    // Sale por el mismo borde por el que entró
-    $hoja.style.transitionDuration = "300ms"; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
+    if (window.UI && window.UI.cerrarMenu) window.UI.cerrarMenu();
+    // Sale por el mismo borde por el que entró; si la soltaron con envión, sigue a esa velocidad
+    const dur = typeof ms === "number" ? ms : 320;
+    $hoja.style.transitionDuration = dur + "ms"; $hoja.style.transform = ""; $hojaFondo.style.opacity = "";
     $hoja.classList.add("fuera"); $hojaFondo.classList.add("oculta");
     clearTimeout(cierreHoja);
-    cierreHoja = setTimeout(() => { if ($hoja.classList.contains("fuera")) $hoja.hidden = $hojaFondo.hidden = true; }, 320);
+    cierreHoja = setTimeout(() => { if ($hoja.classList.contains("fuera")) $hoja.hidden = $hojaFondo.hidden = true; }, dur + 30);
     if (window.Extras) window.Extras.bloquear("hoja", false);
     $app.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo"));
     if (focoPrevio && focoPrevio.focus) focoPrevio.focus({ preventScroll: true });
   }
-  $hojaFondo.onclick = cerrarHoja;
-  // Arrastrar la hoja hacia abajo para cerrarla (sigue al dedo 1:1; al soltar decide por distancia o velocidad)
+  $hojaFondo.onclick = () => cerrarHoja();
+  // Arrastrar para cerrar: sigue al dedo desde el título o desde cualquier parte cuando el contenido está arriba de todo
   let arrastre = null;
-  $hoja.addEventListener("pointerdown", (e) => {
-    if (arrastre || innerWidth >= 700 || !e.target.closest(".asa")) return;
-    arrastre = { y0: e.clientY, t0: performance.now(), dy: 0, id: e.pointerId, alto: $hoja.offsetHeight };
-    try { $hoja.setPointerCapture(e.pointerId); } catch (x) { /* nada */ }
-    $hoja.classList.add("arrastrando");
-  });
-  $hoja.addEventListener("pointermove", (e) => {
-    if (!arrastre || e.pointerId !== arrastre.id) return;
-    let dy = e.clientY - arrastre.y0;
-    if (dy < 0) dy = -Math.pow(-dy, 0.6); // hacia arriba ofrece resistencia
-    arrastre.dy = dy;
-    $hoja.style.transform = `translateY(${dy}px)`;
-    $hojaFondo.style.opacity = String(Math.max(0, 1 - Math.max(dy, 0) / arrastre.alto));
-  });
-  const soltarHoja = (e) => {
-    if (!arrastre || e.pointerId !== arrastre.id) return;
-    const { dy, t0, alto } = arrastre, vel = dy / Math.max(1, performance.now() - t0);
+  $hoja.addEventListener("touchstart", (e) => {
     arrastre = null;
-    $hoja.classList.remove("arrastrando");
-    if (dy > alto * 0.3 || (vel > 0.11 && dy > 12)) cerrarHoja();
-    else { $hoja.style.transform = ""; $hojaFondo.style.opacity = ""; } // vuelve rápido a su lugar
+    if (innerWidth >= 700 || e.touches.length > 1 || e.target.closest("input[type=range], textarea, select")) return;
+    for (let n = e.target; n && n !== $hoja; n = n.parentElement) if (n.scrollTop > 0) return; // una lista de adentro a medio bajar
+    const d = e.touches[0];
+    arrastre = { x: d.clientX, y: d.clientY, tope: !!e.target.closest(".hoja-tope"), va: false, dy: 0, alto: $hoja.offsetHeight, m: [], t: performance.now() };
+  }, { passive: true });
+  $hoja.addEventListener("touchmove", (e) => {
+    const a = arrastre; if (!a) return;
+    const d = e.touches[0], dx = d.clientX - a.x, dy = d.clientY - a.y;
+    if (!a.va) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { arrastre = null; return; } // está moviendo una tira de costado
+      if (!a.tope && ($hoja.scrollTop > 0 || dy < 0)) { a.y = d.clientY; a.t = performance.now(); return; }        // está bajando por el contenido
+      if (!e.cancelable) { arrastre = null; return; }
+      if (dy > 0 || a.tope) e.preventDefault();
+      if (Math.abs(dy) < 4) return;
+      a.va = true; a.y = d.clientY; a.m = [[a.t, d.clientY - dy], [performance.now(), d.clientY]]; $hoja.classList.add("arrastrando"); $hojaFondo.classList.add("arrastrando");
+      return;
+    }
+    e.preventDefault();
+    a.dy = dy < 0 ? -Math.pow(-dy, 0.6) : dy; // hacia arriba ofrece resistencia
+    a.m.push([performance.now(), d.clientY]); if (a.m.length > 6) a.m.shift();
+    $hoja.style.transform = `translate3d(0, ${a.dy}px, 0)`;
+    $hojaFondo.style.opacity = String(Math.max(0, 1 - Math.max(a.dy, 0) / a.alto));
+  }, { passive: false });
+  const soltarHoja = (e) => {
+    const a = arrastre; arrastre = null; if (!a || !a.va) return;
+    const p = a.m[0], u = a.m[a.m.length - 1], v = p && u && u[0] > p[0] && performance.now() - u[0] < 90 ? (u[1] - p[1]) / (u[0] - p[0]) : 0;
+    $hoja.classList.remove("arrastrando"); $hojaFondo.classList.remove("arrastrando");
+    void $hoja.offsetWidth;
+    // Decide por dónde iba a terminar: cuánto la bajó más el envión
+    if (e.type !== "touchcancel" && a.dy > 10 && v > -0.1 && ((v > 0.45 && a.dy > 36) || a.dy + v * 220 > a.alto * 0.38)) cerrarHoja(Math.round(Math.max(200, Math.min(340, (a.alto - a.dy) / Math.max(v, 0.9)))));
+    else { $hoja.style.transform = ""; $hojaFondo.style.opacity = ""; }
   };
-  $hoja.addEventListener("pointerup", soltarHoja);
-  $hoja.addEventListener("pointercancel", soltarHoja);
+  $hoja.addEventListener("touchend", soltarHoja);
+  $hoja.addEventListener("touchcancel", soltarHoja);
 
   /* =========================================================
      Opciones de cada seif: medallón en el seif que se está leyendo + mantener apretado
@@ -3177,56 +3214,93 @@
   }
 
   /* ---------- Ajustes ---------- */
+  let pestAj = "";
   function abrirAjustes() {
+    const L = (es, en, he) => esc({ es, en, he }[prefs.idiomaApp] || es), enLibro = /^#\/(leer|tefila)/.test(location.hash);
+    pestAj = enLibro ? "lectura" : "general";
     const seg = (nombre, ops, actual) => `<div class="seg" role="group">${ops.map(([v, txt, extra]) =>
       `<button data-${nombre}="${v}" aria-pressed="${String(actual) === String(v)}" ${extra || ""}>${txt}</button>`).join("")}</div>`;
-    const TA = { es: ["General", "Lectura", "Sonidos", "Ruiditos al tocar, pasar de página y bajar", "Sin internet"], en: ["General", "Reading", "Sounds", "Little sounds on tap, page turn and scroll", "Offline"], he: ["כללי", "קריאה", "צלילים", "צלילים בלחיצה, בהעברת דף ובגלילה", "ללא אינטרנט"] }[prefs.idiomaApp];
-    const grupo = (tit) => `<h3 class="aj-grupo">${esc(tit)}</h3>`;
+    const DIB = {
+      mundo: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z",
+      tema: "M12 4V2.500 M12 21.500V20 M4 12H2.500 M21.500 12H20 M6.300 6.300l-1-1 M18.700 18.700l-1-1 M17.700 6.300l1-1 M5.300 18.700l1-1 M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9z",
+      intro: "M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900z M18.500 16.500v4 M16.500 18.500h4",
+      son: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z M15.500 9a4 4 0 0 1 0 6 M18 6.500a7.500 7.500 0 0 1 0 11",
+      lec: "M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.800 2-1.600 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500z M12 6.500V20",
+      fondo: "M12 3.500s6.500 6.700 6.500 11a6.500 6.500 0 0 1-13 0c0-4.300 6.500-11 6.500-11z",
+      tam: "M3.500 18.500 8.500 6l5 12.500 M5.200 14.500h6.600 M15 18.500l3-7.500 3 7.500 M16 16.200h4",
+      lin: "M10 6h10.500 M10 12h10.500 M10 18h10.500 M5 5v14 M3 7l2-2 2 2 M3 17l2 2 2-2",
+      com: "M4.500 5.500h15v10.500h-8l-4 3.500V16h-3z M8 9.200h8 M8 12.300h5",
+      pron: "M12 3.500a3 3 0 0 0-3 3V11a3 3 0 0 0 6 0V6.500a3 3 0 0 0-3-3z M6 11a6 6 0 0 0 12 0 M12 17v3.500",
+      baja: "M12 4v11 M7.500 11 12 15.500 16.500 11 M5 19.500h14",
+    };
+    const ic = (k) => `<i class="aj-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="${DIB[k]}"/></svg></i>`;
+    // Cada opción: dibujito, nombre, para qué sirve y el control
+    const fila = (k, tit, que, control, ancho) => `<div class="ajuste aj-fila ${ancho ? "ancha" : ""}">${ic(k)}<span class="aj-tx"><b>${tit}</b><small>${que}</small></span>${control}</div>`;
+    const llave = (k, tit, que, id, si) => `<label class="ajuste aj-fila aj-switch">${ic(k)}<span class="aj-tx"><b>${tit}</b><small>${que}</small></span><input type="checkbox" class="d-switch" id="${id}" ${si ? "checked" : ""}></label>`;
+    const letras = (attr, lista, act, muestra, he) => `<div class="tira-letras" role="group">${lista.map(([v, fam]) => `<button data-${attr}="${v}" aria-pressed="${act === v}" title="${esc(fam)}"><b style="font-family:'${fam}'" ${he ? 'lang="he"' : ""}>${muestra}</b><small>${esc(he ? fam.replace(/ (Libre|Hebrew|CLM|One|SC|Round|Sans Hebrew)$/, "") : fam)}</small></button>`).join("")}</div>`;
+    const PEST = [["general", L("General", "General", "כללי")], ["lectura", L("Lectura", "Reading", "קריאה")]].concat(sb ? [["baja", L("Descargas", "Downloads", "הורדות")]] : [], [["ayuda", L("Ayuda", "Help", "עזרה")]]);
+    const panel = (k, html) => `<section class="aj-panel" data-panel="${k}" role="tabpanel" ${pestAj === k ? "" : "hidden"}>${html}</section>`;
     abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.ajustes}</span><h2>${esc(t("ajustes"))}</h2></div>
-      ${window.Instalar ? window.Instalar.htmlAjustes() : ""}
-      ${window.Correo ? window.Correo.htmlAjustes() : ""}
-      ${tarjetaDonar(true)}
-      ${grupo(TA[0])}
-      <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
-      <div class="ajuste"><span>${esc(t("tema"))}</span>${seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema)}</div>
-      <label class="ajuste aj-switch"><span><b>${esc({ es: "Intro al abrir", en: "Intro on launch", he: "פתיח בכניסה" }[prefs.idiomaApp])}</b><small>${esc({ es: "La animación del logo al entrar", en: "The logo animation when opening", he: "אנימציית הלוגו בפתיחה" }[prefs.idiomaApp])}</small></span><input type="checkbox" class="d-switch" id="aj-intro" ${prefs.intro !== false ? "checked" : ""}></label>
-      <label class="ajuste aj-switch"><span><b>${esc(TA[2])}</b><small>${esc(TA[3])}</small></span><input type="checkbox" class="d-switch" id="aj-son" ${prefs.sonidos !== false ? "checked" : ""}></label>
-      ${grupo(TA[1])}
-      ${window.Libro ? window.Libro.htmlAjustes() : ""}
-      <div class="ajuste aj-letras"><span>${esc(t("letraHeb"))}</span><div class="tira-letras" role="group">${FUENTES_HE.map(([v, fam]) => `<button data-letra="${v}" aria-pressed="${prefs.letra === v}" title="${esc(fam)}"><b style="font-family:'${fam}'" lang="he">אבג</b><small>${esc(fam.replace(/ (Libre|Hebrew|CLM|One|SC|Round|Sans Hebrew)$/,""))}</small></button>`).join("")}</div></div>
-      <div class="ajuste aj-letras"><span>${esc({ es: "Letra de la traducción", en: "Translation font", he: "גופן התרגום" }[prefs.idiomaApp])}</span><div class="tira-letras" role="group">${FUENTES_TR.map(([v, fam]) => `<button data-letratr="${v}" aria-pressed="${(prefs.letraTr || "newsreader") === v}" title="${esc(fam)}"><b style="font-family:'${fam}'">Aa</b><small>${esc(fam)}</small></button>`).join("")}</div></div>
-      <div class="ajuste"><span>${esc({ es: "Pronunciación de la fonética", en: "Phonetics pronunciation", he: "הגייה בתעתיק" }[prefs.idiomaApp])}</span>${seg("pron", [["sef", esc({ es: "Sefaradí (Baruj)", en: "Sephardi (Baruch)", he: "ספרדית (Baruj)" }[prefs.idiomaApp])], ["ashk", esc({ es: "Ashkenazí (Boruj)", en: "Ashkenazi (Boruch)", he: "אשכנזית (Boruj)" }[prefs.idiomaApp])]], prefs.pron === "ashk" ? "ashk" : "sef")}</div>
-      <div class="ajuste"><span>${esc({ es: "Comentarios en el texto", en: "Commentaries in the text", he: "מפרשים בטקסט" }[prefs.idiomaApp])}</span>${seg("vcom", [["etiquetas", esc({ es: "Etiquetas", en: "Tags", he: "תגיות" }[prefs.idiomaApp])], ["boton", esc({ es: "Botón «Ver comentarios»", en: "“View commentaries” button", he: "כפתור «מפרשים»" }[prefs.idiomaApp])]], prefs.verComent === "boton" ? "boton" : "etiquetas")}</div>
-      <div class="ajuste"><span>${esc(t("tamano"))}</span>
-        <div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>
-        <div class="muestra" lang="he">בְּרֵאשִׁית</div>
-      </div>
-      <div class="ajuste"><span>${esc(t("interlineado"))}</span>${seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea)}</div>
-      ${hayVoz ? `<div class="ajuste"><span>${esc(t("vozAudio"))}</span><button class="btn" id="b-voz" style="height:40px">${I.parlante}${esc(t("elegirVoz"))}</button></div>` : ""}
-      ${window.Extras ? window.Extras.htmlAjustesTut() : ""}
-      <a class="aj-creditos" href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a>
-      ${sb ? `${grupo(TA[4])}<div class="ajuste"><span>${esc(tOff("tit"))}</span><button class="btn" id="b-offline" style="height:40px">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline">${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p></div>` : ""}`, () => {
-      cargarMuestrasFuentes();
-      $hoja.querySelectorAll(".tira-letras").forEach((t) => { const b = t.querySelector('[aria-pressed="true"]'); if (b) t.scrollLeft = b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
-      $hoja.querySelectorAll("[data-pron]").forEach((b) => b.onclick = () => { prefs.pron = b.dataset.pron; guardarPrefs(); re(); if (location.hash.startsWith("#/leer/") || location.hash.startsWith("#/tefila/")) repintarConservandoScroll(); });
-      $hoja.querySelectorAll("[data-vcom]").forEach((b) => b.onclick = () => { prefs.verComent = b.dataset.vcom; guardarPrefs(); re(); if (lec.obra && location.hash.startsWith("#/leer/")) repintarConservandoScroll(); });
+      ${panel("general", `
+        ${fila("mundo", esc(t("idiomaApp")), L("En qué idioma ves los botones y los menús", "The language of buttons and menus", "שפת הכפתורים והתפריטים"), seg("app", [["es", "Español"], ["en", "English"], ["he", "עברית", 'lang="he"']], prefs.idiomaApp), true)}
+        ${fila("tema", esc(t("tema")), L("Los colores de toda la app. Noche cansa menos la vista a oscuras.", "Colors for the whole app. Night is easier on the eyes in the dark.", "הצבעים של כל האפליקציה. לילה נוח יותר בחושך."), seg("tema", [["claro", esc(t("claro"))], ["pergamino", esc(t("pergamino"))], ["oscuro", esc(t("oscuro"))]], prefs.tema), true)}
+        ${llave("intro", L("Intro al abrir", "Intro on launch", "פתיח בכניסה"), L("La animación del logo al entrar", "The logo animation when opening", "אנימציית הלוגו בפתיחה"), "aj-intro", prefs.intro !== false)}
+        ${llave("son", L("Sonidos", "Sounds", "צלילים"), L("Ruiditos al tocar, pasar de página y bajar", "Little sounds on tap, page turn and scroll", "צלילים בלחיצה, בהעברת דף ובגלילה"), "aj-son", prefs.sonidos !== false)}
+        ${window.Correo ? window.Correo.htmlAjustes() : ""}
+        ${window.Instalar ? window.Instalar.htmlAjustes() : ""}
+        ${tarjetaDonar(true)}
+        <a class="aj-creditos" href="#/creditos">${L("Créditos y licencias", "Credits and licenses", "קרדיטים ורישיונות")}</a>`)}
+      ${panel("lectura", `
+        <div class="aj-previa"><div><small>${L("Así se va a ver", "This is how it will look", "כך זה ייראה")}</small><p class="aj-pre-he" lang="he" dir="rtl">וּקְנֵה לְךָ חָבֵר</p><p class="aj-pre-tr">${prefs.idiomaApp === "en" ? "And acquire a friend for yourself" : "Y conseguite un compañero"}</p></div></div>
+        ${window.Lectura ? `<button class="ajuste aj-fila aj-abre" type="button" data-tipolec>${ic("lec")}<span class="aj-tx"><b>${L("Tipo de lectura", "Reading style", "סוג קריאה")}</b><small>${L("Cómo se acomoda la página", "How the page is laid out", "איך הדף מסודר")}</small></span><span class="aj-val">${esc(window.Lectura.nombre(window.Lectura.actual()))}</span></button>` : ""}
+        ${fila("tam", esc(t("tamano")), L("Mové el punto y mirá la muestra de arriba", "Move the dot and watch the sample above", "הזיזו את הנקודה וראו את הדוגמה למעלה"), `<div class="rango"><span class="a1" aria-hidden="true">א</span><input type="range" id="r-tam" min="18" max="34" step="1" value="${prefs.tam}" aria-label="${esc(t("tamano"))}"><span class="a2" aria-hidden="true">א</span></div>`, true)}
+        ${fila("lin", esc(t("interlineado")), L("El aire entre un renglón y otro", "The room between lines", "הרווח בין השורות"), seg("int", [[1.6, esc(t("compacto"))], [1.9, esc(t("normal"))], [2.2, esc(t("amplio"))]], prefs.interlinea), true)}
+        ${window.Libro ? window.Libro.htmlAjustes(ic("fondo"), L("El color de la hoja", "The color of the page", "צבע הדף")) : ""}
+        ${fila("lec", esc(t("letraHeb")), L("Deslizá para ver todas", "Swipe to see them all", "החליקו כדי לראות את כולן"), letras("letra", FUENTES_HE, prefs.letra, "אבג", true), true)}
+        ${fila("tam", L("Letra de la traducción", "Translation font", "גופן התרגום"), L("Deslizá para ver todas", "Swipe to see them all", "החליקו כדי לראות את כולן"), letras("letratr", FUENTES_TR, prefs.letraTr || "newsreader", "Aa"), true)}
+        ${fila("com", L("Comentarios en el texto", "Commentaries in the text", "מפרשים בטקסט"), L("Etiquetas: el nombre de cada comentarista. Botón: todos juntos en uno solo.", "Tags: each commentator by name. Button: all of them in one.", "תגיות: שם של כל מפרש. כפתור: כולם יחד."), seg("vcom", [["etiquetas", L("Etiquetas", "Tags", "תגיות")], ["boton", L("Un botón", "One button", "כפתור אחד")]], prefs.verComent === "boton" ? "boton" : "etiquetas"), true)}
+        ${fila("pron", L("Pronunciación de la fonética", "Phonetics pronunciation", "הגייה בתעתיק"), L("Cómo se escribe el hebreo en letras latinas", "How Hebrew is written in Latin letters", "איך העברית נכתבת באותיות לטיניות"), seg("pron", [["sef", L("Sefaradí (Baruj)", "Sephardi (Baruch)", "ספרדית (Baruj)")], ["ashk", L("Ashkenazí (Boruj)", "Ashkenazi (Boruch)", "אשכנזית (Boruj)")]], prefs.pron === "ashk" ? "ashk" : "sef"), true)}
+        ${hayVoz ? `<button class="ajuste aj-fila aj-abre" type="button" id="b-voz">${ic("son")}<span class="aj-tx"><b>${esc(t("vozAudio"))}</b><small>${L("Quién te lee, y a qué velocidad", "Who reads to you, and how fast", "מי מקריא ובאיזו מהירות")}</small></span></button>` : ""}`)}
+      ${sb ? panel("baja", `
+        <div class="aj-explica">${ic("baja")}<b>${esc(tOff("tit"))}</b><p>${esc(window.Libro ? window.Libro.txDesc("nota") : tOff("nota"))}</p>
+        <button class="btn pri" id="b-offline">${esc(window.Libro ? window.Libro.txDesc("elegir") : tOff(alm.get("offlineFecha", 0) ? "act" : "btn"))}</button><p class="nota-voz" id="n-offline" hidden></p></div>`) : ""}
+      ${panel("ayuda", `<p class="aj-nota">${L("Cada uno te lleva a su pantalla y te muestra paso a paso cómo se usa.", "Each one takes you to its screen and shows you step by step.", "כל מדריך לוקח אתכם למסך שלו ומראה צעד אחר צעד.")}</p>${window.Extras ? window.Extras.htmlAjustesTut() : ""}`)}`, () => {
+      $hoja.classList.add("alta");
+      // Pestañas, siempre a la vista debajo del título
+      $hoja.querySelector(".hoja-tope").insertAdjacentHTML("beforeend", `<div class="seg aj-pest" role="tablist">${PEST.map(([k, n]) => `<button role="tab" data-pest="${k}" aria-pressed="${k === pestAj}" aria-selected="${k === pestAj}">${n}</button>`).join("")}</div>`);
+      const centrar = () => $hoja.querySelectorAll(".tira-letras").forEach((x) => { const b = x.querySelector('[aria-pressed="true"]'); if (b) x.scrollLeft = b.offsetLeft - x.offsetLeft - (x.clientWidth - b.offsetWidth) / 2; });
+      $hoja.style.setProperty("--alto-tope", $hoja.querySelector(".hoja-tope").offsetHeight + "px");
+      cargarMuestrasFuentes(); centrar();
+      $hoja.querySelectorAll("[data-pest]").forEach((b) => b.onclick = () => {
+        const de = PEST.findIndex((x) => x[0] === pestAj), a = PEST.findIndex((x) => x[0] === b.dataset.pest); if (de === a) return;
+        pestAj = b.dataset.pest;
+        $hoja.querySelectorAll("[data-pest]").forEach((x) => { x.setAttribute("aria-pressed", x === b); x.setAttribute("aria-selected", x === b); });
+        $hoja.querySelectorAll(".aj-panel").forEach((x) => { x.hidden = x.dataset.panel !== pestAj; });
+        $hoja.scrollTop = 0; centrar(); window.UI.mejorar($hoja);
+        const v = $hoja.querySelector(`[data-panel="${pestAj}"]`), lado = (a > de ? 1 : -1) * (esRtl() ? -1 : 1);
+        if (v.animate && suave()) v.animate([{ opacity: 0, transform: `translateX(${lado * 22}px)` }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.32,.72,0,1)" });
+      });
+      // Al elegir algo cambia solo lo que hace falta: la ventana no se vuelve a dibujar
+      const sinc = () => {
+        const v = { tema: prefs.tema, letra: prefs.letra, letratr: prefs.letraTr || "newsreader", int: prefs.interlinea, pron: prefs.pron === "ashk" ? "ashk" : "sef", vcom: prefs.verComent === "boton" ? "boton" : "etiquetas", papel: prefs.papel || "crema" };
+        Object.keys(v).forEach((k) => $hoja.querySelectorAll(`[data-${k}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[k]) === String(v[k]))));
+      };
+      const pone = (k, fn, luego) => $hoja.querySelectorAll(`[data-${k}]`).forEach((b) => b.onclick = () => { fn(b.dataset[k]); guardarPrefs(); sinc(); if (luego) luego(); });
+      const enTexto = () => { if (/^#\/(leer|tefila)\//.test(location.hash)) repintarConservandoScroll(); };
+      pone("tema", (x) => { prefs.tema = x; }); pone("letra", (x) => { prefs.letra = x; }); pone("letratr", (x) => { prefs.letraTr = x; }); pone("int", (x) => { prefs.interlinea = +x; });
+      pone("pron", (x) => { prefs.pron = x; }, enTexto); pone("vcom", (x) => { prefs.verComent = x; }, () => { if (lec.obra && location.hash.startsWith("#/leer/")) enTexto(); });
+      if (window.Libro) window.Libro.atarAjustes(sinc);
+      $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
       const bo = $("#b-offline");
       if (bo && window.Libro) bo.onclick = () => window.Libro.abrirDescargas();
       else if (bo) bo.onclick = async () => {
-        bo.disabled = true; const n = $("#n-offline");
+        bo.disabled = true; const n = $("#n-offline"); if (n) n.hidden = false;
         try { await descargarTodo((h, tot) => { if (n) n.textContent = `${tOff("baj")}… ${Math.round(h * 100 / tot)}%`; });
           if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
           if (n) n.textContent = tOff("listo"); bo.textContent = tOff("act");
         } catch (e) { if (n) n.textContent = tOff("err"); }
         bo.disabled = false;
       };
-      const re = () => { const y = $hoja.scrollTop; abrirAjustes(); $hoja.scrollTop = y; };
-      if (window.Libro) window.Libro.atarAjustes(re);
-      $hoja.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => { prefs.idiomaApp = b.dataset.app; guardarPrefs(); cerrarHoja(); rutear(); });
-      $hoja.querySelectorAll("[data-tema]").forEach((b) => b.onclick = () => { prefs.tema = b.dataset.tema; guardarPrefs(); re(); });
-      $hoja.querySelectorAll("[data-letra]").forEach((b) => b.onclick = () => { prefs.letra = b.dataset.letra; guardarPrefs(); re(); });
-      $hoja.querySelectorAll("[data-letratr]").forEach((b) => b.onclick = () => { prefs.letraTr = b.dataset.letratr; guardarPrefs(); re(); });
-      $hoja.querySelectorAll("[data-int]").forEach((b) => b.onclick = () => { prefs.interlinea = +b.dataset.int; guardarPrefs(); re(); });
       const bv = $("#b-voz"); if (bv) bv.onclick = abrirAjustesVoz;
       if (window.Extras) window.Extras.atarAjustesTut();
       const bin = $("#aj-intro"); if (bin) bin.onchange = () => { prefs.intro = bin.checked; guardarPrefs(); };

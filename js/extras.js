@@ -430,8 +430,7 @@
   }
   function htmlAjustes() {
     const { esc } = J();
-    return `<h3 class="aj-grupo">${esc(L3({ es: "Tutoriales", en: "Tutorials", he: "מדריכים" }))}</h3>
-      <div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rab/${v.pasos[0][0]}.webp" alt="" width="320" height="480">${esc(L3(v.t))}</button>`).join("")}</div>`;
+    return `<div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rab/${v.pasos[0][0]}.webp" alt="" width="320" height="480">${esc(L3(v.t))}</button>`).join("")}</div>`;
   }
   function atarAjustes() {
     document.querySelectorAll("[data-tut]").forEach((b) => (b.onclick = () => {
