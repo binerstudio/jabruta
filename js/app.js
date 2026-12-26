@@ -2102,8 +2102,9 @@
   function htmlBloque(b) {
     const dir = b.lang === "he" ? "rtl" : "ltr";
     const Lb = window.Libro;
+    const pal = (x) => { const h = palabras(b.txt, lec.q, x); return (b.tipo === "orig" || b.tipo === "frase-he") && Lb && Lb.claseSeif(b.ref) ? `<span class="trazo">${h}</span>` : h; };
     const cuerpo = b.falta ? `<em>${esc(t("capaNoDisp"))}</em>${Lb ? Lb.htmlFalta(b) : ""}`
-      : palabras(b.txt, lec.q, Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (Lb ? (b.auto ? Lb.htmlAuto(b) : (Lb.htmlRehacer ? Lb.htmlRehacer(b) : "")) : "");
+      : pal(Lb ? Lb.marcasDe(b.ref, b.id.replace(/^b\d+-/, "")) : null) + (Lb ? (b.auto ? Lb.htmlAuto(b) : (Lb.htmlRehacer ? Lb.htmlRehacer(b) : "")) : "");
     if (b.tipo === "orig") return `<div class="original-caja"><p class="original" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p></div>`;
     if (b.tipo === "frase-he") return `<p class="original frase-he" id="${b.id}" lang="he" dir="rtl">${cuerpo}</p>`;
     if (b.tipo === "fon") return `<p class="fonetica" id="${b.id}" lang="und-Latn" dir="ltr">${esc(b.txt)}</p>`;
@@ -2806,7 +2807,6 @@
     ia: { es: "Preguntar a Jabruta IA", en: "Ask Jabruta AI", he: "לשאול את חברותא AI" }
   };
   const opc = (k) => OPC[k][prefs.idiomaApp] || OPC[k].es;
-  const COLORES_RES = ["oro", "verde", "rosa", "azul"];
   let $fila = null, filaRef = null;
   function cerrarFilaSeif() {
     if (!$fila) return;
@@ -2886,16 +2886,13 @@
     const art = document.querySelector("article.seif.centro") || document.querySelector("article.seif");
     const g = art && segPorRef(art.dataset.ref); if (!g) return;
     document.querySelectorAll(".seif.activo").forEach((x) => x.classList.remove("activo")); art.classList.add("activo");
-    const tiene = (datos.cols.find((x) => x.id === "resaltados") || { items: [] }).items.some((x) => x.ref === g.ref);
-    const acc = (id, ic, txt) => `<button class="accion" data-a="${id}"><span>${ic}</span>${esc(txt)}</button>`;
-    abrirHoja(`<h2>${esc(opc("mas"))}</h2><p class="h-nota">${esc(opc("sobre"))}</p>
-      <div class="cita" lang="he">${esc(extracto(g))}…</div>
-      <div class="acciones">
-        <div class="accion acc-res"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/></svg></span>${esc(opc("resaltar"))}<span class="sel-colores">${COLORES_RES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(opc("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(opc("quitar"))}">${I.cerrar}</button>` : ""}</span></div>
-        ${acc("copiar", I.copiar, t("copiar"))}
-
-        ${sesionCta.rol === "admin" && lec.obra && lec.obra.id !== "jitas" ? acc("editar", I.nota, "Editar en el panel") : ""}
-      </div>`, () => { $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b)); });
+    const L3 = (es, en, he) => esc({ es, en, he }[prefs.idiomaApp] || es);
+    const fila = (id, ic, txt, que) => `<button class="ajuste aj-fila aj-abre" type="button" data-a="${id}"><i class="aj-ic" aria-hidden="true">${ic}</i><span class="aj-tx"><b>${txt}</b><small>${que}</small></span></button>`;
+    abrirHoja(`<h2>${esc(opc("resaltar"))}</h2><p class="h-nota">${L3("Elegí un color y se pinta el párrafo que estás leyendo", "Pick a color to paint the paragraph you're reading", "בחרו צבע והפסקה שאתם קוראים תודגש")}</p>
+      ${window.Libro.htmlMuestra(g)}${window.Libro.htmlEstuche(g)}
+      <p class="res-pista">${L3("Para pintar solo unas palabras, dejá el dedo apretado sobre el texto.", "To paint just a few words, press and hold on the text.", "להדגשת כמה מילים בלבד, לחצו לחיצה ארוכה על הטקסט.")}</p>
+      ${fila("copiar", I.copiar, esc(t("copiar")), L3("El párrafo, con su traducción y la fuente", "The paragraph, with translation and source", "הפסקה עם התרגום והמקור"))}
+      ${sesionCta.rol === "admin" && lec.obra && lec.obra.id !== "jitas" ? fila("editar", I.nota, "Editar en el panel", "Solo lo ves vos") : ""}`, () => { $hoja.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => accion(b.dataset.a, g, b)); });
   }
 
   /* =========================================================
@@ -3040,7 +3037,7 @@
     const esFav = datos.fav.some((f) => f.ref === ref), tieneNota = !!datos.notas[ref];
     const acc = (id, ic, txt, cl = "") => `<button class="accion ${cl}" data-a="${id}"><span>${ic}</span>${esc(txt)}</button>`;
     abrirHoja(`
-      <div class="cita" lang="he">${esc(extracto(g))}…</div>
+      ${window.Libro ? window.Libro.htmlMuestra(g) : ""}
       <div class="acciones">
         ${acc("copiar", I.copiar, t("copiar"))}
         ${acc("compartir", I.compartir, t("compartir"))}

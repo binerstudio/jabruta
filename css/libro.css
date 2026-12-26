@@ -315,11 +315,6 @@ i.punto-res { width: 10px; height: 10px; }
 .punto-res.sin svg { width: 12px; height: 12px; }
 .res-oro { --res: #F6DD7B; } .res-verde { --res: #B5E3BE; } .res-rosa { --res: #F7BFC8; } .res-azul { --res: #B4D3F3; }
 .w.res { background: var(--res); color: #1B1A12; border-radius: 0; box-shadow: .26em 0 0 var(--res), -.26em 0 0 var(--res); }
-.seif.res-seg .original-caja, .seif.res-seg > .frase-he { background: color-mix(in srgb, var(--res) 55%, transparent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--res) 55%, transparent); border-radius: 3px; }
-.acc-res { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 14px; cursor: default; }
-.acc-res .sel-colores { margin-inline-start: auto; padding: 0; gap: 10px; }
-.acc-res .punto-res { width: 34px; height: 34px; background: var(--res); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
-.acc-res .punto-res.sin { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tinta-3); color: var(--tinta-2); }
 .dic-tit { font: 700 34px/1.25 var(--f-heb) !important; }
 .dic-chips { margin: 0 0 12px; padding: 0; flex-wrap: wrap; overflow: visible; }
 .dic-ctx { display: flex; flex-direction: column; gap: 3px; margin-block-end: 6px; padding: 12px 14px; border-radius: 14px; background: var(--laton-suave); }

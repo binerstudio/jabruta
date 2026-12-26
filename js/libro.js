@@ -792,8 +792,9 @@ window.LibroInit = function (J) {
   /* =========================================================
      Resaltado, diccionario y referencias cruzadas
      ========================================================= */
+  let resNuevo = null, tRes = 0; // el recién pintado se anima una sola vez
   function marcasDe(ref, clave) { const r = resaltados().filter((x) => x.ref === ref && x.b === clave); return r.length ? r : null; }
-  function claseSeif(ref) { const r = resaltados().find((x) => x.ref === ref && !x.b); return r ? "res-seg res-" + r.color : ""; }
+  function claseSeif(ref) { const r = resaltados().find((x) => x.ref === ref && !x.b); return r ? `res-seg res-${r.color}${ref === resNuevo ? " res-nuevo" : ""}` : ""; }
   function resaltar(ref, color, rango) {
     const g = X.segPorRef(ref); if (!g || !lec.obra) return;
     const c = col("resaltados", tx("resaltados"));
@@ -845,7 +846,36 @@ window.LibroInit = function (J) {
   function htmlAcciones(g, acc) {
     const tiene = resaltados().some((x) => x.ref === g.ref);
     return `${window.Premium && window.Premium.puedeIA() ? acc("ia", window.Premium.IC.chispa, window.Premium.T().preguntar) : ""}${acc("refs", IC.enlace, tx("refsAcc"))}
-      <div class="accion acc-res"><span>${IC.lapiz}</span>${esc(tx("resaltar"))}<span class="sel-colores">${COLORES.map((c) => `<button data-res="${c}" class="punto-res res-${c}" aria-label="${esc(tx("resaltar"))} ${c}"></button>`).join("")}${tiene ? `<button data-res="" class="punto-res sin" aria-label="${esc(tx("quitarRes"))}">${I.cerrar}</button>` : ""}</span></div>`;
+      ${htmlEstuche(g)}`;
+  }
+  // Estuche de resaltadores: se toca uno, sube, y pinta el pasaje de muestra antes de pintarlo en el libro
+  const colorDe = (ref) => (resaltados().find((x) => x.ref === ref && !x.b) || {}).color || "";
+  function htmlMuestra(g) {
+    const txt = String((prefs.capas.nikud && g.nikud) || g.original || g.nikud || "").replace(/<[^>]*>/g, ""), corto = txt.length > 150 ? txt.slice(0, 150).replace(/\s+\S*$/, "").replace(/[.,:;\s]+$/, "") + "…" : txt, c = colorDe(g.ref);
+    return `<div class="res-muestra" lang="he" dir="rtl"><span class="trazo ${c ? "res-" + c : "sin-color"}">${esc(corto)}</span></div>`;
+  }
+  function htmlEstuche(g) {
+    const c = colorDe(g.ref), hay = c || resaltados().some((x) => x.ref === g.ref);
+    const N = { es: { oro: "Amarillo", verde: "Verde", rosa: "Rosa", azul: "Azul", sin: "Borrar" }, en: { oro: "Yellow", verde: "Green", rosa: "Pink", azul: "Blue", sin: "Erase" }, he: { oro: "צהוב", verde: "ירוק", rosa: "ורוד", azul: "כחול", sin: "מחיקה" } }[prefs.idiomaApp] || {};
+    const lapiz = `<svg viewBox="0 0 48 132" aria-hidden="true"><path class="r-punta" d="M17 24V11.500L31 4v20z"/><path class="r-cuello" d="M13 40c0-9 3-16 4-17h14c1 1 4 8 4 17z"/><rect class="r-cuerpo" x="8" y="38" width="32" height="100" rx="6"/><rect class="r-luz" x="13" y="44" width="5" height="88" rx="2.500"/><rect class="r-faja" x="8" y="52" width="32" height="7"/></svg>`;
+    const goma = `<svg viewBox="0 0 48 132" aria-hidden="true"><path class="g-goma" d="M9 40V24c0-7 5-11 15-11s15 4 15 11v16z"/><rect class="g-funda" x="8" y="38" width="32" height="100" rx="4"/><rect class="g-raya" x="8" y="50" width="32" height="6"/></svg>`;
+    return `<div class="estuche" role="group" aria-label="${esc(tx("resaltar"))}" data-rref="${esc(g.ref)}">
+      ${COLORES.map((k) => `<button type="button" data-res="${k}" class="res-lapiz res-${k}" aria-pressed="${k === c}" aria-label="${esc(tx("resaltar"))}: ${esc(N[k] || k)}">${lapiz}<span>${esc(N[k] || k)}</span></button>`).join("")}
+      ${hay ? `<button type="button" data-res="" class="res-lapiz goma" aria-label="${esc(tx("quitarRes"))}">${goma}<span>${esc(N.sin)}</span></button>` : ""}<i class="estuche-frente" aria-hidden="true"></i></div>`;
+  }
+  function pintarCon(b) {
+    const caja = b.closest(".estuche"), ref = caja.dataset.rref, color = b.dataset.res, m = $("#hoja .res-muestra .trazo");
+    $$(".res-lapiz", caja).forEach((x) => x.setAttribute("aria-pressed", x === b));
+    if (m) { m.className = "trazo sin-color"; void m.offsetWidth; if (color) m.className = `trazo res-${color} pintando`; }
+    if (navigator.vibrate) navigator.vibrate(12);
+    clearTimeout(tRes);
+    // Se ve el trazo, y recién ahí se cierra y se pinta en el libro
+    tRes = setTimeout(() => {
+      if (!enLector()) return;
+      cerrarHoja();
+      if (color) { resNuevo = ref; resaltar(ref, color, null); setTimeout(() => { resNuevo = null; const a = $(".seif.res-nuevo"); if (a) a.classList.remove("res-nuevo"); }, 1300); }
+      else { const c = col("resaltados", tx("resaltados")); c.items = c.items.filter((x) => x.ref !== ref); X.persistir("cols"); X.repintar(); }
+    }, color ? 720 : 380);
   }
   function accion(a, g) {
     if (a === "refs") { hojaRefs(g); return true; }
@@ -855,10 +885,7 @@ window.LibroInit = function (J) {
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("button"); if (!b) return;
     if (b.dataset.res != null && b.closest("#hoja")) {
-      const art = $(".seif.activo"), ref = art && art.dataset.ref; if (!ref) return;
-      cerrarHoja();
-      if (b.dataset.res) resaltar(ref, b.dataset.res, null);
-      else { const c = col("resaltados", tx("resaltados")); c.items = c.items.filter((x) => x.ref !== ref); X.persistir("cols"); X.repintar(); }
+      pintarCon(b);
     }
     else if ("focoX" in b.dataset) concentrar(false);
     else if (b.dataset.cm) { e.stopPropagation(); verComentario(b.dataset.cm.split(".")[0], b.dataset.base, b.dataset.cm); }
@@ -1258,5 +1285,5 @@ window.LibroInit = function (J) {
     if (enObra() && $(".ml-portada") && String(innerWidth >= 900 ? 2 : 1) !== $(".ml-portada").dataset.cols) X.rutearAhora(); else if ($lado && !$lado.hidden) pintarPanel(); });
 
   window.Libro = { activo, cambiarLectura, htmlBarra, atarBarra, htmlAjustes, atarAjustes, pantallaObra, montar, alAbrir, comentarios, refVisible, irARef, mostrar, reacomodar,
-    marcasDe, claseSeif, htmlAcciones, accion, htmlFalta, htmlAuto, htmlRehacer, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
+    marcasDe, claseSeif, htmlEstuche, htmlMuestra, htmlAcciones, accion, htmlFalta, htmlAuto, htmlRehacer, abrir, alRutear, rutaSefaria, abrirDescargas, txDesc };
 };
