@@ -766,7 +766,7 @@ article.seif { position: relative; }
 @keyframes al-entra { from { opacity: 0; } }
 @keyframes al-sale { to { opacity: 0; } }
 @keyframes al-tapa { to { transform: rotateY(178deg); } }
-@keyframes al-hoja { to { transform: rotateY(176deg); } }
+@keyframes al-hoja { to { transform: rotateY(176deg) translateZ(-3px); } }
 @keyframes al-centrar { 0% { transform: rotateX(22deg) scale(.86); } 18% { transform: rotateX(18deg) scale(.92); } 60%, 100% { transform: rotateX(8deg) translateX(-50%); } }
 @keyframes al-brillo { 0%, 45% { opacity: 0; } 75% { opacity: 1; } 100% { opacity: .9; } }
 @keyframes al-zoom { 0%, 62% { transform: scale(1); } 100% { transform: scale(2.4) translateY(4%); } }
@@ -1652,8 +1652,8 @@ body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; paddi
   .nav, .capas-flotante, .reproductor, .hoja-fondo, .tefila .tef-flecha { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 a, button, summary, label { touch-action: manipulation; }
-/* La animación de abrir un libro dura la mitad */
-.al-escena, .al-libro { animation-duration: .95s; }
-.al-tapa { animation-duration: .45s; animation-delay: .06s; } .al-hoja.h1 { animation-duration: .3s; animation-delay: .32s; } .al-hoja.h2 { animation-duration: .3s; animation-delay: .42s; }
-.abre-libro.sale { animation-duration: .2s; }
+/* Ritmo de la animación de abrir un libro */
+.al-escena, .al-libro, .al-brillo { animation-duration: 1.9s; }
+.al-tapa { animation-duration: .85s; animation-delay: .3s; } .al-hoja.h1 { animation-duration: .54s; animation-delay: .78s; } .al-hoja.h2 { animation-duration: .54s; animation-delay: .96s; }
+.abre-libro.sale { animation-duration: .34s; }
 .bj-heb { flex: 0 0 88px; width: 88px; min-width: 0; text-align: center; text-wrap: balance; }

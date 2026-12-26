@@ -3520,7 +3520,9 @@
     const fin = () => { if (!el.isConnected) return; el.classList.add("sale"); setTimeout(() => el.remove(), 380); };
     el.addEventListener("pointerdown", fin);
     setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 120);
-    setTimeout(fin, 900);
+    // Termina cuando el libro terminó de abrirse de verdad (un reloj fijo la cortaba si la pantalla tardaba en dibujarse)
+    el.querySelector(".al-escena").addEventListener("animationend", (e) => { if (e.animationName === "al-zoom") fin(); });
+    setTimeout(fin, 3500);
   }
   // Las tapas se tienen bajadas y listas desde el arranque, para que no aparezcan de golpe al abrir una pantalla
   const tapasListas = [];
