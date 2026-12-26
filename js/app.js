@@ -3679,6 +3679,7 @@
   }
   function medir(p) {
     try {
+      if (!/^(www\.)?jabruta\.com$/.test(location.hostname) || navigator.webdriver) return; // solo la página de verdad: las pruebas no cuentan
       if (sesionCta.rol === "admin" || p[0] === "panel" || localStorage.getItem("jabruta.noMedir") === "1" || /bot|crawl|spider|headless/i.test(navigator.userAgent)) return;
       const ruta = "/" + (p[0] || ""), obra = p[0] === "leer" ? p[1] || "" : p[0] === "tefila" ? "tefila" : "";
       const clave = ruta + "|" + obra + "|" + (p[2] || "");
