@@ -48,6 +48,14 @@
    }
   },
   {
+   "id": "mujeres",
+   "t": {
+    "es": "Mujeres",
+    "en": "Women",
+    "he": "נשים"
+   }
+  },
+  {
    "id": "ocasiones",
    "t": {
     "es": "Ocasiones",
@@ -369,7 +377,8 @@
   {
    "id": "nerot-shabat",
    "cats": [
-    "mitzvot"
+    "mitzvot",
+    "mujeres"
    ],
    "tipo": "mitzva",
    "t": {
@@ -391,7 +400,8 @@
   {
    "id": "nerot-iom-tov",
    "cats": [
-    "mitzvot"
+    "mitzvot",
+    "mujeres"
    ],
    "tipo": "mitzva",
    "t": {
@@ -411,9 +421,33 @@
    }
   },
   {
+   "id": "nerot-iom-kipur",
+   "cats": [
+    "mitzvot",
+    "mujeres"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Velas de Iom Kipur",
+    "en": "Yom Kippur candles",
+    "he": "נרות יום הכיפורים"
+   },
+   "cuando": {
+    "es": "Al encender las velas antes de Iom Kipur (si cae en Shabat, se dice «de Shabat y de Iom Hakipurim»). Después se dice «Shehejeianu».",
+    "en": "When lighting the candles before Yom Kippur (on Shabbat one says “of Shabbat and of Yom Hakippurim”). Then “Shehecheyanu” is said.",
+    "he": "בהדלקת הנרות בערב יום הכיפורים (בשבת אומרים «של שבת ושל יום הכיפורים»). אחר כך מברכים «שהחיינו»."
+   },
+   "fin": "לְהַדְלִיק נֵר שֶׁל יוֹם הַכִּפּוּרִים.",
+   "tr": {
+    "es": "encender la vela de Iom Hakipurim.",
+    "en": "to kindle the light of Yom Hakippurim."
+   }
+  },
+  {
    "id": "jala",
    "cats": [
-    "mitzvot"
+    "mitzvot",
+    "mujeres"
    ],
    "tipo": "mitzva",
    "t": {
@@ -430,6 +464,28 @@
    "tr": {
     "es": "separar jalá.",
     "en": "to separate challah."
+   }
+  },
+  {
+   "id": "tevila",
+   "cats": [
+    "mujeres"
+   ],
+   "tipo": "mitzva",
+   "t": {
+    "es": "Al hatevilá (mikve)",
+    "en": "Al hatevilah (mikveh)",
+    "he": "על הטבילה"
+   },
+   "cuando": {
+    "es": "Al sumergirse en la mikve. El momento exacto de decirla cambia según la costumbre: consultá con una rabanit o un rav.",
+    "en": "When immersing in the mikveh. Exactly when it is said depends on the custom: ask a rebbetzin or a rabbi.",
+    "he": "בטבילה במקווה. הזמן המדויק של הברכה תלוי במנהג: יש לשאול רבנית או רב."
+   },
+   "fin": "עַל הַטְּבִילָה.",
+   "tr": {
+    "es": "sobre la inmersión.",
+    "en": "concerning immersion."
    }
   },
   {
@@ -590,7 +646,8 @@
   {
    "id": "shehejeianu",
    "cats": [
-    "ocasiones"
+    "ocasiones",
+    "mujeres"
    ],
    "tipo": "corta",
    "t": {
@@ -629,6 +686,56 @@
    "tr": {
     "es": "que formó al hombre con sabiduría y creó en él muchas aberturas y muchas cavidades. Es revelado y sabido ante el trono de Tu gloria que, si se abriera una de ellas o se cerrara una de ellas, sería imposible subsistir y estar de pie ante Ti. Bendito eres Tú, Hashem, que cura a toda carne y obra maravillas.",
     "en": "Who formed man with wisdom and created in him many openings and many cavities. It is revealed and known before the throne of Your glory that if one of them were opened or one of them sealed, it would be impossible to exist and stand before You. Blessed are You, Hashem, Who heals all flesh and acts wondrously."
+   }
+  },
+  {
+   "id": "sheasani-kirtzono",
+   "cats": [
+    "mujeres"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Sheasani kirtzonó",
+    "en": "She’asani kirtzono",
+    "he": "שעשני כרצונו"
+   },
+   "cuando": {
+    "es": "A la mañana, en las brajot del despertar, según el nusaj Ashkenaz y Sefard. En el sidur de Jabad no está, y en Edot Hamizraj se dice sin el Nombre: «Baruj sheasani kirtzonó».",
+    "en": "In the morning blessings, according to nusach Ashkenaz and Sefard. It is not in the Chabad siddur, and in Edot HaMizrach it is said without the Name: “Baruch she’asani kirtzono”.",
+    "he": "בברכות השחר, לפי נוסח אשכנז וספרד. אינה מופיעה בסידור חב״ד, ובנוסח עדות המזרח אומרים בלי שם: «ברוך שעשני כרצונו»."
+   },
+   "nota": {
+    "es": "Texto según el nusaj Ashkenaz y Sefard. Ante cualquier duda práctica, consultá a un rav.",
+    "en": "Text according to nusach Ashkenaz and Sefard. For any practical question, ask a rabbi.",
+    "he": "הנוסח לפי נוסח אשכנז וספרד. בכל שאלה למעשה יש לשאול רב."
+   },
+   "fin": "שֶׁעָשַׂנִי כִּרְצוֹנוֹ.",
+   "tr": {
+    "es": "que me hizo según Su voluntad.",
+    "en": "Who made me according to His will."
+   }
+  },
+  {
+   "id": "hagomel",
+   "cats": [
+    "ocasiones",
+    "mujeres"
+   ],
+   "tipo": "corta",
+   "t": {
+    "es": "Hagomel",
+    "en": "Hagomel",
+    "he": "הגומל"
+   },
+   "cuando": {
+    "es": "Al salir bien de un peligro, como una enfermedad seria, y se dice delante de un minián. Después de un parto hay distintas costumbres sobre cómo decirla: consultá.",
+    "en": "After coming safely through danger, such as a serious illness; it is said before a minyan. After childbirth, customs differ on how it is said: ask a rabbi.",
+    "he": "לאחר הצלה מסכנה, כגון מחלה קשה, ואומרים אותה בפני מניין. אחרי לידה יש מנהגים שונים כיצד לומר אותה, ויש לשאול."
+   },
+   "fin": "הַגּוֹמֵל לְחַיָּבִים טוֹבוֹת, שֶׁגְּמָלַנִי טוֹב.",
+   "tr": {
+    "es": "que otorga bienes a los culpables, que me otorgó el bien.",
+    "en": "Who bestows kindness upon the culpable, for He has bestowed goodness upon me."
    }
   },
   {

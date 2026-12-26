@@ -255,13 +255,13 @@
           ${he ? `<p class="bj-he${txt ? " bj-carta" : ""}" lang="he" dir="rtl">${esc(he)}</p>` : ""}
           ${fon ? `<p class="bj-fon"><small>${esc(L3({ es: "Cómo se lee", en: "Transliteration", he: "תעתיק" }))}</small>${esc(fon)}</p>` : ""}
           ${tr ? `<p class="bj-tr${txt ? " bj-carta" : ""}"><small>${esc(L3({ es: "Traducción", en: "Translation", he: "תרגום" }))}</small>${esc(tr)}</p>` : ""}
-          <p class="ms-fuente">${esc(txt ? L3({ es: "Carta general del Rebe de Lubavitch para las bodas.", en: "The Lubavitcher Rebbe's general letter for weddings.", he: "מכתב כללי של הרבי מליובאוויטש לחתונות." }) : L3(d.nota))}</p>
+          <p class="ms-fuente">${esc(txt ? L3({ es: "Carta general del Rebe de Lubavitch para las bodas.", en: "The Lubavitcher Rebbe's general letter for weddings.", he: "מכתב כללי של הרבי מליובאוויטש לחתונות." }) : L3(b.nota || d.nota))}</p>
         </article>`);
         return;
       }
       barra({ titulo: L3(v.t), atras: "#/" });
       let filtro = cat || "", q = "";
-      const nombre = (x) => L3(x.t) + " " + x.t.he + " " + L3(x.cuando);
+      const nombre = (x) => L3(x.t) + " " + x.t.he + " " + L3(x.cuando) + " " + d.cats.filter((c) => x.cats.includes(c.id)).map((c) => L3(c.t)).join(" ");
       const lista = () => d.cats.filter((c) => !filtro || c.id === filtro).map((c) => {
         const xs = d.brajot.filter((x) => x.cats.includes(c.id) && (!q || sinAcento(nombre(x)).includes(q)));
         if (!xs.length) return "";

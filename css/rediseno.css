@@ -1656,3 +1656,4 @@ a, button, summary, label { touch-action: manipulation; }
 .al-escena, .al-libro { animation-duration: .95s; }
 .al-tapa { animation-duration: .45s; animation-delay: .06s; } .al-hoja.h1 { animation-duration: .3s; animation-delay: .32s; } .al-hoja.h2 { animation-duration: .3s; animation-delay: .42s; }
 .abre-libro.sale { animation-duration: .2s; }
+.bj-heb { flex: 0 0 88px; width: 88px; min-width: 0; text-align: center; text-wrap: balance; }
