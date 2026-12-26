@@ -205,6 +205,7 @@
       <div class="pp-tapa-orn"></div>
       <p class="pp-tapa-pie">jabruta.com · ${esc(hoy)}</p>
       ${lado !== "he" ? `<p class="pp-tapa-aviso">${esc(T.aviso)}</p>` : ""}
+      <p class="pp-tapa-aviso pp-tapa-der">© ${new Date().getFullYear()} Jabruta. ${esc(X().txDerechos())}</p>
     </section>`;
     const tituloSec = (s) => { const tt = s.titulo || {}; return { he: tt.he || "", es: tt[lenguaTr()] || tt.es || tt.en || "" }; };
     const cuerpo = datos.map(({ s, base, cs }, n) => {
@@ -278,7 +279,7 @@
     document.body.classList.add("pdf-on");
     // Tamaño de hoja para la impresión
     const st = document.createElement("style"); st.id = "pdf-page";
-    st.textContent = `@page { size: ${op.tam === "a5" ? "A5" : "A4"}; margin: ${op.tam === "a5" ? "13mm 12mm 15mm" : "17mm 16mm 19mm"}; @bottom-center { content: counter(page); font: 10pt "Frank Ruhl Libre", serif; color: #555; } }`;
+    st.textContent = `@page { size: ${op.tam === "a5" ? "A5" : "A4"}; margin: ${op.tam === "a5" ? "13mm 12mm 15mm" : "17mm 16mm 19mm"}; @bottom-center { content: counter(page); font: 10pt "Frank Ruhl Libre", serif; color: #555; } @bottom-left { content: "jabruta.com"; font: 8pt sans-serif; color: #888; } }`;
     document.head.appendChild(st);
     const tituloAntes = document.title;
     const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo || (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
@@ -428,7 +429,7 @@
       const agregar = (img) => {
         if (hoja++) pdf.addPage();
         pdf.addImage(img.toDataURL("image/jpeg", 0.8), "JPEG", 0, 0, mmW, mmH, undefined, "FAST");
-        if (hoja > 1) { pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(String(hoja), mmW / 2, mmH - (M.b * k) / 2, { align: "center" }); }
+        if (hoja > 1) { pdf.setFontSize(7.5); pdf.setTextColor(140); pdf.text("jabruta.com", M.s * k, mmH - (M.b * k) / 2, { align: "left" }); pdf.setFontSize(9); pdf.setTextColor(110); pdf.text(String(hoja), mmW / 2, mmH - (M.b * k) / 2, { align: "center" }); }
       };
       const LOTE = 5;
       for (let i = 0; i < paginas.length; i += LOTE) {

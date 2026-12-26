@@ -1804,3 +1804,4 @@ summary { -webkit-tap-highlight-color: transparent; }
 .pie2-der a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta-2); text-decoration: underline; text-underline-offset: 3px; }
 .cr-lic { display: inline-block; padding: 3px 10px; margin: 2px 0; border-radius: 99px; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--laton); background: color-mix(in srgb, var(--laton-claro) 16%, transparent); text-decoration: none; }
 .cr-nota { margin: 22px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--tinta-2); }
+.pp-tapa-aviso + .pp-tapa-der { margin-top: 3mm; padding-top: 0; border-top: 0; font-style: normal; }

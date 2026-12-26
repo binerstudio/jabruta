@@ -68,7 +68,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 </head><body>
 <header><img src="/assets/favicon-96.png" alt=""><a href="/">Jabruta</a></header>
 <main>${cuerpo}</main>
-<footer>Jabruta es una app gratuita para estudiar Torá en español: Tanaj, Guemará, Mishná, Shulján Aruj, Rambam, Tania, sidur y más, con el texto original al lado, traducción, explicación y modo sin conexión. Las traducciones automáticas pueden tener errores: verificá con el texto original y consultá a tu rav en cuestiones prácticas.<br><a href="/libros/">Todos los libros</a> · <a href="/">Abrir la app</a><br><br>© ${new Date().getFullYear()} Jabruta. El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores y se usan según sus licencias. <a href="/#/creditos">Créditos y licencias</a></footer>
+<footer>Jabruta es una app gratuita para estudiar Torá en español: Tanaj, Guemará, Mishná, Shulján Aruj, Rambam, Tania, sidur y más, con el texto original al lado, traducción, explicación y modo sin conexión. Las traducciones automáticas pueden tener errores: verificá con el texto original y consultá a tu rav en cuestiones prácticas.<br><a href="/libros/">Todos los libros</a> · <a href="/">Abrir la app</a><br><br>© ${new Date().getFullYear()} Jabruta. El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores. <a href="/#/creditos">Créditos y licencias</a></footer>
 </body></html>`;
 }
 

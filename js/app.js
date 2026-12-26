@@ -1134,9 +1134,9 @@
     ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
     ["Voz", "ElevenLabs"]
   ];
-  const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores y se usan según sus licencias.",
-    en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors and are used under their licenses.",
-    he: "העיצוב, הקוד והתכנים המקוריים שייכים לחברותא. טקסטי המקור ותרגומים של אחרים שייכים ליוצריהם ומובאים לפי הרישיונות שלהם." }[prefs.idiomaApp] || "");
+  const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores.",
+    en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors.",
+    he: "העיצוב, הקוד והתכנים המקוריים שייכים לחברותא. טקסטי המקור ותרגומים של אחרים שייכים ליוצריהם." }[prefs.idiomaApp] || "");
   // Cada licencia, con el link a su resumen oficial
   const LICENCIAS = { "CC BY-NC": "licenses/by-nc/4.0/", "CC BY-SA": "licenses/by-sa/4.0/", "CC BY 4.0": "licenses/by/4.0/", "CC BY": "licenses/by/4.0/", CC0: "publicdomain/zero/1.0/" };
   const conLicencias = (txt) => esc(txt).replace(/\((CC BY-NC|CC BY-SA|CC BY 4\.0|CC BY|CC0)\)/g, (_, l) => `<a class="cr-lic" href="https://creativecommons.org/${LICENCIAS[l]}" target="_blank" rel="noopener license">${l}</a>`);
@@ -3911,7 +3911,7 @@
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
   window.Jabruta.x = { leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
-    cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
+    cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, txDerechos, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };
   if (window.LibroInit) window.LibroInit(window.Jabruta);

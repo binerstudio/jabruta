@@ -493,7 +493,7 @@ window.Donar = (() => {
           ${fila(T.ref, `<span class="mono">${esc(r.ref || "")}</span>`)}
         </dl>
         <div class="recibo-total"><span>${esc(T.total)}</span><b>${esc(fmtM(r.monto, r.moneda))}</b></div>
-        <footer>${esc(T.noFiscal)}<br>jabruta.com</footer>
+        <footer>${esc(T.noFiscal)}<br>© ${new Date().getFullYear()} Jabruta · jabruta.com</footer>
       </article>
       <div class="recibo-acc">
         <button class="btn pri" id="rc-print">${esc(T.imprimir)}</button>
