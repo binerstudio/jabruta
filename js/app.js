@@ -3522,9 +3522,18 @@
     setTimeout(() => { if (window.UI && window.UI.sonido) try { window.UI.sonido("hoja"); } catch (e) { /* sin sonido */ } }, 120);
     setTimeout(fin, 900);
   }
+  // Las tapas se tienen bajadas y listas desde el arranque, para que no aparezcan de golpe al abrir una pantalla
+  const tapasListas = [];
+  setTimeout(() => ["sidur", "jumash", "tehilim", "tania", "rambam", "halaja", "guemara", "mishna", "maamarim"].map((x) => "tapas/" + x).concat("libro-abierto", "estante", "cielo-manana", "cielo-tarde", "cielo-noche").forEach((x) => { const im = new Image(); im.src = `assets/${x}.webp`; im.decode().catch(() => {}); tapasListas.push(im); }), 1200);
+  // Espera (muy poquito) a que estén listas las imágenes que se van a ver primero
+  function imagenesListas(ms) {
+    const alto = innerHeight, ims = [...$app.querySelectorAll("img")].filter((im) => { const q = im.getBoundingClientRect(); return q.width && q.top < alto && q.bottom > 0 && q.left < innerWidth && q.right > 0; });
+    ims.forEach((im) => { im.loading = "eager"; im.decoding = "sync"; });
+    return Promise.race([Promise.all(ims.map((im) => im.decode().catch(() => {}))), new Promise((ok) => setTimeout(ok, ms))]);
+  }
   function rutear() {
-    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(rutearAhora); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }
-    else rutearAhora();
+    if (document.startViewTransition && !primera && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const vt = document.startViewTransition(async () => { rutearAhora(); await imagenesListas(160); }); [vt.ready, vt.finished, vt.updateCallbackDone].forEach((x) => x && x.catch(() => {})); }
+    else { rutearAhora(); const v = $app.querySelector(".vista"); if (v) v.classList.add("entra"); }
     primera = false;
     setTimeout(contadores, 500);
     if (/^#\/(obra|biblioteca)/.test(location.hash)) bannerDonar();

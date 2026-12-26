@@ -83,22 +83,13 @@ img, svg { display: block; }
 .marco { position: relative; }
 .columna { min-width: 0; }
 .contenido { max-width: 860px; margin: 0 auto; outline: none; padding: 6px 16px calc(var(--alto-nav) + 48px + env(safe-area-inset-bottom)); }
-.vista > * { animation: aparecer 320ms var(--ease-out) both; }
-.vista > *:nth-child(2) { animation-delay: 40ms; } .vista > *:nth-child(3) { animation-delay: 75ms; }
-.vista > *:nth-child(4) { animation-delay: 105ms; } .vista > *:nth-child(5) { animation-delay: 130ms; }
-.vista > *:nth-child(n+6) { animation-delay: 150ms; }
-/* Grupos (tarjetas, listas): cada uno entra una vez por pantalla */
-.vista .obras > *, .vista .carrusel > *, .vista .bento > *, .vista .lista > li { animation: aparecer 300ms var(--ease-out) both; }
-.vista .obras > :nth-child(2), .vista .carrusel > :nth-child(2), .vista .bento > :nth-child(2), .vista .lista > li:nth-child(2) { animation-delay: 50ms; }
-.vista .obras > :nth-child(3), .vista .carrusel > :nth-child(3), .vista .bento > :nth-child(3), .vista .lista > li:nth-child(3) { animation-delay: 90ms; }
-.vista .obras > :nth-child(4), .vista .carrusel > :nth-child(4), .vista .bento > :nth-child(4), .vista .lista > li:nth-child(4) { animation-delay: 120ms; }
-.vista .obras > :nth-child(5), .vista .carrusel > :nth-child(5), .vista .bento > :nth-child(5), .vista .lista > li:nth-child(5) { animation-delay: 145ms; }
-.vista .obras > :nth-child(n+6), .vista .carrusel > :nth-child(n+6), .vista .bento > :nth-child(n+6), .vista .lista > li:nth-child(n+6) { animation-delay: 165ms; }
-.vista > .capas-flotante, .vista.sin-anim > *, .vista.sin-anim .obras > *, .vista.sin-anim .carrusel > *, .vista.sin-anim .bento > *, .vista.sin-anim .lista > li, .vista.sin-anim .capa, .vista.sin-anim .frase-tr, .vista.sin-anim .lomo { animation: none; }
+/* Cambio de pantalla: un solo fundido, con todo ya en su lugar (nada entra por partes) */
+.vista.entra { animation: fundido 200ms ease-out; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-::view-transition-old(root) { animation: .18s ease-out both salir-vt; }
-::view-transition-new(root) { animation: none; }
-@keyframes salir-vt { to { opacity: 0; } }
+/* La pantalla vieja queda quieta abajo y la nueva se funde encima: así nunca se ve el fondo vacío */
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: fundido 170ms ease-out both; mix-blend-mode: normal; }
 
 /* ---------- Barra superior ---------- */
 .barra {
@@ -309,10 +300,6 @@ body.inmersivo .nav { transform: translateY(140%); opacity: 0; pointer-events: n
 .lomo:focus-visible { transform: translateY(-10px); }
 .lomo:active { transform: translateY(-6px); transition-duration: 120ms; }
 @media (hover: hover) and (pointer: fine) { .lomo:hover { transform: translateY(-10px) rotate(-1.5deg); } }
-.estante.entra .lomo { animation: lomo-sube 520ms var(--ease-out) both; }
-.estante.entra .lomo:nth-child(2) { animation-delay: 45ms; } .estante.entra .lomo:nth-child(3) { animation-delay: 80ms; }
-.estante.entra .lomo:nth-child(4) { animation-delay: 110ms; } .estante.entra .lomo:nth-child(5) { animation-delay: 135ms; }
-.estante.entra .lomo:nth-child(n+6) { animation-delay: 155ms; }
 @keyframes lomo-sube { from { opacity: 0; transform: translateY(28px); } }
 .lomo-titulo { writing-mode: vertical-rl; font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 21px; letter-spacing: .05em; margin-block: 30px; }
 .lomo-n { font-size: 11px; font-weight: 700; opacity: .8; }
@@ -766,7 +753,7 @@ code { font-size: 13px; background: var(--hoja-2); padding: 1px 5px; border-radi
 .d-anillo b { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
 .d-anillo small { font-size: 13px; opacity: .6; }
 .d-cards { display: flex; flex-direction: column; gap: 10px; }
-.d-card { display: flex; align-items: stretch; background: var(--hoja); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden; animation: aparecer 300ms var(--ease-out) both; animation-delay: calc(var(--i) * 50ms); transition: background .25s; }
+.d-card { display: flex; align-items: stretch; background: var(--hoja); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden; transition: background .25s; }
 .d-card-link { flex: 1; display: flex; align-items: center; gap: 14px; padding: 14px; min-width: 0; }
 .d-card-he { width: 64px; height: 64px; flex: none; border-radius: 18px; display: grid; place-items: center; background: var(--verde-suave); color: var(--verde-vivo); font-family: var(--f-heb); font-size: 19px; font-weight: 700; transition: background .25s, color .25s; }
 .d-card-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -921,12 +908,6 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .est-fila.fija { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 14px; overflow: visible; }
 .est-fila.fija .lib { width: 100%; max-width: 132px; justify-self: center; }
 .est-tabla { height: 26px; margin: -12px 6px 0; background: url("../assets/estante.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 8px 7px rgba(50, 30, 10, .3)); }
-.vista .est-fila > .lib, .vista .jitas-est > .lib { animation: lib-para 620ms var(--ease-out) backwards; }
-.vista .est-fila > .lib:nth-child(2), .vista .jitas-est > .lib:nth-child(2) { animation-delay: 70ms; }
-.vista .est-fila > .lib:nth-child(3), .vista .jitas-est > .lib:nth-child(3) { animation-delay: 140ms; }
-.vista .est-fila > .lib:nth-child(4), .vista .jitas-est > .lib:nth-child(4) { animation-delay: 210ms; }
-.vista .est-fila > .lib:nth-child(n+5), .vista .jitas-est > .lib:nth-child(n+5) { animation-delay: 270ms; }
-.vista.sin-anim .lib, .vista.sin-anim .mesa-libro, .vista.sin-anim .mesa-barra i { animation: none; }
 @media (min-width: 1024px) { .estanteria { margin-inline: 0; } .est-cab { padding-inline: 4px; } .est-fila { padding-inline: 18px; } }
 
 /* Inicio: saludo y mesa con el libro abierto */
@@ -940,7 +921,7 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .mesa { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0 8px; }
 .mesa-etq { align-self: flex-start; padding-inline: 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--laton); }
 [lang="he"] .mesa-etq { letter-spacing: 0; font-size: 13px; }
-.mesa-libro { position: relative; display: block; width: 100%; max-width: 480px; container-type: inline-size; filter: drop-shadow(0 16px 14px rgba(50, 30, 10, .26)); transition: transform .35s var(--ease-out); animation: mesa-entra 700ms var(--ease-out) backwards; }
+.mesa-libro { position: relative; display: block; width: 100%; max-width: 480px; container-type: inline-size; filter: drop-shadow(0 16px 14px rgba(50, 30, 10, .26)); transition: transform .35s var(--ease-out); }
 .mesa-libro img { width: 100%; height: auto; }
 .mesa:active .mesa-libro { transform: scale(.985); }
 .mesa-pag { position: absolute; top: 11%; bottom: 27%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; gap: 2cqw; text-align: center; color: #3A2A14; }
@@ -956,7 +937,7 @@ body.en-tefila .lector.tef-unico { margin-block-end: 40px; }
 .mesa-pag.izq small { font-size: 13px; font-size: 3.9cqw; color: #5B4A2E; }
 .mesa-pie { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .mesa-barra { display: block; width: min(100%, 300px); height: 6px; border-radius: 3px; background: var(--hilo); overflow: hidden; }
-.mesa-barra i { display: block; height: 100%; border-radius: 3px; background: var(--verde-vivo); animation: llena 1.2s .3s var(--ease-out) backwards; }
+.mesa-barra i { display: block; height: 100%; border-radius: 3px; background: var(--verde-vivo); }
 .mesa-btn { width: min(100%, 320px); height: 52px; border-radius: 26px; }
 @keyframes mesa-entra { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 @keyframes llena { from { width: 0; } }
