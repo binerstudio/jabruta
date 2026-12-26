@@ -43,6 +43,7 @@
     reportes: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     categorias: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     nikud: '<path d="M7 7h10M7 12h10M7 17h6"/><circle cx="18" cy="18" r="1.4"/>',
+    correo: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
     traducir: '<path d="M4 6h8M8 4v2c0 4-2 7-4 8"/><path d="M6 10c1 2 3 4 6 5"/><path d="m13 20 4-9 4 9M14.5 17h5"/>'
   };
   const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ""}</svg>`;
@@ -59,7 +60,7 @@
   function inicio() {
     const j = J();
     j.barra({ titulo: "Panel", sub: j.sesion.usuario.email });
-    const tabs = [["estadisticas", "Estadísticas"], ["contenido", "Contenido"], ["reportes", "Reportes"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
+    const tabs = [["estadisticas", "Estadísticas"], ["contenido", "Contenido"], ["reportes", "Reportes"], ["correo", "Mails"], ["categorias", "Categorías"], ["nikud", "Nekudot"], ["traducir", "Traducir"]];
     j.pintar(`<section class="pn-hero">
         <div class="pn-hero-txt"><small>Panel de Jabruta</small><h1>Tu biblioteca, de un vistazo</h1></div>
         <div class="pn-stats" id="pn-stats">${[["obras","Obras"], ["textos","Textos"], ["es","En español"], ["rep","Reportes nuevos"], ["plata","Plata generada"]].map(([k, t]) => `<div class="pn-stat cargando" data-st="${k}"><b>—</b><span>${t}</span></div>`).join("")}</div>
@@ -67,7 +68,7 @@
       <nav class="pn-tabs" role="tablist">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${ic(id)}<span>${txt}</span><i class="pn-badge" data-badge="${id}" hidden></i></button>`).join("")}</nav>
       <div id="pn"></div>`);
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
-    ({ estadisticas: tabEstadisticas, contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, nikud: tabNikud, traducir: tabTraducir })[pestana]();
+    ({ estadisticas: tabEstadisticas, contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, correo: tabCorreo, nikud: tabNikud, traducir: tabTraducir })[pestana]();
     pintarResumen();
   }
   function ponerStat(k, html, clase) {
@@ -538,6 +539,27 @@
       if (r.error) return error(r.error);
       j.aviso("Actualizado"); s.closest(".pn-rep").className = "tile pn-rep pn-rep-" + s.value;
     });
+  }
+
+  /* ---------- Mails: quiénes se anotaron para recibir la parashá ---------- */
+  let filtroM = "activos";
+  async function tabCorreo() {
+    const j = J(), $pn = j.$("#pn"), filas = [];
+    for (let i = 0; ; i += 1000) {   // la base devuelve de a mil
+      const { data, error: e } = await j.sb.from("correo_suscriptores").select("id, email, idioma, origen, creado, baja").order("id", { ascending: false }).range(i, i + 999);
+      if (e) { $pn.innerHTML = j.vacio(j.I.info, "No se pudo cargar", e.message); return; }
+      filas.push(...data); if (data.length < 1000) break;
+    }
+    if (pestana !== "correo" || !$pn.isConnected) return;
+    const activos = filas.filter((f) => !f.baja), bajas = filas.filter((f) => f.baja), sem = activos.filter((f) => Date.now() - new Date(f.creado) < 7 * 864e5).length;
+    const ver = filtroM === "bajas" ? bajas : activos, LEN = { es: "Español", en: "Inglés", he: "Hebreo" }, ORI = { cartel: "Cartel", ajustes: "Ajustes" };
+    $pn.innerHTML = `<div class="pn-mails-n">${[[activos.length, "Anotados"], [sem, "Últimos 7 días"], [bajas.length, "Bajas"]].map(([n, x]) => `<div class="tile"><b>${fmt(n)}</b><span>${x}</span></div>`).join("")}</div>
+      <div class="chips pn-chips">${[["activos", "Anotados"], ["bajas", "Se dieron de baja"]].map(([v, x]) => `<button class="chip" data-fm="${v}" aria-pressed="${filtroM === v}">${x}</button>`).join("")}</div>
+      ${ver.length ? `${filtroM === "activos" ? `<button class="btn" id="m-copiar" style="margin-bottom:12px">Copiar los ${fmt(activos.length)} mails</button>` : ""}
+      <ul class="tile pn-mails">${ver.slice(0, 500).map((f) => `<li><b dir="ltr">${j.esc(f.email)}</b><small>${new Date(f.baja || f.creado).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })} · ${LEN[f.idioma] || j.esc(f.idioma)}${ORI[f.origen] ? " · " + ORI[f.origen] : ""}</small></li>`).join("")}</ul>${ver.length > 500 ? `<p class="h-nota">Se muestran los 500 más nuevos. «Copiar» los incluye a todos.</p>` : ""}`
+      : j.vacio(j.I.info, filtroM === "bajas" ? "Nadie se dio de baja" : "Todavía no hay nadie anotado", filtroM === "bajas" ? "" : "Cuando alguien deje su mail en el cartel o en Ajustes, aparece acá.")}`;
+    $pn.querySelectorAll("[data-fm]").forEach((b) => b.onclick = () => { filtroM = b.dataset.fm; tabCorreo(); });
+    const c = document.getElementById("m-copiar"); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(activos.map((f) => f.email).join("\n")); j.aviso("Mails copiados"); } catch (x) { j.aviso("No se pudo copiar"); } };
   }
 
   function confirmar(titulo, texto, si) {

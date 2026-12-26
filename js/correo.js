@@ -1,0 +1,85 @@
+// Jabruta · «La parashá en tu mail»: un cartel que aparece de vez en cuando (nunca mientras se lee) y un botón en Ajustes.
+(function () {
+  const J = () => window.Jabruta;
+  const leer = (k, d) => { try { const v = localStorage.getItem("jabruta.correo." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const poner = (k, v) => { try { v == null ? localStorage.removeItem("jabruta.correo." + k) : localStorage.setItem("jabruta.correo." + k, JSON.stringify(v)); } catch (e) { /* sin guardado */ } };
+  const idi = () => { const l = J() && J().x && J().x.prefs && J().x.prefs.idiomaApp; return l === "en" || l === "he" ? l : "es"; };
+  const DIA = 864e5, CADA = 14 * DIA; // si lo cierran, no vuelve a salir hasta dentro de dos semanas
+  const TX = {
+    es: { tit: "La parashá en tu mail", sub: "Una idea corta por semana, para leer en dos minutos y llevar a la mesa de Shabat.", ph: "Tu mail", ok: "Quiero recibirla",
+      acepto: "Acepto recibir por mail la parashá de la semana, novedades y publicidad de Jabruta. Me puedo dar de baja cuando quiera.", no: "No volver a mostrar",
+      eMail: "Fijate el mail, parece que le falta algo.", eAcepto: "Marcá el casillero para que te podamos escribir.", eRed: "No se pudo guardar. Fijate la conexión y probá de nuevo.",
+      listoT: "¡Listo!", listo: "Quedaste anotado con", cerrar: "Cerrar", fila: "La parashá en tu mail", filaSub: "Una idea corta por semana.", anot: "Estás anotado con", baja: "Darme de baja", bajaOk: "Listo, no te escribimos más." },
+    en: { tit: "The parashah in your inbox", sub: "One short idea a week: two minutes to read, ready for the Shabbat table.", ph: "Your email", ok: "Sign me up",
+      acepto: "I agree to receive the weekly parashah, news and advertising from Jabruta by email. I can unsubscribe at any time.", no: "Don't show again",
+      eMail: "Check the email address, something is missing.", eAcepto: "Tick the box so we can write to you.", eRed: "Couldn't save. Check your connection and try again.",
+      listoT: "Done!", listo: "You're signed up with", cerrar: "Close", fila: "The parashah in your inbox", filaSub: "One short idea a week.", anot: "You're signed up with", baja: "Unsubscribe", bajaOk: "Done, we won't write to you anymore." },
+    he: { tit: "הפרשה למייל שלך", sub: "רעיון קצר אחד בשבוע: שתי דקות קריאה, מוכן לשולחן השבת.", ph: "המייל שלך", ok: "אני רוצה לקבל",
+      acepto: "אני מסכים/ה לקבל במייל את פרשת השבוע, עדכונים ופרסומות מחברותא. אפשר להסיר את עצמי בכל עת.", no: "לא להציג שוב",
+      eMail: "כדאי לבדוק את המייל, משהו חסר.", eAcepto: "סמנו את התיבה כדי שנוכל לכתוב לכם.", eRed: "השמירה לא הצליחה. בדקו את החיבור ונסו שוב.",
+      listoT: "זהו!", listo: "נרשמת עם", cerrar: "סגירה", fila: "הפרשה למייל שלך", filaSub: "רעיון קצר אחד בשבוע.", anot: "רשום עם", baja: "הסרה מהרשימה", bajaOk: "בוצע, לא נכתוב לך יותר." },
+  };
+  const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5.5 5h13A2.5 2.5 0 0 1 21 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5v-9A2.5 2.5 0 0 1 5.5 5z M3.5 7.5 12 13.5l8.5-6"/></svg>';
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
+
+  function abrir(origen) {
+    const T = TX[idi()], { esc, abrirHoja, cerrarHoja, sb } = J(), $h = document.getElementById("hoja");
+    abrirHoja(`<form class="correo" novalidate><span class="aviso-tr-ic">${IC}</span><h2>${esc(T.tit)}</h2><p>${esc(T.sub)}</p>
+      <input class="entrada" type="email" name="mail" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="${esc(T.ph)}" aria-label="${esc(T.ph)}">
+      <label class="correo-ok"><input type="checkbox" name="acepto"><span>${esc(T.acepto)}</span></label>
+      <p class="correo-error" role="alert" hidden></p>
+      <button class="btn pri" type="submit">${esc(T.ok)}</button>
+      ${origen === "cartel" ? `<button class="correo-no" type="button">${esc(T.no)}</button>` : ""}</form>`, () => {
+      const f = $h.querySelector(".correo"), er = f.querySelector(".correo-error"), b = f.querySelector("[type=submit]");
+      const error = (x, c) => { er.textContent = x; er.hidden = false; if (c) c.focus(); };
+      const no = f.querySelector(".correo-no"); if (no) no.onclick = () => { poner("no", true); cerrarHoja(); };
+      f.onsubmit = async (e) => {
+        e.preventDefault(); er.hidden = true;
+        const mail = f.mail.value.trim(), clave = uuid();
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(mail)) return error(T.eMail, f.mail);
+        if (!f.acepto.checked) return error(T.eAcepto, f.acepto);
+        b.disabled = true;
+        let r = null; try { const q = await sb.rpc("correo_alta", { p_email: mail, p_clave: clave, p_idioma: idi(), p_origen: origen, p_acepto: true, p_texto: T.acepto }); if (!q.error) r = q.data; } catch (x) { /* sin red */ }
+        b.disabled = false;
+        if (r !== "ok") return error(r === "mail" ? T.eMail : T.eRed);
+        poner("alta", { mail, clave });
+        f.outerHTML = `<div class="correo"><span class="aviso-tr-ic">${IC}</span><h2>${esc(T.listoT)}</h2><p>${esc(T.listo)} <b dir="ltr">${esc(mail)}</b></p><button class="btn pri" type="button">${esc(T.cerrar)}</button></div>`;
+        $h.querySelector(".correo .btn").onclick = cerrarHoja;
+      };
+    });
+  }
+
+  /* ---------- Ajustes ---------- */
+  function dentro() {
+    const T = TX[idi()], a = leer("alta", null), { esc } = J();
+    return `<span class="correo-ic">${IC}</span><span class="correo-txt"><b>${esc(T.fila)}</b><small>${a ? `${esc(T.anot)} <bdi>${esc(a.mail)}</bdi>` : esc(T.filaSub)}</small></span>${a ? `<button class="btn" type="button" data-correo-baja>${esc(T.baja)}</button>` : `<button class="btn" type="button" data-correo>${esc({ es: "Anotarme", en: "Sign up", he: "הרשמה" }[idi()])}</button>`}`;
+  }
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-correo]")) return abrir("ajustes");
+    const b = e.target.closest("[data-correo-baja]"); if (!b) return;
+    const a = leer("alta", null), T = TX[idi()]; b.disabled = true;
+    let bien = false; try { bien = !(await J().sb.rpc("correo_baja", { p_clave: a.clave })).error; } catch (x) { /* sin red */ }
+    b.disabled = false; if (!bien) return J().aviso(T.eRed);
+    poner("alta", null); poner("no", true); J().aviso(T.bajaOk);
+    const f = document.querySelector(".correo-fila"); if (f) f.innerHTML = dentro();
+  });
+
+  /* ---------- Cartel: al salir de un libro, a quien ya usó la app otro día ---------- */
+  let antes = location.hash, visto = false, reloj = null;
+  const leyendo = (h) => /^#\/(leer|tefila)/.test(h);
+  function toca() {
+    const hoy = Math.floor(Date.now() / DIA), d = leer("dias", []); if (!d.includes(hoy)) { d.push(hoy); poner("dias", d.slice(-5)); }
+    return !visto && navigator.onLine !== false && d.length >= 2 && !leer("no", false) && !leer("alta", null) && Date.now() - leer("cuando", 0) > CADA;
+  }
+  addEventListener("hashchange", () => {
+    const vengo = antes; antes = location.hash; clearTimeout(reloj);
+    if (!leyendo(vengo) || leyendo(location.hash) || /^#\/(donar|cuenta|panel)/.test(location.hash) || !toca()) return;
+    reloj = setTimeout(() => {
+      const h = document.getElementById("hoja"), x = J() && J().x;
+      if (document.hidden || leyendo(location.hash) || (x && x.voz && x.voz.activa) || document.querySelector(".tut-capa, .intro, #tef-modal") || (h && !h.hidden && !h.classList.contains("fuera")) || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) return;
+      visto = true; poner("cuando", Date.now()); abrir("cartel");
+    }, 1500);
+  });
+  toca();
+  window.Correo = { abrir, htmlAjustes: () => `<div class="correo-fila">${dentro()}</div>` };
+})();

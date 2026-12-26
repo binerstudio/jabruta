@@ -1657,3 +1657,28 @@ a, button, summary, label { touch-action: manipulation; }
 .al-tapa { animation-duration: .45s; animation-delay: .06s; } .al-hoja.h1 { animation-duration: .3s; animation-delay: .32s; } .al-hoja.h2 { animation-duration: .3s; animation-delay: .42s; }
 .abre-libro.sale { animation-duration: .2s; }
 .bj-heb { flex: 0 0 88px; width: 88px; min-width: 0; text-align: center; text-wrap: balance; }
+/* ---------- La parashá en tu mail: cartel y fila de Ajustes ---------- */
+.correo { text-align: center; padding: 6px 4px 2px; display: grid; gap: 14px; }
+.correo h2, .correo p { margin: 0; }
+.correo .aviso-tr-ic { margin-bottom: 0; }
+.correo > p { max-width: 40ch; margin-inline: auto; font-size: 16px; line-height: 1.5; color: var(--tinta-2); }
+.correo > p b { color: var(--tinta); overflow-wrap: anywhere; }
+.correo .entrada { text-align: start; }
+.correo-ok { display: flex; gap: 12px; align-items: flex-start; text-align: start; font-size: 14px; line-height: 1.45; color: var(--tinta-2); cursor: pointer; padding-block: 4px; }
+.correo-ok input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--verde-vivo); }
+.correo .correo-error { color: #B3402E; font-size: 14px; }
+[data-tema="oscuro"] .correo .correo-error { color: #F0A090; }
+.correo .btn { width: 100%; justify-content: center; }
+.correo-no { background: none; border: 0; min-height: 44px; font: inherit; font-size: 15px; color: var(--tinta-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.correo-fila { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-block: 10px 14px; border-radius: 18px; background: var(--hoja-2); box-shadow: inset 0 0 0 1px var(--hilo); }
+.correo-ic svg { width: 26px; height: 26px; display: block; color: var(--verde-vivo); }
+.correo-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.correo-txt small { font-size: 13px; color: var(--tinta-2); }
+.correo-txt bdi { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.correo-fila .btn { flex: none; padding-inline: 14px; }
+.pn-mails-n { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.pn-mails-n .tile { padding: 14px 10px; text-align: center; display: grid; gap: 2px; }
+.pn-mails-n b { font-size: 24px; } .pn-mails-n span { font-size: 13px; color: var(--tinta-2); }
+.pn-mails { list-style: none; margin: 0; padding: 4px 16px; }
+.pn-mails li { display: grid; gap: 2px; padding: 12px 0; } .pn-mails li + li { border-top: 1px solid var(--hilo); }
+.pn-mails b { font-size: 15px; overflow-wrap: anywhere; text-align: start; } .pn-mails small { font-size: 13px; color: var(--tinta-2); }

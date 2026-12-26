@@ -3181,6 +3181,7 @@
     const grupo = (tit) => `<h3 class="aj-grupo">${esc(tit)}</h3>`;
     abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.ajustes}</span><h2>${esc(t("ajustes"))}</h2></div>
       ${window.Instalar ? window.Instalar.htmlAjustes() : ""}
+      ${window.Correo ? window.Correo.htmlAjustes() : ""}
       ${tarjetaDonar(true)}
       ${grupo(TA[0])}
       <div class="ajuste"><span>${esc(t("idiomaApp"))}</span>${seg("app", [["es", "ES"], ["en", "EN"], ["he", "עב", 'lang="he"']], prefs.idiomaApp)}</div>
