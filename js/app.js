@@ -984,6 +984,7 @@
             "חברותא מתקיימת מתרומות."] }[prefs.idiomaApp] || []).map((x) => `<p>${esc(x)}</p>`).join("")}
       </details>
       <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
+      <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p><a href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a></div>
     </footer>`;
   }
   const EMBLEMA = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "smitzvot" };
@@ -1133,13 +1134,21 @@
     ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
     ["Voz", "ElevenLabs"]
   ];
+  const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores y se usan según sus licencias.",
+    en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors and are used under their licenses.",
+    he: "העיצוב, הקוד והתכנים המקוריים שייכים לחברותא. טקסטי המקור ותרגומים של אחרים שייכים ליוצריהם ומובאים לפי הרישיונות שלהם." }[prefs.idiomaApp] || "");
+  // Cada licencia, con el link a su resumen oficial
+  const LICENCIAS = { "CC BY-NC": "licenses/by-nc/4.0/", "CC BY-SA": "licenses/by-sa/4.0/", "CC BY 4.0": "licenses/by/4.0/", "CC BY": "licenses/by/4.0/", CC0: "publicdomain/zero/1.0/" };
+  const conLicencias = (txt) => esc(txt).replace(/\((CC BY-NC|CC BY-SA|CC BY 4\.0|CC BY|CC0)\)/g, (_, l) => `<a class="cr-lic" href="https://creativecommons.org/${LICENCIAS[l]}" target="_blank" rel="noopener license">${l}</a>`);
   function pantallaCreditos() {
     const T = { es: ["Créditos y licencias", "Jabruta reúne textos de dominio público y textos publicados con licencias libres. Estas son las ediciones y traducciones que usamos, con su licencia."],
       en: ["Credits and licenses", "Jabruta brings together public-domain texts and texts released under open licenses. These are the editions and translations we use, with their licenses."],
       he: ["קרדיטים ורישיונות", "חברותא מאגדת טקסטים בנחלת הכלל וטקסטים שפורסמו ברישיונות פתוחים. אלה המהדורות והתרגומים שבהם אנו משתמשים, עם הרישיון של כל אחד."] }[prefs.idiomaApp] || [];
     pintarNav("inicio");
     barra({ titulo: T[0], atras: "#/" });
-    pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>`);
+    pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${conLicencias(b)}</dd>`).join("")}</dl>
+      <p class="cr-nota">${esc({ es: "Tocá una licencia para ver qué permite. El link lleva al resumen de la versión actual; algunas ediciones pueden usar una anterior.", en: "Tap a license to see what it allows. The link opens the summary of the current version; some editions may use an earlier one.", he: "לחצו על רישיון כדי לראות מה הוא מתיר. הקישור מוביל לתקציר הגרסה הנוכחית; ייתכן שחלק מהמהדורות משתמשות בגרסה קודמת." }[prefs.idiomaApp] || "")}</p>
+      <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p></div></div>`);
   }
 
   // ---------- Lector ----------
