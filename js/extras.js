@@ -313,7 +313,7 @@
       : k === "maasiot" ? `<label class="sx-buscar"><input type="search" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}" disabled></label>`
       : `<div class="sx-chips">${[{ es: "Comidas", en: "Food", he: "מאכלים" }, { es: "Bebidas", en: "Drinks", he: "משקאות" }, { es: "Mitzvot", en: "Mitzvot", he: "מצוות" }, { es: "Ocasiones", en: "Occasions", he: "אירועים" }].map((c) => `<span>${esc(L3(c))}</span>`).join("")}</div>`;
     pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p>${extra}</section>
-      <div class="sx-vacio"><img src="assets/rabino/escribe.webp" alt="" width="427" height="640"><b>${esc(L3({ es: "Muy pronto", en: "Coming soon", he: "בקרוב" }))}</b><p>${esc(L3({ es: "Estamos preparando este apartado. ¡Volvé en unos días!", en: "We're preparing this section. Come back soon!", he: "אנחנו מכינים את המדור הזה. חזרו בקרוב!" }))}</p></div>`);
+      <div class="sx-vacio"><img src="assets/rab/escribe.webp" alt="" width="320" height="480"><b>${esc(L3({ es: "Muy pronto", en: "Coming soon", he: "בקרוב" }))}</b><p>${esc(L3({ es: "Estamos preparando este apartado. ¡Volvé en unos días!", en: "We're preparing this section. Come back soon!", he: "אנחנו מכינים את המדור הזה. חזרו בקרוב!" }))}</p></div>`);
   }
 
   /* =========================================================
@@ -366,6 +366,15 @@
   const visto = (k) => !!(X().alm.get("tutVistos", {})[k]);
   const marcarVisto = (k) => { const v = X().alm.get("tutVistos", {}); v[k] = Date.now(); X().alm.set("tutVistos", v); };
 
+  // Las fotos del rabino se tienen listas de antes (bajadas y decodificadas), y se usa siempre la misma imagen
+  const RAB = new Map(), espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  function rabino(pose) {
+    if (!RAB.has(pose)) {
+      const im = new Image(320, 480); im.className = "tut-rabino"; im.alt = ""; im.decoding = "sync"; im.src = `assets/rab/${pose}.webp`;
+      im.lista = im.decode().catch(() => { RAB.delete(pose); }); RAB.set(pose, im);
+    }
+    return RAB.get(pose);
+  }
   function mostrar(k, desde) {
     const tut = TUT[k]; if (!tut) return;
     const { esc } = J();
@@ -394,25 +403,27 @@
       capa.className = `tut-capa ${el ? "con-foco" : ""} ${abajoEl ? "globo-arriba" : ""}`;
       capa.innerHTML = `${foco || '<div class="tut-velo"></div>'}
         <div class="tut-caja">
-          <img class="tut-rabino" src="assets/rabino/${pose}.webp" alt="" width="427" height="640">
           <div class="tut-globo">
             <small>${esc(L3(tut.t))} · ${i + 1}/${tut.pasos.length}</small>
             <p>${esc(L3(txt))}</p>
             <div class="tut-botones"><button class="tut-saltar">${esc(L3(T.saltar))}</button><button class="btn pri tut-sig">${esc(L3(ult ? T.fin : T.sig))}</button></div>
           </div>
         </div>`;
+      capa.querySelector(".tut-caja").prepend(rabino(pose));
       capa.querySelector(".tut-saltar").onclick = cerrar;
-      capa.querySelector(".tut-sig").onclick = () => { if (ult) cerrar(); else { i++; pintarPaso(); } };
+      capa.querySelector(".tut-sig").onclick = async (e) => { if (ult) return cerrar(); e.currentTarget.disabled = true; await Promise.race([rabino(tut.pasos[i + 1][0]).lista, espera(1500)]); if (!capa.isConnected || capa.classList.contains("sale")) return; i++; pintarPaso(); };
       capa.querySelector(".tut-sig").focus({ preventScroll: true });
     };
-    // las imágenes del rabino se precargan para que no parpadee
-    tut.pasos.forEach(([p]) => { const im = new Image(); im.src = `assets/rabino/${p}.webp`; });
+    tut.pasos.forEach(([p]) => rabino(p));
     pintarPaso();
   }
   // Primera vez en cada pantalla: aparece solo (si no hay otra ventana abierta)
   function alEntrar(k) {
     if (!TUT[k] || visto(k) || X().alm.get("tutApagado", false)) return;
-    setTimeout(() => {
+    const foto = rabino(TUT[k].pasos[0][0]).lista, ruta = location.hash;
+    setTimeout(async () => {
+      await Promise.race([foto, espera(4000)]);
+      if (location.hash !== ruta || visto(k)) return;
       if (document.querySelector(".tut-capa, #tef-modal, .hoja-fondo.abierta, .intro")) return;
       mostrar(k);
     }, k === "inicio" ? 1600 : 900);
@@ -420,7 +431,7 @@
   function htmlAjustes() {
     const { esc } = J();
     return `<h3 class="aj-grupo">${esc(L3({ es: "Tutoriales", en: "Tutorials", he: "מדריכים" }))}</h3>
-      <div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rabino/${v.pasos[0][0]}.webp" alt="" width="427" height="640">${esc(L3(v.t))}</button>`).join("")}</div>`;
+      <div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rab/${v.pasos[0][0]}.webp" alt="" width="320" height="480">${esc(L3(v.t))}</button>`).join("")}</div>`;
   }
   function atarAjustes() {
     document.querySelectorAll("[data-tut]").forEach((b) => (b.onclick = () => {
