@@ -67,6 +67,7 @@
       </section>
       <nav class="pn-tabs" role="tablist">${tabs.map(([id, txt]) => `<button role="tab" data-ptab="${id}" aria-selected="${pestana === id}">${ic(id)}<span>${txt}</span><i class="pn-badge" data-badge="${id}" hidden></i></button>`).join("")}</nav>
       <div id="pn"></div>`);
+    const el = document.querySelector('[data-ptab][aria-selected="true"]'); if (el) el.parentNode.scrollLeft += el.getBoundingClientRect().left - el.parentNode.getBoundingClientRect().left - 60;
     document.querySelectorAll("[data-ptab]").forEach((b) => b.onclick = () => { pestana = b.dataset.ptab; inicio(); });
     ({ estadisticas: tabEstadisticas, contenido: tabContenido, categorias: tabCategorias, reportes: tabReportes, correo: tabCorreo, nikud: tabNikud, traducir: tabTraducir })[pestana]();
     pintarResumen();
