@@ -2729,6 +2729,7 @@
       void $hoja.offsetWidth; // fija el punto de partida antes de animar
       $hoja.classList.remove("fuera"); $hojaFondo.classList.remove("oculta");
     }
+    $hoja.dataset.en = location.hash;
     if (window.Extras) window.Extras.bloquear("hoja", true);
     if (!yaAbierta || otra) $hoja.scrollTop = 0;
     if (alAbrir) alAbrir();
@@ -3176,6 +3177,40 @@
     if (m.includes("email")) return t("errCorreo");
     return t("errGeneral");
   }
+  // Después de crear la cuenta o pedir contraseña: a qué mail se mandó y dónde buscarlo si no aparece
+  function hojaMiraMail(correo, modo) {
+    const L = (es, en, he) => esc({ es, en, he }[prefs.idiomaApp] || es);
+    abrirHoja(`<div class="mira-mail"><span class="mira-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.500" width="18" height="13.500" rx="2.500"/><path d="M3.800 7.500 12 13.500l8.200-6"/></svg></span>
+      <h2>${L("Mirá tu mail", "Check your email", "בדקו את המייל")}</h2>
+      <p>${modo === "crear" ? L("Te mandamos un mail para confirmar la cuenta a:", "We sent an email to confirm your account to:", "שלחנו מייל לאישור החשבון אל:") : L("Si hay una cuenta con este mail, te llega el link para cambiar la contraseña a:", "If this email has an account, a link to change the password will arrive at:", "אם יש חשבון עם המייל הזה, קישור לשינוי הסיסמה יגיע אל:")}</p>
+      <b class="mira-dir" dir="ltr">${esc(correo)}</b>
+      <p class="mira-spam">${L("¿No lo ves? Fijate en Spam o Correo no deseado y tocá “No es spam”.", "Can't see it? Look in Spam or Junk and tap “Not spam”.", "לא רואים? חפשו בתיקיית הספאם ולחצו על „לא ספאם”.")}</p>
+      <button class="btn pri" data-mm-ok>${L("Entendido", "Got it", "הבנתי")}</button>
+      <button class="mira-otro" data-mm-otro>${L("Me equivoqué de mail", "That email is wrong", "טעיתי במייל")}</button></div>`, () => {
+      $hoja.querySelector("[data-mm-ok]").onclick = cerrarHoja;
+      $hoja.querySelector("[data-mm-otro]").onclick = () => { hojaLogin(modo); const c = $("#l-correo"); if (c) c.value = correo; };
+    });
+  }
+  // Los mails de la cuenta traen a jabruta.com/?token_hash=…&type=…
+  function linkDeMail() {
+    const q = new URLSearchParams(location.search), h = q.get("token_hash"), tipo = q.get("type");
+    if (!sb || !h || !["signup", "email", "recovery"].includes(tipo)) return;
+    window.vieneDeBaja = true; // que el tutorial no tape el aviso
+    history.replaceState(null, "", location.pathname + location.hash);
+    const malo = () => setTimeout(() => {
+      const L = (es, en, he) => esc({ es, en, he }[prefs.idiomaApp] || es);
+      abrirHoja(`<div class="mira-mail"><h2>${L("Este link ya no sirve", "This link no longer works", "הקישור כבר לא בתוקף")}</h2>
+        <p>${tipo === "recovery" ? L("Se venció o ya lo usaste. Pedí uno nuevo.", "It expired or was already used. Ask for a new one.", "פג תוקפו או שכבר נעשה בו שימוש. בקשו קישור חדש.") : L("Se venció o ya lo usaste. Si ya confirmaste, entrá con tu mail y tu contraseña.", "It expired or was already used. If you already confirmed, sign in with your email and password.", "פג תוקפו או שכבר נעשה בו שימוש. אם כבר אישרתם, היכנסו עם המייל והסיסמה.")}</p>
+        <button class="btn pri" data-mm-ir>${esc(tipo === "recovery" ? t("enviarEnlace") : t("entrarCorto"))}</button></div>`, () => {
+        $hoja.querySelector("[data-mm-ir]").onclick = () => hojaLogin(tipo === "recovery" ? "olvide" : "entrar");
+      });
+    }, 900);
+    sb.auth.verifyOtp({ token_hash: h, type: tipo === "signup" ? "email" : tipo }).then((r) => {
+      if (!r.error) { if (tipo !== "recovery") setTimeout(() => aviso(t("bienvenido")), 900); }
+      else if (r.error.status >= 400 && r.error.status < 500) malo();
+      else setTimeout(() => aviso(t("errGeneral")), 900);
+    }).catch(() => setTimeout(() => aviso(t("errGeneral")), 900));
+  }
   function hojaLogin(modo) {
     if (!sb) { aviso(t("errGeneral")); return; }
     const titulos = { entrar: t("entrar"), crear: t("crearCuenta"), olvide: t("olvide"), nueva: t("nuevaContrasena") };
@@ -3211,9 +3246,9 @@
         } catch (x) { r = { error: x }; }
         $ok.disabled = false;
         if (r.error) { $err.textContent = traducirError(r.error); window.Red.fallo("cuenta"); return; }
-        if (modo === "olvide") { cerrarHoja(); aviso(t("enlaceEnviado")); return; }
+        if (modo === "olvide") { hojaMiraMail(correo.trim(), "olvide"); return; }
         if (modo === "nueva") { cerrarHoja(); aviso(t("contrasenaCambiada")); return; }
-        if (modo === "crear" && !r.data.session) { cerrarHoja(); aviso(t("revisaCorreo")); return; }
+        if (modo === "crear" && !r.data.session) { hojaMiraMail(correo.trim(), "crear"); return; }
         cerrarHoja(); aviso(t("bienvenido"));
       };
     });
@@ -3741,7 +3776,8 @@
   }
 
   function rutearAhora() {
-    cerrarHoja();
+    // Si la app repinta sola la misma pantalla (al cargar o al iniciar sesión), no cierra lo de la cuenta
+    if (!($hoja.dataset.en === location.hash && $hoja.querySelector(".form-login, .mira-mail"))) cerrarHoja();
     if (window.Libro) window.Libro.alRutear();
     if (voz.activa && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
@@ -3938,6 +3974,7 @@
         setTimeout(() => alEntrar(u).then(() => { if (!location.hash.startsWith("#/leer/")) rutear(); }), 0);
       } else if (!u && evento === "SIGNED_OUT") { sesionCta.usuario = null; }
     });
+    linkDeMail();
   }
 
   if ("serviceWorker" in navigator) {
