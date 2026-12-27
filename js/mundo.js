@@ -31,9 +31,18 @@
   }
   const enDias = (k) => k === 0 ? L("Hoy", "Today", "היום") : k === 1 ? L("Mañana", "Tomorrow", "מחר") : L(`En ${k} días`, `In ${k} days`, `בעוד ${k} ימים`);
   const inicial = (x) => plano(x.he).replace(/^(רבי|הרבי|רבן|אדמו״ר|הרבנית|הבעל|רבנו) /, "").replace(/^ה(?=[א-ת]{3})/, "").charAt(0);
+  // Vida larga por capítulos: un archivo por tzadik, que se baja recién al abrirlo
+  let conVida = null; const vidas = {};
+  const js = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  async function vida(id) {
+    if (!conVida) { const l = await js("data/vidas/indice.json"); if (!l) return null; conVida = new Set(l); }
+    if (!conVida.has(id)) return null;
+    const v = vidas[id] || (vidas[id] = await js(`data/vidas/${id}.json`)); return v ? v[lg()] || v.es : null;
+  }
   function pantallaTz(id) {
-    const { esc, barra, pintar } = J(), v = E().SECC.tzadikim;
-    cargarTz().then((d) => {
+    const { esc, barra, pintar } = J(), v = E().SECC.tzadikim, hash = location.hash;
+    Promise.all([cargarTz(), id ? vida(id) : null]).then(([d, larga]) => {
+      if (id && location.hash !== hash) return;
       const lista = d.tzadikim, m = id && lista.find((x) => x.id === id), ep = (x) => d.epocas.find((e) => e.id === x.ep), nom = (x) => lg() === "he" ? x.he : x.n;
       if (m) {
         barra({ titulo: nom(m), atras: "#/tzadikim" });
@@ -41,14 +50,17 @@
         const libros = m.libros.map((l) => X().obraPorId(l)).filter(Boolean);
         pintar(`<article class="ms-hist tz-vida"><div class="tz-sello" lang="he" aria-hidden="true"><span>${esc(inicial(m))}</span></div>
           <h1>${esc(nom(m))}</h1>${lg() === "he" ? "" : `<p class="tz-he" lang="he" dir="rtl">${esc(m.he)}</p>`}<p class="ms-quien">${esc(m.frase)}</p>
-          ${E().acciones(E().btnOir([{ txt: m.n + ". " + m.frase + ".", lang: m.enHe ? "he" : "es" }].concat(m.txt.map((t) => ({ txt: t, lang: m.enHe ? "he" : "es" })), [{ txt: m.lleva, lang: m.enHe ? "he" : "es" }])), E().btnCompartir(m.n, m.frase + "\n\n" + m.txt.join("\n\n"), "#/tzadikim/" + m.id))}
+          ${E().acciones(E().btnOir([{ txt: m.n + ". " + m.frase + ".", lang: m.enHe ? "he" : "es" }].concat(m.txt.concat((larga || []).flatMap(([t, ps]) => [t + "."].concat(ps))).map((t) => ({ txt: t, lang: m.enHe ? "he" : "es" })), [{ txt: m.lleva, lang: m.enHe ? "he" : "es" }])), E().btnCompartir(m.n, m.frase + "\n\n" + m.txt.join("\n\n"), "#/tzadikim/" + m.id))}
           <dl class="tz-datos"><div><dt>${esc(L("Época", "When", "תקופה"))}</dt><dd>${esc(m.vivio.replace(/\d{4}–\d{4}/, (z) => (lg() === "he" ? "\u2066" + z + "\u2069" : z)))}</dd></div><div><dt>${esc(L("Dónde", "Where", "איפה"))}</dt><dd>${esc(m.donde)}</dd></div>${m.yar ? `<div><dt>${esc(L("Iortzait", "Yahrzeit", "יארצייט"))}</dt><dd>${esc(fechaIor(m.yar))}${p && p.k <= 30 ? ` <em>${esc(enDias(p.k))}</em>` : ""}</dd></div>` : ""}</dl>
-          ${m.txt.map((t) => `<p>${esc(t)}</p>`).join("")}
+          ${larga ? `<div class="tz-corta">${m.txt.map((t) => `<p>${esc(t)}</p>`).join("")}</div>
+          <nav class="tz-caps" aria-label="${esc(L("Capítulos", "Chapters", "פרקים"))}"><small>${esc(L("Su vida", "Their life", "תולדות חייו"))} · ${Math.max(2, Math.round(larga.reduce((n, c) => n + c[1].join(" ").split(/\s+/).length, 0) / 170))} ${esc(L("min de lectura", "min read", "דקות קריאה"))}</small><ol>${larga.map((c, i) => `<li><button type="button" data-cap="${i}">${esc(c[0])}</button></li>`).join("")}</ol></nav>
+          ${larga.map((c, i) => `<section class="tz-cap" id="cap-${i}"><h2>${esc(c[0])}</h2>${c[1].map((t) => `<p>${esc(t)}</p>`).join("")}</section>`).join("")}` : m.txt.map((t) => `<p>${esc(t)}</p>`).join("")}
           <aside class="tz-lleva"><small>${esc(L("Para llevarte", "To take with you", "לקחת לדרך"))}</small><b>${esc(m.lleva)}</b></aside>
           <div data-tz-hist></div>
           ${libros.length ? `<h2 class="bj-cat">${esc(L("Para estudiar", "To study", "ללימוד"))}</h2><ul class="lista ms-lista">${libros.map((o) => `<li><a class="fila ms-fila" href="#/obra/${esc(o.id)}"><span class="ms-n">${J().I ? J().I.biblioteca || "📖" : "📖"}</span><span class="fila-txt"><b>${esc(J().nom(o.titulo))}</b></span></a></li>`).join("")}</ul>` : ""}
           <a class="btn pri ms-sig" href="#/tzadikim/${esc(sig.id)}">${esc(L("Siguiente", "Next", "הבא"))}: ${esc(nom(sig))} ›</a>
           <p class="ms-fuente">${esc(L("Resumen escrito por Jabruta a partir de lo que se cuenta y se sabe de cada uno. Algunas fechas son aproximadas. ¿Viste un error? Avisanos.", "Summary written by Jabruta. Some dates are approximate. Spotted a mistake? Let us know.", "סיכום של חברותא לפי מה שידוע ומסופר על כל אחד. חלק מהתאריכים משוערים. ראיתם טעות? כתבו לנו."))}</p></article>`);
+        document.querySelectorAll("[data-cap]").forEach((b) => (b.onclick = () => { const s = document.getElementById("cap-" + b.dataset.cap); if (s) scrollTo({ top: s.getBoundingClientRect().top + scrollY - 74, behavior: "smooth" }); }));
         if (m.hist.length) E().cargarMaasiot().then((mm) => {
           const c = document.querySelector("[data-tz-hist]"), hs = m.hist.map((h) => mm.find((y) => y.id === h)).filter(Boolean); if (!c || !hs.length) return;
           c.innerHTML = `<h2 class="bj-cat">${esc(L("Sus historias", "Stories", "סיפורים"))}</h2><ul class="lista ms-lista">${hs.map((h, i) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(h.id)}"><span class="ms-n">${i + 1}</span><span class="fila-txt"><b>${esc(h.t)}</b></span></a></li>`).join("")}</ul>`;
