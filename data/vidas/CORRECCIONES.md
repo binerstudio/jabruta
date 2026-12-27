@@ -1,0 +1,88 @@
+# Correcciones
+
+Lo que se corrigió al revisar, en las vidas y en los datos cortos.
+
+- **hilel** (vida larga): La ascendencia de David por parte de madre no es unánime en las fuentes: se deja como tradición, sin precisar el lado (es y he).
+- **rabi-akiva** (vida larga): Quien le reprocha a Rajel no es una vecina: en Nedarim 50a es un hombre y en Ketubot 63a un anciano (es y he).
+- **rabi-meir** (vida larga): Eruvin 13b dice que ante Hashem es sabido que no había como él, no sus compañeros; en Jaguigá 15a camina detrás de Ajer, no al lado; Bruria: él estaba en el Bet HaMidrash; en Avodá Zará 18a-b quien prueba la frase ante los perros es Rabí Meir, no el guardia.
+- **rashbi** (vida larga): La frase del ternero y la vaca la dice Rabí Akiva y Rabí Shimón responde que el que peligra es el ternero (Pesajim 112a); el pedido de alegría en Lag BaOmer se marca como tradición.
+- **maharal** (vida larga, es): El orden de estudio de Avot se leía como duración (cinco años para la Torá, diez para la Mishná) y son edades; la tumba no se visita todos los días (el cementerio cierra en Shabat y fiestas).
+- **maharal** (vida larga, es): La historia del compromiso estaba contada como hecho; ahora se marca como tradición.
+- **maharal** (vida larga, he): La historia del compromiso se marca como tradición.
+- **arizal** (vida larga, es): La edad de 17 años para el Zohar no coincide entre fuentes (hay quien dice 22); el retiro en el Nilo y la columna de fuego se marcan como tradición.
+- **arizal** (vida larga, he): Mismo cambio que en español: se sacó la edad de 17 y se marcaron las tradiciones.
+- **gaon-de-vilna** (vida larga, es): La 'suma chica por semana' no se sostiene (las fuentes hablan de una pensión mensual, chica o grande); se marcaron como relatos los pies en agua fría, el viaje como pobre y el llanto con el tzitzit.
+- **gaon-de-vilna** (vida larga, he): Mismo cambio que en español.
+- **baal-shem-tov** (vida larga, es): La fecha de nacimiento y varios relatos (palabras del padre, tzadikim ocultos, revelación, últimas palabras) son tradición y las fuentes difieren; ahora se dice.
+- **baal-shem-tov** (vida larga, he): Mismo cambio que en español.
+- **levi-itzjak** (vida larga, es): No se pudo confirmar que echaran a su familia en Pinsk ni que juntara plata para el Alter Rebe; 'madrugada de Pésaj' era la víspera; 1785-1809 es casi 25 años; relatos marcados como tradición.
+- **levi-itzjak** (vida larga, he): Mismo cambio que en español.
+- **najman** (vida larga, es): La hitbodedut que pide es de una hora o más por día (Likutéi Moharán II 25), no media hora. Perdió dos hijos varones chicos, no uno. Al casarse vivió en casa del suegro, no cerca. La frase del puente angosto es una versión cantada de su enseñanza, no la cita textual.
+- **najman** (vida larga, he): Fueron dos hijos varones los que murieron chicos. La frase del puente es versión cantada de su enseñanza.
+- **alter-rebe** (vida larga, es): El registro que lo llama «rab» es el de la Jevrá Kadishá de Liozna, no el de la comunidad de Vítebsk. En el relato del reloj, para estudiar más se lo atrasa, no se lo adelanta. Se marcaron como relatos las tradiciones (bendición del Baal Shem Tov, pregunta del ministro, el techo).
+- **alter-rebe** (vida larga, he): Registro de la Jevrá Kadishá de Liozna (con «רב תנא ופליג»). Tradiciones marcadas con «מסופר».
+- **tzemaj-tzedek** (vida larga, es): Su mamá falleció el 3 de Tishrei de 5553, no en Rosh Hashaná. En Schedrin se instalaron al principio unas sesenta familias, no cientos (una fuente menor da más: se dice «decenas»). Se marcaron como relatos las anécdotas.
+- **tzemaj-tzedek** (vida larga, he): Fecha de fallecimiento de la madre (ג׳ בתשרי), tamaño de Schedrin y relatos marcados.
+- **friediker-rebe** (vida larga, es): Se sacó el reloj de oro que le habría regalado el padre: no se encontró en ninguna fuente. El resto del episodio (policía, carnicero, Mishná en el calabozo) sí está.
+- **friediker-rebe** (vida larga, he): Se sacó el reloj de oro, sin fuente.
+- **el-rebe** (vida larga, es): La salida de Europa fue por Lisboa: se agregó Portugal. Los episodios de la infancia se marcaron como relatos.
+- **el-rebe** (vida larga, he): Se agregó Portugal (salieron desde Lisboa) y se marcó como relato la infancia.
+- **friediker-rebe** (ficha corta, txt, es): Los bombardeos de Varsovia fueron en septiembre de 1939 y salió de la ciudad a fines de ese año; en 1940 lo que hizo fue llegar a Nueva York.
+- **friediker-rebe** (ficha corta, txt, he): Las bombas sobre Varsovia y el rescate fueron en 1939; en 1940 llegó a Nueva York.
+- **shemaia-avtalion** (ficha corta, txt, es): Según Iomá 35b, Hilel subió al techo un viernes, pero los sabios notaron la oscuridad al amanecer siguiente, ya en Shabat (la ficha de la historia del techo ya lo cuenta así).
+- **shemaia-avtalion** (ficha corta, txt, he): לפי יומא לה ע״ב: הלל עלה לגג בערב שבת, וראו אותו רק כשעלה עמוד השחר, בשבת.
+- **shimon-ben-shataj** (ficha corta, txt, es): La frase citada («compré un burro, no una perla/piedra») no está en el Ierushalmi (Bava Metziá 2:5), sino en Devarim Rabá 3:3; el Ierushalmi solo dice que mandó devolverla.
+- **shimon-ben-shataj** (ficha corta, txt, he): המשפט המצוטט ״חמור לקחתי... לא לקחתי״ הוא מדברים רבה ג, ג ולא מן הירושלמי.
+- **shimon-hatzadik** (ficha corta, frase, es): Pirkei Avot 1:2 dice que era «de los que quedaban» de la Gran Asamblea, no necesariamente el único último; así coincide con el texto de la ficha y con el hebreo.
+- **shamai** (vida larga, es): Según Shabat 31a, Shamai empujó con la vara de medir tanto al que pidió la Torá en un pie como al que quería ser Cohén Gadol.
+- **joni-hameaguel** (vida larga, es): El Ierushalmi (Taanit 3:9) lo presenta con una genealogía que no permite afirmar que fuera su abuelo.
+- **raban-gamliel** (vida larga, es): La tabla con las figuras de la luna estaba en la pared del altillo, no sobre una mesa.
+- **iehonatan-ben-uziel** (vida larga, es): Sobre su estado civil hay dos versiones populares, no una sola.
+- **rabi-iehoshua** (vida larga, es): El argumento de la mayoría es la explicación posterior de la Guemará, no palabras de Rabí Iehoshúa.
+- **elazar-ben-azaria** (vida larga, es): El relato ocurre en el camino: oyen desde lejos el ruido de Roma.
+- **rabi-tarfon** (vida larga, es): No está comprobado que fuera chico cuando subió al dujan.
+- **rabi-tarfon** (vida larga, es): El texto habla de 'un hombre' al que le robaban uvas, no de un cuidador.
+- **mar-ukva** (ficha corta, donde, es): El tribunal de Mar Ukvá estaba en Kafri, al sur de Sura (Kiddushin 44b); Nehardea era la ciudad de Shmuel.
+- **mar-ukva** (ficha corta, donde, he): El tribunal de Mar Ukvá estaba en Kafri (Kidushin 44b); Nehardea era la ciudad de Shmuel.
+- **abaie** (ficha corta, txt, es): En Berajot 17a, Abaie enseña a aumentar la paz con todos, incluso con un no judío en el mercado; el que se adelantaba a saludar a todos era Raban Iojanán ben Zakai.
+- **abaie** (ficha corta, lleva, es): La ficha atribuía a Abaie la costumbre de saludar primero, que es de Raban Iojanán ben Zakai.
+- **abaie** (ficha corta, txt, he): En Berajot 17a, Abaie enseña a aumentar la paz con todos, incluso con un no judío en el mercado; el que se adelantaba a saludar a todos era Raban Iojanán ben Zakai.
+- **abaie** (ficha corta, lleva, he): אותו תיקון: הקדמת שלום היא הנהגתו של רבן יוחנן בן זכאי.
+- **bartenura** (ficha corta, txt, es): Salió a fines de 1486 (29 de octubre) y entró en Jerusalem antes de Pésaj de 1488: alrededor de un año y medio, no más de dos.
+- **bartenura** (ficha corta, txt, he): Salió en octubre de 1486 y llegó antes de Pésaj de 1488: cerca de un año y medio.
+- **pri-jadash** (ficha corta, vivio, es): Las fuentes no coinciden: nacimiento 5416 (1656) o 5419 (1659); muerte 28 de Kislev de 5456 (1695) o 5458 (1697), o 1698. Va como aproximado.
+- **pri-jadash** (ficha corta, vivio, he): Las fuentes no coinciden en el año de nacimiento ni en el de la muerte; va como aproximado.
+- **maguen-avraham** (ficha corta, txt, es): El episodio del Shaj es un relato tradicional, no un hecho documentado.
+- **maguen-avraham** (ficha corta, txt, he): El episodio del Shaj es un relato tradicional, no un hecho documentado.
+- **pri-megadim** (ficha corta, yar, es): El iortzait del Pri Megadim es el 10 de Iyar de 5552 (así figura en la copia de su lápida y en varias biografías), no el 14.
+- **ketzot** (ficha corta, txt, es): La pobreza está documentada; el detalle de escribir tapado con la tinta bajo la almohada es un relato tradicional y conviene marcarlo así.
+- **ketzot** (ficha corta, txt, he): הסיפור על הכתיבה במיטה הוא מסורת, וצריך לסמנו כך.
+- **kitzur** (ficha corta, txt, es): Fue rabino de Brezovica (desde alrededor de 1830) y recién en 1849 volvió a Ungvar como juez rabínico; rabino de Ungvar no fue.
+- **kitzur** (ficha corta, txt, he): Fue rabino de Brezovica y después dayán en Ungvar, no rabino de Ungvar.
+- **akiva-eiger** (vida larga, es): La primera ieshivá fue en Lissa, no en Märkisch Friedland; entre ambas fue juez en Rawicz.
+- **netivot** (vida larga, es): Mekor Jaim abarca Óraj Jaim desde el siman 429 (Pésaj), no todo Óraj Jaim.
+- **kli-iakar** (ficha corta, txt, es): Según su propia introducción, el nombre Shlomó se lo agregaron durante la enfermedad (1601), no después de curarse.
+- **kli-iakar** (ficha corta, txt, he): El nombre Shlomó se agregó durante la enfermedad, no después.
+- **shaagat-arie** (ficha corta, yar, es): Murió el 23 de junio de 1785, que es el 15 de Tamuz de 5545; la mayoría de las fuentes fija el iortzait el 15. El 25 aparece en alguna fuente aislada.
+- **shmuel-strashun** (ficha corta, txt, es): Las versiones de la historia no dicen que fuera sastre: hablan de un hombre sencillo o de un panadero.
+- **shmuel-strashun** (ficha corta, txt, es): Estaba al revés: el Rashash casó a su propia hija con el hijo del deudor.
+- **shmuel-strashun** (ficha corta, txt, he): La historia no dice que el deudor fuera sastre.
+- **shmuel-strashun** (ficha corta, txt, he): Estaba al revés: fue la hija del Rashash con el hijo del deudor.
+- **shmuel-strashun** (ficha corta, yar, es): Murió el 11 de Adar II de 5632 (21 de marzo de 1872).
+- **netziv** (ficha corta, txt, es): El relato es una tradición que parte de su familia desmiente; hay que marcarlo como relato.
+- **netziv** (ficha corta, txt, he): El relato es una tradición que parte de su familia desmiente; hay que marcarlo como relato.
+- **itzjak-elchanan** (ficha corta, txt, es): Lo que lleva su nombre es el seminario rabínico (Rabbi Isaac Elchanan Theological Seminary), no la universidad.
+- **itzjak-elchanan** (ficha corta, frase, he): Se documentan 158 responsa sobre agunot; 'cientos' no está comprobado (la ficha en español dice más de cien).
+- **zusia** (vida larga, es): No hay respaldo de que el Alter Rebe haya viajado a ver a Rabí Zusia: lo consultó y le pidió la aprobación (las fuentes hablan de enviados).
+- **zusia** (vida larga, he): Lo mismo en hebreo: no consta que haya ido en persona; fue una consulta y un pedido de aprobación.
+- **shmelke** (ficha corta, yar, es): Falleció el 1 de Iyar de 5538 (28 de abril de 1778), segundo día de Rosh Jodesh Iyar; el 2 parece venir de leer mal «día 2 de Rosh Jodesh».
+- **dinov** (ficha corta, txt, es): Su mamá era hija de una hermana de Rabí Elimélej de Lizhensk, así que él era sobrino nieto, no sobrino.
+- **dinov** (ficha corta, txt, he): Su mamá era hija de una hermana de Rabí Elimélej de Lizhensk, así que él era sobrino nieto, no sobrino.
+- **dinov** (ficha corta, txt, es): Según la tradición, el Jozé le dijo que era de la tribu de Isasjar y que en tiempos de los jashmonaím había integrado su tribunal; no que descendiera de los jashmonaím (no era cohen).
+- **dinov** (ficha corta, txt, he): Según la tradición, el Jozé le dijo que era de la tribu de Isasjar y que en tiempos de los jashmonaím había integrado su tribunal; no que descendiera de los jashmonaím (no era cohen).
+- **jidushei-harim** (ficha corta, txt, es): No los perdió a todos: al morir él todavía vivía una hija. El número exacto de hijos varía según la fuente (13, 14 o más).
+- **sfat-emet** (ficha corta, txt, es): No hay base para decir que él prohibió usar su nombre: el libro se publicó póstumamente y el título lo eligieron sus hijos y yernos.
+- **rebetzin-jana** (ficha corta, txt, es): No consta que ella haya sacado los libros con las notas: al irse dejó al menos buena parte con jasidim de confianza dentro de la Unión Soviética y salieron años después. Algunas versiones dicen que pasó ella una parte chica.
+- **rebetzin-jana** (ficha corta, txt, he): El mismo dato: los libros quedaron en manos de confianza y llegaron a Nueva York años después.
+- **hilel-paritch** (vida larga, es): La versión comprobable es que el Tzemaj Tzedek lo llamó medio jasid y el Rebe Anterior completó la frase (es y he).
+- **rebe-rashab** (vida larga, es): Se distinguen los dos años de la campaña de matzá; el faltante del segundo año fue en Harbin, no en el frente (es y he).
