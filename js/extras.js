@@ -172,8 +172,12 @@
     maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "מחז״ל ועד ימינו" } },
     hebreo: { img: "medallon-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
+    fiestas: { nuevo: 1, img: "medallon-fiestas", t: { es: "Fiestas", en: "Festivals", he: "חגים ומועדים" }, s: { es: "Qué es cada una y cuánto falta", en: "What each one is, and how long to go", he: "מה עושים, ומתי זה חל" } },
+    trivia: { nuevo: 1, img: "medallon-trivia", t: { es: "Trivia", en: "Trivia", he: "טריוויה" }, s: { es: "¿Cuánto sabés de Torá?", en: "How much Torah do you know?", he: "כמה תורה אתם יודעים?" } },
+    fechas: { nuevo: 1, img: "medallon-fechas", t: { es: "Tus fechas", en: "Your dates", he: "התאריכים שלכם" }, s: { es: "Cumpleaños hebreo y iortzait", en: "Hebrew birthdays and yahrzeits", he: "יום הולדת עברי ויארצייט" } },
+    tiempo: { nuevo: 1, img: "medallon-tiempo", t: { es: "Línea del tiempo", en: "Timeline", he: "ציר הזמן" }, s: { es: "De la Creación a hoy", en: "From Creation to today", he: "מבריאת העולם עד היום" } },
   };
-  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "גילוי" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכול" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
+  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "גילוי" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכול" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).filter(([, v]) => !v.nuevo).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
   // Maasiot: lista de títulos con buscador; al tocar, la historia completa
   // Botón "Escuchar" (voz del dispositivo)
   const textosOir = {};
@@ -310,6 +314,7 @@
   function pantalla(k, sub) {
     if (k === "explorar") return window.Mundo.pantallaExplorar();
     if (k === "tzadikim") return window.Mundo.pantallaTz(sub);
+    if (SECC[k] && SECC[k].nuevo) return window.Apartados[k](sub);
     if (k === "hebreo") return window.Mundo.pantallaHebreo(sub);
     if (k === "maasiot") return pantallaMaasiot(sub);
     if (k === "ensenanzas") return pantallaEnsen();

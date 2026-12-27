@@ -16,7 +16,7 @@
     tzLg = lg(); if (h) d.tzadikim.forEach((x) => { const k = h[x.id]; if (k) Object.assign(x, k, { bus: [x.bus, x.n, x.frase].join(" "), n: x.he, enHe: true }); });
     return (tz = d);
   });
-  const MES = { Tishri: ["Tishrei", "תשרי"], Heshvan: ["Jeshván", "חשון"], Kislev: ["Kislev", "כסלו"], Tevet: ["Tevet", "טבת"], Shevat: ["Shvat", "שבט"], Adar: ["Adar", "אדר"], "Adar I": ["Adar", "אדר"], Nisan: ["Nisán", "ניסן"], Iyar: ["Iyar", "אייר"], Sivan: ["Siván", "סיון"], Tamuz: ["Tamuz", "תמוז"], Av: ["Av", "אב"], Elul: ["Elul", "אלול"] };
+  const MES = { Tishri: ["Tishrei", "תשרי"], Heshvan: ["Jeshván", "חשון"], Kislev: ["Kislev", "כסלו"], Tevet: ["Tevet", "טבת"], Shevat: ["Shvat", "שבט"], Adar: ["Adar", "אדר"], "Adar I": ["Adar", "אדר"], "Adar II": ["Adar", "אדר"], Nisan: ["Nisán", "ניסן"], Iyar: ["Iyar", "אייר"], Sivan: ["Siván", "סיון"], Tamuz: ["Tamuz", "תמוז"], Av: ["Av", "אב"], Elul: ["Elul", "אלול"] };
   const fechaIor = (y) => lg() === "he" ? `${J().gem(y[0])} ב${MES[y[1]][1]}` : `${y[0]} ${lg() === "es" ? "de " : ""}${MES[y[1]][0]}`;
   // Cuántos días faltan para cada iortzait (0 = hoy)
   function proximos(d) {
@@ -25,7 +25,7 @@
     for (let k = 0; k < 390 && vistos.size < con.length; k++) {
       const f = new Date(hoy); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() + k); const h = window.Luach.heb(f);
       // En un año común no hay Adar I: ese iortzait cae en Adar. El de Adar, en año bisiesto, en Adar II.
-      for (const x of con) if (!vistos.has(x.id) && x.yar[0] === h.d && (x.yar[1] === h.m || (x.yar[1] === "Adar" && h.m === "Adar II") || (x.yar[1] === "Adar I" && h.m === "Adar"))) { vistos.add(x.id); out.push({ x, k, f }); }
+      for (const x of con) if (!vistos.has(x.id) && x.yar[0] === h.d && (x.yar[1] === h.m || (x.yar[1] === "Adar" && h.m === "Adar II") || (/^Adar I/.test(x.yar[1]) && h.m === "Adar"))) { vistos.add(x.id); out.push({ x, k, f }); }
     }
     return out;
   }
@@ -170,7 +170,10 @@
     const deTz = (x, et) => ({ et, t: nom(x), s: x.frase, href: "#/tzadikim/" + x.id, ic: `<span class="tz-mini" lang="he" aria-hidden="true">${inicial(x)}</span>` });
     const med = (k) => `<img src="assets/ui/${E().SECC[k].img}.webp" alt="" width="353" height="360">`;
     let r;
-    if (px && px.k <= 1) r = deTz(px.x, px.k ? L("Mañana es su iortzait", "Yahrzeit tomorrow", "מחר היארצייט") : L("Hoy es su iortzait", "Yahrzeit today", "היום היארצייט"));
+    const fi = await window.Apartados.cerca(3).catch(() => null);
+    if (fi) r = fi;
+    else if (px && px.k <= 1 && n % 2 === 0) r = deTz(px.x, px.k ? L("Mañana es su iortzait", "Yahrzeit tomorrow", "מחר היארצייט") : L("Hoy es su iortzait", "Yahrzeit today", "היום היארצייט"));
+    else if (n % 10 === 5) r = { et: L("Una partida corta", "A quick game", "משחק קצר"), t: L("¿Cuánto sabés de Torá?", "How much Torah do you know?", "כמה תורה אתם יודעים?"), s: L("Trivia de 10 preguntas", "10-question trivia", "טריוויה של 10 שאלות"), href: "#/trivia", ic: med("trivia") };
     else if (n % 4 === 0) r = deTz(d.tzadikim[(n / 4 * 7) % d.tzadikim.length], L("Conocé a un tzadik", "Meet a tzaddik", "צדיק אחד להכיר"));
     else if (n % 4 === 1) { const p = await window.Curso.palabraDelDia(Math.floor(n / 4)); r = { et: L("La palabra de hoy", "Word of the day", "המילה של היום בספרדית"), t: p.t, he: lg() !== "he", s: p.f + " · " + p.n, href: "#/hebreo", ic: `<img src="assets/ui/${E().imgHebreo()}.webp" alt="" width="353" height="360">` }; }
     else if (n % 4 === 2) { const ms = await E().cargarMaasiot(), m = ms[(Math.floor(n / 4) * 13) % ms.length]; r = { et: L("Una historia para hoy", "A story for today", "סיפור להיום"), t: m.t, s: m.quien, href: "#/maasiot/" + m.id, ic: med("maasiot") }; }
