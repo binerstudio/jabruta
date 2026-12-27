@@ -185,3 +185,16 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **koznitz** (vida larga, es): Sin dos fuentes.
 - **mendel-vitebsk** (vida larga, es): El terremoto aparecía en una sola fuente.
 - **tosfot-iom-tov** (ficha corta, txt, es): Las dos fechas que fijó son el 5 de Tamuz (ayuno, cuando empezó su desgracia) y el 1 de Adar (alegría, por su nombramiento como rabino de Cracovia), no el día de su liberación.
+- **rava** (ficha corta, txt, es): No hay base para decir que estudió con Rav Jisda de chico: en el relato de Bava Batra 12b la que era chica es la hija, y Rava ya estudiaba con el padre.
+- **rava** (ficha corta, txt, he): En el relato talmúdico la que era chica es la hija de Rav Jisda, no Rava.
+- **rav-najman-bar-itzjak** (vida larga, es): El borrador cortaba la historia de la carroza antes del final: la Guemará (Gitin 31b) cuenta que al reconocer a Rav Najmán bar Iaakov, él también se acercó.
+- **rav-papa** (vida larga, es): La Guemará (Pesajim 113a) da la frase a Rav Papa o a Rav Jisda.
+- **sherira** (vida larga, es): La vida larga decía que Hai pasó a presidir el tribunal apenas Sherirá fue Gaón (968); fue bastante más tarde, hacia 983-986.
+- **hai-gaon** (vida larga, es): El homenaje de la haftará figuraba como hecho al asumir Hai; la tradición lo ubica el Shabat posterior a la muerte de Sherirá.
+- **hai-gaon** (vida larga, es): Decía que falleció en vísperas del último día de Pésaj; fue en vísperas del séptimo día (20 de Nisán).
+- **hai-gaon** (vida larga, es): Se sacó que lo lloraron en lugares que nunca pisó: no se puede saber si viajó fuera de Babilonia.
+- **rif** (vida larga, es): Se sacó que versos de Moshé ibn Ezra quedaron grabados en su tumba (las fuentes dan epitafios distintos) y que encabezó la comunidad de Fez (sin segunda fuente).
+- **kaf-hajaim** (vida larga, es): No consta que lo fundara con Iejezkel Ezra, que según las fuentes murió en 1908, antes de que abriera el lugar (hacia 1909). También se sacaron datos con una sola fuente (esposa, hijos, alumno Iehudá Tzadka).
+- **maharshal** (vida larga, es): Las fuentes no coinciden sobre el lugar de nacimiento ni sobre el orden Brisk/Ostrog.
+- **alshij** (vida larga, es): La versión de la vida anterior no se pudo comprobar.
+- **ramak** (vida larga, es): Datos sin dos fuentes; la semijá de R. Berav está discutida.
