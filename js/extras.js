@@ -166,9 +166,9 @@
      ========================================================= */
   const SECC = {
     ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "רעיון קצר על הפרשה, בכל יום" } },
-    tzadikim: { img: "med-tzadikim", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, s: { es: "La vida de los grandes", en: "The lives of the greats", he: "חייהם של גדולי ישראל" } },
+    tzadikim: { img: "medallon-tzadikim", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, s: { es: "La vida de los grandes", en: "The lives of the greats", he: "חייהם של גדולי ישראל" } },
     maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "מחז״ל ועד ימינו" } },
-    hebreo: { img: "med-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
+    hebreo: { img: "medallon-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
   };
   const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "גילוי" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכול" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
@@ -467,5 +467,5 @@
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "med-espanol" : "med-hebreo"), cargarMaasiot, btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "medallon-espanol" : "medallon-hebreo"), cargarMaasiot, btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();
