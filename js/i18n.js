@@ -1,7 +1,7 @@
 // Textos de la interfaz: español, inglés e ivrit. {n} se reemplaza por un número.
 window.I18N = {
   es: {
-    inicio: "Inicio", panel: "Panel", biblioteca: "Biblioteca", buscar: "Buscar", misCosas: "Mi estudio",
+    inicio: "Inicio", explora: "Explorar", panel: "Panel", biblioteca: "Biblioteca", buscar: "Buscar", misCosas: "Mi estudio",
     manana: "Buen día", tarde: "Buenas tardes", noche: "Buenas noches",
     buscarPlaceholder: "Palabra, frase o referencia…",
     semana: "Tu semana", diasSemana: ["D", "L", "M", "M", "J", "V", "S"],
@@ -74,7 +74,7 @@ window.I18N = {
     atajo: "Atajo: /"
   },
   en: {
-    inicio: "Home", panel: "Admin", biblioteca: "Library", buscar: "Search", misCosas: "My study",
+    inicio: "Home", explora: "Explore", panel: "Admin", biblioteca: "Library", buscar: "Search", misCosas: "My study",
     manana: "Good morning", tarde: "Good afternoon", noche: "Good evening",
     buscarPlaceholder: "Word, phrase or reference…",
     semana: "Your week", diasSemana: ["S", "M", "T", "W", "T", "F", "S"],
@@ -147,7 +147,7 @@ window.I18N = {
     atajo: "Shortcut: /"
   },
   he: {
-    inicio: "ראשי", panel: "ניהול", biblioteca: "ספרייה", buscar: "חיפוש", misCosas: "הלימוד שלי",
+    inicio: "ראשי", explora: "לגלות", panel: "ניהול", biblioteca: "ספרייה", buscar: "חיפוש", misCosas: "הלימוד שלי",
     manana: "בוקר טוב", tarde: "צהריים טובים", noche: "ערב טוב",
     buscarPlaceholder: "מילה, ביטוי או מראה מקום…",
     semana: "השבוע שלך", diasSemana: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"],

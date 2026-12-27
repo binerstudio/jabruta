@@ -51,7 +51,7 @@
         }).catch(() => {});
         return;
       }
-      barra({ titulo: L3(v.t), atras: "#/" });
+      barra({ titulo: L3(v.t), atras: "#/explorar" });
       let q = ""; const px = proximos(d)[0];
       const fila = (x) => `<li><a class="fila ms-fila" href="#/tzadikim/${esc(x.id)}"><span class="tz-mini" lang="he" aria-hidden="true">${esc(inicial(x))}</span><span class="fila-txt"><b>${esc(nom(x))}</b><small>${esc(x.frase)}</small></span></a></li>`;
       const filas = () => d.epocas.filter((e) => !epoca || e.id === epoca).map((e) => {
@@ -158,7 +158,7 @@
     }
     if (sub === "leer") return leer();
     if (/^jugar/.test(sub || "")) return jugar(sub.split("-")[1] || "todo");
-    barra({ titulo: L3(v.t), atras: "#/" });
+    barra({ titulo: L3(v.t), atras: "#/explorar" });
     const card = (href, he, tit, txt, n) => `<a class="hb-card" href="#/hebreo/${href}"><b class="hb-card-he" lang="he">${he}</b><span><b>${esc(tit)}</b><small>${esc(txt)}</small></span>${n ? `<em>${n}</em>` : ""}</a>`;
     pintar(`${cab("hebreo")}<div class="hb-pant hb-menu">
       ${card("letras", "אב", L("1. Las letras", "1. The letters", "1. האותיות"), L("Las 22, con su sonido", "All 22, with their sound", "כל 22 האותיות"), cuantas("l", 22))}
@@ -244,5 +244,41 @@
       o.observe(m);
     }
   }
-  window.Mundo = { pantallaTz, pantallaHebreo, atarCinta, cargarTz, proximos, enDias, inicial, TEMAS, fon, L, L3 };
+  /* =========================================================
+     Destacado del día: una sola tarjeta que cambia sola (iortzait, tzadik, palabra, historia o brajá)
+     ========================================================= */
+  let dest = null, destDia = "";
+  async function elegir() {
+    const hoy = new Date(), clave = hoy.toDateString() + lg(); if (dest && destDia === clave) return dest;
+    const n = Math.floor((Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5), en = idx(), es = lg() === "es";
+    const js = (u) => fetch(u).then((r) => r.json()), d = await cargarTz(), nom = (x) => (lg() === "he" ? x.he : x.n), px = proximos(d)[0];
+    const deTz = (x, et) => ({ et, t: nom(x), s: x.frase, href: "#/tzadikim/" + x.id, ic: `<span class="tz-mini" lang="he" aria-hidden="true">${inicial(x)}</span>` });
+    const med = (k) => `<img src="assets/ui/${E().SECC[k].img}.webp" alt="" width="353" height="360">`;
+    let r;
+    if (px && px.k <= 1) r = deTz(px.x, px.k ? L("Mañana es su iortzait", "Yahrzeit tomorrow", "מחר היארצייט") : L("Hoy es su iortzait", "Yahrzeit today", "היום היארצייט"));
+    else if (n % 4 === 0) r = deTz(d.tzadikim[(n / 4 * 7) % d.tzadikim.length], L("Conocé a un tzadik", "Meet a tzaddik", "להכיר צדיק"));
+    else if (n % 4 === 1) { const ps = TEMAS.flatMap((t) => t[2]), p = ps[(Math.floor(n / 4) * 11) % ps.length]; r = { et: L("La palabra de hoy", "Word of the day", "מילת היום"), t: p[0], he: 1, s: fon(p[0]) + " · " + p[1 + en], href: "#/hebreo", ic: med("hebreo") }; }
+    else if (n % 4 === 2) { const ms = (await js("data/maasiot.json")).maasiot, m = ms[(Math.floor(n / 4) * 13) % ms.length]; r = { et: L("Una historia para hoy", "A story for today", "סיפור להיום"), t: m.t, s: m.quien, href: "#/maasiot/" + m.id, ic: med("maasiot") }; }
+    else { const bs = (await js("data/brajot.json")).brajot.filter((b) => b.tipo !== "info"), b = bs[(Math.floor(n / 4) * 5) % bs.length]; r = { et: L("¿Conocés esta brajá?", "Do you know this blessing?", "מכירים את הברכה?"), t: L3(b.t), s: L3(b.cuando), href: "#/brajot/" + b.id, ic: med("brajot") }; }
+    dest = r; destDia = clave; return r;
+  }
+  const htmlDestacado = (gr) => `<div class="desta${gr ? " gr" : ""}" data-desta></div>`;
+  function llenarDestacado() {
+    const c = document.querySelector("[data-desta]"); if (!c) return; const { esc } = J();
+    elegir().then((r) => { if (!c.isConnected) return; c.innerHTML = `<a href="${esc(r.href)}">${r.ic}<span><small>${esc(r.et)}</small><b${r.he ? ' lang="he"' : ""}>${esc(r.t)}</b><i>${esc(r.s)}</i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></a>`; }).catch(() => c.remove());
+  }
+  function pantallaExplorar() {
+    const { esc, barra, pintar, I } = J(), S = E().SECC;
+    barra({ titulo: L("Explorar", "Explore", "לגלות") });
+    const fila = (href, ic, t, s) => `<li><a class="fila ms-fila" href="${href}"><span class="ms-n">${ic}</span><span class="fila-txt"><b>${esc(t)}</b><small>${esc(s)}</small></span></a></li>`;
+    pintar(`<div class="exp"><header class="exp-cab"><h1>${esc(L("Explorar", "Explore", "לגלות"))}</h1><p>${esc(L("Todo lo que hay en Jabruta además de los libros", "Everything in Jabruta beyond the books", "כל מה שיש בחברותא מעבר לספרים"))}</p></header>
+      ${htmlDestacado(1)}
+      <div class="exp-grilla">${Object.entries(S).map(([k, v]) => `<a class="tile exp-c" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><b>${esc(L3(v.t))}</b><small>${esc(L3(v.s))}</small></a>`).join("")}</div>
+      <h2 class="bj-cat">${esc(L("Todos los días", "Every day", "כל יום"))}</h2><ul class="lista ms-lista">
+        ${fila("#/diario", I.reloj || I.estudio, L("Jitas y Rambam", "Chitas and Rambam", "חת״ת ורמב״ם"), L("El estudio de hoy", "Today's study", "הלימוד של היום"))}
+        ${fila("#/tefila/shajarit", I.estudio, L("El sidur", "The siddur", "הסידור"), L("Con traducción y fonética", "With translation and transliteration", "עם תרגום ותעתיק"))}
+        ${fila("#/dedicaciones", I.corazon, L("Dedicaciones", "Dedications", "הקדשות"), L("Dedicá el estudio a alguien", "Dedicate study to someone", "להקדיש לימוד"))}</ul></div>`);
+    llenarDestacado();
+  }
+  window.Mundo = { pantallaExplorar, htmlDestacado, llenarDestacado, pantallaTz, pantallaHebreo, atarCinta, cargarTz, proximos, enDias, inicial, TEMAS, fon, L, L3 };
 })();

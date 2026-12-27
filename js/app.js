@@ -423,6 +423,7 @@
     corazon: svg('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>'),
     inicio: svg('<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>'),
     biblioteca: svg('<path d="M5 4v16M9 4v16"/><path d="m13.5 4.8 4.2-1 3.3 15.6-4.2 1z"/>'),
+    brujula: svg('<circle cx="12" cy="12" r="9"/><path d="m15.8 8.200-2.200 5.400-5.400 2.200 2.200-5.400z"/>'),
     buscar: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>'),
     estudio: svg('<path d="M12 6.5C10 5 7 4.3 4 4.8v13.6c3-.5 6 .2 8 1.6 2-1.4 5-2.1 8-1.6V4.8c-3-.5-6 .2-8 1.7z"/><path d="M12 6.5V20"/>'),
     mundo: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'),
@@ -532,7 +533,7 @@
   /* ---------- Navegación y barra ---------- */
   const marcaHTML = `<img class="logo logo-claro" src="assets/logo-h.webp" alt="Jabruta" width="168" height="36"><img class="logo logo-oscuro" loading="lazy" src="assets/logo-h-oscuro.webp" alt="Jabruta" width="168" height="36">`;
   function pintarNav(actual) {
-    const items = [["#/", "inicio", I.inicio], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
+    const items = [["#/", "inicio", I.inicio], ["#/explorar", "explora", I.brujula], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
     if (sesionCta.rol === "admin") items.push(["#/panel", "panel", I.panel]);
     $nav.innerHTML = `<div class="nav-marca marca">${marcaHTML}</div>` +
       items.map(([h, k, ic]) => `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
@@ -725,6 +726,7 @@
             <h1>${prefs.idiomaApp !== "he" ? `<span lang="he">${hora < 12 && hora >= 5 ? "בוקר טוב" : hora < 19 && hora >= 5 ? "צהריים טובים" : "ערב טוב"}</span>` : ""}<span class="saludo-linea">${window.Extras ? window.Extras.htmlRacha() : ""}${esc(saludo)}</span></h1>
           </section>
           ${mesa}
+          ${window.Mundo ? window.Mundo.htmlDestacado() : ""}
           ${window.Premium ? window.Premium.tarjetaPlanHoy() : ""}
         </div>
         <div class="bento">
@@ -756,7 +758,7 @@
       <section class="sec">${tarjetaDedicaciones()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
-    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); if (window.Mundo) window.Mundo.atarCinta(); window.Extras.alEntrar("inicio"); }
+    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); if (window.Mundo) { window.Mundo.atarCinta(); window.Mundo.llenarDestacado(); } window.Extras.alEntrar("inicio"); }
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
       const i = (+$tef.dataset.i + +b.dataset.p + 3) % 3; $tef.dataset.i = i;
@@ -3799,7 +3801,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
-      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": pintarNav("inicio"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
+      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": location.replace("#/"); return;
       case "estadisticas": case "planes": {

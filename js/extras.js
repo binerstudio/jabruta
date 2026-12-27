@@ -172,7 +172,7 @@
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
   };
   const FL = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const htmlMedallas = () => `<div class="b-ancho cinta"><button class="cinta-fl iz" type="button" aria-label="${L3({ es: "Anteriores", en: "Previous", he: "הקודמים" })}">${FL("m14.5 6-6 6 6 6")}</button><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div><button class="cinta-fl de" type="button" aria-label="${L3({ es: "Ver más", en: "See more", he: "עוד" })}">${FL("m9.500 6 6 6-6 6")}</button></div>`;
+  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "לגלות" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכל" })} ›</a></div><div class="b-ancho cinta"><button class="cinta-fl iz" type="button" aria-label="${L3({ es: "Anteriores", en: "Previous", he: "הקודמים" })}">${FL("m14.5 6-6 6 6 6")}</button><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div><button class="cinta-fl de" type="button" aria-label="${L3({ es: "Ver más", en: "See more", he: "עוד" })}">${FL("m9.500 6 6 6-6 6")}</button></div>`;
   // Maasiot: lista de títulos con buscador; al tocar, la historia completa
   // Botón "Escuchar" (voz del dispositivo)
   const textosOir = {};
@@ -219,7 +219,7 @@
         </article>`);
         return;
       }
-      barra({ titulo: L3(v.t), atras: "#/" });
+      barra({ titulo: L3(v.t), atras: "#/explorar" });
       const norm = (z) => z.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${lista.indexOf(x) + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} min${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "ארוך" })) : ""}</small></span></a></li>`;
       const filas = (q) => {
@@ -262,7 +262,7 @@
         </article>`);
         return;
       }
-      barra({ titulo: L3(v.t), atras: "#/" });
+      barra({ titulo: L3(v.t), atras: "#/explorar" });
       let filtro = cat || "", q = "";
       const nombre = (x) => L3(x.t) + " " + x.t.he + " " + L3(x.cuando) + " " + d.cats.filter((c) => x.cats.includes(c.id)).map((c) => L3(c.t)).join(" ");
       const lista = () => d.cats.filter((c) => !filtro || c.id === filtro).map((c) => {
@@ -290,7 +290,7 @@
       const hoy = claveDia(new Date()), pasadas = items.filter((x) => x.f <= hoy).sort((a, b) => (a.f < b.f ? 1 : -1));
       const x = pasadas[0];
       if (!x) return pantalla("ensenanzas-vacio");
-      barra({ titulo: L3(v.t), atras: "#/" });
+      barra({ titulo: L3(v.t), atras: "#/explorar" });
       const tarjeta = (y, grande) => `<article class="en-card${grande ? " en-hoy" : ""}"><div class="en-cab"><span class="en-par">${esc(L3(y.p))}</span><span class="en-fecha">${esc(fecha(y.f))}</span></div>
         ${acciones(btnOir([{ txt: L3(y.t), lang: l }], { tipo: "ensenanzas", id: y.f, lang: l }), btnCompartir(L3(y.p) + " · " + fecha(y.f), L3(y.t) + "\n\n" + L3(y.s), "#/ensenanzas"))}<p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p></div></article>`;
       const anteriores = pasadas.slice(1);
@@ -302,6 +302,7 @@
     }).catch(() => pantalla("ensenanzas-vacio"));
   }
   function pantalla(k, sub) {
+    if (k === "explorar") return window.Mundo.pantallaExplorar();
     if (k === "tzadikim") return window.Mundo.pantallaTz(sub);
     if (k === "hebreo") return window.Mundo.pantallaHebreo(sub);
     if (k === "maasiot") return pantallaMaasiot(sub);
@@ -311,7 +312,7 @@
     if (k === "brajot-vacio") k = "brajot";
     if (k === "maasiot-vacio") k = "maasiot";
     const { esc, barra, pintar } = J(), v = SECC[k];
-    barra({ titulo: L3(v.t), atras: "#/" });
+    barra({ titulo: L3(v.t), atras: "#/explorar" });
     const hoy = new Date().toLocaleDateString(lg() === "he" ? "he-IL" : lg(), { weekday: "long", day: "numeric", month: "long" });
     const extra = k === "ensenanzas"
       ? `<p class="sx-fecha">${esc(hoy)}</p><button class="btn sx-ant" disabled>${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button>`
