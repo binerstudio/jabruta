@@ -216,3 +216,5 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **rashba** (vida larga, es): Mishméret HaBáit es del Rashbá, publicada sin firma.
 - **iehuda-hejasid** (vida larga, es): Séfer Jasidim permite reprender en público si en privado no hizo caso.
 - **maharam-rotenburg** (vida larga, es): No está comprobado que haya estado más de cuarenta años en Rotenburg (también vivió en Worms y otras).
+- **maharam-rotenburg** (ficha corta, txt, es): Que él mismo prohibió pagar el rescate es una tradición (la trae el Maharshal); otras fuentes dicen que murió antes de cerrarse el acuerdo.
+- **saadia** (línea del tiempo, es y he): No lo llamaron desde Egipto; ya vivía en Babilonia.
