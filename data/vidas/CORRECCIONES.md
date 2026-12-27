@@ -204,3 +204,5 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **bruria** (vida larga, es): En el Midrash Mishlei el versículo no lo dice Rabí Meir; lo trae el propio midrash.
 - **vorki** (vida larga, es): En Ruda no fue rab: dejó el rabinato y trabajó para Temerel.
 - **sanz** (vida larga, es): La descendencia del Jajam Tzvi es por la madre, no por el padre.
+- **pinjas-ben-iair** (vida larga, es): El relato talmúdico lo cuenta así; el borrador invertía el sentido.
+- **rabi-janina-bar-jama** (vida larga, es): La Guemará dice que Rabí Janiná no se reconcilió; el ayuno del sur lo decretó Rabí Iehoshua ben Leví.
