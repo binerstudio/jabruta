@@ -215,17 +215,44 @@
 
   /* ===== Línea del tiempo ===== */
   const TRAMO = [[0, { es: "El comienzo", en: "The beginning", he: "ההתחלה" }], [2448, { es: "Pueblo y Templo", en: "People and Temple", he: "עם ומקדש" }], [3829, { es: "Mishná y Guemará", en: "Mishnah and Gemara", he: "משנה וגמרא" }], [4688, { es: "Rishonim", en: "Rishonim", he: "ראשונים" }], [5280, { es: "Shulján Aruj y jasidut", en: "Shulchan Aruch and Chassidut", he: "שולחן ערוך וחסידות" }], [5644, { es: "Hasta hoy", en: "Until today", he: "עד היום" }]];
-  function tiempo() {
+  const anioHeb = (a) => (lg() === "he" ? (a < 1000 ? J().gem(a) : J().gem(Math.floor(a / 1000)).replace(/[״׳]/g, "") + "׳" + J().gem(a % 1000)) : String(a));
+  let hondo = null, yLinea = 0;
+  const cargarHondo = () => (hondo ? Promise.resolve(hondo) : fetch("data/tiempo.json").then((r) => r.json()).then((d) => (hondo = d)));
+  // Un momento contado a fondo, en su propia página
+  function momento(id) {
+    const { barra, pintar } = J(), aqui = location.hash;
+    Promise.all([cargar(), cargarHondo(), M().cargarTz()]).then(([d, h, tz]) => {
+      if (location.hash !== aqui) return;
+      const T = d.tiempo, i = T.findIndex((e) => e.id === id), e = T[i], x = h[id]; if (!e || !x) { location.replace("#/tiempo"); return; }
+      const l = lg() === "he" ? "he" : "es", caps = x[l], t = L3(e.t), nom = (y) => (lg() === "he" ? y.he : y.n), ant = T[i - 1], sig = T[i + 1];
+      const libros = x.libros.map((b) => X().obraPorId(b)).filter(Boolean), gente = e.tz.map((g) => tz.tzadikim.find((y) => y.id === g)).filter(Boolean);
+      barra({ titulo: t, atras: "#/tiempo" });
+      pintar(`<article class="ms-hist tz-vida ap-mom"><div class="ap-anio"><small>${esc(L("Año", "Year", "שנת"))}${e.ap ? " · " + esc(L("hacia", "about", "בערך")) : ""}</small><b>${esc(anioHeb(e.a))}</b>${e.c ? `<i dir="ltr">${e.c}</i>` : ""}</div>
+        <h1>${esc(t)}</h1><p class="ms-quien">${esc(L3(e.x))}</p>
+        ${E().acciones(E().btnOir([t + "."].concat(caps.flatMap(([a, ps]) => [a + "."].concat(ps))).map((z) => ({ txt: z, lang: l }))), E().btnCompartir(t, L3(e.x), "#/tiempo/" + id))}
+        ${caps.map((c) => `<section class="tz-cap"><h2>${esc(c[0])}</h2>${c[1].map((z) => `<p>${esc(z)}</p>`).join("")}</section>`).join("")}
+        ${gente.length ? `<h2 class="bj-cat">${esc(L("Tzadikim de ese tiempo", "Tzaddikim of that time", "צדיקי אותם ימים"))}</h2><ul class="lista ms-lista">${gente.map((g) => `<li><a class="fila ms-fila" href="#/tzadikim/${esc(g.id)}"><span class="tz-mini" lang="he" aria-hidden="true">${esc(M().inicial(g))}</span><span class="fila-txt"><b>${esc(nom(g))}</b><small>${esc(g.frase)}</small></span></a></li>`).join("")}</ul>` : ""}
+        <div data-mom-hist></div>
+        ${libros.length ? `<h2 class="bj-cat">${esc(L("Para estudiar", "To study", "ללימוד"))}</h2><ul class="lista ms-lista">${libros.map((b) => `<li><a class="fila ms-fila" href="#/obra/${esc(b.id)}"><span class="ms-n">${J().I.biblioteca || ""}</span><span class="fila-txt"><b>${/^mishna-\d/.test(b.id) ? esc(L("Mishná", "Mishnah", "משנה")) + " · " : ""}${esc(J().nom(b.titulo))}</b></span></a></li>`).join("")}</ul>` : ""}
+        <nav class="ap-pasos">${ant ? `<a class="btn" href="#/tiempo/${esc(ant.id)}"><small>‹ ${esc(L("Antes", "Before", "לפני"))}</small><b>${esc(L3(ant.t))}</b></a>` : "<span></span>"}${sig ? `<a class="btn pri" href="#/tiempo/${esc(sig.id)}"><small>${esc(L("Después", "After", "אחרי"))} ›</small><b>${esc(L3(sig.t))}</b></a>` : `<a class="btn pri" href="#/"><small>${esc(L("Hoy", "Today", "היום"))} ›</small><b>${esc(L("Abrir un libro", "Open a book", "לפתוח ספר"))}</b></a>`}</nav></article>`);
+      if (x.hist.length) E().cargarMaasiot().then((mm) => { const c = document.querySelector("[data-mom-hist]"), hs = x.hist.map((q) => mm.find((y) => y.id === q)).filter(Boolean); if (c && hs.length) c.innerHTML = `<h2 class="bj-cat">${esc(L("Historias de ese tiempo", "Stories from that time", "סיפורים מאותם ימים"))}</h2><ul class="lista ms-lista">${hs.map((q, k) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(q.id)}"><span class="ms-n">${k + 1}</span><span class="fila-txt"><b>${esc(q.t)}</b></span></a></li>`).join("")}</ul>`; }).catch(() => {});
+    }).catch(falla);
+  }
+  function tiempo(id) {
+    if (id) return momento(id);
     const { barra, pintar } = J();
     Promise.all([cargar(), M().cargarTz()]).then(([d, tz]) => {
       barra({ titulo: L3(E().SECC.tiempo.t), atras: "#/explorar" });
       const nom = (x) => (lg() === "he" ? x.he : x.n), H = window.Luach.heb(new Date());
-      const ev = (e) => `<li class="aptl-e"><span class="aptl-p" aria-hidden="true"></span><div class="aptl-a"><b>${e.ap ? `<i>${esc(L("hacia", "about", "בערך"))}</i> ` : ""}${lg() === "he" ? esc(e.a < 1000 ? J().gem(e.a) : J().gem(Math.floor(e.a / 1000)).replace(/[״׳]/g, "") + "׳" + J().gem(e.a % 1000)) : e.a}</b>${e.c ? `<small dir="ltr">${e.c}</small>` : ""}</div><div class="aptl-c"><h3>${esc(L3(e.t))}</h3><p>${esc(L3(e.x))}</p>${e.tz.length ? `<div class="aptl-tz">${e.tz.map((id) => { const x = tz.tzadikim.find((y) => y.id === id); return x ? `<a href="#/tzadikim/${esc(id)}"><span class="tz-mini" lang="he" aria-hidden="true">${esc(M().inicial(x))}</span>${esc(nom(x))}</a>` : ""; }).join("")}</div>` : ""}</div></li>`;
+      const ev = (e) => `<li class="aptl-e"><span class="aptl-p" aria-hidden="true"></span><div class="aptl-a"><b>${e.ap ? `<i>${esc(L("hacia", "about", "בערך"))}</i> ` : ""}${esc(anioHeb(e.a))}</b>${e.c ? `<small dir="ltr">${e.c}</small>` : ""}</div><div class="aptl-c"><h3><a class="aptl-ab" href="#/tiempo/${esc(e.id)}">${esc(L3(e.t))}</a><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></h3><p>${esc(L3(e.x))}</p>${e.tz.length ? `<div class="aptl-tz">${e.tz.map((id) => { const x = tz.tzadikim.find((y) => y.id === id); return x ? `<a href="#/tzadikim/${esc(id)}"><span class="tz-mini" lang="he" aria-hidden="true">${esc(M().inicial(x))}</span>${esc(nom(x))}</a>` : ""; }).join("")}</div>` : ""}</div></li>`;
       pintar(`${cab("tiempo")}<div class="ms-cats aptl-ir" role="group">${TRAMO.map((t, i) => `<button data-tl="${i}">${esc(L3(t[1]))}</button>`).join("")}</div>
         <div class="aptl">${TRAMO.map((t, i) => `<section id="tl-${i}"><h2>${esc(L3(t[1]))}</h2><ol>${d.tiempo.filter((e) => e.a >= t[0] && (!TRAMO[i + 1] || e.a < TRAMO[i + 1][0])).map(ev).join("")}${i === TRAMO.length - 1 ? `<li class="aptl-e aptl-hoy"><span class="aptl-p" aria-hidden="true"></span><div class="aptl-a"><b>${lg() === "he" ? esc("ה׳" + aHeb(H.y)) : H.y}</b><small dir="ltr">${new Date().getFullYear()}</small></div><div class="aptl-c"><h3>${esc(L("Hoy, vos", "Today, you", "היום, אתם"))}</h3><p>${esc(L("La cadena sigue con cada persona que abre un libro.", "The chain goes on with everyone who opens a book.", "השרשרת נמשכת עם כל מי שפותח ספר."))}</p><a class="btn pri" href="#/">${esc(L("Abrir un libro", "Open a book", "לפתוח ספר"))}</a></div></li>` : ""}</ol></section>`).join("")}</div>
         <p class="ms-fuente">${esc(L("Los años antiguos siguen la cuenta tradicional del Seder Olam, que en esa época no siempre coincide con la de los historiadores. Los marcados con «hacia» son aproximados.", "Ancient years follow the traditional count of Seder Olam, which for that period doesn't always match historians' dates. Those marked “about” are approximate.", "השנים הקדומות הן לפי סדר עולם, ולא תמיד הן תואמות את חשבון ההיסטוריונים. ״בערך״ מציין שנה משוערת."))}</p>`);
       document.querySelectorAll("[data-tl]").forEach((b) => (b.onclick = () => { const s = document.getElementById("tl-" + b.dataset.tl); if (s) scrollTo({ top: s.getBoundingClientRect().top + scrollY - 118, behavior: "smooth" }); }));
-      if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll(".aptl a").forEach((a) => a.addEventListener("click", () => { yLinea = scrollY; }));
+      // Al volver de un momento, la línea queda donde estaba
+      const y = yLinea; yLinea = 0; if (y) { const ir = () => scrollTo({ top: y, behavior: "instant" }); ir(); requestAnimationFrame(ir); }
+      if (!y && window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         const o = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("ve"); o.unobserve(x.target); } }), { rootMargin: "0px 0px -6% 0px" });
         document.querySelector(".aptl").classList.add("mov"); document.querySelectorAll(".aptl-e").forEach((x) => o.observe(x));
       }

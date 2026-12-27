@@ -30,7 +30,7 @@
     return out;
   }
   const enDias = (k) => k === 0 ? L("Hoy", "Today", "היום") : k === 1 ? L("Mañana", "Tomorrow", "מחר") : L(`En ${k} días`, `In ${k} days`, `בעוד ${k} ימים`);
-  const inicial = (x) => plano(x.he).replace(/^(רבי|הרבי|רבן|אדמו״ר|הרבנית|הבעל|רבנו) /, "").replace(/^ה(?=[א-ת]{3})/, "").charAt(0);
+  const inicial = (x) => plano(x.he).replace(/^(רבי|הרבי|רבן|אדמו״ר|הרבנית|הבעל|רבנו) /, "").replace(/^ה(?=[א-ת]{3}|[א-ת]{1,2}[״"])/, "").charAt(0);
   // Vida larga por capítulos: un archivo por tzadik, que se baja recién al abrirlo
   let conVida = null; const vidas = {};
   const js = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
