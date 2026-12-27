@@ -218,3 +218,86 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **maharam-rotenburg** (vida larga, es): No está comprobado que haya estado más de cuarenta años en Rotenburg (también vivió en Worms y otras).
 - **maharam-rotenburg** (ficha corta, txt, es): Que él mismo prohibió pagar el rescate es una tradición (la trae el Maharshal); otras fuentes dicen que murió antes de cerrarse el acuerdo.
 - **saadia** (línea del tiempo, es y he): No lo llamaron desde Egipto; ya vivía en Babilonia.
+- **sma** (ficha corta, txt, es): No se pudo confirmar que enseñara sin cobrar; sí que encabezaba una ieshivá.
+- **sma** (ficha corta, txt, es): Es testimonio de los hijos y las fuentes dicen sinagoga, no Bet HaMidrash.
+- **sma** (ficha corta, txt, he): No se pudo confirmar que enseñara sin cobrar.
+- **jelkat-mejokek** (ficha corta, frase, es): Lo de los papelitos no apareció en ninguna fuente.
+- **jelkat-mejokek** (ficha corta, txt, es): Hojas sueltas y secreto no confirmados.
+- **jelkat-mejokek** (ficha corta, txt, es): Confirmado que lo publicó el hijo; no que juntara papeles.
+- **jelkat-mejokek** (ficha corta, lleva, es): La enseñanza dependía de las notas sueltas, sin confirmar.
+- **jelkat-mejokek** (ficha corta, frase, he): Lo de los papelitos no apareció.
+- **jelkat-mejokek** (ficha corta, txt, he): Hojas sueltas no confirmadas.
+- **jelkat-mejokek** (ficha corta, txt, he): Igual que en español.
+- **jelkat-mejokek** (ficha corta, lleva, he): Igual que en español.
+- **ran** (ficha corta, lleva, es): Se apoyaba en un 'sin rencor' que no está comprobado.
+- **ran** (ficha corta, lleva, he): Igual que en español.
+- **pri-megadim** (ficha corta, txt, es): El apodo no apareció en ninguna fuente.
+- **rebetzin-jaia-mushka** (ficha corta, txt, es): Solo se confirma el traslado de comida (a una ieshivá en Rostov), no de mensajes.
+- **rebetzin-jaia-mushka** (ficha corta, txt, he): Mensajes no confirmados.
+- **shlomo-zalman** (ficha corta, txt, es): Las fuentes hablan del saco y la ropa, no de la barba.
+- **ovadia-iosef** (ficha corta, txt, es): Eran agunot, no viudas confirmadas.
+- **rogatchover** (ficha corta, txt, es): La semijá se repite en fuentes de Jabad pero no está documentada.
+- **rogatchover** (ficha corta, txt, he): Igual que en español.
+- **mendel-vitebsk** (ficha corta, txt, es): Es un relato tradicional.
+- **mendel-vitebsk** (ficha corta, txt, he): Es un relato tradicional.
+- **rimanov** (ficha corta, txt, es): La atribución del martes de Beshalaj es popular y discutida.
+- **rimanov** (ficha corta, txt, he): Igual que en español.
+- **joze** (ficha corta, txt, es): Relato jasídico; lo de no irse a dormir no apareció.
+- **joze** (ficha corta, txt, he): Igual que en español.
+- **ropshitz** (ficha corta, txt, es): La frase circula en versiones distintas y también como refrán.
+- **belz** (ficha corta, txt, es): No se confirmó que la consultara delante de todos.
+- **belz** (ficha corta, txt, he): Alineado con lo confirmado.
+- **iehonatan-ben-uziel** (ficha corta, hist, es): El cuento es de Hilel y Shamai y no lo nombra.
+- **pinjas-ben-iair** (ficha corta, donde, es): La Galilea no se confirma; hay fuentes que lo ubican en Lod.
+- **pinjas-ben-iair** (ficha corta, donde, he): La Galilea no se confirma; hay fuentes que lo ubican en Lod.
+- **ialta** (ficha corta, txt, es): Se discute si su padre fue el Resh Galuta o Rabá bar Avuha.
+- **ialta** (ficha corta, txt, he): Se discute quién fue su padre.
+- **kli-iakar** (ficha corta, yar, es): 5379 no fue bisiesto, no hubo Adar II; 7 de Adar en HaMichlol y Hidabroot (hay quien da 7 de Iyar).
+- **alshij** (ficha corta, vivio, es): Año de muerte discutido (1593 o 1600); lo seguro es que vivía en 1593.
+- **alshij** (ficha corta, vivio, he): Año de muerte discutido.
+- **ramak** (ficha corta, txt, es): Es tradición; la mayoría de las versiones habla de una columna.
+- **ramak** (ficha corta, txt, he): Tradición; la mayoría habla de un solo pilar.
+- **akiva-eiger** (ficha corta, txt, es): Anécdota popular sin fuente primaria.
+- **akiva-eiger** (ficha corta, txt, he): Anécdota popular.
+- **shimon-hatzadik** (ficha corta, vivio, es): La fecha tradicional y la histórica no coinciden.
+- **shimon-hatzadik** (ficha corta, vivio, he): La fecha tradicional y la histórica no coinciden.
+- **shimon-hatzadik** (ficha corta, txt, es): Los historiadores lo ubican más tarde.
+- **shimon-hatzadik** (ficha corta, txt, he): Los historiadores lo ubican más tarde.
+- **rokeaj** (ficha corta, frase, es): El hijo sobrevivió.
+- **rokeaj** (ficha corta, frase, he): El hijo sobrevivió.
+- **rokeaj** (ficha corta, txt, es): Hay una elegía para Dolce y otra para las hijas, no una por cada una.
+- **rokeaj** (ficha corta, txt, he): Una elegía para la esposa y otra para las hijas.
+- **rav-papa** (ficha corta, txt, es): Es una denominación tradicional.
+- **rav-papa** (ficha corta, txt, he): Denominación tradicional.
+- **iehuda-hejasid** (vida larga): El Séfer Jasidim (367) no habla de orgullo: no se firma para no cobrar en este mundo y restar premio. Además se ajustó 'los abuelos habían visto' a 'la generación de sus abuelos'.
+- **radak** (vida larga): Se sacó 'él mismo cuenta que las clases le ocupaban casi todo el día' (sin fuente); Maistre Petit no era solo nombre de los no judíos; 'dejaron de copiarse' suavizado.
+- **rokeaj** (vida larga): La guematria vale para רקח sin vav (308), no רוקח (314). Ajustados sin respaldo doble: habilidades de cada hija y 'cada noche', costumbres en los sidurim, identidad de los atacantes.
+- **rabenu-iona** (vida larga): Se sacó una interpretación atribuida a "otros" sin fuentes; en hebreo, «נענש על נדרו» decía otra cosa (fue por no cumplirlo).
+- **maharam-rotenburg** (vida larga): Las fuentes no coinciden en quién costeaba la ieshivá; «monedas» pasa a marcos; se sacó «murió antes de cerrar el acuerdo» (estuvo siete años preso) y «sin fama de sabio» (sin respaldo).
+- **maharam-rotenburg** (ficha corta, txt, es): Rodolfo I fue rey de romanos; nunca fue coronado emperador.
+- **maharam-rotenburg** (ficha corta, txt, he): רודולף הראשון מעולם לא הוכתר לקיסר (rey, no emperador).
+- **hilel** (vida larga): Yomá 35b no dice que no sintió la nieve; se sacó ese detalle (es y he).
+- **rabi-akiva** (vida larga): El origen converso se apoya en el Rambam (su padre era converso): ahora dice eso y como tradición (es y he).
+- **rabi-meir** (vida larga): Ierushalmi Kilaim 9:3: murió en Asia y pidió que pusieran el ataúd a la orilla del mar, no que lo enterraran en la costa de Israel; la tumba en Tiberíades va como tradición (es y he).
+- **rashbi** (vida larga): Shabat 33b: preguntar qué arreglar no fue lo primero al salir; se agregó en he que el sol no se puso, que solo estaba en es.
+- **rashbi** (ficha corta, txt, es): El pedido de alegría en su día es tradición; se marca como en la vida larga.
+- **rashbi** (ficha corta, txt, he): El pedido de alegría en su día es tradición; se marca como en la vida larga.
+- **rashi** (vida larga): Que viviera de sus viñas está discutido: se marca como relato y se saca el motivo 'para no vivir de la Torá' (es y he).
+- **rambam** (vida larga): Se sacó 'en las noches' y la frase atribuida sobre curar a la persona, sin dos fuentes (es).
+- **iosef-caro** (vida larga): Los doce años de corrección pasan a 'varios' y 'decenas de alumnos' a 'ieshivá grande'; el Maguid y la noche de Shavuot quedan atribuidos a quien lo contó (es y he).
+- **jafetz-jaim** (vida larga): El apoyo a Bet Iaacov es una carta de 1933, no de cuando abrió la escuela; se sacaron lo de los mapas, que llevaba las cuentas y que cambiaba hojas, y lo del almacén se marca como relato (es y he).
+- **baal-shem-tov** (ficha corta, txt, es): Las últimas palabras del padre son tradición jasídica.
+- **baal-shem-tov** (ficha corta, txt, he): Tradición jasídica.
+- **levi-itzjak** (ficha corta, txt, es): No se encontró ninguna fuente de esa costumbre.
+- **levi-itzjak** (ficha corta, txt, he): No se encontró ninguna fuente de esa costumbre.
+- **arizal** (ficha corta, txt, es): El Ari dejó algunos escritos propios (himnos, novedades talmúdicas).
+- **arizal** (ficha corta, txt, he): El Ari dejó algunos escritos propios.
+- **maharal** (vida larga): Se sacó «tardaron siglos en hacerle caso», sin respaldo (es).
+- **arizal** (vida larga): Tenía escritos propios y no todo lo anotó Vital; la llegada a Tzfat y la respuesta sobre escribir se marcan como tradición (es y he).
+- **gaon-de-vilna** (vida larga): Se sacó que movía los labios dormido (sin fuente); la salida de la ciudad se marca como tradición; se sacó la frase sin respaldo sobre la reconciliación (es y he).
+- **baal-shem-tov** (vida larga): El bosque, el trabajo con los chicos, la semana en la montaña y curaciones se marcan como tradición (es y he).
+- **levi-itzjak** (vida larga): El diálogo con el suegro, el reclamo de Rosh Hashaná y el de Pésaj se marcan como tradición; el casamiento fue entre nietos (es y he).
+- **alter-rebe** (vida larga): Anotación de la Jevrá Kadishá y veinte años del Tania marcados como tradición; en el relato del reloj las fuentes solo hablan de que él lo movía, no «cada uno».
+- **tzemaj-tzedek** (vida larga): Se sacó el relato del abuelo que quiso regalarle un nivel de Torá (sin fuente); detalles de la red de cantonistas y los arrestos de 1843 (en hebreo) marcados como tradición.
+- **friediker-rebe** (vida larga): Fue nombrado director de Tomjei Temimim en 1898, a los dieciocho y no a los diecisiete; la ieshivá en Nueva York se abrió enseguida (las fuentes no coinciden en que fuera al día siguiente).
+- **el-rebe** (vida larga): En el pogrom las fuentes hablan de un refugio, no de un sótano; en hebreo decía que las casas de Jabad se duplicaron y crecieron bastante más.
