@@ -17,6 +17,7 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **baal-shem-tov** (vida larga, he): Mismo cambio que en español.
 - **levi-itzjak** (vida larga, es): No se pudo confirmar que echaran a su familia en Pinsk ni que juntara plata para el Alter Rebe; 'madrugada de Pésaj' era la víspera; 1785-1809 es casi 25 años; relatos marcados como tradición.
 - **levi-itzjak** (vida larga, he): Mismo cambio que en español.
+- **levi-itzjak** (vida larga, es y he): tenía 4 capítulos; se sumó uno sobre el final para cumplir el formato.
 - **najman** (vida larga, es): La hitbodedut que pide es de una hora o más por día (Likutéi Moharán II 25), no media hora. Perdió dos hijos varones chicos, no uno. Al casarse vivió en casa del suegro, no cerca. La frase del puente angosto es una versión cantada de su enseñanza, no la cita textual.
 - **najman** (vida larga, he): Fueron dos hijos varones los que murieron chicos. La frase del puente es versión cantada de su enseñanza.
 - **alter-rebe** (vida larga, es): El registro que lo llama «rab» es el de la Jevrá Kadishá de Liozna, no el de la comunidad de Vítebsk. En el relato del reloj, para estudiar más se lo atrasa, no se lo adelanta. Se marcaron como relatos las tradiciones (bendición del Baal Shem Tov, pregunta del ministro, el techo).
@@ -107,3 +108,47 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **moshe-leib** (vida larga, es): La versión con las Selijot es la del cuento literario de I. L. Peretz sobre otro rebe; lo que se cuenta del de Sasov no la menciona.
 - **apter** (vida larga, es): El final del relato del tabernero no coincidía con la historia: la conclusión del rebe es sobre la ley de los socios.
 - **simja-bunim** (vida larga, es): La boda de Ustila es un relato tradicional discutido por historiadores; el año se sacó y quedó marcado como tradición.
+- **rashi** (vida larga, es): En 1096 sus maestros principales ya habían muerto (o no consta que vivieran); se sacó 'maestros' de lo que perdió en las Cruzadas.
+- **rashi** (vida larga, he): Mismo cambio en hebreo: no se afirma que perdió maestros en 1096.
+- **jafetz-jaim** (vida larga, es): Quedó huérfano a los diez años (no once), según las fuentes; además se marcan como relatos las historias de la cachetada y de los muebles.
+- **jafetz-jaim** (vida larga, he): Edad de orfandad corregida a unos diez años y las dos historias marcadas como relatos.
+- **ramban** (vida larga, es): 'Desde ahí' daba a entender que la carta salió de Jerusalem; la tradición la ubica en Acre, así que quedó 'desde la Tierra de Israel'.
+- **ramban** (vida larga, he): Mismo ajuste: la carta se envió desde Eretz Israel, sin afirmar que fue desde Jerusalem.
+- **iosef-caro** (vida larga, es): Que la costumbre de estudiar en Shavuot se difundió desde aquella noche es una tradición; ahora se dice como tal.
+- **iosef-caro** (vida larga, he): Mismo ajuste en hebreo.
+- **rav-najman** (vida larga, es): el Resh Galuta y sus sabios estaban en la sucá que la mujer reclamaba; la Guemará (Sucá 31a) no dice que Rav Najmán estuviera sentado ahí. Se sacó además una frase sin respaldo sobre que los demás eran chicos frente a él, y se corrigió que tras la destrucción de Nehardea fue a Shejantziv y después volvió.
+- **raba-bar-bar-jana** (vida larga, es): la Guemará (Iomá 9b) pone en duda que la escena del Jordán sea de él con Reish Lakish; se aclaró. En el monte Sinaí, los sabios no afirman simplemente que era el juramento del exilio: Rabá temió que fuera el del diluvio y ellos lo descartaron.
+- **rav-jisda** (vida larga, es): el borrador daba a Rav Huna como su gran maestro sin mencionar a Rav, con quien estudió primero.
+- **meiri** (vida larga, es): No se pudo comprobar en dos fuentes que firmara como representante, que viviera de préstamos ni el origen familiar y las fechas 1287-1300; se sacó.
+- **rosh** (vida larga, es): El rescate no llegó a concretarse; consta que estaba dispuesto a poner gran parte de sus bienes.
+- **rabenu-bejaie** (vida larga, es): La introducción habla de las preocupaciones de la gente de su época, no de las suyas.
+- **rabenu-bejaie** (vida larga, es): No se encontró en la introducción el ejemplo de honrar a los padres y no robar; se sacó, igual que el sueldo escaso y la cuenta de citas del Zóhar (una sola fuente).
+- **ralbag** (vida larga, es): La identificación del padre con el autor de ese libro está discutida.
+- **tur** (vida larga, es): En la introducción dice que anota las opiniones y después la conclusión del Rosh.
+- **taz** (ficha corta, txt, es): La pareja Taz y Shaj es la de Yoré Deá. En Óraj Jaim el Taz se imprime junto al Maguén Avraham.
+- **taz** (ficha corta, txt, he): La pareja Taz y Shaj es la de Yoré Deá. En Óraj Jaim el Taz se imprime junto al Maguén Avraham.
+- **shaagat-arie** (ficha corta, txt, es): Que haya sido en invierno no aparece en ninguna de las fuentes revisadas; no se pudo comprobar.
+- **shaagat-arie** (ficha corta, txt, he): El invierno no se pudo comprobar.
+- **shaagat-arie** (ficha corta, txt, es): Que lo escribiera sin libros y de memoria no se pudo comprobar en ninguna fuente.
+- **shaagat-arie** (ficha corta, txt, he): La escritura de memoria no se pudo comprobar.
+- **or-hajaim** (ficha corta, txt, es): El oficio es tradición; hay fuentes que dicen que no tenía oficio fijo y que durante años lo sostuvo su suegro.
+- **or-hajaim** (ficha corta, txt, he): Es tradición; durante años lo sostuvo su suegro.
+- **iaakov-emden** (ficha corta, txt, es): Escribió más de treinta obras, pero no todas salieron de su imprenta: algunas se imprimieron antes, en otras ciudades o después de su muerte.
+- **iaakov-emden** (ficha corta, txt, he): No todos sus libros salieron de su imprenta.
+- **ramjal** (ficha corta, txt, es): Las fuentes no coinciden: la mayoría habla de diamantes y otras de lentes.
+- **ramjal** (ficha corta, txt, he): Las fuentes no coinciden entre diamantes y lentes.
+- **shaagat-arie** (vida larga, es): La anécdota de Königsberg aparece en una sola fuente.
+- **rashash-sharabi** (vida larga, es): El sidur es el Sidur HaRashash. Nahar Shalom reúne respuestas a sabios de Túnez.
+- **jida** (vida larga, es): Datos de una sola fuente o con versiones que no coinciden.
+- **jaim-brisk** (ficha corta, txt, es): El pedido es un relato sin confirmación firme (en la lápida figura el título «rav hajésed»); se marca como relato.
+- **jaim-brisk** (ficha corta, txt, he): El pedido es un relato sin confirmación firme; se marca como relato.
+- **itzjak-elchanan** (vida larga, es): La ciudad de sus suegros es Volkovisk, no Vilkovishk.
+- **itzjak-elchanan** (vida larga, es): No se pudo confirmar en dos fuentes.
+- **ben-ish-jai** (vida larga, es): Sin dos fuentes, edad mal calculada y fuentes que no coinciden sobre si iba o volvía.
+- **or-sameaj** (vida larga, es): No se pudo confirmar.
+- **jaim-brisk** (vida larga, es): No se pudo confirmar.
+- **malbim** (vida larga, es): Las fuentes no coinciden sobre quién fue el suegro.
+- **jidushei-harim** (ficha corta, txt, he): El número de hijos varía según la fuente (13, 14 o más) y no todos murieron en vida de él: al morir todavía vivía al menos una hija.
+- **ruzhin** (vida larga, es): No pasó los 22 meses en una celda de Kiev: antes estuvo detenido en otro lugar. Volvió a su casa en Purim de 1840; después se mudó a Kishinev y de ahí cruzó a Moldavia.
+- **izbitz** (vida larga, es): La edad de llegada a Pshisja no se pudo comprobar. El año de nacimiento es 1800 o 1801 según la fuente (en la vida larga: alrededor de 1800).
+- **sfat-emet** (vida larga, es): El motivo de las respuestas breves, la frase sobre la Guemará y el ietzer hará y los trenes del entierro no se pudieron comprobar.
