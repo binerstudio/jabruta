@@ -206,3 +206,8 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **sanz** (vida larga, es): La descendencia del Jajam Tzvi es por la madre, no por el padre.
 - **pinjas-ben-iair** (vida larga, es): El relato talmúdico lo cuenta así; el borrador invertía el sentido.
 - **rabi-janina-bar-jama** (vida larga, es): La Guemará dice que Rabí Janiná no se reconcilió; el ayuno del sur lo decretó Rabí Iehoshua ben Leví.
+- **maharsha** (vida larga, es): No se pudo comprobar la astronomía; las fuentes hablan de filosofía y kabalá.
+- **shela** (vida larga, es): Dato de una sola fuente; se sacó.
+- **shela** (vida larga, es): El año y el lugar de la muerte no coinciden entre fuentes; lo firme es la tumba en Tiberias.
+- **iaakov-culi** (vida larga, es): Esos detalles aparecían en una sola fuente.
+- **iaakov-culi** (vida larga, es): No se pudo confirmar en dos fuentes la relación con Shabtai Tzvi; se sacó.
