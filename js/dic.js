@@ -65,7 +65,7 @@
   }
   // Pronunciación con la voz en hebreo del teléfono (funciona sin internet si el teléfono la tiene)
   function pronunciar(txt) {
-    if (!("speechSynthesis" in window)) { J.aviso(tx("sinVoz")); return; }
+    if (!window.speechSynthesis) { J.aviso(tx("sinVoz")); return; }
     const voces = speechSynthesis.getVoices(), v = voces.find((x) => /^he/i.test(x.lang)) || voces.find((x) => /^iw/i.test(x.lang));
     if (!v && voces.length) { J.aviso(tx("sinVoz")); return; }
     speechSynthesis.cancel();

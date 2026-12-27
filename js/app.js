@@ -2166,7 +2166,7 @@
      - Marca palabra por palabra mientras lee
      - Reproductor: pausa, seif anterior/siguiente, velocidad
      ========================================================= */
-  const hayVoz = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const hayVoz = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
   // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar

@@ -31,8 +31,9 @@
     : [["A", "מתחילים", "מאפס, או כמעט מאפס"], ["B", "ממשיכים", "כבר מבינים משפטים פשוטים"], ["C", "מתקדמים", "מסתדרים, ורוצים לדבר טוב יותר"], ["G", "דקדוק וסלנג", "כללים חשובים וספרדית ארגנטינאית"]];
   // Español adentro de una frase en hebreo: se aísla, para que los signos ¿? ¡! no se den vuelta
   const aisla = (s) => s.replace(/«([^»]*)»/g, "״$1״").replace(/[¿¡]?[A-Za-zÀ-ÿ](?:[A-Za-zÀ-ÿ0-9 .,'…?!¿¡\/+=-]*[A-Za-zÀ-ÿ?!])?/g, (z) => "\u2066" + z + "\u2069");
+  let RESP = {}; // otras respuestas que también valen (data/curso-resp.json)
   let banco = null, U = null, dirU = "";
-  const cargar = () => (banco ? Promise.resolve() : fetch("data/curso.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { banco = d; })).then(() => {
+  const cargar = () => (banco ? Promise.resolve() : fetch("data/curso.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { banco = d; fetch("data/curso-resp.json").then((z) => (z.ok ? z.json() : {})).then((z) => { RESP = z; }).catch(() => { /* sin lista de sinónimos igual se corrige */ }); })).then(() => {
     const k = dir() + lg(); if (dirU === k) return; dirU = k; const he = dir() === "he", en = lg() === "en";
     const con = (x) => { const p = x[3] || sinN(x[0]); return he ? { t: x[0], p, n: en ? x[2] || x[1] : x[1] } : { t: x[1], p: x[1], n: p }; };
     const u = (o) => ({ id: o.id, n: o.n === "S" ? "A" : o.n, tit: he ? o.t[en ? 1 : 0] : o.t[2], sub: he ? sinN(o.t[2]) : o.t[0], w: o.w.map(con), s: o.s.map(con), g: he ? (en ? o.ge : o.g) : (o.gh || []).map(aisla),
@@ -46,7 +47,7 @@
   const deNivel = (n) => U.filter((u) => u.n === n), porId = (id) => U.find((u) => u.id === id);
 
   /* ---------- Progreso (en el teléfono y, si hay cuenta, también en la nube) ---------- */
-  const VACIO = () => ({ niv: "", meta: 40, xp: 0, hoy: { d: "", xp: 0 }, racha: 0, rm: 0, ult: "", h: {}, ab: {}, p: {}, lec: 0, perf: 0, op: { fon: true, nik: true, aud: true, son: true } });
+  const VACIO = () => ({ niv: "", meta: 40, xp: 0, hoy: { d: "", xp: 0 }, racha: 0, rm: 0, ult: "", h: {}, ab: {}, p: {}, lec: 0, perf: 0, op: { fon: true, nik: true, aud: true, son: true, esc: true } });
   const todo = () => X().alm.get("curso", {}) || {};
   const C = () => { const c = Object.assign(VACIO(), todo()[dir()] || {}); c.op = Object.assign(VACIO().op, c.op); return c; };
   const guardar = (c) => { const t = todo(); c.at = Date.now(); t[dir()] = c; X().alm.set("curso", t); if (X().programarSubida) X().programarSubida(); };
@@ -102,12 +103,12 @@
   const fon = (w) => (dir() === "he" ? M().fon(w.t).replace(/["״]/g, "") : enHebreo(w.t));
   const fonH = (w) => (C().op.fon ? `<i class="cu-fon">${esc(fon(w))}</i>` : "");
   let vozOk = null;
-  const hayVoz = () => { if (!X().hayVozDisp()) return false; const v = speechSynthesis.getVoices(); if (v.length) vozOk = v.some((x) => (dir() === "he" ? /^(he|iw)/i : /^es/i).test(x.lang)); return vozOk !== false; };
+  const hayVoz = () => { try { if (!X().hayVozDisp()) return false; if (!vozOk || vozOk.d !== dir() || Date.now() - vozOk.t > 4000) { const v = speechSynthesis.getVoices() || []; vozOk = { d: dir(), t: Date.now(), si: !v.length || v.some((x) => (dir() === "he" ? /^(he|iw)/i : /^es/i).test(x.lang)) }; } return vozOk.si; } catch (e) { return false; } };
   function decir(txt, lento, btn) {
     if (!hayVoz()) return; const p = X().prefs, v = p.velocidad; p.velocidad = lento ? .55 : .9;
     try { speechSynthesis.cancel(); X().leerEnVoz([{ txt: String(txt).replace(/[«»]/g, ""), lang: dir() }], btn || null); } catch (e) { /* sin voz */ } p.velocidad = v;
   }
-  const callar = () => { try { speechSynthesis.cancel(); } catch (e) { /* nada */ } };
+  const callar = () => setTimeout(() => { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { /* nada */ } }, 0);
   let ac = null;
   function son(q) {
     if (!C().op.son) return;
@@ -140,7 +141,9 @@
     oir: (w, u) => ({ k: "el", w, tit: L("Escuchá y elegí", "Listen and choose", "הקשיבו ובחרו"), q: "a", ops: opciones(w, u, "n"), campo: "n", audio: 1 }),
     pares: (ws) => ({ k: "par", ws }),
     letras: (w) => ({ k: "lt", w }),
-    escribir: (w) => ({ k: "esc", w }),
+    escribir: (w, haciaT) => ({ k: "esc", w, t: haciaT ? 1 : 0 }),
+    frase: (s, haciaT) => ({ k: "esc", w: s, t: haciaT ? 1 : 0, fr: 1 }),
+    dictado: (w) => ({ k: "esc", w, t: 1, audio: 1 }),
     armar: (s, u, haciaT, aud) => {
       const campo = haciaT ? "t" : "n", ans = fichas(s[campo]), ya = new Set(ans.map(plano)), otras = [];
       for (const x of mezcla(u.s.filter((z) => z !== s).flatMap((z) => fichas(z[campo])))) { const k = plano(x); if (otras.length >= (ans.length > 5 ? 3 : 4)) break; if (!k || ya.has(k) || CORTAS.has(k)) continue; ya.add(k); otras.push(x); }
@@ -189,11 +192,22 @@
     return mezcla(r).slice(0, 14);
   }
   const hayAud = () => C().op.aud && hayVoz();
+  // En cada lección hay que escribir algo. En la primera vuelta, palabras; en las siguientes también frases y dictado
   function armarLeccion(u, i) {
+    const r = armarBase(u, i), c = C(); if (!c.op.esc) return r; const dif = est(c, u, i), L1 = u.let != null; if (L1 && i < 3) return r;
+    const ap = (w) => limpio(w.n).length < 26 && w.t.split(/\s+/).length < 4, usadas = r.filter((e) => ["el", "lt", "nueva"].includes(e.k)).map((e) => e.w).filter((w) => w.k && ap(w)), ws = mezcla([...new Set(usadas)]).slice(0, dif ? 4 : i > 2 ? 3 : 2), resto = mezcla(u.w.filter((w) => ap(w) && !ws.includes(w)));
+    while (ws.length < 2 && resto.length) ws.push(resto.pop());
+    const E = ws.map((w, j) => (dif && j === 1 && hayAud() ? F.dictado(w) : F.escribir(w, (j + dif) % 2 === 1)));
+    if (!L1 && (dif || i > 3)) { const fs = mezcla(u.s.filter((s) => s.t.split(/\s+/).length <= (dif > 1 ? 7 : 5))); if (fs[0]) E.push(F.frase(fs[0], false)); if (dif > 1 && fs[1]) E.push(F.frase(fs[1], true)); }
+    // Lo escrito va en la segunda mitad, después de haber visto la palabra
+    E.forEach((e, j) => { const min = Math.max(Math.ceil(r.length / 2), 1 + r.reduce((a, x, z) => (x.k === "nueva" && x.w === e.w ? z : a), 0)); r.splice(Math.min(r.length, min + Math.floor(((r.length - min) * (j + 1)) / (E.length + .5))), 0, e); }); return r;
+  }
+  const limpio = (s) => s.replace(/\(.*?\)/g, "").trim();
+  function armarBase(u, i) {
     const c = C(), dif = est(c, u, i); if (u.let != null) return lecLetras(u, i, dif);
     const corta = (w) => !w.t.includes(" ") && [...sinN(w.t)].length <= 9 && [...sinN(w.t)].length > 2, a = hayAud(), r = [];
     const fr = (s, j) => { const m = (j + dif) % 5; return m === 0 ? F.armar(s, u, false) : m === 1 ? F.completar(s, u) : m === 2 ? F.armar(s, u, true) : m === 3 ? (a ? oirFr(s, u) : F.vf(s, u)) : F.vf(s, u); };
-    const util = (w) => uno([F.aT(w, u), ...(a ? [F.oir(w, u)] : []), ...(corta(w) ? [F.letras(w)] : []), ...(dif && w.n.length < 14 ? [F.escribir(w)] : [])]);
+    const util = (w) => uno([F.aT(w, u), ...(a ? [F.oir(w, u)] : []), ...(corta(w) ? [F.letras(w)] : [])]);
     if (i < 3) {
       const g = u.w.slice(i * 4, i * 4 + 4), v = u.w.slice(0, i * 4), con = u.s.filter((s) => g.some((w) => plano(s.t).split(" ").includes(plano(w.t)))), fs = mezcla(con.length > 1 ? con : u.s).slice(0, 4);
       g.slice(0, 2).forEach((w) => r.push(...(dif ? [] : [F.nueva(w)]), F.aN(w, u))); g.slice(2).forEach((w) => r.push(...(dif ? [] : [F.nueva(w)]), F.aN(w, u)));
@@ -211,7 +225,7 @@
   function armarRepaso() {
     const c = C(), v = mezcla(vencidas(c)), s = sabidas(c).sort((a, b) => c.p[a.k][0] - c.p[b.k][0] || c.p[a.k][1] - c.p[b.k][1]), ws = [...new Set(v.concat(s))].slice(0, 12), a = hayAud(); if (!ws.length) return [];
     const r = ws.length > 3 ? [F.pares(ws.slice(0, 5))] : [];
-    ws.forEach((w, j) => { const u = porId(w.u), f = u.s.find((s2) => plano(s2.t).split(" ").includes(plano(w.t))); r.push(f && j % 3 === 2 ? Object.assign(F.completar(f, u), { w }) : j % 4 === 1 && a ? F.oir(w, u) : j % 2 ? F.aT(w, u) : F.aN(w, u)); });
+    ws.forEach((w, j) => { const u = porId(w.u), f = u.s.find((s2) => plano(s2.t).split(" ").includes(plano(w.t))); r.push(f && j % 3 === 2 ? Object.assign(F.completar(f, u), { w }) : c.op.esc && j % 3 === 1 && limpio(w.n).length < 26 ? F.escribir(w, j % 2) : j % 4 === 1 && a ? F.oir(w, u) : j % 2 ? F.aT(w, u) : F.aN(w, u)); });
     return r;
   }
   // Prueba de nivel: cuatro preguntas de cada nivel, de fácil a difícil
@@ -226,7 +240,7 @@
   /* ---------- La lección en pantalla completa ---------- */
   let ses = null;
   const IC = {
-    x: '<path d="M6 6l12 12M18 6 6 18"/>', alt: '<path d="M5 9.500v5h3.500L13 18.500v-13L8.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', lib: '<path d="M4 5.500c3-1.200 5.500-1 8 1 2.500-2 5-2.200 8-1V18c-3-1.200-5.500-1-8 1-2.500-2-5-2.200-8-1zM12 6.500V19"/>', fra: '<path d="M4 5h16v11h-8l-4.500 4V16H4z"/>', oir: '<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3.500" y="13.500" width="4" height="6" rx="1.500" fill="currentColor"/><rect x="16.500" y="13.500" width="4" height="6" rx="1.500" fill="currentColor"/>', rep: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 3.500v4h-4"/>', cor: '<path d="m4 8 4 4 4-7 4 7 4-4-1.600 10H5.600z" fill="currentColor"/>', can: '<rect x="6" y="11" width="12" height="9" rx="2.500" fill="currentColor"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', ok: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', fue: '<path d="M12 3c.5 3.500 5 5.500 5 10.500A5 5 0 0 1 12 19a5 5 0 0 1-5-5.500c0-2 1-3.500 2-4.500.2 1.500 1 2.300 1.700 2.500C10.500 8.500 10.500 5.500 12 3z" fill="currentColor"/>', est: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z" fill="currentColor"/>', aju: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', len: '<path d="M4 15a7 7 0 0 1 13-3.500M4 15h15c1 0 1.500-1 1-2l-1.500-1.500M7 15v2.500M15 15v2.500"/>', ltr: '<path d="M5 19 12 5l7 14M7.500 14h9"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>', alt: '<path d="M5 9.500v5h3.500L13 18.500v-13L8.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', lib: '<path d="M4 5.500c3-1.200 5.500-1 8 1 2.500-2 5-2.200 8-1V18c-3-1.200-5.500-1-8 1-2.500-2-5-2.200-8-1zM12 6.500V19"/>', fra: '<path d="M4 5h16v11h-8l-4.500 4V16H4z"/>', oir: '<path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3.500" y="13.500" width="4" height="6" rx="1.500" fill="currentColor"/><rect x="16.500" y="13.500" width="4" height="6" rx="1.500" fill="currentColor"/>', rep: '<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M19.500 3.500v4h-4"/>', cor: '<path d="m4 8 4 4 4-7 4 7 4-4-1.600 10H5.600z" fill="currentColor"/>', can: '<rect x="6" y="11" width="12" height="9" rx="2.500" fill="currentColor"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', ok: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', fue: '<path d="M12 3c.5 3.500 5 5.500 5 10.500A5 5 0 0 1 12 19a5 5 0 0 1-5-5.500c0-2 1-3.500 2-4.500.2 1.500 1 2.300 1.700 2.500C10.500 8.500 10.500 5.500 12 3z" fill="currentColor"/>', est: '<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z" fill="currentColor"/>', lap: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/><path d="M13.500 7l3.500 3.500"/>', aju: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', len: '<path d="M4 15a7 7 0 0 1 13-3.500M4 15h15c1 0 1.500-1 1-2l-1.500-1.500M7 15v2.500M15 15v2.500"/>', ltr: '<path d="M5 19 12 5l7 14M7.500 14h9"/>',
   };
   const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
   const atrT = () => (dir() === "he" ? 'lang="he" dir="rtl"' : 'lang="es" dir="ltr"'), atrN = () => (lg() === "he" ? 'lang="he" dir="rtl"' : `lang="${lg()}" dir="ltr"`);
@@ -239,9 +253,12 @@
     document.body.appendChild(el); document.documentElement.classList.add("cu-abierta");
     ses = Object.assign({ el, cola: op.ejs.slice(), n: 0, total: op.ejs.length, bien: 0, mal: 0, seg: 0, segM: 0, t0: Date.now(), prim: {}, hechos: 0 }, op);
     ses.cola.forEach((e, j) => (e.o = j));
-    el.querySelector("[data-salir]").onclick = () => preguntarSalir(); requestAnimationFrame(() => el.classList.add("ver")); mostrar();
+    el.querySelector("[data-salir]").onclick = () => preguntarSalir(); requestAnimationFrame(() => el.classList.add("ver")); setTimeout(() => el.classList.add("ver"), 60); mostrar(); [250, 1200].forEach((t) => setTimeout(vigilar, t)); alTeclado();
   }
   function cerrarSes(ya) { if (!ses) return; callar(); const el = ses.el; ses = null; document.documentElement.classList.remove("cu-abierta"); if (ya) el.remove(); else { el.classList.remove("ver"); setTimeout(() => el.remove(), 260); } }
+  // Con el teclado abierto la lección se achica, para que el botón de comprobar quede a la vista
+  function alTeclado() { const v = window.visualViewport; if (!v || !ses) return; const el = ses.el, ab = innerHeight - v.height > 120 && !!el.querySelector("input:focus"); el.classList.toggle("teclado", ab); el.style.height = ab ? Math.round(v.height) + "px" : ""; el.style.top = ab ? Math.round(v.offsetTop) + "px" : ""; el.style.bottom = ab ? "auto" : ""; }
+  if (window.visualViewport) ["resize", "scroll"].forEach((q) => visualViewport.addEventListener(q, alTeclado));
   const irCurso = () => { location.hash = "#/hebreo"; };
   function preguntarSalir() {
     if (!ses || (!ses.n && !ses.hechos)) return irCurso(); const d = document.createElement("div"); d.className = "cu-pre";
@@ -259,8 +276,8 @@
   }
   const tarj = (w, pistas) => `<div class="cu-q"><div class="cu-q-t" ${atrT()}>${pistas ? conPistas(verT(w)) : esc(verT(w))}</div>${fonH(w)}${btnAlt()}</div>`;
 
-  function mostrar() {
-    const e = ses.cola[ses.n]; if (!e) return terminar(); callar(); barraP();
+  function dibujar() {
+    const e = ses.cola[ses.n]; if (!e) return terminar(); barraP();
     const m = $("main"), f = $("footer"); f.className = ""; const r = f.querySelector(".cu-res"); if (r) r.remove(); m.scrollTop = 0;
     m.classList.remove("entra", "bien", "mal"); void m.offsetWidth; m.classList.add("entra");
     ({ nueva: pNueva, nl: pLetra, nv: pVocal, el: pElegir, sel: pSel, par: pPares, ar: pArmar, co: pCompletar, lt: pLetras, esc: pEscribir, vf: pVF, di: pDialogo })[e.k](e, m);
@@ -268,7 +285,19 @@
     m.querySelectorAll("[data-pis]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); m.querySelectorAll(".cu-glo").forEach((g) => g.remove()); const g = document.createElement("span"); g.className = "cu-glo"; g.dir = "auto"; g.textContent = b.dataset.pis; b.appendChild(g); setTimeout(() => g.remove(), 2200); }));
     if (e.audio || e.auto) setTimeout(() => { if (ses && ses.cola[ses.n] === e && C().op.aud) decir(e.dice || (e.w || e.s).t); }, 260);
   }
-  const avanzar = () => { ses.n++; mostrar(); };
+  // Si un ejercicio no se puede dibujar, se saltea: la lección nunca queda en blanco
+  function mostrar() {
+    if (!ses) return; callar();
+    for (let z = 0; z < 6; z++) {
+      try { dibujar(); return; } catch (er) { console.error("curso", er); if (!ses) return; if (ses.cola[ses.n]) { ses.cola.splice(ses.n, 1); ses.total = Math.max(1, ses.total - 1); } else break; }
+    }
+    $("main").innerHTML = `<div class="cu-nueva"><p class="cu-exp">${esc(L("Esta lección no cargó bien.", "This lesson didn't load properly.", "השיעור לא נטען כראוי."))}</p></div>`;
+    pie(L("Cargar de nuevo", "Reload", "טעינה מחדש"), true, () => location.reload());
+  }
+  // Guardia: si el teléfono volvió de estar bloqueado, o algo se trabó, y la pantalla está vacía, se dibuja de nuevo
+  const vigilar = () => { if (ses && !ses.fin && !$("main").children.length) mostrar(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) vigilar(); }); addEventListener("pageshow", vigilar);
+  let ultAv = 0; const avanzar = () => { const t = Date.now(); if (!ses || t - ultAv < 30) return; ultAv = t; ses.n++; mostrar(); };
   function resolver(e, ok, sol, casi) {
     if (!ses) return; const w = e.w; son(ok ? "ok" : "no"); if (!(e.o in ses.prim)) ses.prim[e.o] = ok;
     if (ses.tipo !== "pru") cambiar((c) => anotar(c, w, ok));
@@ -276,7 +305,7 @@
     if (ses.tipo === "pru") { ses.niv = ses.niv || {}; ses.niv[e.niv] = (ses.niv[e.niv] || 0) + (ok ? 1 : 0); }
     barraP(); const f = $("footer"), d = document.createElement("div"); f.className = ok ? "bien" : "mal"; $("main").classList.add(ok ? "bien" : "mal"); if (navigator.vibrate) try { navigator.vibrate(ok ? 12 : [18, 50, 18]); } catch (er) { /* nada */ } d.className = "cu-res"; d.setAttribute("role", "status");
     const lin = uno([L("¡Bien!", "Nice!", "יפה!"), L("¡Eso!", "That's it!", "בדיוק!"), L("¡Joya!", "Great!", "מצוין!"), L("¡Muy bien!", "Very good!", "טוב מאוד!")]);
-    d.innerHTML = `<span class="cu-res-ic">${ic(ok ? "ok" : "x")}</span><div><b>${esc(ok ? (casi ? L("¡Vale! Lo más común es:", "OK! More common:", "נכון! נפוץ יותר:") : ses.seg >= 5 && ses.seg % 5 === 0 ? L(`¡${ses.seg} seguidas!`, `${ses.seg} in a row!`, `${ses.seg} ברצף!`) : lin) : L("La respuesta es:", "The answer is:", "התשובה:"))}</b>${sol && (!ok || casi || e.audio) ? `<p>${sol}</p>` : ""}</div>`;
+    d.innerHTML = `<span class="cu-res-ic">${ic(ok ? "ok" : "x")}</span><div><b>${esc(ok ? (typeof casi === "string" && casi ? casi : casi ? L("¡Vale! Lo más común es:", "OK! More common:", "נכון! נפוץ יותר:") : ses.seg >= 5 && ses.seg % 5 === 0 ? L(`¡${ses.seg} seguidas!`, `${ses.seg} in a row!`, `${ses.seg} ברצף!`) : lin) : L("La respuesta es:", "The answer is:", "התשובה:"))}</b>${sol && (!ok || casi || e.audio) ? `<p>${sol}</p>` : ""}</div>`;
     f.insertBefore(d, f.firstChild); pie(SIG(), true, avanzar); $(".cu-ok").focus({ preventScroll: true });
   }
   const sol = (w) => `<span ${atrT()}>${esc(verT(w))}</span> · ${esc(w.n)}`;
@@ -301,7 +330,7 @@
   function pElegir(e, m) {
     const w = e.w, tt = e.campo === "t"; if (e.q === "t") e.auto = 1;
     m.innerHTML = `<h2>${esc(e.tit)}</h2>${e.q === "t" ? tarj(w) : e.q === "a" ? `<div class="cu-solo">${btnAlt(1)}</div>` : `<div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div></div>`}
-      <div class="cu-ops${e.ops.some((o) => o[e.campo].length > 20) ? " una" : ""}">${e.ops.map((o, i) => `<button data-o="${i}" ${tt ? atrT() : atrN()} class="${tt ? "t" : ""}">${esc(tt ? verT(o) : o.n)}${tt && C().op.fon ? `<small>${esc(fon(o))}</small>` : ""}</button>`).join("")}</div>${e.q === "a" ? noPuedo() : ""}`;
+      <div class="cu-ops${e.ops.some((o) => o[e.campo].length > 20) ? " una" : ""}">${e.ops.map((o, i) => `<button data-o="${i}" ${tt ? atrT() : atrN()} class="${tt ? "t" : ""}">${esc(tt ? verT(o) : o.n)}${tt && C().op.fon ? `<small>${esc(fon(o))}</small>` : ""}</button>`).join("")}</div>${e.q === "a" ? noPuedo() : ses.tipo !== "pru" && w.k && limpio(w.n).length < 26 ? btnEsc() : ""}`; atarEsc(e, m, () => F.escribir(w, tt));
     botones(m, "[data-o]", (i, bs) => { const ok = e.ops[i] === w; bs[e.ops.indexOf(w)].classList.add("ok"); if (!ok) bs[i].classList.add("no"); if (tt && ok) decir(w.t); resolver(e, ok, sol(w)); }); atarNo(m);
     if (tt) m.querySelectorAll("[data-o]").forEach((b, i) => b.addEventListener("click", () => { if (C().op.aud) decir(e.ops[i].t); }));
   }
@@ -339,16 +368,17 @@
   function pArmar(e, m) {
     const s = e.s, t = e.haciaT, pool = t && dir() === "he" && !C().op.nik ? e.pool.map(sinN) : e.pool; if (!t && !e.audio) e.auto = 1;
     m.innerHTML = `<h2>${esc(e.audio ? L("Armá lo que escuchás", "Build what you hear", "הרכיבו את מה ששמעתם") : t ? (dir() === "he" ? L("Pasalo al hebreo", "Put it into Hebrew") : "תרגמו לספרדית") : L("¿Qué dice?", "What does it say?", "מה כתוב?"))}</h2>
-      ${e.audio ? `<div class="cu-solo">${btnAlt(1)}</div>` : t ? `<div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(s.n)}</div></div>` : tarj(s, 1)}<div class="cu-resp" ${t ? atrT() : atrN()}></div><div class="cu-banco" ${t ? atrT() : atrN()}></div>${e.audio ? noPuedo() : ""}`;
+      ${e.audio ? `<div class="cu-solo">${btnAlt(1)}</div>` : t ? `<div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(s.n)}</div></div>` : tarj(s, 1)}<div class="cu-resp" ${t ? atrT() : atrN()}></div><div class="cu-banco" ${t ? atrT() : atrN()}></div>${e.audio ? noPuedo() : btnEsc()}`;
     const tb = tablero(m, pool, "", t ? "t" : "", (r) => pie(COMP(), r.length > 0, () => {
       tb.fin(); const a = r.map((i) => plano(pool[i])), b = e.ans.map(plano), ig = a.join(" ") === b.join(" "), casi = !ig && a.slice().sort().join(" ") === b.slice().sort().join(" ") && (!t || a.length <= 6) && !e.audio;
       if (t && (ig || casi) && C().op.aud) decir(s.t); resolver(e, ig || casi, e.audio ? sol(s) : `<span ${t ? atrT() : atrN()}>${esc(t ? verT(s) : s.n)}</span>`, casi);
-    })); pie(COMP(), false); atarNo(m);
+    })); pie(COMP(), false); atarNo(m); atarEsc(e, m, () => F.frase(s, t));
   }
+  const atarEsc = (e, m, f) => { const b = m.querySelector("[data-aesc]"); if (b) b.onclick = () => cambiarPor(e, f()); };
   function pLetras(e, m) {
     const w = e.w, he = dir() === "he", b = he ? w.t.match(/[\u05D0-\u05EA][\u05B0-\u05C7]*/g) : [...w.t.toLowerCase().replace(/[^a-záéíóúñü]/g, "")], ex = he ? "בלמנרשתדק" : "aeosrlnt", extra = mezcla([...ex].filter((c) => !b.some((x) => x.startsWith(c)))).slice(0, 2), pool = mezcla(b.concat(extra));
-    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div>${C().op.fon && he ? `<i class="cu-fon">${esc(fon(w))}</i>` : ""}</div><div class="cu-resp lt${b.length > 9 ? " muchas" : ""}" style="--n:${b.length}" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>`;
-    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w)); }), b.length); pie(COMP(), false);
+    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div>${C().op.fon && he ? `<i class="cu-fon">${esc(fon(w))}</i>` : ""}</div><div class="cu-resp lt${b.length > 9 ? " muchas" : ""}" style="--n:${b.length}" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>${btnEsc()}`;
+    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w)); }), b.length); pie(COMP(), false); atarEsc(e, m, () => F.escribir(w, true));
   }
   function pCompletar(e, m) {
     const tk = e.s.t.split(/\s+/), v = (x) => (dir() === "he" && !C().op.nik ? sinN(x) : x);
@@ -357,13 +387,89 @@
     botones(m, "[data-o]", (i, bs) => { const ok = e.ops[i] === e.ok; bs[e.ops.indexOf(e.ok)].classList.add("ok"); if (!ok) bs[i].classList.add("no"); if (C().op.aud) decir(e.s.t); resolver(e, ok, `<span ${atrT()}>${esc(verT(e.s))}</span>`); });
     const bs = m.querySelectorAll("[data-o]"); bs.forEach((b, i) => { const f = b.onclick; b.onclick = () => { f(); h.textContent = v(e.ops[i]); h.classList.add("lleno"); }; });
   }
-  const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  /* ---------- Escribir: el corrector ----------
+     Vale la respuesta exacta, un sinónimo de la lista, y también con errores de tipeo.
+     No vale si lo que escribió es otra palabra que existe en el curso (hermano por hermana). */
+  function lev(a, b) { // distancia de edición, con letras cambiadas de lugar como un solo error
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+    return d[a.length][b.length];
+  }
+  const FIN_HE = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+  const perdona = (n) => (n < 4 ? 0 : n < 7 ? 1 : n < 11 ? 2 : 3);
+  const chau = { es: /^(el|la|los|las|un|una|unos|unas|lo|al|yo|es|son) /, en: /^(the|a|an|to|i|it is|its|is) /, he: /^(את|ה) / };
+  const base = (s, l) => { s = plano(limpio(s)); if (l === "he") s = s.replace(/[ךםןףץ]/g, (c) => FIN_HE[c]); const z = s.replace(chau[l], ""); return z || s; };
+  // El hebreo sin vocales se escribe de más de una forma: con o sin ו y י
+  const flaco = (s) => s.replace(/[וי]/g, "").replace(/(.)\1+/g, "$1");
+  const mismaHe = (a, b) => a === b || (a.length !== b.length && flaco(a) === flaco(b) && flaco(a).length > 1);
+  // Hebreo escrito como suena: shalom, javer / chaver / haver, todá
+  const suena = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’`"״׳-]/g, "").replace(/ts|tz|zz/g, "z").replace(/sh|sch/g, "S").replace(/ch|kh|jh/g, "j").replace(/ph/g, "f").replace(/ee/g, "i").replace(/oo|ou/g, "u").replace(/[ckq]/g, "k").replace(/[vbw]/g, "b").replace(/y/g, "i").replace(/th/g, "t").replace(/[^a-zS ]/g, "").replace(/h(?=[aeiou])/g, "j").replace(/h/g, "").replace(/(.)\1+/g, "$1").replace(/ii?(?=[aeou])/g, "i").trim();
+  const partes = (s) => { const q = limpio(s).split(/\s*(?:,|\/|;| o )\s*/).filter(Boolean); return q.length > 1 ? q.concat(s) : [s]; };
+  let otrasP = null;
+  // Todas las palabras del curso en un idioma: sirven para no perdonar una palabra por otra
+  function lasOtras(l, campo) { const k = dirU + l + campo; if (!otrasP || otrasP.k !== k) { otrasP = new Set(); otrasP.k = k; U.forEach((u) => { u.w.forEach((w) => partes(w[campo]).forEach((x) => otrasP.add(base(x, l)))); u.s.forEach((x) => x[campo].split(/\s+/).forEach((z) => otrasP.add(base(z, l)))); }); } return otrasP; }
+  // Devuelve "ok", "tipo" (bien pero con un error), "otra" (sinónimo) o "" (mal)
+  function corregir(txt, w, campo) {
+    const l = campo === "t" ? dir() : lg(), r = base(txt, l); if (!r) return "";
+    const buenas = partes(w[campo]).concat(campo === "t" && w.p && w.p !== w.t ? [w.p] : []).map((x) => base(x, l)).filter(Boolean), dic = RESP[l] || {}, sin = new Set();
+    if (buenas.includes(r)) return "ok";
+    if (l === "he" && !lasOtras(l, campo).has(r) && buenas.some((b) => mismaHe(b, r))) return "ok";
+    // Otra palabra del curso con la misma traducción también vale
+    const otro = campo === "t" ? "n" : "t", cl = (x) => (otro === "t" ? String(x.t).normalize("NFC") : base(x.n, lg())), kk = cl(w); U.forEach((u) => u.w.forEach((x) => { if (x !== w && cl(x) === kk) partes(x[campo]).forEach((z) => sin.add(base(z, l))); }));
+    partes(w[campo]).concat(limpio(w[campo])).forEach((x) => [plano(limpio(x)), base(x, l)].forEach((k) => (dic[k] || []).forEach((z) => sin.add(base(z, l))))); buenas.forEach((b) => sin.delete(b));
+    if (sin.has(r) || (l === "he" && !lasOtras(l, campo).has(r) && [...sin].some((b) => mismaHe(b, r)))) return "otra";
+    if (l === "he" && campo === "t" && /[a-z]/i.test(txt)) { const a = suena(txt), b = suena(fon(w)); if (!a) return ""; const x = lev(a, b); return x === 0 ? "ok" : x <= Math.max(1, Math.floor(b.length / 4)) && b.length > 2 && !U.some((u) => u.w.some((y) => y.k !== w.k && suena(fon(y)) === a)) ? "ok" : ""; }
+    if (lasOtras(l, campo).has(r)) return "";
+    if (buenas.some((b) => lev(b, r) <= perdona(b.length))) return "tipo";
+    if ([...sin].some((b) => b.length > 4 && lev(b, r) <= Math.min(1, perdona(b.length)))) return "otra";
+    return "";
+  }
+  const VACIAS = { es: new Set("el la los las un una unos unas yo vos tu el ella nosotros ellos ellas ustedes usted a de al del que y es son esta estan muy me te se lo le en mi su con para por ya".split(" ")), en: new Set("the a an i you he she it we they is are am to of in on at my his her and that this very do does for with your".split(" ")), he: new Set("את של אני אתה הוא היא אנחנו הם זה על עם".split(" ")) };
+  const NEGA = { es: /\b(no|nunca|nada|nadie|ni|sin)\b/, en: /\b(not|no|never|nothing|dont|doesnt|didnt|isnt|arent|cant|wont|without)\b/, he: /(^| )(לא|אין|בלי|אף|אל)( |$)/ };
+  const sing = (x) => (x.length > 4 && /s$/.test(x) ? [x, x.slice(0, -1), x.slice(0, -2)] : [x]);
+  // Las frases se corrigen palabra por palabra: puede faltar un artículo, pero no una palabra importante
+  function corregirFrase(txt, s, campo) {
+    const l = campo === "t" ? dir() : lg(); let a = plano(txt), b = plano(limpio(s[campo])); if (!a) return ""; if (a === b) return "ok";
+    if (l === "he" && campo === "t" && /[a-z]/i.test(txt)) { const x = suena(txt).replace(/ /g, ""), y = suena(fon(s)).replace(/ /g, ""); return lev(x, y) <= Math.max(1, Math.floor(y.length / 5)) ? "ok" : ""; }
+    if (l === "en") [[/\bi m\b/g, "i am"], [/\b(he|she|it|that|what|where|who) s\b/g, "$1 is"], [/\b(you|we|they) re\b/g, "$1 are"], [/\b(\w+)n t\b/g, "$1 not"], [/\b(\w+) ll\b/g, "$1 will"], [/\b(\w+) ve\b/g, "$1 have"], [/\b(do|does|did|is|are|ca|wo|was)nt\b/g, "$1 not"]].forEach(([q, z]) => { a = a.replace(q, z); b = b.replace(q, z); });
+    if (l === "he") { a = a.replace(/[ךםןףץ]/g, (c) => FIN_HE[c]); b = b.replace(/[ךםןףץ]/g, (c) => FIN_HE[c]); }
+    if (NEGA[l].test(a) !== NEGA[l].test(b)) return ""; if (a === b) return "ok";
+    const dic = RESP[l] || {}, A = a.split(" "), B = b.split(" "), us = new Set(), otras = lasOtras(l, campo); let falla = 0, tip = 0, sinon = 0, ult = -1, salto = 0;
+    const ig = (x, y) => { if (x === y || (l === "he" && mismaHe(x, y))) return 3; if (sing(y).some((q) => sing(x).some((z) => (dic[q] || []).includes(z) || (dic[z] || []).includes(q)))) return 2; if (x.length > 3 && y.length > 3 && lev(x, y) <= perdona(Math.min(x.length, y.length)) && !otras.has(base(x, l))) return 1; return 0; };
+    B.forEach((y) => { let me = -1, q = 0; A.forEach((x, k) => { if (us.has(k)) return; const v = ig(x, y); if (v > q) { q = v; me = k; } }); if (!q) { if (!VACIAS[l].has(y)) falla++; return; } us.add(me); if (q === 1) tip++; if (q === 2) sinon++; if (me < ult) salto++; ult = Math.max(ult, me); });
+    const demas = A.filter((x, k) => !us.has(k) && !VACIAS[l].has(x)).length, imp = B.filter((y) => !VACIAS[l].has(y)).length || 1;
+    // Con «dos palabras por una» (buen día / buenos días) se permite una diferencia si la frase es larga
+    if (falla + demas > (imp > 4 ? 1 : 0) || tip > Math.ceil(imp / 2) || salto > Math.ceil(B.length / 2)) return ""; return falla + demas || sinon || us.size < B.length || A.length > us.size ? "otra" : "tipo";
+  }
+  // El teclado hebreo de la pantalla, para el que no lo tiene en el teléfono
+  const TECLAS = ["קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"];
   function pEscribir(e, m) {
-    const w = e.w; e.auto = 1;
-    m.innerHTML = `<h2>${esc(L("Escribí qué quiere decir", "Type what it means", "כתבו את הפירוש"))}</h2>${tarj(w)}<input class="cu-inp" ${atrN()} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${esc(L("En español…", "In English…", "בעברית…"))}">`;
-    const i = m.querySelector("input"), nor = (s) => plano(s).replace(/^(el|la|los|las|un|una|the|a|an|to) /, "").replace(/[וי]/g, "");
-    const ver = () => { if (!i.value.trim()) return; i.disabled = true; const r = nor(i.value), ok = w.n.replace(/\(.*?\)/g, "").split(/,|\/| o /).map(nor).concat(nor(w.n)).some((x) => x && (x === r || (x.length > 4 && lev(x, r) <= 1))); resolver(e, ok, sol(w)); };
-    i.oninput = () => pie(COMP(), !!i.value.trim(), ver); i.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ver(); } }; pie(COMP(), false);
+    const w = e.w, t = !!e.t, he = t && dir() === "he", l = t ? dir() : lg(); if (!t && !e.audio) e.auto = 1;
+    const tit = e.audio ? L("Escribí lo que escuchás", "Type what you hear", "כתבו מה ששמעתם") : t ? (dir() === "he" ? L("Escribilo en hebreo", "Write it in Hebrew") : "כתבו בספרדית") : L("Escribí qué quiere decir", "Type what it means", "כתבו את הפירוש");
+    m.innerHTML = `<h2>${esc(tit)}</h2>${e.audio ? `<div class="cu-solo">${btnAlt(1)}</div>` : t ? `<div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div></div>` : tarj(w, e.fr)}
+      <div class="cu-esc">${e.fr ? "<textarea rows=\"2\"" : "<input"} class="cu-inp" ${t && !he ? 'lang="es" dir="ltr"' : he ? 'lang="he" dir="auto"' : atrN()} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${esc(he ? L("En hebreo, o como suena: shalom", "In Hebrew, or as it sounds: shalom") : l === "es" ? (lg() === "he" ? "בספרדית…" : "En español…") : l === "en" ? "In English…" : "בעברית…")}">${e.fr ? "</textarea>" : ""}
+      <div class="cu-esc-b">${he ? `<button data-tecl><b lang="he">א</b>${esc(L("Teclado hebreo", "Hebrew keyboard"))}</button>` : ""}<button data-op>${ic("fra")}${esc(L("Prefiero elegir", "I'd rather choose", "עדיף לבחור"))}</button></div><div class="cu-tecl" lang="he" dir="rtl" hidden></div></div>${e.audio ? noPuedo() : ""}`;
+    const i = m.querySelector(".cu-inp"), ver = () => {
+      if (!i.value.trim() || i.disabled) return; const campo = t ? "t" : "n", q = e.fr ? corregirFrase(i.value, w, campo) : corregir(i.value, w, campo); i.disabled = true; i.blur(); m.querySelectorAll(".cu-esc-b, .cu-tecl").forEach((z) => z.remove()); if (t && q && C().op.aud) decir(w.t);
+      const lat = he && /[a-z]/i.test(i.value), buena = `<span ${t ? atrT() : atrN()}>${esc(t ? verT(w) : w.n)}</span>`;
+      resolver(e, !!q, q ? (e.audio ? sol(w) : buena) : sol(w), q === "tipo" ? L("¡Bien! Se escribe así:", "Right! It's spelled:", "נכון! כותבים כך:") : q === "otra" ? L("¡Bien! También se dice:", "Right! You can also say:", "נכון! אפשר גם לומר:") : q && lat ? L("¡Bien! En hebreo se escribe:", "Right! In Hebrew it's:") : "");
+      if (!q) protesta(e);
+    };
+    i.oninput = () => pie(COMP(), !!i.value.trim(), ver); i.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ver(); } }; i.onfocus = () => { setTimeout(alTeclado, 60); setTimeout(alTeclado, 400); }; i.onblur = () => setTimeout(alTeclado, 60); pie(COMP(), false);
+    m.querySelector("[data-op]").onclick = () => { const u = porId(w.u) || ses.u || U[U.length - 1]; cambiarPor(e, e.fr ? F.armar(w, conFrases(w, u), t) : t ? F.aT(w, u) : F.aN(w, u)); };
+    const k = m.querySelector("[data-tecl]"), caja = m.querySelector(".cu-tecl");
+    if (k) k.onclick = () => { caja.hidden = !caja.hidden; k.setAttribute("aria-pressed", String(!caja.hidden)); i.inputMode = caja.hidden ? "" : "none"; if (!caja.hidden && !caja.children.length) caja.innerHTML = TECLAS.map((f, z) => `<div>${[...f].map((c) => `<button data-c="${c}">${c}</button>`).join("")}${z === 2 ? `<button data-c="<" aria-label="${esc(L("Borrar", "Delete"))}">⌫</button>` : ""}</div>`).join("") + '<div><button data-c=" " class="esp" aria-label="espacio"></button></div>'; if (!caja.hidden) i.blur(); };
+    caja.onclick = (ev) => { const b = ev.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c; if (/[a-z]/i.test(i.value)) i.value = ""; i.value = c === "<" ? [...i.value].slice(0, -1).join("") : i.value + c; son("toca"); i.oninput(); };
+    if (ses.n && !e.audio && matchMedia("(hover: none)").matches) try { i.focus({ preventScroll: true }); } catch (er) { /* sin foco */ }
+  }
+  const conFrases = (s, u) => (u.s.length ? u : { s: [s], w: u.w });
+  // Pasa de elegir a escribir (o al revés) sin perder el lugar en la lección
+  function cambiarPor(e, n) { n.o = e.o; n.rep = e.rep; ses.cola[ses.n] = n; mostrar(); }
+  const btnEsc = () => `<button class="cu-txt cu-aesc" data-aesc>${ic("lap")}${esc(L("Prefiero escribir", "I'd rather type", "עדיף לכתוב"))}</button>`;
+  // «Lo mío también estaba bien»: el corrector no puede saber todo, así que se puede reclamar
+  function protesta(e) {
+    const p = $(".cu-res > div"); if (!p) return; p.insertAdjacentHTML("beforeend", `<button class="cu-prot">${esc(L("Lo mío también estaba bien", "My answer was right too", "גם התשובה שלי נכונה"))}</button>`);
+    p.querySelector(".cu-prot").onclick = () => { if (!ses) return; const u = ses.cola[ses.cola.length - 1]; if (u && u.o === e.o && u.rep === (e.rep || 0) + 1 && ses.cola.length - 1 > ses.n) { ses.cola.pop(); ses.hechos++; } if (!e.rep) ses.prim[e.o] = true; ses.mal--; ses.bien++; if (ses.tipo !== "pru") cambiar((c) => { if (e.w && e.w.k) c.p[e.w.k] = [2, Date.now() + ALTO]; }); avanzar(); };
   }
   function pVF(e, m) {
     e.auto = 1; m.innerHTML = `<h2>${esc(L("¿Está bien traducido?", "Is this translation right?", "האם התרגום נכון?"))}</h2>${tarj(e.s)}<p class="cu-igual" ${atrN()}>${esc(e.n)}</p><div class="cu-ops"><button data-o="0">${esc(L("Sí", "Yes", "כן"))}</button><button data-o="1">${esc(L("No", "No", "לא"))}</button></div>`;
@@ -490,7 +596,7 @@
     const sw = (k, i, t, s) => `<label class="cu-sw"><em>${i}</em><span><b>${esc(t)}</b><small>${esc(s)}</small></span><input type="checkbox" data-op="${k}" ${c.op[k] ? "checked" : ""}></label>`, let_ = (x) => `<b lang="he">${x}</b>`;
     J().abrirHoja(`<div class="cu-guia cu-ajs"><h2>${esc(L("Ajustes del curso", "Course settings", "הגדרות הקורס"))}</h2><h3>${esc(L("Meta de cada día", "Daily goal", "יעד יומי"))}</h3><div class="cu-metas">${[[20, 5], [40, 10], [60, 15], [100, 25]].map((x) => `<button data-mt="${x[0]}" aria-pressed="${c.meta === x[0]}"><b dir="ltr">${x[1]}</b><small>${lg() === "he" ? "דקות" : "min"}</small></button>`).join("")}</div>
       <h3>${esc(L("En las lecciones", "In lessons", "בשיעורים"))}</h3><div class="cu-grupo">
-      ${sw("fon", ic("fra"), L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", let_("אָ"), L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("aud", ic("oir"), L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Usa la voz de tu teléfono", "Uses your phone's voice", "בקול של הטלפון") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", ic("alt"), L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}</div>
+      ${sw("fon", ic("fra"), L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", let_("אָ"), L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("esc", ic("lap"), L("Ejercicios de escribir", "Typing exercises", "תרגילי כתיבה"), L("Perdona los errores de tipeo", "Typos are forgiven", "שגיאות הקלדה לא נחשבות"))}${sw("aud", ic("oir"), L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Usa la voz de tu teléfono", "Uses your phone's voice", "בקול של הטלפון") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", ic("alt"), L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}</div>
       <h3>${esc(L("Tu nivel", "Your level", "הרמה שלכם"))}</h3><button class="cu-grupo cu-niv" data-nivel><img src="assets/ui/niv-${img}.webp" alt="" width="192" height="192"><span><b>${esc(v[ni][1])}</b><small>${esc(v[ni][2])}</small></span><em>${esc(L("Cambiar", "Change", "שינוי"))}</em></button><button class="cu-txt" data-cero>${esc(L("Empezar de cero", "Start over", "התחלה מחדש"))}</button></div>`, () => {
       const h = document.getElementById("hoja"); h.querySelectorAll("[data-op]").forEach((i) => (i.onchange = () => cambiar((x) => { x.op[i.dataset.op] = i.checked; }))); h.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => { cambiar((x) => { x.meta = +b.dataset.mt; }); h.querySelectorAll("[data-mt]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); son("toca"); if (!ses) camino(); }));
       h.querySelector("[data-nivel]").onclick = () => { J().cerrarHoja(); bienvenida(); }; const z = h.querySelector("[data-cero]"); z.onclick = () => { if (!z.dataset.si) { z.dataset.si = 1; z.textContent = L("¿Seguro? Se borra todo tu progreso. Tocá de nuevo", "Sure? This erases your progress. Tap again", "בטוח? הכול יימחק. לחצו שוב"); z.classList.add("rojo"); return; } guardar(VACIO()); vista = ""; J().cerrarHoja(); bienvenida(); };
@@ -517,5 +623,5 @@
   window.addEventListener("hashchange", () => { if (ses && !location.hash.startsWith("#/hebreo/")) cerrarSes(); });
   // Una palabra para el destacado del día
   const palabraDelDia = (n) => cargar().then(() => { const l = U.filter((u) => u.let == null && "AB".includes(u.n)).flatMap((u) => u.w), w = l[(n * 11) % l.length]; return { t: w.t, n: w.n, f: fon(w) }; });
-  window.Curso = { pantalla, unir, palabraDelDia, _: { cargar, U: () => U, armarLeccion, armarSalto, armarPrueba, C, cambiar, ses: () => ses, fichas, plano, enHebreo, NLEC } };
+  window.Curso = { pantalla, unir, palabraDelDia, _: { cargar, U: () => U, armarLeccion, armarSalto, armarPrueba, C, cambiar, ses: () => ses, empezar, mostrar, fichas, plano, enHebreo, NLEC, corregir, corregirFrase, suena, fon, armarRepaso } };
 })();
