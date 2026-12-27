@@ -211,3 +211,5 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **shela** (vida larga, es): El año y el lugar de la muerte no coinciden entre fuentes; lo firme es la tumba en Tiberias.
 - **iaakov-culi** (vida larga, es): Esos detalles aparecían en una sola fuente.
 - **iaakov-culi** (vida larga, es): No se pudo confirmar en dos fuentes la relación con Shabtai Tzvi; se sacó.
+- **maharam-rotenburg** (ficha corta, txt, es): Que él mismo prohibió pagar el rescate es una tradición (la trae el Maharshal); otras fuentes dicen que murió antes de cerrarse el acuerdo.
+- **saadia** (línea del tiempo, es y he): No lo llamaron desde Egipto; ya vivía en Babilonia.
