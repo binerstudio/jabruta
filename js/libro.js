@@ -65,7 +65,7 @@ window.LibroInit = function (J) {
     },
     he: {
       comoda: "קריאה נוחה", modoLibro: "מצב ספר", indice: "תוכן", herr: "כלים", indiceHerr: "תוכן וכלים",
-      irA: "מעבר אל… (45b, 3:12, 87)", ir: "עבור", perek: "פרק", vista: "תצוגה", fondo: "רקע", letra: "גודל אות",
+      irA: "מעבר לדף, לפרק או לסימן…", ir: "עבור", perek: "פרק", vista: "תצוגה", fondo: "רקע", letra: "גודל אות",
       papeles: { crema: "שמנת", blanco: "לבן", sepia: "ספיה", piedra: "אפור", noche: "כהה" },
       edicion: "מהדורה", textoHeb: "הטקסט", conNikud: "מנוקד", sinNikud: "בלי ניקוד", tradEn: "תרגום ב־", mostrar: "הצגה", lecturaPor: "קריאה",
       unaFuente: "לכל ספר מהדורה אחת. כאן בוחרים איך להציג אותה.",
@@ -190,7 +190,7 @@ window.LibroInit = function (J) {
     if (numerico) return `<div class="dafim">${g.items.map((s, i) => {
       const m = /(\d+)([ab]?)$/.exec(tituloPlano(s));
       if (!m || !esCorto(s)) return `<a class="daf largo ${est(s)}" href="${href(s, i)}">${esc(nom(s.titulo))}</a>`;
-      return `<a class="daf ${est(s)}" href="${href(s, i)}" aria-label="${esc(nom(s.titulo))}"><b lang="he">${sinPuntos(+m[1])}${m[2] === "a" ? "." : m[2] === "b" ? ":" : ""}</b><small>${m[1]}${m[2]}</small></a>`;
+      return `<a class="daf ${est(s)}" href="${href(s, i)}" aria-label="${esc(nom(s.titulo))}"><b lang="he">${sinPuntos(+m[1])}${m[2] === "a" ? "." : m[2] === "b" ? ":" : ""}</b>${document.documentElement.lang === "he" ? "" : `<small>${m[1]}${m[2]}</small>`}</a>`;
     }).join("")}</div>`;
     return `<ul class="ind-lista">${g.items.map((s, i) => {
       let nombre = nom(s.titulo), he = s.titulo.he || "";

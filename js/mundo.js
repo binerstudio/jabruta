@@ -63,7 +63,7 @@
         document.querySelectorAll("[data-cap]").forEach((b) => (b.onclick = () => { const s = document.getElementById("cap-" + b.dataset.cap); if (s) scrollTo({ top: s.getBoundingClientRect().top + scrollY - 74, behavior: "smooth" }); }));
         if (m.hist.length) E().cargarMaasiot().then((mm) => {
           const c = document.querySelector("[data-tz-hist]"), hs = m.hist.map((h) => mm.find((y) => y.id === h)).filter(Boolean); if (!c || !hs.length) return;
-          c.innerHTML = `<h2 class="bj-cat">${esc(L("Sus historias", "Stories", "סיפורים"))}</h2><ul class="lista ms-lista">${hs.map((h, i) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(h.id)}"><span class="ms-n">${i + 1}</span><span class="fila-txt"><b>${esc(h.t)}</b></span></a></li>`).join("")}</ul>`;
+          c.innerHTML = `<h2 class="bj-cat">${esc(L("Sus historias", "Stories", "סיפורים"))}</h2><ul class="lista ms-lista">${hs.map((h, i) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(h.id)}"><span class="ms-n">${lg() === "he" ? J().gem(i + 1) : i + 1}</span><span class="fila-txt"><b>${esc(h.t)}</b></span></a></li>`).join("")}</ul>`;
         }).catch(() => {});
         return;
       }

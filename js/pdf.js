@@ -19,7 +19,12 @@
       contiene: (n) => `${n} ${n === 1 ? "paragraph" : "paragraphs"}`, mucho: (n) => `${n} chapters: this may take a while. If it is very large, I'll split it into several parts (one PDF each) so your phone can save it.`,
       partesTit: (n) => `The book is very large: I split it into ${n} PDFs`, partesNota: "That way your phone can save it without freezing. Create each part separately: tap one, save it, then continue with the next.", parte: (k, n) => `Part ${k} of ${n}`, hecha: "Saved", error: "Part of the book could not be loaded. Check your connection and try again." },
   };
-  TX.he = Object.assign({}, TX.es, { partesTit: (n) => `הספר גדול מאוד: חולק ל־${n} קובצי PDF`, partesNota: "כך המכשיר יוכל לשמור אותו בלי להיתקע. צרו כל חלק בנפרד.", parte: (k, n) => `חלק ${k} מתוך ${n}`, hecha: "נשמר", pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה" });
+  TX.he = Object.assign({}, TX.es, { partesTit: (n) => `הספר גדול מאוד: חולק ל־${n} קובצי PDF`, partesNota: "כך המכשיר יוכל לשמור אותו בלי להיתקע. צרו כל חלק בנפרד.", parte: (k, n) => `חלק ${k} מתוך ${n}`, hecha: "נשמר", pdf: "הורדת PDF", titulo: "יצירת PDF", crear: "יצירת PDF", guardar: "שמירת PDF", cerrar: "סגירה", todo: "כל הספר", este: "פרק זה",
+    que: "איזה חלק", rango: "מפרק עד פרק", desde: "מ־", hasta: "עד", textos: "טקסטים", heEs: "עברית ותרגום", soloEs: "תרגום בלבד", soloHe: "עברית בלבד", coment: "מפרשים", estilo: "סגנון", byn: "שחור־לבן", color: "צבע",
+    tam: "גודל", a4: "A4 · להדפסה", a5: "A5 · חוברת", armando: "מכינים את הספר…", error: "חלק מן הספר לא נטען. בדקו את החיבור ונסו שוב.",
+    ayuda: "לחצו על ״שמירת PDF״ ובחלון שנפתח בחרו ״שמירה כ־PDF״ (באייפון: שיתוף ← שמירה בקבצים).",
+    aviso: "התרגום בבדיקה וייתכנו בו טעויות. בדקו תמיד במקור, ובשאלות הלכה למעשה שאלו רב.",
+    contiene: (n) => (n === 1 ? "סעיף אחד" : `${n} סעיפים`), mucho: (n) => `${n} פרקים: זה עלול לקחת זמן. אם הספר גדול מאוד הוא יחולק לכמה קבצים, כדי שהטלפון יוכל לשמור אותו.` });
   // Tipos de lectura para imprimir (los mismos gustos que en la pantalla, pensados para el papel)
   const TIPOS = [
     ["clasico", "libro", { es: "Clásico", en: "Classic", he: "קלאסי" }, { es: "El texto y abajo la traducción", en: "Text, translation below", he: "המקור ומתחתיו התרגום" }],
