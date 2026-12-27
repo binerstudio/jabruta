@@ -152,3 +152,36 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **ruzhin** (vida larga, es): No pasó los 22 meses en una celda de Kiev: antes estuvo detenido en otro lugar. Volvió a su casa en Purim de 1840; después se mudó a Kishinev y de ahí cruzó a Moldavia.
 - **izbitz** (vida larga, es): La edad de llegada a Pshisja no se pudo comprobar. El año de nacimiento es 1800 o 1801 según la fuente (en la vida larga: alrededor de 1800).
 - **sfat-emet** (vida larga, es): El motivo de las respuestas breves, la frase sobre la Guemará y el ietzer hará y los trenes del entierro no se pudieron comprobar.
+- **iehuda-halevi** (vida larga, es): El borrador ponía a Itzjak ibn Ezra en el barco a Eretz Israel en 1141; lo acompañó en el viaje a Egipto en 1140, no en el último tramo.
+- **ibn-ezra** (vida larga, es): El borrador decía que casi todos sus hijos murieron chicos; no está comprobado. Parece que tuvo cinco y solo se conoce bien a Itzjak, que se fue a Oriente.
+- **ri-hazaken** (vida larga, es): El borrador daba por hecho que al irse Rabenu Tam a Troyes el Ri dirigió la casa de estudio de Ramerupt; las fuentes no coinciden. Lo seguro es que estudió junto a él y después se estableció en Dampierre.
+- **raavad** (vida larga, es): El borrador daba como hecho la prisión y el destierro del señor a Carcasona; otra versión dice que el Raavad se tuvo que ir hacia 1172. Queda el conflicto como seguro y la prisión como relato.
+- **ran** (ficha corta, txt, es): No hay respaldo de que haya escrito sobre la cárcel sin rencor. Lo comprobado: lo encarcelaron por una denuncia falsa y lo soltaron al probarse su inocencia.
+- **abarbanel** (ficha corta, txt, es): Para quedarse en España había que bautizarse; sin decirlo, parece que podía seguir allí como judío.
+- **abarbanel** (ficha corta, txt, he): Para quedarse había que convertirse; hay que decirlo.
+- **sforno** (ficha corta, txt, es): No fundó la imprenta: ayudó a que una imprenta hebrea volviera a funcionar.
+- **ran** (vida larga, es): La fecha del encarcelamiento es incierta (las fuentes no coinciden). También se sacó la cifra de mil respuestas (sin segunda fuente) y se aclaró que el lugar de nacimiento no es seguro.
+- **abarbanel** (vida larga, es): Los franceses entraron en Nápoles a comienzos de 1495 y las fuentes dan años distintos; se sacó el año (es y he).
+- **bartenura** (vida larga, he): Salió el 29 de octubre de 1486, a comienzos del año 5247. También se sacaron el cargo de rabino en Città di Castello y la ieshivá, sin dos fuentes.
+- **sforno** (vida larga, es): El encuentro con David Reuveni no tiene una segunda fuente (es y he).
+- **rama** (vida larga, es): El Ramá dice que lo envió a su padre, Israel. Además, estudiaba filosofía en el Rambam y otros sabios judíos, en Shabat, fiestas y Jol HaMoed (es y he).
+- **rivash** (vida larga, es): Las fuentes no coinciden sobre cómo terminó la disputa con Durán. Se sacó también la restauración de la lápida en 1862 y se ubicó la muerte del hermano en la época de Zaragoza (es y he).
+- **levush** (vida larga, es): Las glosas del Ramá ya se habían impreso en Cracovia antes de 1578; la fecha no es segura.
+- **sma** (vida larga, es): El que se instaló en Jevrón fue Rabí Abraham Jaim, descendiente por la línea de su hijo y del autor de Léket Shmuel.
+- **taz** (vida larga, es): El nombre de la esposa no se pudo confirmar (también se quitó en la vida del Baj).
+- **shaj** (vida larga, es): El detalle de la melodía no se pudo comprobar; la leyenda conocida cuenta lo del rey. (mismo arreglo en hebreo; corregido en el borrador)
+- **shaj** (vida larga, es): No se pudo confirmar en dos fuentes independientes. (mismo arreglo en hebreo; corregido en el borrador)
+- **maguen-avraham** (vida larga, es): Solo apareció en una fuente. (mismo arreglo en hebreo; corregido en el borrador)
+- **maguen-avraham** (vida larga, es): Los detalles del cargo tenían una sola fuente. (mismo arreglo en hebreo; corregido en el borrador)
+- **pri-jadash** (vida larga, es): Lo publicado de Even HaEzer son unos pocos simanim, no un tomo de divorcios; lo de Eybeschütz tenía una sola fuente. (mismo arreglo en hebreo; corregido en el borrador)
+- **noda-biyehuda** (vida larga, es): Lo anterior tenía una sola fuente; lo del afeitado está en dos. (mismo arreglo en hebreo; corregido en el borrador)
+- **pri-megadim** (vida larga, es): El relato del sordo no apareció en ninguna fuente; el rechazo inicial, en una sola. (mismo arreglo en hebreo; corregido en el borrador)
+- **ketzot** (vida larga, es): Lo de los barriles tenía una sola fuente. (mismo arreglo en hebreo; corregido en el borrador)
+- **koznitz** (vida larga, es): El orden estaba invertido: enseñó en Pshiscá y ya era maguid de Kozhnitz antes de morir el Maguid de Mezritch (1772).
+- **chernobil** (vida larga, es): Lo comprobado es que quedó huérfano de padre.
+- **pinjas-koritz** (vida larga, es): El detalle no se pudo comprobar en dos fuentes.
+- **chernobil** (vida larga, es): Una sola fuente.
+- **aharon-karlin** (vida larga, es): Fecha y golpes sin confirmar.
+- **koznitz** (vida larga, es): Sin dos fuentes.
+- **mendel-vitebsk** (vida larga, es): El terremoto aparecía en una sola fuente.
+- **tosfot-iom-tov** (ficha corta, txt, es): Las dos fechas que fijó son el 5 de Tamuz (ayuno, cuando empezó su desgracia) y el 1 de Adar (alegría, por su nombramiento como rabino de Cracovia), no el día de su liberación.
