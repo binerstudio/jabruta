@@ -547,7 +547,7 @@
     if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
-      : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a><button class="beta-chip" type="button" data-beta aria-label="${esc({ es: "Versión beta: qué significa", en: "Beta version: what it means", he: "גרסת בטא: מה זה אומר" }[prefs.idiomaApp])}">BETA</button></div>`;
+      : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a><button class="beta-chip" type="button" data-beta aria-label="${esc({ es: "Versión beta: qué significa", en: "Beta version: what it means", he: "גרסת בטא: מה זה אומר" }[prefs.idiomaApp])}">${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</button></div>`;
     if (!op.lector) html += `<button class="btn-ic btn-idioma" id="b-idioma" aria-label="${esc({ es: "Cambiar idioma", en: "Change language", he: "החלפת שפה" }[prefs.idiomaApp])}">${I.mundo}<small ${prefs.idiomaApp === "he" ? 'lang="he"' : ""}>${prefs.idiomaApp === "he" ? "עב" : prefs.idiomaApp.toUpperCase()}</small><span class="flechita" aria-hidden="true"></span></button>`;
     if ((op.lector || op.libro) && window.Libro) html += window.Libro.htmlBarra(op);
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
@@ -961,7 +961,7 @@
     return `<footer class="pie2">
       <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
       <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
-      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>BETA</button></p>
+      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</button></p>
       <div class="pie2-datos"><span><b>${num(totalLibros())}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
       <p class="pie2-frase">${esc(T[4])}</p>
       ${btnDonar()}
@@ -1845,9 +1845,11 @@
     decorarTefila();
     if (Lb) Lb.montar();
   }
+  // En hebreo, sin elegir otro idioma, no hay traducción para mostrar: los botones «תרגום» y «ביאור» llevan a elegirlo
+  const sinTrad = () => prefs.idiomaCapas === "he" && !lec.tefila && !((lec.d || {}).segmentos || []).some((g) => g.traduccion && g.traduccion.he);
   function pintarLectorBase() {
     const { obra: o, seccion: s, d } = lec, c = prefs.capas, LC = prefs.idiomaCapas;
-    const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k]}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
+    const capaBtn = (k) => `<button class="capa-btn" data-capa="${k}" aria-pressed="${!!c[k] && !(k !== "nikud" && sinTrad())}"><span class="ind" aria-hidden="true"></span>${esc(t(k))}</button>`;
     const segs = d.segmentos || [];
     const idx = o ? (o.secciones || []).findIndex((x) => x.id === s.id) : -1;
     const prev = idx > 0 ? o.secciones[idx - 1] : null, next = o && idx >= 0 && idx < o.secciones.length - 1 ? o.secciones[idx + 1] : null;
@@ -1914,6 +1916,7 @@
     $app.querySelectorAll("[data-capa]").forEach((b) => b.onclick = () => {
       if (window.UI && window.UI.sonido) try { window.UI.sonido("cambio"); } catch (er) { /* sin sonido */ }
       const k = b.dataset.capa;
+      if (k !== "nikud" && sinTrad()) { hojaIdiomas(); aviso({ es: "Elegí en qué idioma querés la traducción", en: "Choose a language for the translation", he: "בחרו באיזו שפה להציג את התרגום והביאור" }[prefs.idiomaApp]); return; }
       if (lec.tefila) { const ct = Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef); ct[k] = !ct[k]; prefs.capasTef = ct; }
       else prefs.capas = Object.assign({}, prefs.capas, { [k]: !prefs.capas[k] });
       guardarPrefs(); repintarConservandoScroll(); reconstruirVoz();
@@ -1996,7 +1999,7 @@
     if (capasArriba()) { const u = idiomaArriba(); return { he: u === "he", es: u === "es", en: u === "en", fon: u === "fon", sel: { es: u === "es", en: u === "en" } }; }
     const c = lec.tefila ? Object.assign({ nikud: true, traduccion: false, fonetica: false }, prefs.capasTef) : prefs.capas;
     const sel = Object.assign({ es: prefs.idiomaCapas === "es" || (prefs.idiomaCapas === "he" && prefs.idiomaApp !== "en"), en: prefs.idiomaCapas === "en" }, prefs.idiomasSel);
-    return { he: prefs.verHebreo !== false, es: !!c.traduccion && !!sel.es, en: !!c.traduccion && !!sel.en, fon: !!c.fonetica, sel };
+    return { he: prefs.verHebreo !== false, es: !!c.traduccion && !!sel.es && prefs.idiomaCapas !== "he", en: !!c.traduccion && !!sel.en, fon: !!c.fonetica, sel };
   }
   function ponerIdiomas(nuevo) {
     const ahora = idiomasLec(), v = Object.assign({ he: ahora.he, es: ahora.es, en: ahora.en, fon: ahora.fon }, nuevo);
@@ -2128,7 +2131,7 @@
     if (b.tipo === "frase-tr") return `<p class="frase-tr" id="${b.id}" lang="${b.lang}" dir="${dir}">${cuerpo}</p>`;
     if (b.tipo === "rashi") return `<div class="rashi-dia${b.primero ? " primero" : ""}" lang="${b.lang}" dir="${dir}">${b.primero ? `<b class="rashi-etq">${b.lang === "he" ? "רש״י" : "Rashi"}</b>` : ""}<p id="${b.id}">${cuerpo}</p></div>`;
     const cls = b.tipo === "tr" ? "traduccion" : "explicacion";
-    return `<div class="capa ${cls}" lang="${b.lang}" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaCapas][cls])}</span><span id="${b.id}">${cuerpo}</span></div>`;
+    return `<div class="capa ${cls}" lang="${b.lang}" dir="${dir}"><span class="capa-etq">${esc(I18N[prefs.idiomaApp === "he" ? "he" : prefs.idiomaCapas][cls])}</span><span id="${b.id}">${cuerpo}</span></div>`;
   }
   function repintarConservandoScroll() {
     // Mantiene a la vista el mismo seif después de cambiar capas
@@ -2709,7 +2712,7 @@
       he: ["חברותא בגרסת בטא", "האפליקציה כבר עובדת ואפשר להשתמש בה כל יום, אבל אנחנו עדיין משלימים אותה.", ["עדיין מתווספים ספרים, תרגומים, ביאורים וניקוד.", "חלק מהתרגומים והביאורים עדיין בבדיקה, ולכן ייתכנו טעויות.", "ייתכן שדברים מסוימים עוד לא יעבדו בצורה מושלמת או ישתנו."], "ראיתם טעות או יש לכם רעיון? ספרו לנו — זה עוזר מאוד.", "דיווח על טעות"],
     }[prefs.idiomaApp] || null;
     const x = T || [];
-    abrirHoja(`<div class="beta-hoja"><span class="beta-chip grande">BETA</span><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><ul>${x[2].map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(x[3])}</p>
+    abrirHoja(`<div class="beta-hoja"><span class="beta-chip grande">${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</span><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><ul>${x[2].map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(x[3])}</p>
       <a class="btn pri beta-err" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, encontré un error en Jabruta: ", en: "Hi, I found a mistake in Jabruta: ", he: "שלום, מצאתי טעות בחברותא: " }[prefs.idiomaApp])}" target="_blank" rel="noopener">${esc(x[4])}</a></div>`);
   }
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-beta]"); if (b) { e.preventDefault(); hojaBeta(); } });

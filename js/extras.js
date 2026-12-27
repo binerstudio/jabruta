@@ -27,6 +27,7 @@
   }
   const lg = () => (X() && X().prefs.idiomaApp) || "es";
   const L3 = (o) => o[lg()] || o.es;
+  const numero = (n) => (lg() === "he" ? J().gem(n) : n);
 
   /* =========================================================
      Lugar: para calcular los horarios de las tefilot
@@ -207,10 +208,10 @@
   });
   let maasiot = null, catsMs = [], catMs = "";
   let lgMs = "";
-  // En hebreo, los títulos salen de data/maasiot-he.json (el texto de cada historia sigue en español)
+  // En hebreo, los títulos salen de data/maasiot-he.json (y el texto de las que ya están traducidas)
   const cargarMaasiot = () => maasiot && lgMs === lg() ? Promise.resolve(maasiot) : Promise.all([fetch("data/maasiot.json").then((r) => r.json()), lg() === "he" ? fetch("data/maasiot-he.json").then((r) => r.json()).catch(() => null) : null]).then(([d, h]) => {
     lgMs = lg(); catMs = ""; catsMs = (d.cats || []).map((c) => (h && h.cats[c.id] ? { id: c.id, t: h.cats[c.id] } : c));
-    return (maasiot = (d.maasiot || []).map((m) => { const k = h && h.m[m.id]; return k ? Object.assign({}, m, { t: k[0], quien: k[1], fuente: k[2], txt: k[3] || m.txt, enEs: !k[3] }) : m; }));
+    return (maasiot = (d.maasiot || []).map((m) => { const k = h && h.m[m.id]; return k ? Object.assign({}, m, { t: k[0], quien: k[1], fuente: k[2], txt: (h.txt || {})[m.id] || m.txt, enEs: !(h.txt || {})[m.id] }) : m; }));
   });
   // Minutos de lectura (unas 180 palabras por minuto)
   const minMs = (x) => Math.max(1, Math.round(x.txt.join(" ").split(/\s+/).length / 180));
@@ -231,7 +232,7 @@
       }
       barra({ titulo: L3(v.t), atras: "#/explorar" });
       const norm = (z) => z.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${lista.indexOf(x) + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} ${lg() === "he" ? "דק׳" : "min"}${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "סיפור ארוך" })) : ""}</small></span></a></li>`;
+      const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${numero(lista.indexOf(x) + 1)}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} ${lg() === "he" ? "דק׳" : "min"}${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "סיפור ארוך" })) : ""}</small></span></a></li>`;
       const filas = (q) => {
         const ok = (x) => (!q || norm(x.t + " " + x.quien).includes(q)) && (!catMs || (catMs === "largas" ? minMs(x) >= 3 : x.cat === catMs));
         if (q || catMs) { const r = lista.filter(ok); return r.length ? r.map(fila).join("") : `<li class="ms-nada">${esc(L3({ es: "No hay historias con eso.", en: "No stories found.", he: "לא נמצאו סיפורים." }))}</li>`; }
