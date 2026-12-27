@@ -310,7 +310,8 @@
     marcarEstado("sync");
     const { error } = await sb.from("datos_usuario").upsert({
       user_id: sesionCta.usuario.id, favoritos: datos.fav, notas: datos.notas, colecciones: datos.cols,
-      historial: datos.hist, dias: datos.dias, actualizado: new Date().toISOString()
+      historial: datos.hist, dias: datos.dias, actualizado: new Date().toISOString(),
+      ...(sesionCta.conCurso ? { curso: alm.get("curso", null) } : {}) // solo si la base ya tiene la columna
     });
     marcarEstado(error ? "offline" : "ok");
   }
@@ -353,6 +354,8 @@
     if (sesionCta.rol === "admin") try { localStorage.setItem("jabruta.noMedir", "1"); } catch (e) { /* nada */ }
     sesionCta.premium = !!(perfil && (perfil.premium || perfil.rol === "admin"));
     const u = unir(datos, fila || {});
+    sesionCta.conCurso = !!fila && "curso" in fila;
+    if (window.Curso) alm.set("curso", window.Curso.unir(alm.get("curso", null), fila && fila.curso));
     Object.assign(datos, u);
     ["fav", "notas", "cols", "hist", "dias"].forEach((k) => alm.set({ fav: "favoritos", notas: "notas", cols: "colecciones", hist: "historial", dias: "dias" }[k], datos[k]));
     await subir();
@@ -367,7 +370,7 @@
     sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = ""; sesionCta.rol = ""; sesionCta.premium = false;
     // En un dispositivo compartido no deben quedar los datos de la cuenta
     datos.fav = []; datos.notas = {}; datos.cols = []; datos.hist = []; datos.dias = [];
-    ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : []));
+    ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : [])); alm.set("curso", {});
     aviso(t("sesionCerrada"));
     rutear();
   }
@@ -3948,7 +3951,7 @@
     const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
-  window.Jabruta.x = { leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, txDerechos, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

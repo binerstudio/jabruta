@@ -1,0 +1,251 @@
+# compras|B|De compras|Shopping|קניות
+מחיר=precio=price;יקר=caro=expensive;זול=barato=cheap;לקנות=comprar=to buy;למכור=vender=to sell;לשלם=pagar=to pay;שוק=mercado=market;שקית=bolsa=bag;פרי=fruta=fruit;ירק=verdura=vegetable;קופה=caja=checkout;עודף=vuelto=change
+> זה יקר מדי בשבילי=Es demasiado caro para mí=It is too expensive for me
+> אפשר לשלם בכרטיס?=¿Se puede pagar con tarjeta?=Can I pay by card?
+> אני מחפש מתנה לאמא=Busco un regalo para mi mamá=I am looking for a gift for my mom
+> תן לי קילו עגבניות=Dame un kilo de tomates=Give me a kilo of tomatoes
+> הפירות בשוק זולים וטריים=Las frutas del mercado son baratas y frescas=The fruit at the market is cheap and fresh
+> איפה הקופה?=¿Dónde está la caja?=Where is the checkout?
+> אני לא צריך שקית=No necesito bolsa=I don't need a bag
+> יש לך משהו יותר זול?=¿Tenés algo más barato?=Do you have something cheaper?
+> קיבלתי עשרה שקלים עודף=Recibí diez shekels de vuelto=I got ten shekels change
+> החנות נסגרת בשש=El negocio cierra a las seis=The shop closes at six
+? «Más barato» es יותר זול y «el más barato» es הכי זול. | מדי es «demasiado» y va después del adjetivo: יקר מדי.
+¿ השוואה: más barato que. «הכי»: el más barato. | demasiado בא לפני התואר: demasiado caro.
+@ En el shuk|At the market|בשוק
+- כמה עולים האבטיחים?=¿Cuánto cuestan las sandías?=How much are the watermelons?
+- עשרים שקל. מתוקים כמו דבש!=Veinte shekels. ¡Dulces como la miel!=Twenty shekels. Sweet as honey!
+- זה קצת יקר. חמישה עשר?=Es un poco caro. ¿Quince?=It is a bit expensive. Fifteen?
+- בשבילך, שמונה עשר=Para vos, dieciocho=For you, eighteen
+Q ¿Cuánto termina costando?=Dieciocho*Veinte*Quince|How much does it cost in the end?=Eighteen*Twenty*Fifteen|כמה זה עולה בסוף?=שמונה עשר*עשרים*חמישה עשר
+
+# cuerpo|B|Cuerpo y salud|Body and health|גוף ובריאות
+ראש=cabeza=head;יד=mano=hand;רגל=pierna=leg;עין=ojo=eye;אוזן=oreja=ear;פה=boca=mouth;לב=corazón=heart;גב=espalda=back;רופא=médico=doctor;תרופה=remedio=medicine;חולה=enfermo=sick;בריא=sano=healthy
+> כואב לי הראש=Me duele la cabeza=My head hurts
+> אני לא מרגיש טוב=No me siento bien=I don't feel well
+> כדאי לך ללכת לרופא=Te conviene ir al médico=You should go to the doctor
+> יש לו חום גבוה=Tiene mucha fiebre=He has a high fever
+> תשתה הרבה מים ותנוח=Tomá mucha agua y descansá=Drink a lot of water and rest
+> הוא שבר את היד=Se rompió la mano=He broke his hand
+> רפואה שלמה!=¡Que te mejores!=Get well soon!
+> העיניים שלה כחולות=Sus ojos son azules=Her eyes are blue
+> לקחתי תרופה בבוקר=Tomé un remedio a la mañana=I took medicine in the morning
+> העיקר להיות בריא=Lo importante es estar sano=The main thing is to be healthy
+? «Me duele» es כואב לי, «duele para mí». Si duelen dos cosas: כואבות לי הרגליים. | Las partes del cuerpo que vienen de a dos suelen terminar en ־יים: עיניים, ידיים.
+¿ «כואב לי» אומרים me duele, וברבים me duelen. | בספרדית אומרים la cabeza ולא mi cabeza: me duele la cabeza.
+@ En el médico|At the doctor|אצל הרופא
+- מה כואב לך?=¿Qué te duele?=What hurts?
+- הגרון, כבר יומיים=La garganta, hace dos días=My throat, for two days now
+- תפתח את הפה, בבקשה=Abrí la boca, por favor=Open your mouth, please
+- זה לא רציני. תנוח ותשתה תה חם=No es grave. Descansá y tomá té caliente=It is not serious. Rest and drink hot tea
+Q ¿Qué le duele?=La garganta*La cabeza*La espalda|What hurts?=His throat*His head*His back|מה כואב לו?=הגרון*הראש*הגב
+
+# ieshiva|B|En la ieshivá|In the yeshiva|בישיבה
+שיעור=clase=lesson;דף=página=page;מילה=palabra=word;משפט=oración=sentence;פירוש=explicación=explanation;חברותא=jabruta=study partner;הלכה=halajá=Jewish law;קושיה=dificultad=difficulty;תירוץ=respuesta=answer;לזכור=acordarse=to remember;לחזור=repasar=to review;להבין=entender=to understand
+> אני לומד עם חברותא כל ערב=Estudio con una jabruta todas las noches=I study with a partner every evening
+> אפשר לחזור על זה עוד פעם?=¿Podés repetirlo otra vez?=Can you repeat it once more?
+> מה הפירוש של המילה הזאת?=¿Qué significa esta palabra?=What does this word mean?
+> למדנו דף שלם היום=Hoy estudiamos una página entera=We learned a whole page today
+> רש״י מסביר את זה בפשטות=Rashi lo explica con sencillez=Rashi explains it simply
+> זאת קושיה חזקה=Esa es una pregunta fuerte=That is a strong question
+> אני לא זוכר איפה עצרנו=No me acuerdo dónde paramos=I don't remember where we stopped
+> השיעור היה מעניין מאוד=La clase estuvo muy interesante=The lesson was very interesting
+> מי שלא שואל לא לומד=El que no pregunta no aprende=Whoever does not ask does not learn
+> נתחיל מההתחלה=Empecemos desde el principio=Let's start from the beginning
+? Casi todas las palabras salen de una raíz de tres letras. De ל־מ־ד salen לומד (estudia), תלמיד (alumno), תלמוד (Talmud) y מלמד (maestro). | עוד פעם es «otra vez».
+¿ aprender הוא «ללמוד ולדעת», estudiar הוא «לשבת וללמוד». | Hoy estudiamos יכול להיות גם הווה וגם עבר: ההקשר קובע.
+@ Con la jabruta|With the study partner|עם החברותא
+- איפה עצרנו אתמול?=¿Dónde paramos ayer?=Where did we stop yesterday?
+- בשורה השלישית, אצל רש״י=En la tercera línea, en Rashi=On the third line, at Rashi
+- לא הבנתי את התירוץ שלו=No entendí su respuesta=I didn't understand his answer
+- בוא נקרא שוב, לאט=Vení, leamos de nuevo, despacio=Come, let's read again, slowly
+Q ¿Dónde pararon?=En la tercera línea*En la primera línea*Al final|Where did they stop?=On the third line*On the first line*At the end|איפה הם עצרו?=בשורה השלישית*בשורה הראשונה*בסוף
+
+# pasado1|B|Lo que hice ayer|What I did yesterday|מה עשיתי אתמול
+הלכתי=fui=I went;אכלתי=comí=I ate;למדתי=estudié=I studied;דיברתי=hablé=I spoke;ראיתי=vi=I saw;כתבתי=escribí=I wrote;ישנתי=dormí=I slept;קניתי=compré=I bought;שמעתי=escuché=I heard;עבדתי=trabajé=I worked;נתתי=di=I gave;באתי=vine=I came
+> אתמול הלכתי לשוק=Ayer fui al mercado=Yesterday I went to the market
+> מה עשית בשבת?=¿Qué hiciste en Shabat?=What did you do on Shabbat?
+> אכלתי אצל חברים=Comí en lo de unos amigos=I ate at friends'
+> ישנתי רק ארבע שעות=Dormí solo cuatro horas=I slept only four hours
+> דיברתי עם סבתא בטלפון=Hablé con la abuela por teléfono=I spoke with grandma on the phone
+> ראית את המפתחות שלי?=¿Viste mis llaves?=Did you see my keys?
+> כתבתי לך מכתב=Te escribí una carta=I wrote you a letter
+> לא שמעתי אותך=No te escuché=I didn't hear you
+> קניתי לחם וחלב=Compré pan y leche=I bought bread and milk
+> איפה היית?=¿Dónde estuviste?=Where were you?
+? El pasado se arma con una terminación: למדתי (yo), למדת (vos), למד (él), למדה (ella), למדנו (nosotros), למדו (ellos). | No hace falta decir «yo»: la terminación ya lo dice.
+¿ זמן עבר פשוט: hablé, hablaste, habló, hablamos, hablaron. | כמה פעלים חריגים: ir → fui, hacer → hice, ver → vi.
+@ ¿Y ayer?|And yesterday?|ומה היה אתמול?
+- למה לא באת אתמול?=¿Por qué no viniste ayer?=Why didn't you come yesterday?
+- עבדתי עד מאוחר=Trabajé hasta tarde=I worked until late
+- חבל, היה שמח מאוד=Qué lástima, estuvo muy alegre=Too bad, it was very joyful
+- בפעם הבאה אני בא!=¡La próxima voy!=Next time I'm coming!
+Q ¿Por qué no fue?=Trabajó hasta tarde*Estaba enfermo*Se durmió|Why didn't he come?=He worked late*He was sick*He fell asleep|למה הוא לא בא?=עבד עד מאוחר*היה חולה*נרדם
+
+# pasado2|B|Había una vez|Once upon a time|היה היה פעם
+היה=era=was;פעם=una vez=once;מלך=rey=king;עני=pobre=poor;עשיר=rico=rich;כפר=pueblo=village;יער=bosque=forest;דרך=camino=way;פתאום=de repente=suddenly;לבסוף=al final=finally;סיפור=historia=story;חכם=sabio=wise
+> היה פעם יהודי עני=Había una vez un judío pobre=Once there was a poor Jew
+> הוא גר בכפר קטן ליד היער=Vivía en un pueblito al lado del bosque=He lived in a small village by the forest
+> פתאום מישהו דפק בדלת=De repente alguien golpeó la puerta=Suddenly someone knocked on the door
+> המלך שלח אותו לדרך ארוכה=El rey lo mandó a un camino largo=The king sent him on a long way
+> לא היה להם מה לאכול=No tenían qué comer=They had nothing to eat
+> לבסוף הוא מצא את האוצר בבית שלו=Al final encontró el tesoro en su propia casa=In the end he found the treasure in his own house
+> הזקן חייך ולא ענה=El viejo sonrió y no contestó=The old man smiled and did not answer
+> אף אחד לא ידע מי הוא=Nadie sabía quién era=Nobody knew who he was
+> סבא סיפר לנו סיפור יפה=El abuelo nos contó una linda historia=Grandpa told us a beautiful story
+> מאז הם חיו בשמחה=Desde entonces vivieron con alegría=Since then they lived happily
+? «Había» es היה, y «tenía» es היה לי. Cambia según lo que había: הייתה לי שאלה, היו לי ספרים. | אף אחד לא: en hebreo también se usa la doble negación.
+¿ לסיפורים יש שני זמני עבר: era, vivía לרקע, ו-encontró, contó לאירועים. | Había una vez = «היה היה פעם».
+@ El tesoro|The treasure|האוצר
+- סבא, תספר לי סיפור=Abuelo, contame una historia=Grandpa, tell me a story
+- היה פעם יהודי שחלם על אוצר=Había una vez un judío que soñó con un tesoro=Once there was a Jew who dreamed of a treasure
+- והוא מצא אותו?=¿Y lo encontró?=And did he find it?
+- כן, אבל בבית שלו, מתחת לתנור=Sí, pero en su casa, abajo del horno=Yes, but in his own house, under the oven
+Q ¿Dónde estaba el tesoro?=En su casa*En el bosque*En lo del rey|Where was the treasure?=In his house*In the forest*At the king's|איפה היה האוצר?=בבית שלו*ביער*אצל המלך
+
+# futuro|B|Lo que voy a hacer|What I will do|מה אעשה
+אלך=voy a ir=I will go;אבוא=voy a venir=I will come;אלמד=voy a estudiar=I will study;אעשה=voy a hacer=I will do;אהיה=voy a ser=I will be;אחזור=voy a volver=I will return;בקרוב=pronto=soon;תוכנית=plan=plan;חופש=vacaciones=vacation;אולי=quizás=maybe;אם=si=if;כאשר=cuando=when
+> מחר אלך לרופא=Mañana voy a ir al médico=Tomorrow I will go to the doctor
+> מה תעשה בחופש?=¿Qué vas a hacer en las vacaciones?=What will you do on vacation?
+> אולי ניסע לצפון=Quizás viajemos al norte=Maybe we will travel north
+> אני אחזור בעוד שבוע=Voy a volver en una semana=I will be back in a week
+> אם ירד גשם, נישאר בבית=Si llueve, nos quedamos en casa=If it rains, we will stay home
+> הכל יהיה בסדר=Todo va a estar bien=Everything will be fine
+> היא תבוא אחרי השיעור=Ella va a venir después de la clase=She will come after the lesson
+> אעזור לך בשמחה=Te voy a ayudar con gusto=I will gladly help you
+> נדבר מחר בבוקר=Hablamos mañana a la mañana=We will talk tomorrow morning
+> מתי תגיע?=¿Cuándo vas a llegar?=When will you arrive?
+? El futuro se arma con una letra adelante: אלמד (yo), תלמד (vos), ילמד (él), נלמד (nosotros). | El futuro de «vos» también sirve para pedir: תבוא מחר, vení mañana.
+¿ הדרך הקלה לעתיד: voy a + שם הפועל: voy a estudiar. | אחרי quizás הפועל משתנה: quizás viajemos.
+@ Planes|Plans|תוכניות
+- יש לך תוכניות ליום שישי?=¿Tenés planes para el viernes?=Do you have plans for Friday?
+- אולי ניסע לכותל. אתה רוצה לבוא?=Quizás vayamos al Kotel. ¿Querés venir?=Maybe we will go to the Kotel. Do you want to come?
+- בטח! מתי יוצאים?=¡Claro! ¿A qué hora salimos?=Sure! When do we leave?
+- בשמונה בבוקר, אם לא ירד גשם=A las ocho de la mañana, si no llueve=At eight in the morning, if it doesn't rain
+Q ¿Qué puede cambiar el plan?=La lluvia*El trabajo*El tren|What could change the plan?=The rain*Work*The train|מה יכול לשנות את התוכנית?=הגשם*העבודה*הרכבת
+
+# trabajo|B|Trabajo|Work|עבודה
+עבודה=trabajo=work;מנהל=jefe=boss;משרד=oficina=office;פגישה=reunión=meeting;מחשב=computadora=computer;טלפון=teléfono=phone;חשבון=cuenta=bill;לקוח=cliente=client;להתחיל=empezar=to start;לגמור=terminar=to finish;לשלוח=mandar=to send;עסוק=ocupado=busy
+> במה אתה עובד?=¿De qué trabajás?=What do you do for work?
+> אני מחפש עבודה חדשה=Busco un trabajo nuevo=I am looking for a new job
+> יש לי פגישה בעשר=Tengo una reunión a las diez=I have a meeting at ten
+> המנהל עסוק עכשיו=El jefe está ocupado ahora=The boss is busy now
+> שלחתי לך הודעה=Te mandé un mensaje=I sent you a message
+> המחשב לא עובד=La computadora no funciona=The computer isn't working
+> מתי אתה גומר לעבוד?=¿A qué hora terminás de trabajar?=When do you finish work?
+> אני עובד מהבית=Trabajo desde casa=I work from home
+> הלקוח תמיד צודק=El cliente siempre tiene razón=The customer is always right
+> תתקשר אליי בערב=Llamame a la noche=Call me in the evening
+? עובד sirve para «trabaja» y también para «funciona»: המחשב עובד. | «Tener razón» es צודק: אתה צודק, tenés razón.
+¿ «לעבוד» הוא trabajar, אבל מכונה «עובדת» היא funciona. | tener razón = לצדוק: tenés razón.
+@ Una llamada|A phone call|שיחת טלפון
+- שלום, אפשר לדבר עם המנהל?=Hola, ¿puedo hablar con el jefe?=Hello, can I speak with the manager?
+- הוא בפגישה. להשאיר הודעה?=Está en una reunión. ¿Le dejo un mensaje?=He is in a meeting. Leave a message?
+- כן, שיתקשר אליי היום=Sí, que me llame hoy=Yes, he should call me today
+- בסדר, אני אגיד לו=Dale, yo le digo=Okay, I will tell him
+Q ¿Por qué no atiende el jefe?=Está en una reunión*Está enfermo*Está de viaje|Why can't the boss talk?=He is in a meeting*He is sick*He is travelling|למה המנהל לא יכול לדבר?=הוא בפגישה*הוא חולה*הוא בנסיעה
+
+# clima|B|Clima y naturaleza|Weather and nature|מזג אוויר וטבע
+שמש=sol=sun;גשם=lluvia=rain;רוח=viento=wind;שלג=nieve=snow;קר=frío=cold;חם=calor=hot;ים=mar=sea;הר=montaña=mountain;עץ=árbol=tree;פרח=flor=flower;כוכב=estrella=star;שמיים=cielo=sky
+> קר מאוד היום=Hoy hace mucho frío=It is very cold today
+> קח מטריה, יורד גשם=Llevá paraguas, está lloviendo=Take an umbrella, it is raining
+> בקיץ חם מאוד באילת=En verano hace mucho calor en Eilat=In summer it is very hot in Eilat
+> הילדים משחקים בשלג=Los chicos juegan en la nieve=The children play in the snow
+> יש הרבה כוכבים בשמיים=Hay muchas estrellas en el cielo=There are many stars in the sky
+> אנחנו מטיילים בהרים=Paseamos por las montañas=We hike in the mountains
+> העץ נותן פירות פעם בשנה=El árbol da frutos una vez por año=The tree gives fruit once a year
+> אסור לשכוח כובע בשמש=No hay que olvidarse el sombrero al sol=You mustn't forget a hat in the sun
+> הרוח חזקה הלילה=El viento está fuerte esta noche=The wind is strong tonight
+> האדם הוא עץ השדה=El hombre es como el árbol del campo=Man is like the tree of the field
+? «Hace frío» es directamente קר. «Tengo frío» es קר לי. | «Llueve» se dice יורד גשם, «baja lluvia».
+¿ על מזג האוויר אומרים hacer: hace frío, hace calor. «קר לי» הוא tengo frío. | llueve = יורד גשם.
+@ El paseo|The trip|הטיול
+- יוצאים לטיול?=¿Salimos a pasear?=Are we going on the trip?
+- תראה את העננים, עוד מעט גשם=Mirá las nubes, en un rato llueve=Look at the clouds, rain soon
+- אז נלך מחר=Entonces vamos mañana=Then we will go tomorrow
+- טוב. מחר אמורה להיות שמש=Bueno. Mañana tendría que haber sol=Good. Tomorrow it should be sunny
+Q ¿Por qué no salen hoy?=Está por llover*Hace mucho calor*Están cansados|Why don't they go today?=It is about to rain*It is too hot*They are tired|למה הם לא יוצאים היום?=עומד לרדת גשם*חם מדי*הם עייפים
+
+# fiestas|B|Las fiestas|The holidays|החגים
+חג=fiesta=holiday;פסח=Pésaj=Passover;מצה=matzá=matzah;סוכה=sucá=sukkah;שופר=shofar=shofar;חנוכייה=janukiá=menorah;סופגניה=sufganiá=doughnut;צום=ayuno=fast;מנהג=costumbre=custom;לחגוג=festejar=to celebrate;מתנה=regalo=gift;אביב=primavera=spring
+> חג שמח לכל המשפחה=Feliz fiesta para toda la familia=Happy holiday to the whole family
+> בפסח לא אוכלים חמץ=En Pésaj no se come jametz=On Passover we don't eat chametz
+> תקענו בשופר בראש השנה=Tocamos el shofar en Rosh Hashaná=We blew the shofar on Rosh Hashanah
+> בחנוכה מדליקים נר בכל ערב=En Janucá se prende una vela cada noche=On Hanukkah we light a candle every evening
+> בנינו סוכה במרפסת=Construimos una sucá en el balcón=We built a sukkah on the balcony
+> בפורים נותנים מתנות לאביונים=En Purim se dan regalos a los pobres=On Purim we give gifts to the poor
+> למה הלילה הזה שונה?=¿Por qué esta noche es diferente?=Why is this night different?
+> אנחנו צמים ביום כיפור=Ayunamos en Iom Kipur=We fast on Yom Kippur
+> לכל עדה יש מנהג אחר=Cada comunidad tiene otra costumbre=Every community has a different custom
+> לשנה הבאה בירושלים=El año que viene en Jerusalem=Next year in Jerusalem
+? El plural sin sujeto dice «se hace»: מדליקים נר, se prende una vela. | חג שמח vale para cualquier fiesta; en Shabat se dice שבת שלום.
+¿ «עושים» בלי נושא אומרים עם se: se come, se prende. | el año que viene = השנה הבאה.
+@ Preparando Pésaj|Getting ready for Passover|מתכוננים לפסח
+- ניקית את המטבח?=¿Limpiaste la cocina?=Did you clean the kitchen?
+- כמעט. נשאר רק המקרר=Casi. Falta solo la heladera=Almost. Only the fridge is left
+- מצוין. קניתי כבר מצות ויין=Excelente. Ya compré matzot y vino=Excellent. I already bought matzot and wine
+- אז השנה אנחנו מוכנים בזמן!=¡Entonces este año estamos listos a tiempo!=So this year we are ready on time!
+Q ¿Qué falta limpiar?=La heladera*La cocina*La mesa|What is left to clean?=The fridge*The kitchen*The table|מה נשאר לנקות?=המקרר*המטבח*השולחן
+
+# sentir|B|Sentimientos|Feelings|רגשות
+שמח=contento=happy;עצוב=triste=sad;עייף=cansado=tired;כועס=enojado=angry;פחד=miedo=fear;תקווה=esperanza=hope;אהבה=amor=love;דאגה=preocupación=worry;להתגעגע=extrañar=to miss;לצחוק=reírse=to laugh;לבכות=llorar=to cry;רגוע=tranquilo=calm
+> אני שמח לראות אותך=Estoy contento de verte=I am happy to see you
+> למה אתה עצוב?=¿Por qué estás triste?=Why are you sad?
+> אל תדאג, הכל לטובה=No te preocupes, todo es para bien=Don't worry, everything is for the good
+> אני מתגעגע למשפחה שלי=Extraño a mi familia=I miss my family
+> היא עייפה אחרי העבודה=Ella está cansada después del trabajo=She is tired after work
+> מצווה גדולה להיות בשמחה=Es una gran mitzvá estar alegre=It is a great mitzvah to be joyful
+> הוא כועס כי איחרתי=Está enojado porque llegué tarde=He is angry because I was late
+> אני גאה בך=Estoy orgulloso de vos=I am proud of you
+> אל תפחד לטעות=No tengas miedo de equivocarte=Don't be afraid to make mistakes
+> הילד צחק ובכה ביחד=El nene se rió y lloró a la vez=The boy laughed and cried at once
+? Para prohibir se usa אל más el futuro: אל תדאג, no te preocupes. | Una mujer dice עצובה, שמחה, עייפה.
+¿ על מצב רוח אומרים estar: estoy triste. | «אל תדאג»: no te preocupes. בשלילה צורת הציווי משתנה.
+@ Un mal día|A bad day|יום לא קל
+- אתה נראה עייף. קרה משהו?=Te ves cansado. ¿Pasó algo?=You look tired. Did something happen?
+- יום קשה. נכשלתי במבחן=Un día difícil. Me fue mal en el examen=A hard day. I failed the test
+- לא נורא. בפעם הבאה תצליח=No pasa nada. La próxima te va a ir bien=It's not so bad. Next time you will succeed
+- תודה. טוב שיש חבר כמוך=Gracias. Qué bueno tener un amigo como vos=Thank you. It is good to have a friend like you
+Q ¿Qué le pasó?=Le fue mal en un examen*Perdió el trabajo*Está enfermo|What happened to him?=He failed a test*He lost his job*He is sick|מה קרה לו?=הוא נכשל במבחן*הוא איבד את העבודה*הוא חולה
+
+# viaje|B|De viaje|Travelling|בדרכים
+כרטיס=pasaje=ticket;מזוודה=valija=suitcase;דרכון=pasaporte=passport;טיסה=vuelo=flight;מטוס=avión=plane;מלון=hotel=hotel;מונית=taxi=taxi;נהג=chofer=driver;כביש=ruta=road;גשר=puente=bridge;לנסוע=viajar=to travel;להזמין=reservar=to book
+> הטיסה יוצאת בשש בבוקר=El vuelo sale a las seis de la mañana=The flight leaves at six in the morning
+> שכחתי את הדרכון בבית!=¡Me olvidé el pasaporte en casa!=I forgot my passport at home!
+> אני רוצה להזמין חדר לשני לילות=Quiero reservar una pieza por dos noches=I want to book a room for two nights
+> תעצור כאן, בבקשה=Pará acá, por favor=Stop here, please
+> כמה זמן לוקח להגיע?=¿Cuánto se tarda en llegar?=How long does it take to get there?
+> המזוודה שלי כבדה מאוד=Mi valija es muy pesada=My suitcase is very heavy
+> יש פקקים בכביש=Hay tráfico en la ruta=There is traffic on the road
+> איפה קונים כרטיס?=¿Dónde se compra el pasaje?=Where do you buy a ticket?
+> נסיעה טובה!=¡Buen viaje!=Have a good trip!
+> כל העולם גשר צר מאוד=El mundo entero es un puente muy angosto=The whole world is a very narrow bridge
+? «Ir» son dos verbos: ללכת es ir caminando, לנסוע es ir en un vehículo. | «Tarda» se dice זה לוקח זמן, «toma tiempo».
+¿ בספרדית ir הוא גם ללכת וגם לנסוע: ir a pie, ir en tren. | «כמה זמן לוקח»: ¿cuánto se tarda?
+@ En el taxi|In the taxi|במונית
+- לשדה התעופה, בבקשה=Al aeropuerto, por favor=To the airport, please
+- לאן טסים?=¿Adónde viajan?=Where are you flying?
+- לארגנטינה, לבקר את ההורים=A la Argentina, a visitar a mis padres=To Argentina, to visit my parents
+- נסיעה טובה ותמסור דרישת שלום!=¡Buen viaje y mandales saludos!=Have a good trip and send regards!
+Q ¿Para qué viaja?=Para visitar a sus padres*Por trabajo*De vacaciones|Why is he travelling?=To visit his parents*For work*On vacation|למה הוא נוסע?=לבקר את ההורים*בגלל העבודה*לחופשה
+
+# casa2|B|La casa por dentro|Around the house|עבודות הבית
+לנקות=limpiar=to clean;לבשל=cocinar=to cook;לשטוף=lavar=to wash;לסדר=ordenar=to tidy;לתקן=arreglar=to fix;מקרר=heladera=fridge;תנור=horno=oven;סיר=olla=pot;סכין=cuchillo=knife;צלחת=plato=plate;מגבת=toalla=towel;שכן=vecino=neighbor
+> תעזור לי לסדר את החדר=Ayudame a ordenar la pieza=Help me tidy the room
+> מי שוטף כלים היום?=¿Quién lava los platos hoy?=Who is washing the dishes today?
+> אמא מבשלת מרק עוף=Mamá cocina sopa de pollo=Mom is cooking chicken soup
+> החשמלאי תיקן את התנור=El electricista arregló el horno=The electrician fixed the oven
+> שים את החלב במקרר=Poné la leche en la heladera=Put the milk in the fridge
+> השכנים שלנו נחמדים מאוד=Nuestros vecinos son muy amables=Our neighbors are very nice
+> הסיר חם, תיזהר=La olla está caliente, cuidado=The pot is hot, be careful
+> אין לנו מספיק צלחות=No tenemos suficientes platos=We don't have enough plates
+> לפני שבת מנקים את כל הבית=Antes de Shabat se limpia toda la casa=Before Shabbat we clean the whole house
+> אני גר בקומה שלישית=Vivo en el tercer piso=I live on the third floor
+? «Nuestro» es שלנו: השכנים שלנו. Toda la lista: שלי, שלך, שלו, שלה, שלנו, שלהם. | Para pedir algo: תעזור, תיזהר, שים.
+¿ ציווי ב-vos: ayudame, poné, vení. | nuestro מתאים למין ולמספר: nuestros vecinos, nuestra casa.
+@ El vecino|The neighbor|השכן
+- סליחה, יש לך אולי סולם?=Perdón, ¿tenés por casualidad una escalera?=Excuse me, do you maybe have a ladder?
+- כן, הוא במרפסת. למה?=Sí, está en el balcón. ¿Para qué?=Yes, it is on the balcony. What for?
+- אני מתקן את האור במטבח=Estoy arreglando la luz de la cocina=I am fixing the kitchen light
+- בוא, אני אעזור לך=Vení, te ayudo=Come, I will help you
+Q ¿Qué arregla?=La luz*La escalera*El balcón|What is he fixing?=The light*The ladder*The balcony|מה הוא מתקן?=את האור*את הסולם*את המרפסת

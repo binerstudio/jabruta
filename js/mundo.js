@@ -5,7 +5,7 @@
   const L = (es, en, he) => ({ es, en, he })[lg()] || es;
   const L3 = (o) => (typeof o === "string" ? o : o[lg()] || o.es);
   const plano = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u0591-\u05C7]/g, "");
-  const cab = (k, sub, extra) => { const v = E().SECC[k], { esc } = J(); return `<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(sub || L3(v.s))}</p>${extra || ""}</section>`; };
+  const cab = (k, sub, extra) => { const v = E().SECC[k], { esc } = J(); return `<section class="sx-cab"><img src="assets/ui/${k === "hebreo" ? E().imgHebreo() : v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(sub || L3(v.s))}</p>${extra || ""}</section>`; };
 
   /* =========================================================
      Tzadikim: lista por época, buscador, próximo iortzait y la vida de cada uno
@@ -108,24 +108,10 @@
     ["\u05BB", "Kubutz", "u", ["Tres puntitos en diagonal", "Three diagonal dots"], "סֻכָּה"],
     ["\u05B0", "Shva", "", ["Dos puntitos parados: casi no suena, o es una E cortita", "Two stacked dots: almost silent, or a very short E"], "שְׁמַע"],
   ];
-  const TEMAS = [
-    ["Saludos", "Greetings", [["שָׁלוֹם", "hola, paz", "hello, peace"], ["בֹּקֶר טוֹב", "buen día", "good morning"], ["לַיְלָה טוֹב", "buenas noches", "good night"], ["תּוֹדָה", "gracias", "thank you"], ["בְּבַקָּשָׁה", "por favor, de nada", "please, you're welcome"], ["סְלִיחָה", "perdón", "sorry"], ["מַזָּל טוֹב", "felicitaciones", "congratulations"], ["בָּרוּךְ הַבָּא", "bienvenido", "welcome"], ["לְחַיִּים", "¡salud!", "cheers!"]]],
-    ["Shabat", "Shabbat", [["שַׁבָּת", "Shabat", "Shabbat"], ["נֵר", "vela", "candle"], ["יַיִן", "vino", "wine"], ["חַלָּה", "jalá", "challah"], ["קִדּוּשׁ", "Kidush", "Kiddush"], ["שֻׁלְחָן", "mesa", "table"], ["מְנוּחָה", "descanso", "rest"], ["זְמִירוֹת", "canciones de la mesa", "table songs"]]],
-    ["Familia", "Family", [["אַבָּא", "papá", "dad"], ["אִמָּא", "mamá", "mom"], ["בֵּן", "hijo", "son"], ["בַּת", "hija", "daughter"], ["אָח", "hermano", "brother"], ["אָחוֹת", "hermana", "sister"], ["סַבָּא", "abuelo", "grandfather"], ["סָבְתָא", "abuela", "grandmother"], ["מִשְׁפָּחָה", "familia", "family"]]],
-    ["Estudio y tefilá", "Study and prayer", [["תּוֹרָה", "Torá", "Torah"], ["סֵפֶר", "libro", "book"], ["סִדּוּר", "sidur", "prayer book"], ["תְּפִלָּה", "tefilá", "prayer"], ["מִצְוָה", "mitzvá", "mitzvah"], ["בְּרָכָה", "brajá", "blessing"], ["חָבֵר", "compañero, amigo", "friend"], ["רַב", "rabino", "rabbi"], ["אָמֵן", "amén", "amen"]]],
-    ["Números", "Numbers", [["אַחַת", "uno", "one"], ["שְׁתַּיִם", "dos", "two"], ["שָׁלוֹשׁ", "tres", "three"], ["אַרְבַּע", "cuatro", "four"], ["חָמֵשׁ", "cinco", "five"], ["שֵׁשׁ", "seis", "six"], ["שֶׁבַע", "siete", "seven"], ["שְׁמוֹנֶה", "ocho", "eight"], ["תֵּשַׁע", "nueve", "nine"], ["עֶשֶׂר", "diez", "ten"]]],
-    ["Comida", "Food", [["לֶחֶם", "pan", "bread"], ["מַיִם", "agua", "water"], ["חָלָב", "leche", "milk"], ["בָּשָׂר", "carne", "meat"], ["דָּג", "pescado", "fish"], ["תַּפּוּחַ", "manzana", "apple"], ["בֵּיצָה", "huevo", "egg"], ["דְּבַשׁ", "miel", "honey"]]],
-    ["Cuerpo", "Body", [["רֹאשׁ", "cabeza", "head"], ["עַיִן", "ojo", "eye"], ["אֹזֶן", "oreja", "ear"], ["פֶּה", "boca", "mouth"], ["יָד", "mano", "hand"], ["רֶגֶל", "pie, pierna", "foot, leg"], ["לֵב", "corazón", "heart"]]],
-  ];
   const FON = { "אֹזֶן": "ozen", "תַּפּוּחַ": "tapúaj", "שֻׁלְחָן": "shuljan", "סָבְתָא": "savta", "מִצְוָה": "mitzvá" };
   const fon = (h) => { const a = X() && X().prefs.pron === "ashk"; return (!a && FON[h]) || (window.Fonetica ? h.split(" ").map((p) => window.Fonetica.texto(p, a)).join(" ").toLowerCase() : ""); };
   const idx = () => (lg() === "en" ? 1 : 0);
-  const sabe = () => X().alm.get("hebreo", {}) || {};
-  const META = 2; // aciertos en el juego para dar algo por aprendido
-  const cuantas = (pre, n) => { const s = sabe(); return Object.keys(s).filter((k) => k.startsWith(pre) && s[k] >= META).length + "/" + n; };
-  const nPal = TEMAS.reduce((a, t) => a + t[2].length, 0);
   const oir = (he) => E().btnOir([{ txt: he, lang: "he" }]);
-  const mezcla = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function hojaLetra(i) {
     const { esc, abrirHoja } = J(), l = LETRAS[i], en = idx();
@@ -139,102 +125,27 @@
   function pantallaHebreo(sub) {
     const { esc, barra, pintar } = J(), en = idx(), v = E().SECC.hebreo;
     if (sub === "letras") {
-      barra({ titulo: L("Las letras", "The letters", "האותיות"), atras: "#/hebreo" }); const s = sabe();
+      barra({ titulo: L("Las letras", "The letters", "האותיות"), atras: "#/hebreo" });
       pintar(`<div class="hb-pant"><p class="hb-intro">${esc(L("Se lee de derecha a izquierda. Tocá una letra para ver cómo suena.", "Hebrew reads right to left. Tap a letter to see how it sounds.", "לחצו על אות."))}</p>
-        <div class="hb-letras" dir="rtl">${LETRAS.map((l, i) => `<button data-hb="${i}" class="${s["l" + l[0]] >= META ? "ya" : ""}"><b lang="he">${l[0]}</b><small dir="ltr">${esc(l[1].split(" / ")[0])}</small></button>`).join("")}</div>
-        <a class="btn pri ms-sig" href="#/hebreo/jugar-letras">${esc(L("Practicar las letras", "Practice the letters", "לתרגל"))} ›</a></div>`);
+        <div class="hb-letras" dir="rtl">${LETRAS.map((l, i) => `<button data-hb="${i}"><b lang="he">${l[0]}</b><small dir="ltr">${esc(l[1].split(" / ")[0])}</small></button>`).join("")}</div>
+        <a class="btn pri ms-sig" href="#/hebreo/puntitos">${esc(L("Ver los puntitos", "See the vowels", "הניקוד"))} ›</a></div>`);
       document.querySelectorAll("[data-hb]").forEach((b) => (b.onclick = () => hojaLetra(+b.dataset.hb))); return;
     }
     if (sub === "puntitos") {
       barra({ titulo: L("Los puntitos", "The vowels", "הניקוד"), atras: "#/hebreo" });
       pintar(`<div class="hb-pant"><p class="hb-intro">${esc(L("Las letras son consonantes. Los puntitos te dicen qué vocal va después.", "Letters are consonants. The dots tell you which vowel follows.", "הניקוד."))}</p>
-        <ul class="hb-voc">${VOCALES.map((x) => `<li><b lang="he">${x[0] === "וּ" ? "מוּ" : "מ" + x[0]}</b><span><strong>${esc(x[1])}${x[2] ? ` · «${x[2]}»` : ""}</strong><small>${esc(x[3][en])}</small></span><span class="hb-voc-ej"><b lang="he" dir="rtl">${x[4]}</b><small>${esc(fon(x[4]))}</small></span></li>`).join("")}</ul>
-        <a class="btn pri ms-sig" href="#/hebreo/jugar-puntitos">${esc(L("Practicar los puntitos", "Practice the vowels", "לתרגל"))} ›</a></div>`); return;
+        <ul class="hb-voc">${VOCALES.map((x) => `<li><b lang="he">${x[0] === "וּ" ? "מוּ" : "מ" + x[0]}</b><span><strong>${esc(x[1])}${x[2] ? ` · «${x[2]}»` : ""}</strong><small>${esc(x[3][en])}</small></span><span class="hb-voc-ej"><b lang="he" dir="rtl">${x[4]}</b><small>${esc(fon(x[4]))}</small></span></li>`).join("")}</ul></div>`); return;
     }
-    if (sub === "palabras") {
-      barra({ titulo: L("Palabras", "Words", "מילים"), atras: "#/hebreo" });
-      pintar(`<div class="hb-pant">${TEMAS.map((t) => `<h2 class="bj-cat">${esc(t[en])}</h2><ul class="hb-pals">${t[2].map((p) => `<li><b lang="he" dir="rtl">${p[0]}</b><i>${esc(fon(p[0]))}</i><span>${esc(p[1 + en])}</span></li>`).join("")}</ul>`).join("")}
-        <a class="btn pri ms-sig" href="#/hebreo/jugar-palabras">${esc(L("Practicar las palabras", "Practice the words", "לתרגל"))} ›</a></div>`); return;
-    }
-    if (sub === "leer") return leer();
-    if (/^jugar/.test(sub || "")) return jugar(sub.split("-")[1] || "todo");
-    barra({ titulo: L3(v.t), atras: "#/explorar" });
-    const card = (href, he, tit, txt, n) => `<a class="hb-card" href="#/hebreo/${href}"><b class="hb-card-he" lang="he">${he}</b><span><b>${esc(tit)}</b><small>${esc(txt)}</small></span>${n ? `<em>${n}</em>` : ""}</a>`;
-    pintar(`${cab("hebreo")}<div class="hb-pant hb-menu">
-      ${card("letras", "אב", L("1. Las letras", "1. The letters", "1. האותיות"), L("Las 22, con su sonido", "All 22, with their sound", "כל 22 האותיות"), cuantas("l", 22))}
-      ${card("puntitos", "מָ", L("2. Los puntitos", "2. The vowels", "2. הניקוד"), L("Las vocales del hebreo", "Hebrew vowels", "התנועות"), cuantas("v", 8))}
-      ${card("leer", "שָׁ", L("3. A leer", "3. Let's read", "3. קוראים"), L("De a poquito: sílabas y palabras", "Step by step: syllables and words", "הברות ומילים"))}
-      ${card("palabras", "לֵב", L("4. Palabras", "4. Words", "4. מילים"), L("Las que más vas a escuchar", "The ones you'll hear the most", "מילים שימושיות"), cuantas("p", nPal))}
-      <a class="btn pri ms-sig" href="#/hebreo/jugar">${esc(L("Jugar: 10 preguntas", "Play: 10 questions", "משחק: 10 שאלות"))} ›</a>
-      <p class="hb-intro">${esc(L("Cuando acertás dos veces algo en el juego, queda como aprendido.", "Get something right twice in the game and it counts as learned.", "שתי תשובות נכונות – ונלמד."))}</p></div>`);
-  }
-  // Leer: se muestra en hebreo, la persona lo lee y toca para ver si estuvo bien
-  function leer() {
-    const { esc, barra, pintar } = J(); let nivel = 0, ac = 0, act = null, vista = false;
-    barra({ titulo: L("A leer", "Let's read", "קוראים"), atras: "#/hebreo" });
-    const VS = ["\u05B7", "\u05B6", "\u05B4", "\u05B9", "\u05BB"], CS = ["בּ", "ב", "ג", "ד", "ז", "ח", "ט", "כּ", "ל", "מ", "נ", "ס", "פּ", "צ", "ק", "ר", "שׁ", "תּ"], al = (a) => a[Math.floor(Math.random() * a.length)];
-    const cortas = TEMAS.flatMap((t) => t[2]).filter((p) => !p[0].includes(" ")), frases = TEMAS.flatMap((t) => t[2]).filter((p) => p[0].includes(" ")).concat([["שַׁבָּת שָׁלוֹם", "Shabat Shalom", "Shabbat Shalom"], ["תּוֹדָה רַבָּה", "muchas gracias", "thank you very much"], ["חַג שָׂמֵחַ", "feliz fiesta", "happy holiday"], ["שָׁנָה טוֹבָה", "buen año", "good year"]]);
-    const junta = (c, vo) => c.charAt(0) + vo + c.slice(1);
-    const nueva = () => { const a = act && act.he; do { act = nivel === 0 ? { he: junta(al(CS), al(VS)) } : nivel === 1 ? { he: junta(al(CS), al(VS)) + junta(al(CS), al(VS)) } : ((p) => ({ he: p[0], tr: p[1 + idx()] }))(al(nivel === 2 ? cortas : frases)); } while (act.he === a); vista = false; };
-    const F = { "שַׁבָּת שָׁלוֹם": "shabat shalom", "חַג שָׂמֵחַ": "jag saméaj" };
-    const ver = () => {
-      const c = document.getElementById("hb-leer"); if (!c) return;
-      const f = (X().prefs.pron !== "ashk" && F[act.he]) || fon(act.he);
-      c.innerHTML = `<button class="hb-tarj${vista ? " vista" : ""}" id="hb-t"><b lang="he" dir="rtl" class="${act.he.length > 12 ? "larga" : ""}">${act.he}</b>${vista ? `<i>${esc(f)}</i>${act.tr ? `<span>${esc(act.tr)}</span>` : ""}` : `<small>${esc(L("Leelo en voz alta y tocá para ver", "Read it aloud, then tap to check", "קראו בקול ולחצו"))}</small>`}</button>
-        <div class="hb-pasa">${vista ? `<button class="btn" id="hb-no">${esc(L("Me costó", "Tricky", "היה קשה"))}</button><button class="btn pri" id="hb-si">${esc(L("La leí bien", "Got it", "קראתי נכון"))}</button>` : `<button class="btn pri" id="hb-ver">${esc(L("Ver cómo se lee", "Show me", "להציג"))}</button>`}</div><p class="hb-cuenta">${ac ? esc(L(`${ac} bien leídas`, `${ac} read correctly`, `${ac} נכונות`)) : ""}</p>`;
-      const mo = () => { vista = true; ver(); }, sg = (b) => { if (b) ac++; nueva(); ver(); };
-      if (vista) { document.getElementById("hb-si").onclick = () => sg(true); document.getElementById("hb-no").onclick = () => sg(false); } else { document.getElementById("hb-t").onclick = mo; document.getElementById("hb-ver").onclick = mo; }
-    };
-    pintar(`<div class="hb-pant"><div class="ms-cats" role="group">${[L("Una sílaba", "One syllable", "הברה"), L("Dos sílabas", "Two syllables", "שתי הברות"), L("Palabras", "Words", "מילים"), L("Frases", "Phrases", "ביטויים")].map((x, i) => `<button data-hbn="${i}" aria-pressed="${!i}">${esc(x)}</button>`).join("")}</div><div id="hb-leer"></div></div>`);
-    document.querySelectorAll("[data-hbn]").forEach((b) => (b.onclick = () => { nivel = +b.dataset.hbn; document.querySelectorAll("[data-hbn]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); nueva(); ver(); }));
-    nueva(); ver();
-  }
-  // Juego de 10 preguntas con cuatro opciones
-  function jugar(que) {
-    const { esc, barra, pintar } = J(), en = idx();
-    barra({ titulo: L("Practicar", "Practice", "תרגול"), atras: "#/hebreo" });
-    const s = sabe(), nl = LETRAS.map((l) => ({ k: "l" + l[0], tipo: "l", he: l[0], r: l[1], conf: l[8] })), nv = VOCALES.slice(0, 8).map((x) => ({ k: "v" + x[1], tipo: "v", he: x[0] === "וּ" ? "מוּ" : "מ" + x[0], r: "m" + x[2] })), np = TEMAS.flatMap((t) => t[2].map((p) => ({ k: "p" + p[0], tipo: "p", he: p[0], r: p[1 + en] })));
-    const banco = que === "letras" ? nl : que === "puntitos" ? nv : que === "palabras" ? np : nl.concat(nv, mezcla(np).slice(0, 18));
-    // Primero lo que todavía no se sabe
-    let cola = mezcla(banco).sort((a, b) => Math.min(s[a.k] || 0, META) - Math.min(s[b.k] || 0, META)).slice(0, 10); while (cola.length < 10) cola.push(mezcla(banco)[0]); cola = mezcla(cola);
-    let i = 0, bien = 0; const mal = [];
-    const pregunta = () => {
-      const c = document.getElementById("hb-juego"); if (!c) return;
-      if (i >= cola.length) {
-        const mm = [...new Map(mal.map((x) => [x.k, x])).values()];
-        c.innerHTML = `<div class="hb-fin"><b>${bien}/10</b><p>${esc(bien === 10 ? L("¡Impecable!", "Perfect!", "מושלם!") : bien >= 7 ? L("¡Muy bien! Ya casi.", "Very good! Almost there.", "יפה מאוד!") : L("Vas bien. Una vuelta más y sale.", "Good start. One more round.", "עוד סיבוב."))}</p>
-          ${mm.length ? `<h2 class="bj-cat">${esc(L("Para repasar", "To review", "לחזרה"))}</h2><ul class="hb-pals">${mm.map((x) => `<li><b lang="he" dir="rtl">${x.he}</b><i>${esc(x.tipo === "p" ? fon(x.he) : "")}</i><span>${esc(x.r)}</span></li>`).join("")}</ul>` : ""}
-          <div class="hb-pasa"><a class="btn" href="#/hebreo">${esc(L("Volver", "Back", "חזרה"))}</a><button class="btn pri" id="hb-otra">${esc(L("Otra ronda", "Play again", "שוב"))}</button></div></div>`;
-        document.getElementById("hb-otra").onclick = () => jugar(que); return;
-      }
-      const q = cola[i], mism = (q.tipo === "l" ? nl : q.tipo === "v" ? nv : np).filter((x) => x.r !== q.r && x.k !== q.k), inv = q.tipo !== "v" && i % 2 === 1;
-      const otras = []; const parecida = q.conf && mism.find((x) => x.he === q.conf); if (parecida) otras.push(parecida);
-      for (const x of mezcla(mism)) { if (otras.length >= 3) break; if (!otras.some((o) => o.r === x.r)) otras.push(x); }
-      const ops = mezcla(otras.concat(q));
-      const tit = q.tipo === "l" ? (inv ? L("¿Cuál es?", "Which one is it?", "איזו אות?") : L("¿Qué letra es?", "Which letter is this?", "איזו אות זו?")) : q.tipo === "v" ? L("¿Cómo se lee?", "How is it read?", "איך קוראים?") : inv ? L("¿Cómo se dice?", "How do you say it?", "איך אומרים?") : L("¿Qué quiere decir?", "What does it mean?", "מה הפירוש?");
-      c.innerHTML = `<div class="hb-prog"><i style="width:${i * 10}%"></i></div><p class="hb-preg">${esc(tit)}</p><div class="hb-que${inv ? " txt" : ""}" ${inv ? "" : 'lang="he" dir="rtl"'}>${inv ? esc(q.r) : q.he}</div>
-        <div class="hb-ops">${ops.map((o, n) => `<button data-op="${n}" class="${inv ? "he" : ""}" ${inv ? 'lang="he" dir="rtl"' : ""}>${inv ? o.he : esc(o.r)}</button>`).join("")}</div><p class="hb-resp" role="status"></p>`;
-      c.querySelectorAll("[data-op]").forEach((b) => (b.onclick = () => {
-        const o = ops[+b.dataset.op], ok = o === q; c.querySelectorAll("[data-op]").forEach((y) => { y.disabled = true; if (ops[+y.dataset.op] === q) y.classList.add("ok"); }); if (!ok) b.classList.add("no");
-        const z = sabe(); z[q.k] = ok ? Math.min((z[q.k] || 0) + 1, META) : 0; X().alm.set("hebreo", z);
-        if (ok) bien++; else mal.push(q);
-        c.querySelector(".hb-resp").textContent = (ok ? L("¡Bien!", "Right!", "נכון!") : L("Era", "It was", "התשובה:") + " " + (inv ? q.he : q.r)) + (q.tipo === "p" ? " · " + fon(q.he) : "");
-        setTimeout(() => { i++; pregunta(); }, ok ? 850 : 2100);
-      }));
-    };
-    pintar(`<div class="hb-pant" id="hb-juego"></div>`); pregunta();
+    return window.Curso.pantalla(sub);
   }
 
   /* =========================================================
-     Barra deslizable de cuadraditos del inicio: flechas suaves que aparecen solo si hay más
+     Barra deslizable de cuadraditos del inicio
      ========================================================= */
   function atarCinta() {
     const c = document.querySelector(".cinta"); if (!c || c.dataset.lista) return; c.dataset.lista = "1";
-    const m = c.querySelector(".medallas"), [iz, de] = c.querySelectorAll(".cinta-fl"), rtl = getComputedStyle(m).direction === "rtl";
-    const pos = () => Math.abs(m.scrollLeft), max = () => m.scrollWidth - m.clientWidth;
-    const ver = () => { const hay = max() > 8; iz.classList.toggle("ver", hay && pos() > 8); de.classList.toggle("ver", hay && pos() < max() - 8); c.classList.toggle("fin", !hay || pos() >= max() - 8); };
-    const mover = (s) => { const paso = m.clientWidth * .7, a = s > 0 && pos() >= max() - 8 ? 0 : Math.max(0, Math.min(max(), pos() + s * paso)); m.scrollTo({ left: rtl ? -a : a, behavior: "smooth" }); };
-    iz.onclick = () => mover(-1); de.onclick = () => mover(1);
+    const m = c.querySelector(".medallas"), pos = () => Math.abs(m.scrollLeft), max = () => m.scrollWidth - m.clientWidth;
+    const ver = () => c.classList.toggle("fin", max() < 9 || pos() >= max() - 8);
     let r = 0; m.addEventListener("scroll", () => { if (!r) r = requestAnimationFrame(() => { r = 0; ver(); }); }, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(ver).observe(m); ver();
     // La primera vez que aparece en pantalla hace un pasito, para que se note que hay más
@@ -257,7 +168,7 @@
     let r;
     if (px && px.k <= 1) r = deTz(px.x, px.k ? L("Mañana es su iortzait", "Yahrzeit tomorrow", "מחר היארצייט") : L("Hoy es su iortzait", "Yahrzeit today", "היום היארצייט"));
     else if (n % 4 === 0) r = deTz(d.tzadikim[(n / 4 * 7) % d.tzadikim.length], L("Conocé a un tzadik", "Meet a tzaddik", "להכיר צדיק"));
-    else if (n % 4 === 1) { const ps = TEMAS.flatMap((t) => t[2]), p = ps[(Math.floor(n / 4) * 11) % ps.length]; r = { et: L("La palabra de hoy", "Word of the day", "מילת היום"), t: p[0], he: 1, s: fon(p[0]) + " · " + p[1 + en], href: "#/hebreo", ic: med("hebreo") }; }
+    else if (n % 4 === 1) { const p = await window.Curso.palabraDelDia(Math.floor(n / 4)); r = { et: L("La palabra de hoy", "Word of the day", "המילה בספרדית להיום"), t: p.t, he: lg() !== "he", s: p.f + " · " + p.n, href: "#/hebreo", ic: `<img src="assets/ui/${E().imgHebreo()}.webp" alt="" width="353" height="360">` }; }
     else if (n % 4 === 2) { const ms = (await js("data/maasiot.json")).maasiot, m = ms[(Math.floor(n / 4) * 13) % ms.length]; r = { et: L("Una historia para hoy", "A story for today", "סיפור להיום"), t: m.t, s: m.quien, href: "#/maasiot/" + m.id, ic: med("maasiot") }; }
     else { const bs = (await js("data/brajot.json")).brajot.filter((b) => b.tipo !== "info"), b = bs[(Math.floor(n / 4) * 5) % bs.length]; r = { et: L("¿Conocés esta brajá?", "Do you know this blessing?", "מכירים את הברכה?"), t: L3(b.t), s: L3(b.cuando), href: "#/brajot/" + b.id, ic: med("brajot") }; }
     dest = r; destDia = clave; return r;
@@ -273,12 +184,12 @@
     const fila = (href, ic, t, s) => `<li><a class="fila ms-fila" href="${href}"><span class="ms-n">${ic}</span><span class="fila-txt"><b>${esc(t)}</b><small>${esc(s)}</small></span></a></li>`;
     pintar(`<div class="exp"><header class="exp-cab"><h1>${esc(L("Explorar", "Explore", "לגלות"))}</h1><p>${esc(L("Todo lo que hay en Jabruta además de los libros", "Everything in Jabruta beyond the books", "כל מה שיש בחברותא מעבר לספרים"))}</p></header>
       ${htmlDestacado(1)}
-      <div class="exp-grilla">${Object.entries(S).map(([k, v]) => `<a class="tile exp-c" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><b>${esc(L3(v.t))}</b><small>${esc(L3(v.s))}</small></a>`).join("")}</div>
+      <div class="exp-grilla">${Object.entries(S).map(([k, v]) => `<a class="tile exp-c" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? E().imgHebreo() : v.img}.webp" alt="" width="353" height="360"><b>${esc(L3(v.t))}</b><small>${esc(L3(v.s))}</small></a>`).join("")}</div>
       <h2 class="bj-cat">${esc(L("Todos los días", "Every day", "כל יום"))}</h2><ul class="lista ms-lista">
         ${fila("#/diario", I.reloj || I.estudio, L("Jitas y Rambam", "Chitas and Rambam", "חת״ת ורמב״ם"), L("El estudio de hoy", "Today's study", "הלימוד של היום"))}
         ${fila("#/tefila/shajarit", I.estudio, L("El sidur", "The siddur", "הסידור"), L("Con traducción y fonética", "With translation and transliteration", "עם תרגום ותעתיק"))}
         ${fila("#/dedicaciones", I.corazon, L("Dedicaciones", "Dedications", "הקדשות"), L("Dedicá el estudio a alguien", "Dedicate study to someone", "להקדיש לימוד"))}</ul></div>`);
     llenarDestacado();
   }
-  window.Mundo = { pantallaExplorar, htmlDestacado, llenarDestacado, pantallaTz, pantallaHebreo, atarCinta, cargarTz, proximos, enDias, inicial, TEMAS, fon, L, L3 };
+  window.Mundo = { LETRAS, VOCALES, pantallaExplorar, htmlDestacado, llenarDestacado, pantallaTz, pantallaHebreo, atarCinta, cargarTz, proximos, enDias, inicial, fon, L, L3 };
 })();

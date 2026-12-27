@@ -1,0 +1,40 @@
+saludos|«Shalom» works as hello, goodbye and peace.|«בבקשה» means both «please» and «you're welcome».
+familia|In Hebrew «my» comes after the noun: אבא שלי is literally «dad of mine».|«I have» is יש לי, «there is to me». «I don't have» is אין לי.
+yo|There is no verb «to be» in the present: אני תלמיד is literally «I student».|To a woman you say אַתְּ (at) instead of אתה (atá).
+casa|«The» is a ה attached to the front: ספר is a book, הספר is the book.|«In» is an attached ב: בבית means at home.
+comida|Verbs change with the speaker's gender: a man says «rotzé» and a woman «rotzá», both written רוצה.|«With» is עם and «without» is בלי.
+shabat|Masculine plurals usually end in ־ים and feminine ones in ־ות: שיר, שירים; שבת, שבתות. There are exceptions: נר, נרות.
+numeros|Numbers have masculine and feminine forms. Counting uses the feminine: אחת, שתיים, שלוש.|Age is «son of»: אני בן עשרים. A woman says בת.
+colores|Adjectives follow the noun and agree with it: ילד גדול, ילדה גדולה.|If the noun has ה, so does the adjective: הבית הגדול, the big house.
+hacer|The infinitive almost always starts with ל: ללמוד, לאכול, לישון.|The present has four forms: לומד, לומדת, לומדים, לומדות.
+lugares|«To» a place is an attached ל: לירושלים. «From» is an attached מ: מירושלים.|הביתה means «homeward».
+tiempo|Weekdays have no names of their own: they are «first day», «second day»… up to שבת.|The day starts at night: Saturday night is already Sunday, מוצאי שבת.
+querer|אפשר is the magic word: «is it possible?». Use it to ask for almost anything: אפשר מים?|After רוצה, יכול and צריך comes the infinitive: רוצה לאכול.
+compras|«Cheaper» is יותר זול and «the cheapest» is הכי זול.|מדי means «too» and goes after the adjective: יקר מדי.
+cuerpo|«It hurts» is כואב לי, «it hurts to me». For two things: כואבות לי הרגליים.|Paired body parts usually end in ־יים: עיניים, ידיים.
+ieshiva|Almost every word comes from a three-letter root. From ל־מ־ד come לומד (studies), תלמיד (student), תלמוד (Talmud) and מלמד (teacher).|עוד פעם means «once more».
+pasado1|The past is built with an ending: למדתי (I), למדת (you), למד (he), למדה (she), למדנו (we), למדו (they).|You don't need to say «I»: the ending already does.
+pasado2|«There was» is היה and «I had» is היה לי. It agrees with the thing: הייתה לי שאלה, היו לי ספרים.|אף אחד לא: Hebrew uses a double negative.
+futuro|The future is built with a letter in front: אלמד (I), תלמד (you), ילמד (he), נלמד (we).|The «you» future is also used to ask: תבוא מחר, come tomorrow.
+trabajo|עובד means both «works» as a job and «functions»: המחשב עובד.|«To be right» is צודק: אתה צודק, you are right.
+clima|«It is cold» is simply קר. «I am cold» is קר לי.|«It is raining» is יורד גשם, «rain comes down».
+fiestas|A plural with no subject means «one does»: מדליקים נר, one lights a candle.|חג שמח works for any holiday; on Shabbat say שבת שלום.
+sentir|To say «don't», use אל plus the future: אל תדאג, don't worry.|A woman says עצובה, שמחה, עייפה.
+viaje|«To go» is two verbs: ללכת on foot, לנסוע in a vehicle.|«It takes time» is זה לוקח זמן.
+casa2|«Our» is שלנו: השכנים שלנו. The full list: שלי, שלך, שלו, שלה, שלנו, שלהם.|To ask for something: תעזור, תיזהר, שים.
+opinar|לדעתי is one word: «in my opinion». Also לדעתך, in your opinion.|מצד אחד… מצד שני: on one hand… on the other.
+si|«I would do» is the past of «to be» plus the present: הייתי עושה.|במקומך, «in your place», is a single word.
+noticias|News uses many action nouns: הודעה (announcement), בדיקה (check), חקירה (investigation).|זה לזה means «one another».
+dichos|Many everyday expressions come from the Torah and the Sages. איזהו עשיר is from Pirkei Avot.|You say יישר כוח to someone who did a mitzvah or a favor.
+tramites|לפני ש goes before a verb: לפני שאתה חותם, before you sign.|The dual is used for time: יומיים, שבועיים, שנתיים (two days, two weeks, two years).
+mundo|בטעות is «by mistake» and בכוונה «on purpose».|«It broke» is a nifal verb: נשבר. Also נפתח, נסגר, נגמר.
+relatos|ש joins two sentences: הבטחתי שאבוא, I promised that I would come.|ככל ש… יותר: the more… the more.
+explicar|To explain, use כלומר (that is), לכן (therefore) and לעומת זאת (on the other hand).|משל is the parable and נמשל is what it teaches.
+raices|A root (שורש) is three letters that hold the idea. ק־ד־ש is «set apart, holy»: קדוש, קידוש, קדיש, מקדש.|Find the root of a new word and you already know half of it.
+jumash|In the Chumash, a ו before a future verb turns it into past: יאמר is «he will say» and ויאמר is «and he said».|אשר is the Torah's «that». Modern Hebrew uses ש.
+sidur|A final ך means «your»: ביתך, Your house. A final ו means «his»: חסדו, His kindness.|About a hundred words open up much of the siddur.
+mishna|The Mishnah uses the plural ־ין instead of ־ים: קורין, אוחזין.|The pattern is almost always the case, then חייב or פטור, מותר or אסור.
+guemara1|Aramaic is a cousin of Hebrew. Where Hebrew puts ה in front, Aramaic puts א at the end: מלך, מלכא (the king).|תנן quotes a Mishnah; תניא, a baraita; תא שמע, a proof.
+guemara2|Watch the order: question (קשיא), answer (לא קשיא), proof (תא שמע) and, with no way out, תיקו.|Know the signpost words and you always know where you are in the discussion.
+halaja|לכתחילה is how to do it ideally; בדיעבד is what happens if it was already done otherwise.|For practical halachah always ask a rabbi.
+jasidut|Chabad stands for חכמה, בינה, דעת: having the idea, understanding it and making it yours.|Many Chassidic words are images: אור (light) is what is given and כלי (vessel) is what receives it.

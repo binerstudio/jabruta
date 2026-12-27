@@ -1,0 +1,167 @@
+# opinar|C|Dar tu opinión|Giving your opinion|להביע דעה
+דעה=opinión=opinion;לחשוב=pensar=to think;להסכים=estar de acuerdo=to agree;סיבה=motivo=reason;דוגמה=ejemplo=example;לפי=según=according to;למרות=a pesar de=despite;לכן=por eso=therefore;בעצם=en realidad=actually;כנראה=parece que=apparently;ברור=claro=clear;טעות=error=mistake
+> לדעתי זה לא רעיון טוב=En mi opinión no es una buena idea=In my opinion it is not a good idea
+> אני לא מסכים איתך, אבל אני מבין=No estoy de acuerdo con vos, pero te entiendo=I don't agree with you, but I understand
+> למרות הקושי, הוא לא ויתר=A pesar de la dificultad, no se rindió=Despite the difficulty, he did not give up
+> תן לי דוגמה אחת=Dame un ejemplo=Give me one example
+> בעצם אתה צודק=En realidad tenés razón=Actually, you are right
+> כנראה הוא שכח=Parece que se olvidó=Apparently he forgot
+> זאת לא הסיבה האמיתית=Ese no es el verdadero motivo=That is not the real reason
+> תלוי את מי שואלים=Depende de a quién le preguntes=It depends who you ask
+> מצד אחד זה יקר, מצד שני זה שווה=Por un lado es caro, por el otro lo vale=On one hand it is expensive, on the other it is worth it
+> אפשר לחלוק ולהישאר חברים=Se puede discutir y seguir siendo amigos=You can disagree and remain friends
+? לדעתי es una sola palabra: «según mi opinión». También לדעתך, según vos. | מצד אחד… מצד שני: por un lado… por el otro.
+¿ creo que + הווה רגיל, אבל no creo que + subjuntivo: no creo que sea. | por un lado… por el otro = מצד אחד… מצד שני.
+@ Una discusión|A discussion|ויכוח
+- לדעתי צריך להתחיל מחדש=Para mí hay que empezar de nuevo=I think we should start over
+- למה? כבר עשינו חצי עבודה=¿Por qué? Ya hicimos la mitad=Why? We already did half the work
+- כי הבסיס לא חזק=Porque la base no es firme=Because the foundation is not strong
+- אתה צודק. עדיף לתקן עכשיו=Tenés razón. Mejor arreglarlo ahora=You are right. Better to fix it now
+Q ¿Por qué quiere empezar de nuevo?=La base no es firme*No hay tiempo*Es muy caro|Why start over?=The foundation is weak*There is no time*It is too expensive|למה להתחיל מחדש?=הבסיס לא חזק*אין זמן*זה יקר מדי
+
+# si|C|Si hubiera…|If I had…|אילו…
+אילו=si (hubiera)=if only;אחרת=si no=otherwise;להצליח=lograr=to succeed;להפסיד=perder=to lose;הזדמנות=oportunidad=opportunity;החלטה=decisión=decision;להתחרט=arrepentirse=to regret;לבחור=elegir=to choose;סיכוי=chance=chance;תנאי=condición=condition;בתנאי=con la condición=on condition;לשנות=cambiar=to change
+> אם הייתי יודע, הייתי בא=Si hubiera sabido, habría venido=If I had known, I would have come
+> אילו היה לי זמן, הייתי לומד יותר=Si tuviera tiempo, estudiaría más=If I had time, I would study more
+> במקומך הייתי מחכה=Yo en tu lugar esperaría=In your place I would wait
+> תרוץ, אחרת תאחר=Corré, si no vas a llegar tarde=Run, otherwise you will be late
+> קיבלתי החלטה חשובה=Tomé una decisión importante=I made an important decision
+> אל תפספס את ההזדמנות הזאת=No te pierdas esta oportunidad=Don't miss this opportunity
+> אני מסכים, בתנאי שתבוא איתי=Acepto, con la condición de que vengas conmigo=I agree, on condition that you come with me
+> אף פעם לא מאוחר להשתנות=Nunca es tarde para cambiar=It is never too late to change
+> הוא התחרט על מה שאמר=Se arrepintió de lo que dijo=He regretted what he said
+> מה היית עושה במקומי?=¿Qué harías en mi lugar?=What would you do in my place?
+? «Yo haría» se arma con el pasado de «ser» más el presente: הייתי עושה. | במקומך, «en tu lugar», en una sola palabra.
+¿ תנאי לא אמיתי: Si tuviera…, estudiaría. בעבר: Si hubiera sabido, habría venido. | con la condición de que + subjuntivo: vengas.
+@ La oferta|The offer|ההצעה
+- הציעו לי עבודה בעיר אחרת=Me ofrecieron un trabajo en otra ciudad=They offered me a job in another city
+- ומה תעשה?=¿Y qué vas a hacer?=And what will you do?
+- אילו הייתי לבד, הייתי נוסע מחר=Si estuviera solo, me iría mañana=If I were alone, I would go tomorrow
+- תשאל את המשפחה לפני שאתה מחליט=Preguntale a tu familia antes de decidir=Ask your family before you decide
+Q ¿Qué lo frena?=La familia*La plata*El idioma|What holds him back?=His family*Money*The language|מה עוצר אותו?=המשפחה*הכסף*השפה
+
+# noticias|C|Noticias y sociedad|News and society|חדשות וחברה
+חדשות=noticias=news;ממשלה=gobierno=government;חוק=ley=law;זכות=derecho=right;אחריות=responsabilidad=responsibility;שלום בית=armonía en casa=peace at home;צדק=justicia=justice;חברה=sociedad=society;בחירות=elecciones=elections;עיתון=diario=newspaper;לפרסם=publicar=to publish;אמת=verdad=truth
+> קראתי את זה בעיתון=Lo leí en el diario=I read it in the newspaper
+> לא כל מה שכותבים נכון=No todo lo que se escribe es verdad=Not everything written is true
+> הממשלה הודיעה על חוק חדש=El gobierno anunció una ley nueva=The government announced a new law
+> לכל אדם יש זכות להישמע=Toda persona tiene derecho a ser escuchada=Every person has the right to be heard
+> כל ישראל ערבים זה לזה=Todo Israel es responsable uno por el otro=All Israel is responsible for one another
+> המחירים עלו השנה=Los precios subieron este año=Prices went up this year
+> המשטרה עדיין חוקרת את המקרה=La policía todavía investiga el caso=The police are still investigating the case
+> אלפי אנשים הגיעו לאירוע=Miles de personas llegaron al evento=Thousands of people came to the event
+> צריך לבדוק את המקור=Hay que revisar la fuente=You need to check the source
+> בלי אמון אין חברה=Sin confianza no hay sociedad=Without trust there is no society
+? En las noticias vas a ver mucho el pasado y los sustantivos de acción: הודעה (anuncio), בדיקה (revisión), חקירה (investigación). | זה לזה es «uno al otro».
+¿ hay que + שם הפועל = צריך: hay que revisar. | todavía = עדיין, ya no = כבר לא.
+@ ¿Es verdad?|Is it true?|זה נכון?
+- ראית מה כתבו בקבוצה?=¿Viste lo que escribieron en el grupo?=Did you see what they wrote in the group?
+- כן, אבל לא מצאתי את זה בשום עיתון=Sí, pero no lo encontré en ningún diario=Yes, but I didn't find it in any newspaper
+- אז אולי זה לא נכון=Entonces quizás no es verdad=Then maybe it is not true
+- בדיוק. לא מעבירים הלאה בלי לבדוק=Exacto. No se reenvía sin revisar=Exactly. You don't pass it on without checking
+Q ¿Qué deciden?=No reenviarlo sin revisar*Reenviarlo a todos*Escribir al diario|What do they decide?=Not to forward it unchecked*To send it to everyone*To write to the paper|מה הם מחליטים?=לא להעביר בלי לבדוק*להעביר לכולם*לכתוב לעיתון
+
+# dichos|C|Dichos y expresiones|Sayings and expressions|פתגמים וביטויים
+פתגם=dicho=saying;סבלנות=paciencia=patience;מזל=suerte=luck;עצה=consejo=advice;בעזרת השם=con la ayuda de Hashem=with G-d's help;חס ושלום=Dios no lo permita=Heaven forbid;יישר כוח=¡bien hecho!=well done;כל הכבוד=felicitaciones=kudos;לאט לאט=de a poco=little by little;סוף סוף=por fin=at last;בלי עין הרע=que no le hagan mal de ojo=no evil eye;מסתמא=probablemente=probably
+> סוף סוף הגעת!=¡Por fin llegaste!=At last you arrived!
+> לאט לאט מגיעים רחוק=De a poco se llega lejos=Little by little you get far
+> אין חכם כבעל ניסיון=No hay sabio como el que tiene experiencia=There is none as wise as one with experience
+> סוף מעשה במחשבה תחילה=Lo último que se hace es lo primero que se pensó=The final deed was first in thought
+> איזהו עשיר? השמח בחלקו=¿Quién es rico? El que está contento con lo que tiene=Who is rich? One who is happy with his lot
+> אם אין אני לי, מי לי?=Si no soy yo para mí, ¿quién?=If I am not for myself, who is?
+> טוב שם טוב משמן טוב=Mejor un buen nombre que un buen aceite=A good name is better than good oil
+> דברים שיוצאים מהלב נכנסים אל הלב=Lo que sale del corazón entra al corazón=Words from the heart enter the heart
+> יישר כוח על העזרה=Muchas gracias por la ayuda=Thank you for the help
+> מה ששלך שלך=Lo tuyo es tuyo=What is yours is yours
+? Muchas expresiones de todos los días salen de la Torá y de los Sabios. איזהו עשיר viene de Pirkéi Avot. | יישר כוח se dice al que hizo una mitzvá o un favor.
+¿ לא מתרגמים פתגם מילה במילה: מחפשים את הרעיון. | por fin = סוף סוף, de a poco = לאט לאט.
+@ Después del rezo|After prayers|אחרי התפילה
+- יישר כוח! קראת יפה בתורה=¡Bien hecho! Leíste muy lindo la Torá=Well done! You read the Torah beautifully
+- תודה. התכוננתי חודש שלם=Gracias. Me preparé un mes entero=Thank you. I prepared a whole month
+- רואים את זה. לאט לאט מגיעים רחוק=Se nota. De a poco se llega lejos=It shows. Little by little you get far
+- אמן, בעזרת השם=Amén, con la ayuda de Hashem=Amen, with G-d's help
+Q ¿Cuánto se preparó?=Un mes*Una semana*Un año|How long did he prepare?=A month*A week*A year|כמה זמן הוא התכונן?=חודש*שבוע*שנה
+
+# tramites|C|Trámites|Paperwork|סידורים
+טופס=formulario=form;תור=turno=appointment;חתימה=firma=signature;תעודת זהות=documento=ID card;בנק=banco=bank;הלוואה=préstamo=loan;שכר דירה=alquiler=rent;חוזה=contrato=contract;ביטוח=seguro=insurance;אישור=permiso=approval;למלא=completar=to fill in;להגיש=presentar=to submit
+> צריך למלא את הטופס ולחתום=Hay que completar el formulario y firmar=You need to fill in the form and sign
+> קבעתי תור ליום רביעי=Saqué turno para el miércoles=I made an appointment for Wednesday
+> איזה מסמכים צריך להביא?=¿Qué papeles hay que traer?=Which documents do I need to bring?
+> הבנק אישר את ההלוואה=El banco aprobó el préstamo=The bank approved the loan
+> שכר הדירה עולה כל שנה=El alquiler sube todos los años=The rent goes up every year
+> קרא את החוזה לפני שאתה חותם=Leé el contrato antes de firmar=Read the contract before you sign
+> אבקש לדבר עם האחראי=Quisiera hablar con el encargado=I would like to speak with the person in charge
+> המשרד סגור בימי שישי=La oficina está cerrada los viernes=The office is closed on Fridays
+> זה ייקח בערך שבועיים=Va a tardar unas dos semanas=It will take about two weeks
+> שכחתי את הסיסמה=Me olvidé la contraseña=I forgot the password
+? לפני ש va con un verbo: לפני שאתה חותם, antes de que firmes. | El dual sirve para el tiempo: יומיים, שבועיים, שנתיים (dos días, dos semanas, dos años).
+¿ quisiera הוא «הייתי רוצה» מנומס. | unas dos semanas = בערך שבועיים.
+@ En la oficina|At the office|במשרד
+- קבעת תור?=¿Sacaste turno?=Did you make an appointment?
+- כן, לשעה אחת עשרה=Sí, para las once=Yes, for eleven o'clock
+- חסרה לך חתימה בטופס=Te falta una firma en el formulario=You are missing a signature on the form
+- אין בעיה, אחתום עכשיו=No hay problema, firmo ahora=No problem, I will sign now
+Q ¿Qué faltaba?=Una firma*El documento*La plata|What was missing?=A signature*The ID*Money|מה היה חסר?=חתימה*תעודה*כסף
+
+# mundo|C|Internet y tecnología|Internet and technology|אינטרנט וטכנולוגיה
+אתר=sitio=website;קישור=enlace=link;קובץ=archivo=file;הודעה=mensaje=message;מסך=pantalla=screen;להוריד=descargar=to download;להעלות=subir=to upload;לשתף=compartir=to share;למחוק=borrar=to delete;לחפש=buscar=to search;חשמל=electricidad=electricity;סוללה=batería=battery
+> שלח לי את הקישור=Mandame el enlace=Send me the link
+> הסוללה שלי נגמרת=Se me está acabando la batería=My battery is running out
+> מחקתי את הקובץ בטעות=Borré el archivo por error=I deleted the file by mistake
+> אפשר להוריד את הספר ולקרוא בלי אינטרנט=Se puede descargar el libro y leer sin internet=You can download the book and read offline
+> האתר לא נפתח אצלי=A mí no me abre el sitio=The site doesn't open for me
+> תשתף את זה עם החברים=Compartilo con tus amigos=Share it with your friends
+> כדאי לשים את הטלפון בצד=Conviene dejar el teléfono a un lado=It is worth putting the phone aside
+> המסך נשבר אתמול=La pantalla se rompió ayer=The screen broke yesterday
+> חיפשתי ולא מצאתי כלום=Busqué y no encontré nada=I searched and found nothing
+> בשבת אנחנו מנותקים, ברוך השם=En Shabat estamos desconectados, gracias a Hashem=On Shabbat we are disconnected, thank G-d
+? בטעות es «por error» y בכוונה «a propósito». | «Se rompió» es un verbo en nifal: נשבר. El nifal muchas veces dice «se» en español: נפתח, נסגר, נגמר.
+¿ se me rompió, se me acabó: «נשבר לי», «נגמר לי». | por error = בטעות, a propósito = בכוונה.
+@ No funciona|It doesn't work|זה לא עובד
+- האתר לא עובד אצלי=A mí no me anda el sitio=The site isn't working for me
+- ניסית לסגור ולפתוח שוב?=¿Probaste cerrar y abrir de nuevo?=Did you try closing and opening again?
+- רגע… עכשיו זה עובד!=Pará… ¡ahora anda!=Wait… now it works!
+- זה תמיד הפתרון הראשון=Esa siempre es la primera solución=That is always the first solution
+Q ¿Cómo se arregló?=Cerrando y abriendo de nuevo*Comprando otro*Llamando al técnico|How was it fixed?=By closing and reopening*By buying another*By calling a technician|איך זה נפתר?=סגירה ופתיחה מחדש*קנייה של אחר*שיחה לטכנאי
+
+# relatos|C|Contar una historia|Telling a story|לספר סיפור
+לפתע=de pronto=all at once;בינתיים=mientras tanto=meanwhile;כעבור=al cabo de=after;להתברר=resultar=to turn out;להבטיח=prometer=to promise;לשתוק=callarse=to be silent;להתחבא=esconderse=to hide;נס=milagro=miracle;אורח=huésped=guest;סוד=secreto=secret;כוונה=intención=intention;מסקנה=conclusión=conclusion
+> כעבור שנה הוא חזר לאותו מקום=Al cabo de un año volvió al mismo lugar=After a year he returned to the same place
+> התברר שהקבצן היה צדיק נסתר=Resultó que el mendigo era un tzadik oculto=It turned out the beggar was a hidden tzaddik
+> הבטחתי לו שלא אספר לאיש=Le prometí que no se lo contaría a nadie=I promised him I wouldn't tell anyone
+> בינתיים האורחים כבר ישבו לשולחן=Mientras tanto los invitados ya se habían sentado a la mesa=Meanwhile the guests had already sat at the table
+> הרב שתק רגע ואז חייך=El rabino se quedó callado un momento y después sonrió=The rabbi was silent a moment and then smiled
+> ככל שעבר הזמן, הבנתי יותר=Cuanto más tiempo pasaba, más entendía=The more time passed, the more I understood
+> הוא נתן את המטבע האחרון שלו=Dio su última moneda=He gave his last coin
+> מאותו יום הכל השתנה=Desde ese día todo cambió=From that day everything changed
+> לא האמנתי למראה עיניי=No podía creer lo que veía=I couldn't believe my eyes
+> ומה אנחנו לומדים מזה?=¿Y qué aprendemos de esto?=And what do we learn from this?
+? ש une dos frases: הבטחתי שאבוא, prometí que iba a venir. | ככל ש… יותר: cuanto más… más.
+¿ cuanto más… más = ככל ש… יותר. | habían sentado: עבר שקדם לעבר אחר.
+@ El invitado misterioso|The mysterious guest|האורח המסתורי
+- מי היה האיש שישב בפינה?=¿Quién era el hombre que estaba sentado en el rincón?=Who was the man sitting in the corner?
+- אף אחד לא הכיר אותו=Nadie lo conocía=Nobody knew him
+- ואיפה הוא עכשיו?=¿Y dónde está ahora?=And where is he now?
+- נעלם. רק השאיר ברכה על השולחן=Desapareció. Solo dejó una bendición sobre la mesa=He vanished. He only left a blessing on the table
+Q ¿Qué dejó?=Una bendición*Plata*Una carta de amor|What did he leave?=A blessing*Money*A love letter|מה הוא השאיר?=ברכה*כסף*מכתב אהבה
+
+# explicar|C|Explicar una idea|Explaining an idea|להסביר רעיון
+רעיון=idea=idea;להסביר=explicar=to explain;משל=parábola=parable;נמשל=enseñanza=moral;כלומר=es decir=that is;כלל=regla=rule;פרט=detalle=detail;הבדל=diferencia=difference;דומה=parecido=similar;עומק=profundidad=depth;נשמה=alma=soul;תכלית=propósito=purpose
+> מה ההבדל בין השניים?=¿Cuál es la diferencia entre los dos?=What is the difference between the two?
+> כלומר, הכל תלוי בכוונה=Es decir, todo depende de la intención=That is, everything depends on intention
+> משל למה הדבר דומה?=¿A qué se parece esto?=What can this be compared to?
+> אם אתה יודע אלף, תלמד אלף=Si sabés Álef, enseñá Álef=If you know Aleph, teach Aleph
+> הנשמה היא נר, והתורה היא אור=El alma es una vela y la Torá es luz=The soul is a candle and the Torah is light
+> קודם כל נבין את השאלה=Primero entendamos la pregunta=First of all let us understand the question
+> יש כאן נקודה עמוקה=Hay acá un punto profundo=There is a deep point here
+> מעט אור דוחה הרבה חושך=Un poco de luz aleja mucha oscuridad=A little light dispels much darkness
+> הכלל פשוט, אבל הפרטים רבים=La regla es simple, pero los detalles son muchos=The rule is simple, but the details are many
+> לכל דבר יש תכלית=Cada cosa tiene un propósito=Everything has a purpose
+? Para explicar vas a usar mucho כלומר (es decir), לכן (por eso) y לעומת זאת (en cambio). | משל es la parábola y נמשל lo que viene a enseñar.
+¿ es decir = כלומר, por eso = לכן, en cambio = לעומת זאת. | primero que nada = קודם כל.
+@ Una vela|One candle|נר אחד
+- איך אדם אחד יכול לשנות משהו?=¿Cómo puede una sola persona cambiar algo?=How can one person change anything?
+- תדליק נר בחדר חשוך=Prendé una vela en una pieza oscura=Light a candle in a dark room
+- רואים אותו מכל הצדדים=Se la ve de todos lados=You see it from every side
+- הנה התשובה שלך=Ahí tenés tu respuesta=There is your answer
+Q ¿Con qué compara a la persona?=Con una vela*Con una pieza*Con una llave|What does he compare a person to?=A candle*A room*A key|למה הוא משווה את האדם?=לנר*לחדר*למפתח

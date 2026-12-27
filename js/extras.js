@@ -168,11 +168,10 @@
     ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "וורט על הפרשה, כל יום" } },
     tzadikim: { img: "med-tzadikim", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, s: { es: "La vida de los grandes", en: "The lives of the greats", he: "חייהם של גדולי ישראל" } },
     maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "מעשיות" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "סיפורי צדיקים" } },
-    hebreo: { img: "med-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לומדים עברית" }, s: { es: "Desde cero, jugando", en: "From scratch, playing", he: "מההתחלה, במשחק" } },
+    hebreo: { img: "med-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לומדים ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
   };
-  const FL = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "לגלות" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכל" })} ›</a></div><div class="b-ancho cinta"><button class="cinta-fl iz" type="button" aria-label="${L3({ es: "Anteriores", en: "Previous", he: "הקודמים" })}">${FL("m14.5 6-6 6 6 6")}</button><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div><button class="cinta-fl de" type="button" aria-label="${L3({ es: "Ver más", en: "See more", he: "עוד" })}">${FL("m9.500 6 6 6-6 6")}</button></div>`;
+  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "לגלות" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכל" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
   // Maasiot: lista de títulos con buscador; al tocar, la historia completa
   // Botón "Escuchar" (voz del dispositivo)
   const textosOir = {};
@@ -463,5 +462,5 @@
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "med-espanol" : "med-hebreo"), btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();

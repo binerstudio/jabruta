@@ -1,0 +1,251 @@
+# saludos|A|Saludos|Greetings|ברכות
+שלום=hola=hello;כן=sí=yes;לא=no=no;תודה=gracias=thank you;בבקשה=por favor=please;סליחה=perdón=sorry;בוקר טוב=buen día=good morning;ערב טוב=buenas tardes=good evening;לילה טוב=buenas noches=good night;להתראות=nos vemos=see you;חבר=amigo=friend;טוב=bien=good
+> שלום, חבר=Hola, amigo=Hello, friend
+> בוקר טוב, אבא=Buen día, papá=Good morning, dad
+> תודה רבה=Muchas gracias=Thank you very much
+> כן, תודה=Sí, gracias=Yes, thank you
+> לא, תודה=No, gracias=No, thank you
+> מה שלומך?=¿Cómo estás?=How are you?
+> הכל טוב, תודה=Todo bien, gracias=All good, thank you
+> סליחה, מה השעה?=Perdón, ¿qué hora es?=Excuse me, what time is it?
+> לילה טוב, אמא=Buenas noches, mamá=Good night, mom
+> ברוך הבא, חבר=Bienvenido, amigo=Welcome, friend
+? En hebreo «shalom» sirve para saludar, para despedirse y también quiere decir paz. | «בבקשה» es «por favor» y también «de nada».
+¿ בספרדית אומרים «buen día» בבוקר, «buenas tardes» אחרי הצהריים ו«buenas noches» בערב ובלילה. | סימן שאלה וסימן קריאה נכתבים גם בהתחלה: ¿Cómo estás?
+@ En la puerta|At the door|בדלת
+- שלום, בוקר טוב=Hola, buen día=Hello, good morning
+- בוקר טוב! מה שלומך?=¡Buen día! ¿Cómo estás?=Good morning! How are you?
+- הכל טוב, תודה. ואתה?=Todo bien, gracias. ¿Y vos?=All good, thank you. And you?
+- טוב מאוד. להתראות!=Muy bien. ¡Nos vemos!=Very good. See you!
+Q ¿A qué hora del día hablan?=A la mañana*A la noche*A la tarde|What time of day is it?=In the morning*At night*In the afternoon|באיזו שעה ביום הם מדברים?=בבוקר*בלילה*אחרי הצהריים
+
+# familia|A|La familia|Family|המשפחה
+אבא=papá=dad;אמא=mamá=mom;בן=hijo=son;בת=hija=daughter;אח=hermano=brother;אחות=hermana=sister;סבא=abuelo=grandfather;סבתא=abuela=grandmother;דוד=tío=uncle;דודה=tía=aunt;ילד=nene=boy;משפחה=familia=family
+> זה אבא שלי=Este es mi papá=This is my dad
+> זאת אמא שלי=Esta es mi mamá=This is my mom
+> יש לי אח=Tengo un hermano=I have a brother
+> יש לי אחות גדולה=Tengo una hermana grande=I have a big sister
+> סבא וסבתא בבית=El abuelo y la abuela están en casa=Grandpa and grandma are at home
+> הילד עם אמא=El nene está con mamá=The boy is with mom
+> אין לי דוד=No tengo un tío=I don't have an uncle
+> המשפחה שלי גדולה=Mi familia es grande=My family is big
+> הבן שלי קטן=Mi hijo es chico=My son is small
+> מי זה? זה אח שלי=¿Quién es? Es mi hermano=Who is it? It is my brother
+? En hebreo «mío» va después: אבא שלי es, palabra por palabra, «papá mío». | «Tengo» se dice יש לי, «hay para mí». «No tengo» es אין לי.
+¿ בספרדית «שלי» בא לפני: mi papá. ברבים: mis hermanos. | «יש לי» הוא פועל אחד: tengo.
+@ La foto|The photo|התמונה
+- מי זאת?=¿Quién es ella?=Who is she?
+- זאת סבתא שלי=Es mi abuela=She is my grandmother
+- והילד הקטן?=¿Y el nene chiquito?=And the little boy?
+- זה אח שלי, דוד=Es mi hermano, David=He is my brother, David
+Q ¿Quién es David?=El hermano*El abuelo*El tío|Who is David?=The brother*The grandfather*The uncle|מי זה דוד?=האח*הסבא*הדוד
+
+# yo|A|Yo, vos, él|I, you, he|אני, אתה, הוא
+אני=yo=I;אתה=vos=you;הוא=él=he;היא=ella=she;אנחנו=nosotros=we;הם=ellos=they;מי=quién=who;מה=qué=what;יהודי=judío=Jew;תלמיד=alumno=student;מורה=maestro=teacher;רב=rabino=rabbi
+> אני תלמיד=Yo soy alumno=I am a student
+> הוא מורה=Él es maestro=He is a teacher
+> היא בבית=Ella está en casa=She is at home
+> אנחנו חברים=Nosotros somos amigos=We are friends
+> הם תלמידים טובים=Ellos son buenos alumnos=They are good students
+> מי אתה?=¿Quién sos vos?=Who are you?
+> אני יהודי=Yo soy judío=I am a Jew
+> הוא לא רב=Él no es rabino=He is not a rabbi
+> מה זה?=¿Qué es esto?=What is this?
+> אתה חבר טוב=Vos sos un buen amigo=You are a good friend
+? En presente no existe el verbo «ser»: אני תלמיד es literalmente «yo alumno». | A una mujer se le dice אַתְּ (at) en vez de אתה (atá).
+¿ בספרדית יש שני פעלים ל«להיות»: ser (מי אני) ו-estar (איפה ואיך אני). Soy alumno, estoy en casa. | בארגנטינה אומרים vos sos; בספרד אומרים tú eres.
+@ El primer día|The first day|היום הראשון
+- שלום, אני יוסף=Hola, yo soy Iosef=Hello, I am Yosef
+- נעים מאוד. אני דוד=Mucho gusto. Yo soy David=Nice to meet you. I am David
+- אתה מורה?=¿Vos sos maestro?=Are you a teacher?
+- לא, אני תלמיד=No, yo soy alumno=No, I am a student
+Q ¿Qué es David?=Alumno*Maestro*Rabino|What is David?=A student*A teacher*A rabbi|מה דוד?=תלמיד*מורה*רב
+
+# casa|A|En casa|At home|בבית
+בית=casa=house;דלת=puerta=door;חלון=ventana=window;שולחן=mesa=table;כיסא=silla=chair;מיטה=cama=bed;חדר=pieza=room;מטבח=cocina=kitchen;ספר=libro=book;מפתח=llave=key;אור=luz=light;כאן=acá=here
+> הספר על השולחן=El libro está sobre la mesa=The book is on the table
+> איפה המפתח?=¿Dónde está la llave?=Where is the key?
+> המפתח כאן=La llave está acá=The key is here
+> הדלת פתוחה=La puerta está abierta=The door is open
+> החלון סגור=La ventana está cerrada=The window is closed
+> אמא במטבח=Mamá está en la cocina=Mom is in the kitchen
+> יש אור בחדר=Hay luz en la pieza=There is light in the room
+> זה בית גדול=Esta es una casa grande=This is a big house
+> אין כיסא בחדר=No hay una silla en la pieza=There is no chair in the room
+> המיטה ליד החלון=La cama está al lado de la ventana=The bed is next to the window
+? «El» y «la» es una ה pegada adelante: ספר es libro, הספר es el libro. | «En» es una ב pegada: בבית es en casa.
+¿ בספרדית יש מין לכל שם עצם: el libro, la mesa. «ה» היא el לזכר ו-la לנקבה. | «יש» הוא hay, ו«אין» הוא no hay.
+@ ¿Dónde está?|Where is it?|איפה זה?
+- אמא, איפה הספר שלי?=Mamá, ¿dónde está mi libro?=Mom, where is my book?
+- על השולחן במטבח=Sobre la mesa de la cocina=On the kitchen table
+- הוא לא כאן=No está acá=It is not here
+- אז הוא על המיטה שלך=Entonces está sobre tu cama=Then it is on your bed
+Q ¿Dónde NO está el libro?=En la cocina*En la cama|Where is the book NOT?=In the kitchen*On the bed|איפה הספר לא נמצא?=במטבח*על המיטה
+
+# comida|A|Comida y bebida|Food and drink|אוכל ושתייה
+לחם=pan=bread;מים=agua=water;חלב=leche=milk;ביצה=huevo=egg;תפוח=manzana=apple;גבינה=queso=cheese;דג=pescado=fish;מרק=sopa=soup;תה=té=tea;קפה=café=coffee;כוס=vaso=glass;טעים=rico=tasty
+> אני אוכל לחם=Yo como pan=I eat bread
+> הוא שותה מים=Él toma agua=He drinks water
+> המרק טעים מאוד=La sopa está muy rica=The soup is very tasty
+> אני רוצה כוס תה=Quiero un vaso de té=I want a glass of tea
+> אין חלב בבית=No hay leche en casa=There is no milk at home
+> היא אוכלת תפוח=Ella come una manzana=She eats an apple
+> אתה רוצה קפה או תה?=¿Querés café o té?=Do you want coffee or tea?
+> אנחנו אוכלים דג=Nosotros comemos pescado=We eat fish
+> לחם עם גבינה, בבקשה=Pan con queso, por favor=Bread with cheese, please
+> בתיאבון!=¡Buen provecho!=Enjoy your meal!
+? Los verbos cambian si habla un varón o una mujer: אני רוצה se escribe igual, pero él dice «rotzé» y ella «rotzá». | «Con» es עם y «sin» es בלי.
+¿ בארגנטינה אומרים tomar לשתייה: tomo agua. | הכינוי לא חובה: Quiero té במקום Yo quiero té, כי הפועל כבר אומר מי.
+@ El desayuno|Breakfast|ארוחת הבוקר
+- מה אתה רוצה לאכול?=¿Qué querés comer?=What do you want to eat?
+- לחם עם ביצה, בבקשה=Pan con huevo, por favor=Bread with egg, please
+- ומה אתה שותה?=¿Y qué tomás?=And what do you drink?
+- רק מים, תודה=Solo agua, gracias=Only water, thank you
+Q ¿Qué toma?=Agua*Té*Leche|What does he drink?=Water*Tea*Milk|מה הוא שותה?=מים*תה*חלב
+
+# shabat|A|Shabat|Shabbat|שבת
+שבת=Shabat=Shabbat;נר=vela=candle;יין=vino=wine;חלה=jalá=challah;קידוש=kidush=kiddush;שיר=canción=song;אורח=invitado=guest;מנוחה=descanso=rest;שמחה=alegría=joy;ערב=noche=evening;ברכה=bendición=blessing;בית כנסת=sinagoga=synagogue
+> שבת שלום לכולם=Shabat Shalom a todos=Shabbat Shalom to everyone
+> אמא מדליקה נרות=Mamá prende velas=Mom lights candles
+> אבא עושה קידוש=Papá hace kidush=Dad makes kiddush
+> היין והחלה על השולחן=El vino y la jalá están sobre la mesa=The wine and the challah are on the table
+> יש לנו אורחים הערב=Tenemos invitados esta noche=We have guests tonight
+> אנחנו שרים שירים=Nosotros cantamos canciones=We sing songs
+> שבת היא יום מנוחה=Shabat es un día de descanso=Shabbat is a day of rest
+> אני הולך לבית הכנסת=Voy a la sinagoga=I am going to the synagogue
+> הילדים אוהבים שבת=Los chicos aman Shabat=The children love Shabbat
+> איזה שולחן יפה!=¡Qué linda mesa!=What a beautiful table!
+? En plural, las palabras masculinas suelen terminar en ־ים y las femeninas en ־ות: שיר, שירים; שבת, שבתות. Hay excepciones: נר, נרות.
+¿ ברבים מוסיפים s: vela, velas. אחרי עיצור מוסיפים es: canción, canciones. | «איזה יופי» אומרים ¡Qué lindo!
+@ Viernes a la noche|Friday night|ליל שבת
+- שבת שלום! ברוכים הבאים=¡Shabat Shalom! Bienvenidos=Shabbat Shalom! Welcome
+- תודה. איזה ריח טוב!=Gracias. ¡Qué rico olor!=Thank you. What a good smell!
+- החלה חמה. בואו לשולחן=La jalá está caliente. Vengan a la mesa=The challah is hot. Come to the table
+- איזו שמחה להיות כאן=Qué alegría estar acá=What a joy to be here
+Q ¿Qué está caliente?=La jalá*La sopa*El té|What is hot?=The challah*The soup*The tea|מה חם?=החלה*המרק*התה
+
+# numeros|A|Los números|Numbers|מספרים
+אחת=uno=one;שתיים=dos=two;שלוש=tres=three;ארבע=cuatro=four;חמש=cinco=five;שש=seis=six;שבע=siete=seven;שמונה=ocho=eight;תשע=nueve=nine;עשר=diez=ten;מאה=cien=hundred;כמה=cuánto=how much
+> כמה זה עולה?=¿Cuánto cuesta esto?=How much does this cost?
+> יש לי שלוש אחיות=Tengo tres hermanas=I have three sisters
+> השעה שמונה=Son las ocho=It is eight o'clock
+> הילד בן חמש=El nene tiene cinco años=The boy is five years old
+> יש שבעה ימים בשבוע=Hay siete días en la semana=There are seven days in the week
+> אני רוצה שני תפוחים=Quiero dos manzanas=I want two apples
+> זה עולה עשרה שקלים=Cuesta diez shekels=It costs ten shekels
+> בן כמה אתה?=¿Cuántos años tenés?=How old are you?
+> אני בן עשרים=Tengo veinte años=I am twenty years old
+> יש כאן מאה ספרים=Acá hay cien libros=There are a hundred books here
+? Los números tienen masculino y femenino. Para contar se usa el femenino: אחת, שתיים, שלוש. | La edad se dice «soy hijo de»: אני בן עשרים. Una mujer dice בת.
+¿ גיל אומרים עם tener: tengo veinte años, «יש לי עשרים שנה». | שעה: Es la una, אבל Son las dos.
+@ En el kiosco|At the kiosk|בקיוסק
+- כמה עולה המים?=¿Cuánto cuesta el agua?=How much is the water?
+- שישה שקלים=Seis shekels=Six shekels
+- אני רוצה שניים=Quiero dos=I want two
+- אז זה שנים עשר שקלים=Entonces son doce shekels=Then it is twelve shekels
+Q ¿Cuántas aguas compra?=Dos*Seis*Doce|How many waters does he buy?=Two*Six*Twelve|כמה מים הוא קונה?=שניים*שישה*שנים עשר
+
+# colores|A|Colores y formas|Colors and shapes|צבעים וצורות
+אדום=rojo=red;כחול=azul=blue;ירוק=verde=green;לבן=blanco=white;שחור=negro=black;צהוב=amarillo=yellow;גדול=grande=big;קטן=chico=small;יפה=lindo=beautiful;חדש=nuevo=new;ישן=viejo=old;ארוך=largo=long
+> התפוח אדום=La manzana es roja=The apple is red
+> השמיים כחולים=El cielo es azul=The sky is blue
+> יש לי כובע שחור=Tengo un sombrero negro=I have a black hat
+> זאת חולצה לבנה=Esta es una camisa blanca=This is a white shirt
+> הבית החדש גדול=La casa nueva es grande=The new house is big
+> הספר הזה ישן מאוד=Este libro es muy viejo=This book is very old
+> איזה צבע אתה אוהב?=¿Qué color te gusta?=Which color do you like?
+> אני אוהב ירוק=Me gusta el verde=I like green
+> הדרך ארוכה=El camino es largo=The road is long
+> איזה ילד יפה!=¡Qué nene tan lindo!=What a beautiful boy!
+? El adjetivo va después del sustantivo y concuerda: ילד גדול, ילדה גדולה. | Si el sustantivo lleva ה, el adjetivo también: הבית הגדול, la casa grande.
+¿ גם בספרדית התואר בא בדרך כלל אחרי: casa grande. הוא מתאים במין ובמספר: rojo, roja, rojos, rojas. | «אני אוהב צבע» אומרים me gusta, «מוצא חן בעיניי».
+@ La remera|The shirt|החולצה
+- איזו חולצה אתה רוצה?=¿Qué camisa querés?=Which shirt do you want?
+- את הלבנה או את הכחולה?=¿La blanca o la azul?=The white one or the blue one?
+- הלבנה יפה, אבל היא קטנה=La blanca es linda, pero es chica=The white one is nice, but it is small
+- אז הכחולה בשבילך=Entonces la azul es para vos=Then the blue one is for you
+Q ¿Cuál se lleva?=La azul*La blanca*La negra|Which one does he take?=The blue one*The white one*The black one|איזו הוא לוקח?=הכחולה*הלבנה*השחורה
+
+# hacer|A|Qué hago todos los días|What I do every day|מה אני עושה כל יום
+לקום=levantarse=to get up;ללכת=ir=to go;לבוא=venir=to come;לאכול=comer=to eat;לשתות=tomar=to drink;לישון=dormir=to sleep;ללמוד=estudiar=to study;לעבוד=trabajar=to work;לקרוא=leer=to read;לכתוב=escribir=to write;לדבר=hablar=to speak;לשמוע=escuchar=to hear
+> אני קם בשבע=Me levanto a las siete=I get up at seven
+> הוא לומד תורה כל יום=Él estudia Torá todos los días=He studies Torah every day
+> אתה מדבר ספרדית?=¿Hablás español?=Do you speak Spanish?
+> אני לא מבין=No entiendo=I don't understand
+> היא קוראת ספר=Ella lee un libro=She reads a book
+> אנחנו עובדים היום=Hoy trabajamos=We work today
+> אני רוצה לישון=Quiero dormir=I want to sleep
+> הם הולכים הביתה=Ellos van a casa=They go home
+> אתה יכול לכתוב את זה?=¿Podés escribirlo?=Can you write it?
+> אני אוהב ללמוד=Me gusta estudiar=I love to study
+? El infinitivo casi siempre empieza con ל: ללמוד, לאכול, לישון. | En presente hay cuatro formas: לומד, לומדת, לומדים, לומדות.
+¿ שם הפועל נגמר ב-ar, er או ir: hablar, comer, dormir. | כל גוף מקבל סיומת: hablo, hablás, habla, hablamos, hablan.
+@ Una pregunta|A question|שאלה
+- סליחה, אתה מדבר ספרדית?=Perdón, ¿hablás español?=Excuse me, do you speak Spanish?
+- קצת. אני לומד=Un poco. Estoy estudiando=A little. I am studying
+- אתה מדבר יפה מאוד!=¡Hablás muy lindo!=You speak very nicely!
+- תודה, אני לומד כל יום=Gracias, estudio todos los días=Thank you, I study every day
+Q ¿Cuánto habla?=Un poco*Nada*Perfecto|How much does he speak?=A little*Nothing*Perfectly|כמה הוא מדבר?=קצת*בכלל לא*מושלם
+
+# lugares|A|¿Dónde queda?|Where is it?|איפה זה?
+רחוב=calle=street;עיר=ciudad=city;חנות=negocio=shop;תחנה=parada=stop;ימינה=a la derecha=to the right;שמאלה=a la izquierda=to the left;ישר=derecho=straight;קרוב=cerca=near;רחוק=lejos=far;שם=allá=there;אוטובוס=colectivo=bus;רכבת=tren=train
+> איפה התחנה?=¿Dónde está la parada?=Where is the stop?
+> תלך ישר ואז ימינה=Andá derecho y después a la derecha=Go straight and then right
+> החנות קרובה=El negocio está cerca=The shop is near
+> זה רחוק מכאן?=¿Queda lejos de acá?=Is it far from here?
+> אני גר ברחוב הזה=Vivo en esta calle=I live on this street
+> האוטובוס בא בעוד חמש דקות=El colectivo viene en cinco minutos=The bus comes in five minutes
+> ירושלים עיר יפה=Jerusalem es una ciudad linda=Jerusalem is a beautiful city
+> הרכבת הולכת לחיפה=El tren va a Jaifa=The train goes to Haifa
+> איפה אתה גר?=¿Dónde vivís?=Where do you live?
+> בית הכנסת שם, משמאל=La sinagoga está allá, a la izquierda=The synagogue is there, on the left
+? Para decir «hacia un lugar» se pega una ל adelante: לירושלים, a Jerusalem. «Desde» es una מ: מירושלים. | הביתה es «hacia casa».
+¿ «ל» הוא a, ו«מ» הוא de או desde: voy a casa, vengo de casa. | a + el = al: voy al negocio.
+@ Perdido|Lost|הלכתי לאיבוד
+- סליחה, איפה הרכבת?=Perdón, ¿dónde está el tren?=Excuse me, where is the train?
+- ישר, ואז שמאלה=Derecho y después a la izquierda=Straight, and then left
+- זה רחוק?=¿Es lejos?=Is it far?
+- לא, שתי דקות ברגל=No, dos minutos caminando=No, two minutes on foot
+Q ¿Cómo llega?=Caminando*En colectivo*En tren|How does he get there?=On foot*By bus*By train|איך הוא מגיע?=ברגל*באוטובוס*ברכבת
+
+# tiempo|A|Días y horas|Days and hours|ימים ושעות
+יום=día=day;שבוע=semana=week;חודש=mes=month;שנה=año=year;היום=hoy=today;מחר=mañana=tomorrow;אתמול=ayer=yesterday;עכשיו=ahora=now;שעה=hora=hour;דקה=minuto=minute;תמיד=siempre=always;אחר כך=después=afterwards
+> היום יום ראשון=Hoy es domingo=Today is Sunday
+> מחר יום שני=Mañana es lunes=Tomorrow is Monday
+> מה אתה עושה עכשיו?=¿Qué hacés ahora?=What are you doing now?
+> אני בא בעוד שעה=Vengo en una hora=I am coming in an hour
+> אין לי זמן היום=Hoy no tengo tiempo=I have no time today
+> הוא תמיד מאחר=Él siempre llega tarde=He is always late
+> רק דקה, בבקשה=Solo un minuto, por favor=Just a minute, please
+> שנה טובה ומתוקה=Un año bueno y dulce=A good and sweet year
+> נדבר אחר כך=Hablamos después=We will talk later
+> השיעור מתחיל בתשע=La clase empieza a las nueve=The lesson starts at nine
+? Los días no tienen nombre propio: son «día primero», «día segundo»… hasta שבת. | El día empieza a la noche: el sábado a la noche ya es domingo, מוצאי שבת.
+¿ ימי השבוע: domingo, lunes, martes, miércoles, jueves, viernes, sábado. כותבים באות קטנה. | mañana הוא גם «מחר» וגם «בוקר».
+@ ¿Cuándo nos vemos?|When do we meet?|מתי נפגשים?
+- אתה פנוי היום?=¿Estás libre hoy?=Are you free today?
+- היום לא, אבל מחר כן=Hoy no, pero mañana sí=Not today, but tomorrow yes
+- בסדר, מחר בשמונה=Dale, mañana a las ocho=Okay, tomorrow at eight
+- מצוין, להתראות מחר=Excelente, nos vemos mañana=Excellent, see you tomorrow
+Q ¿Cuándo se ven?=Mañana a las ocho*Hoy a las ocho*Mañana a las siete|When do they meet?=Tomorrow at eight*Today at eight*Tomorrow at seven|מתי הם נפגשים?=מחר בשמונה*היום בשמונה*מחר בשבע
+
+# querer|A|Quiero, puedo, necesito|I want, I can, I need|רוצה, יכול, צריך
+רוצה=quiero=want;יכול=puedo=can;צריך=necesito=need;אוהב=me gusta=like;יודע=sé=know;עזרה=ayuda=help;שאלה=pregunta=question;תשובה=respuesta=answer;כסף=plata=money;זמן=tiempo=time;קצת=un poco=a little;הרבה=mucho=a lot
+> אני צריך עזרה=Necesito ayuda=I need help
+> אני יכול לשאול שאלה?=¿Puedo hacer una pregunta?=Can I ask a question?
+> אני לא יודע=No sé=I don't know
+> אתה רוצה לבוא איתי?=¿Querés venir conmigo?=Do you want to come with me?
+> אין לי הרבה כסף=No tengo mucha plata=I don't have much money
+> אני רוצה ללמוד עברית=Quiero aprender hebreo=I want to learn Hebrew
+> זאת שאלה טובה=Esa es una buena pregunta=That is a good question
+> אפשר קצת מים?=¿Me das un poco de agua?=Can I have some water?
+> הוא יודע את התשובה=Él sabe la respuesta=He knows the answer
+> אני צריך ללכת עכשיו=Tengo que irme ahora=I need to go now
+? אפשר es la palabra mágica: «¿se puede?». Sirve para pedir casi todo: אפשר מים? | Después de רוצה, יכול y צריך va el infinitivo: רוצה לאכול.
+¿ אחרי quiero, puedo, necesito בא שם הפועל: quiero comer. | «צריך ל» הוא tengo que: tengo que ir.
+@ En la ieshivá|In the yeshiva|בישיבה
+- אני יכול לשאול משהו?=¿Puedo preguntar algo?=Can I ask something?
+- בטח, מה השאלה?=Claro, ¿cuál es la pregunta?=Sure, what is the question?
+- אני לא מבין את המילה הזאת=No entiendo esta palabra=I don't understand this word
+- בוא, נלמד ביחד=Vení, estudiamos juntos=Come, we will study together
+Q ¿Qué no entiende?=Una palabra*Una canción*La hora|What doesn't he understand?=A word*A song*The time|מה הוא לא מבין?=מילה*שיר*את השעה

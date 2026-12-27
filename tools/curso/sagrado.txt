@@ -1,0 +1,79 @@
+# raices|T|Las raíces|Roots|שורשים
+למד=estudiar, enseñar (raíz)=study, teach (root);כתב=escribir (raíz)=write (root);שמר=cuidar (raíz)=guard (root);זכר=recordar (raíz)=remember (root);תלמיד=alumno=student;מלכות=reinado=kingdom;שומר=guardián=guard;זיכרון=recuerdo=memory;מצווה=mitzvá=commandment;לצוות=ordenar=to command;קדוש=sagrado=holy;לקדש=santificar=to sanctify
+> זכור ושמור בדיבור אחד=«Recordá» y «cuidá» en una sola palabra=«Remember» and «keep» in one utterance
+> השומר שומר על העיר=El guardián cuida la ciudad=The guard watches over the city
+> התלמיד לומד תלמוד=El alumno estudia Talmud=The student studies Talmud
+> שבת קדושה היא לכם=El Shabat es sagrado para ustedes=The Shabbat is holy to you
+> המלך מולך במלכות=El rey reina en su reino=The king reigns in the kingdom
+> אנחנו מקדשים על היין=Santificamos sobre el vino=We sanctify over the wine
+? Una raíz (שורש) son tres letras que guardan la idea. ק־ד־ש es «separado, sagrado»: קדוש, קידוש, קדיש, מקדש. | Si encontrás la raíz de una palabra nueva, ya entendiste la mitad.
+
+# jumash|T|Palabras del Jumash|Words of the Chumash|מילות החומש
+בראשית=en el principio=in the beginning;ארץ=tierra=earth;שמיים=cielo=heaven;ויאמר=y dijo=and he said;וירא=y vio=and he saw;וילך=y fue=and he went;איש=hombre=man;אישה=mujer=woman;עבד=siervo=servant;הנה=he aquí=behold;אשר=que=which;לך=para vos=to you
+> ויאמר אברהם הנני=Y dijo Abraham: acá estoy=And Abraham said: here I am
+> וילכו שניהם יחדיו=Y fueron los dos juntos=And the two of them went together
+> לך לך מארצך=Andate de tu tierra=Go forth from your land
+> והנה סולם עומד על הארץ=Y había una escalera parada sobre la tierra=And behold, a ladder standing on the earth
+> ואהבת לרעך כמוך=Y amarás a tu prójimo como a vos mismo=And you shall love your fellow as yourself
+> שלח את עמי=Dejá salir a mi pueblo=Let my people go
+? En el Jumash, una ו adelante de un futuro lo convierte en pasado: יאמר es «dirá» y ויאמר es «y dijo». | אשר es el «que» de la Torá. En el hebreo de hoy se usa ש.
+
+# sidur|T|El idioma del sidur|The language of the siddur|לשון הסידור
+ברוך=bendito=blessed;אתה=vos=you;מודה=agradezco=I thank;לפניך=delante tuyo=before You;חסד=bondad=kindness;גשמים=lluvias=rains;רחמים=misericordia=mercy;כבוד=honor=glory;עולם=mundo=world;לעולם=para siempre=forever;הודו=agradezcan=give thanks;שמע=escuchá=hear
+> מודה אני לפניך=Agradezco delante tuyo=I give thanks before You
+> כי לעולם חסדו=Porque Su bondad es para siempre=For His kindness is forever
+> מה טובו אוהליך יעקב=Qué buenas son tus tiendas, Iaakov=How good are your tents, Jacob
+> אשרי יושבי ביתך=Felices los que habitan en Tu casa=Happy are those who dwell in Your house
+> שים שלום טובה וברכה=Poné paz, bien y bendición=Grant peace, goodness and blessing
+> עושה שלום במרומיו=El que hace paz en Sus alturas=He who makes peace in His heights
+? La ך del final quiere decir «tuyo»: ביתך, tu casa; לפניך, delante tuyo. La ו del final, «suyo»: חסדו, su bondad. | Con unas cien palabras se entiende gran parte del sidur.
+
+# mishna|T|El idioma de la Mishná|The language of the Mishnah|לשון המשנה
+חייב=obligado, culpable=obligated, liable;פטור=exento=exempt;מותר=permitido=permitted;אסור=prohibido=forbidden;כשר=apto=valid;פסול=no apto=invalid;אומר=dice=says;חכמים=los sabios=the Sages;מאימתי=desde cuándo=from when;כיצד=cómo=how;אלו=estos=these;אפילו=incluso=even
+> מאימתי קורין את שמע בערבית=¿Desde cuándo se dice el Shemá a la noche?=From when do we recite the Shema in the evening?
+> וחכמים אומרים עד חצות=Y los sabios dicen: hasta la medianoche=And the Sages say: until midnight
+> כל ישראל יש להם חלק לעולם הבא=Todo Israel tiene parte en el mundo venidero=All Israel have a share in the World to Come
+> שניים אוחזין בטלית=Dos están agarrando un talit=Two are holding a tallit
+> עשה לך רב וקנה לך חבר=Hacete de un maestro y conseguite un amigo=Make for yourself a teacher and acquire a friend
+> איזהו חכם? הלומד מכל אדם=¿Quién es sabio? El que aprende de toda persona=Who is wise? One who learns from every person
+? La Mishná usa plural en ־ין en vez de ־ים: קורין, אוחזין. | Casi siempre sigue el mismo esquema: el caso, y después חייב o פטור, מותר o אסור.
+
+# guemara1|T|Arameo de la Guemará 1|Talmudic Aramaic 1|ארמית של הגמרא א
+מאי=qué=what;היכי=cómo=how;אמר ליה=le dijo=he said to him;תנן=enseñamos en una mishná=we learned in a Mishnah;תניא=se enseñó en una baraita=it was taught;גמרא=estudio, Guemará=Gemara;הכא=acá=here;התם=allá=there;האי=este=this;ההוא=aquel=that;אי=si=if;אלא=sino que=rather
+> מאי טעמא=¿Cuál es el motivo?=What is the reason?
+> תנו רבנן=Enseñaron los sabios=The Rabbis taught
+> אמר ליה אביי לרב יוסף=Abaie le dijo a Rav Iosef=Abaye said to Rav Yosef
+> מאי קא משמע לן=¿Qué nos viene a enseñar?=What does it teach us?
+> הכי קאמר=Esto es lo que quiere decir=This is what he is saying
+> תא שמע=Vení y escuchá=Come and hear
+? El arameo es primo del hebreo. Donde el hebreo pone ה adelante, el arameo pone א al final: מלך, מלכא (el rey). | תנן trae una mishná; תניא, una baraita; תא שמע, una prueba.
+
+# guemara2|T|Arameo de la Guemará 2|Talmudic Aramaic 2|ארמית של הגמרא ב
+קשיא=es una dificultad=it is difficult;תיובתא=refutación=refutation;תיקו=queda sin resolver=it stands unresolved;סברא=razonamiento=logic;לא שנא=no hay diferencia=there is no difference;איבעיא להו=les surgió la duda=they asked;בשלמא=se entiende que=granted;אדרבה=al contrario=on the contrary;מנא לן=de dónde lo sabemos=from where do we know;דכתיב=como está escrito=as it is written;לעולם=en realidad=actually;נפקא מינה=diferencia práctica=practical difference
+> מנא הני מילי=¿De dónde salen estas palabras?=From where are these matters derived?
+> לא קשיא=No es una dificultad=It is not difficult
+> הא מני רבי מאיר היא=¿De quién es esto? Es de Rabí Meir=Whose view is this? It is Rabbi Meir's
+> פשיטא=¡Es obvio!=It is obvious!
+> מאי נפקא מינה=¿Qué diferencia práctica hay?=What practical difference is there?
+> אלו ואלו דברי אלוקים חיים=Estas y estas son palabras del Dios vivo=These and those are the words of the living G-d
+? Fijate en el orden: pregunta (קשיא), respuesta (לא קשיא), prueba (תא שמע) y, si no hay salida, תיקו. | El que reconoce las palabras de paso sabe siempre en qué punto de la discusión está.
+
+# halaja|T|El idioma de la halajá|The language of halachah|לשון ההלכה
+צריך=debe=must;לכתחילה=de entrada=ideally;בדיעבד=una vez hecho=after the fact;נהגו=se acostumbra=the custom is;יש אומרים=hay quienes dicen=some say;ספק=duda=doubt;להקל=ser flexible=to be lenient;להחמיר=ser estricto=to be stringent;יצא=cumplió=fulfilled his obligation;מנהג=costumbre=custom;שיעור=medida=measure;סעיף=párrafo=paragraph
+> יתגבר כארי לעמוד בבוקר=Que se haga fuerte como un león para levantarse a la mañana=One should be strong as a lion to rise in the morning
+> אם לא בירך, לא יצא=Si no dijo la brajá, no cumplió=If he did not bless, he did not fulfill it
+> וכן נהגו=Y así se acostumbra=And so is the custom
+> יש אומרים שצריך לחזור=Hay quienes dicen que debe repetir=Some say one must repeat
+> בדיעבד מותר=Una vez hecho, está permitido=After the fact it is permitted
+> ספק ברכות להקל=Ante una duda de brajot, se es flexible=When in doubt about blessings, be lenient
+? לכתחילה es cómo hay que hacerlo de entrada; בדיעבד, qué pasa si ya se hizo de otra forma. | Para la halajá en la práctica siempre se le pregunta a un rabino.
+
+# jasidut|T|Palabras de jasidut|Words of Chassidut|מילות החסידות
+חכמה=sabiduría=wisdom;בינה=entendimiento=understanding;דעת=conocimiento interno=inner knowledge;ביטול=anularse=self-nullification;דבקות=apego=attachment;כוונה=intención=intention;צמצום=ocultamiento=contraction;כלי=recipiente=vessel;אור=luz=light;יצר=impulso=inclination;עבודה=servicio=service;התבוננות=meditación=contemplation
+> המוח שליט על הלב=La mente manda sobre el corazón=The mind rules over the heart
+> עולם הזה הוא פרוזדור=Este mundo es un pasillo=This world is a corridor
+> עבדו בשמחה=Sirvan con alegría=Serve with joy
+> מחשבה, דיבור ומעשה=Pensamiento, palabra y acción=Thought, speech and action
+> המעשה הוא העיקר=La acción es lo principal=Action is the main thing
+> טוב להודות=Es bueno agradecer=It is good to give thanks
+? חב״ד son las iniciales de חכמה, בינה, דעת: tener la idea, entenderla y hacerla propia. | Muchas palabras de jasidut son imágenes: אור (luz) es lo que se da, y כלי (recipiente) quien lo recibe.

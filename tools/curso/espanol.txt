@@ -1,0 +1,67 @@
+# sonidos1|S|Letras especiales|Special letters|אותיות מיוחדות
+niño=ילד;España=ספרד;mañana=מחר;año=שנה;jugo=מיץ;joven=צעיר;hijo=בן;hola=שלום;hora=שעה;llave=מפתח;lluvia=גשם;calle=רחוב
+> El niño toma jugo=הילד שותה מיץ
+> Mañana es otro día=מחר יום חדש
+> Hola, ¿qué hora es?=שלום, מה השעה?
+> La llave está en la calle=המפתח ברחוב
+> El año nuevo es en otoño=השנה החדשה בסתיו
+> Mi hijo es joven=הבן שלי צעיר
+¿ ñ נשמעת כמו «ני» במילה «ניו»: niño. | j היא תמיד ח: jugo. האות h לא נשמעת בכלל: hola אומרים «אולה». | ll בארגנטינה נשמעת «ש»: calle – «קאשה». במקומות אחרים «קאיֶה».
+
+# sonidos2|S|c, g, r והטעמה|c, g, r and stress|c, g, r והטעמה
+casa=בית;cena=ארוחת ערב;ciudad=עיר;queso=גבינה;quién=מי;gato=חתול;gente=אנשים;guerra=מלחמה;perro=כלב;pero=אבל;zapato=נעל;corazón=לב
+> La gente de la ciudad=האנשים של העיר
+> ¿Quién quiere queso?=מי רוצה גבינה?
+> El perro y el gato=הכלב והחתול
+> La cena está en casa=ארוחת הערב בבית
+> Es caro, pero es lindo=זה יקר, אבל זה יפה
+> Tengo un zapato nuevo=יש לי נעל חדשה
+¿ c לפני e, i נשמעת «ס»: cena. בשאר המקרים «ק»: casa. que, qui – «קֶה, קִי». | g לפני e, i נשמעת «ח»: gente. gue, gui – «גֶה, גִי». | rr מגולגלת: perro (כלב) מול pero (אבל). | הסימן ´ מראה איפה להדגיש: corazón.
+
+# seresta|G|Ser o estar|Ser or estar|ser או estar
+soy=אני (מי אני);estoy=אני (איפה, איך);cansado=עייף;casado=נשוי;listo=מוכן;aburrido=משעמם;abierto=פתוח;cerca=קרוב;enfermo=חולה;alto=גבוה;argentino=ארגנטינאי;contento=שמח
+> Soy de Israel, pero estoy en Buenos Aires=אני מישראל, אבל אני בבואנוס איירס
+> Hoy estoy muy cansado=היום אני עייף מאוד
+> Mi hermano es alto=אח שלי גבוה
+> La sopa está fría=המרק קר
+> ¿Estás listo?=אתה מוכן?
+> El libro es aburrido=הספר משעמם
+> La reunión es en la oficina=הפגישה במשרד
+> Estamos contentos=אנחנו שמחים
+¿ ser: זהות, מוצא, תכונה קבועה, מקצוע, זמן. estar: מקום, מצב רוח, מצב זמני. | אותו תואר, שתי משמעויות: es aburrido (הוא משעמם) ו-está aburrido (משעמם לו). | אירוע מתקיים עם ser: la reunión es en la oficina.
+
+# porpara|G|Por o para|Por or para|por או para
+por=בגלל, דרך, במשך;para=בשביל, כדי;gracias por=תודה על;por favor=בבקשה;por eso=לכן;para mí=בשבילי;para qué=לשם מה;por qué=למה;por teléfono=בטלפון;para siempre=לתמיד;por la mañana=בבוקר;por fin=סוף סוף
+> Este regalo es para vos=המתנה הזאת בשבילך
+> Gracias por la ayuda=תודה על העזרה
+> Estudio para aprender=אני לומד כדי לדעת
+> Hablamos por teléfono=דיברנו בטלפון
+> Caminamos por el parque=הלכנו דרך הפארק
+> Es para el lunes=זה ליום שני
+> Lo hago por mi familia=אני עושה את זה בשביל המשפחה שלי
+> ¿Por qué llegaste tarde?=למה איחרת?
+¿ para = מטרה, יעד או מועד: para vos, para aprender, para el lunes. | por = סיבה, דרך, משך או אמצעי: por la lluvia, por el parque, por teléfono. | por qué (שתי מילים) = למה. porque (מילה אחת) = כי.
+
+# subjuntivo|G|Quiero que vengas|The subjunctive|אני רוצה שתבוא
+que venga=שיבוא;que sea=שיהיה;que tengas=שיהיה לך;que haga=שיעשה;que sepas=שתדע;ojalá=הלוואי;es importante=חשוב;espero=אני מקווה;dudo=אני מסופק;para que=כדי ש;antes de que=לפני ש;aunque=למרות ש
+> Quiero que vengas a casa=אני רוצה שתבוא הביתה
+> Ojalá llueva mañana=הלוואי שירד גשם מחר
+> Espero que estés bien=אני מקווה שאתה בסדר
+> Es importante que lo sepas=חשוב שתדע את זה
+> No creo que sea verdad=אני לא חושב שזה נכון
+> Que tengas un buen día=שיהיה לך יום טוב
+> Te lo digo para que entiendas=אני אומר לך את זה כדי שתבין
+> Llamame cuando llegues=תתקשר אליי כשתגיע
+¿ אחרי רצון, תקווה, ספק או רגש + que בא subjuntivo. ההיגיון דומה לעברית: «אני רוצה שתבוא». | החלפת תנועה: hablar → que hable, comer → que coma. | Ojalá באה מערבית, ומשמעותה «הלוואי».
+
+# rioplatense|G|Español de Argentina|Argentine Spanish|ספרדית ארגנטינאית
+vos=אתה;che=היי, תשמע;dale=יאללה, בסדר;pibe=ילד, בחור;laburo=עבודה;plata=כסף;colectivo=אוטובוס;bárbaro=מעולה;quilombo=בלגן;mate=מאטה;acá=כאן;posta=באמת
+> Che, ¿vos de dónde sos?=תשמע, מאיפה אתה?
+> Dale, vamos=יאללה, הולכים
+> ¿Tomamos unos mates?=שותים מאטה?
+> No tengo plata para el colectivo=אין לי כסף לאוטובוס
+> ¡Qué quilombo!=איזה בלגן!
+> Vení acá, pibe=בוא הנה, ילד
+> ¿Posta me lo decís?=אתה אומר לי את זה ברצינות?
+> Quedó bárbaro=יצא מעולה
+¿ במקום tú אומרים vos, והפועל בהטעמה בסוף: vos hablás, vos tenés, vos sos. | ציווי: vení, mirá, decime. | בספרד ובמקסיקו יאמרו: tú hablas, tú tienes, tú eres.
