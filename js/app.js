@@ -756,7 +756,7 @@
       <section class="sec">${tarjetaDedicaciones()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
-    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); window.Extras.alEntrar("inicio"); }
+    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); if (window.Mundo) window.Mundo.atarCinta(); window.Extras.alEntrar("inicio"); }
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
       const i = (+$tef.dataset.i + +b.dataset.p + 3) % 3; $tef.dataset.i = i;
@@ -3799,7 +3799,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
-      case "ensenanzas": case "maasiot": case "brajot": pintarNav("inicio"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
+      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": pintarNav("inicio"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": location.replace("#/"); return;
       case "estadisticas": case "planes": {

@@ -1,0 +1,1167 @@
+{
+"epocas": [
+{
+"id": "jazal",
+"t": {
+"es": "Sabios de la Mishná",
+"en": "Sages of the Mishnah",
+"he": "חז״ל"
+}
+},
+{
+"id": "rishonim",
+"t": {
+"es": "Rishonim",
+"en": "Rishonim",
+"he": "ראשונים"
+}
+},
+{
+"id": "ajaronim",
+"t": {
+"es": "Ajaronim",
+"en": "Acharonim",
+"he": "אחרונים"
+}
+},
+{
+"id": "jasidut",
+"t": {
+"es": "Maestros de la jasidut",
+"en": "Chassidic masters",
+"he": "גדולי החסידות"
+}
+},
+{
+"id": "jabad",
+"t": {
+"es": "Rebeim de Jabad",
+"en": "Chabad Rebbes",
+"he": "רבותינו נשיאינו"
+}
+}
+],
+"tzadikim": [
+{
+"id": "hilel",
+"n": "Hilel HaZakén",
+"he": "הלל הזקן",
+"ep": "jazal",
+"vivio": "Siglo I antes de la era común",
+"donde": "Babilonia y Jerusalem",
+"frase": "El que tuvo paciencia con todos",
+"txt": [
+"Hilel llegó de Babilonia a Jerusalem para estudiar Torá con Shemaiá y Avtalión, los grandes de su generación. Era muy pobre: trabajaba cada día y, de lo poco que ganaba, una parte se le iba en pagar la entrada a la casa de estudio.",
+"Con el tiempo lo nombraron Nasí, el que encabezaba a los sabios. Fue la mitad de una pareja famosa: Hilel y Shamai, cuyas escuelas discutieron cientos de temas. La Guemará dice que las palabras de los dos son verdad, y que la halajá suele seguir a la escuela de Hilel porque sus alumnos eran amables, humildes y enseñaban también la opinión del otro.",
+"De él quedó una paciencia que no se rompía con nada, y frases que todavía se repiten todos los días: «Si no soy yo para mí, ¿quién está para mí? Y si soy solo para mí, ¿qué soy?»."
+],
+"lleva": "Se puede ser firme en lo que uno cree y a la vez tratar bien al que piensa distinto.",
+"libros": [
+"mishna-40"
+],
+"hist": [
+"en-un-solo-pie",
+"hilel-en-el-techo",
+"la-apuesta-de-hilel"
+],
+"bus": "hillel"
+},
+{
+"id": "iojanan-ben-zakai",
+"n": "Rabán Iojanán ben Zakai",
+"he": "רבן יוחנן בן זכאי",
+"ep": "jazal",
+"vivio": "Siglo I",
+"donde": "Jerusalem e Iavne",
+"frase": "Salvó la Torá cuando se perdió el Templo",
+"txt": [
+"Fue el más chico de los alumnos de Hilel, y el que más tuvo que cargar. Le tocó vivir los años en que Roma rodeó Jerusalem y el Segundo Templo fue destruido.",
+"Cuando vio que la ciudad no se podía salvar, salió escondido en un ataúd y logró hablar con Vespasiano, el general romano. Pudo pedir lo que quisiera, y pidió «Iavne y sus sabios»: un lugar donde se siguiera estudiando.",
+"Desde Iavne fijó cómo seguir cumpliendo mitzvot sin Templo. Por él, por ejemplo, se toma el lulav los siete días de Sucot en todos lados, en recuerdo del Mikdash. Sin ese paso, es difícil imaginar cómo hubiera seguido todo."
+],
+"lleva": "Cuando no se puede salvar todo, hay que saber qué es lo que no se puede perder.",
+"libros": [
+"mishna-40"
+],
+"hist": [
+"el-ataud-de-iavne"
+],
+"bus": "yojanan zakkai"
+},
+{
+"id": "rabi-akiva",
+"n": "Rabí Akiva",
+"he": "רבי עקיבא",
+"ep": "jazal",
+"vivio": "Siglos I y II",
+"donde": "Eretz Israel",
+"frase": "Empezó a los cuarenta y llegó más alto que nadie",
+"txt": [
+"Hasta los cuarenta años fue un pastor que no sabía leer. Rajel, la hija de su patrón, vio en él algo que nadie veía, y se casó con él con la condición de que fuera a estudiar.",
+"Llegó a tener veinticuatro mil alumnos, que murieron en los días entre Pésaj y Shavuot. En lugar de rendirse, volvió a empezar con cinco: Rabí Meir, Rabí Iehudá, Rabí Iosé, Rabí Shimón y Rabí Elazar ben Shamúa. De esos cinco sale gran parte de la Torá oral que tenemos hoy.",
+"Decía que «amarás a tu prójimo como a vos mismo» es una regla grande de la Torá. Los romanos lo mataron por enseñar Torá, y murió diciendo el Shemá."
+],
+"lleva": "Nunca es tarde para empezar, y nunca es tarde para empezar de nuevo.",
+"libros": [
+"mishna-40"
+],
+"hist": [
+"la-gota-y-la-piedra",
+"rabi-akiva-y-rajel",
+"todo-es-para-bien",
+"el-zorro-y-los-peces"
+],
+"bus": "akiba"
+},
+{
+"id": "rabi-meir",
+"n": "Rabí Meir Baal HaNes",
+"he": "רבי מאיר בעל הנס",
+"ep": "jazal",
+"vivio": "Siglo II",
+"donde": "Tiberias",
+"frase": "El que iluminaba los ojos de los sabios",
+"txt": [
+"Fue uno de los cinco alumnos con los que Rabí Akiva volvió a empezar. La Guemará cuenta que su nombre venía de la palabra «luz», porque iluminaba los ojos de los sabios en la halajá.",
+"Vivía de su trabajo de escriba. Cuando una mishná no dice quién la enseñó, la regla es que sigue la opinión de Rabí Meir: mucho de lo que estudiamos sin nombre es suyo. Su mujer fue Bruria, una de las grandes sabias del Talmud.",
+"Lo llaman Baal HaNes, «el del milagro», por la historia en la que salvó a su cuñada y le enseñó al guardia a decir «Elahá deMeir, aneni». Hasta hoy es costumbre dar tzedaká en su nombre. Su tumba está en Tiberias."
+],
+"lleva": "Se puede aprender de todos: quedarse con el fruto y dejar la cáscara.",
+"yar": [
+14,
+"Iyar"
+],
+"libros": [
+"mishna-40"
+],
+"hist": [
+"el-deposito",
+"que-terminen-los-pecados",
+"el-ojo-de-rabi-meir"
+],
+"bus": "meir baal hanes"
+},
+{
+"id": "rashbi",
+"n": "Rabí Shimón bar Iojai",
+"he": "רבי שמעון בר יוחאי",
+"ep": "jazal",
+"vivio": "Siglo II",
+"donde": "La Galilea",
+"frase": "La luz escondida de la Torá",
+"txt": [
+"Alumno de Rabí Akiva, habló en contra de los romanos y lo condenaron a muerte. Se escondió con su hijo Elazar en una cueva durante trece años, con un algarrobo y un manantial para vivir, estudiando Torá todo el día.",
+"A él se atribuye el Zohar, el libro central de la parte más profunda de la Torá. Antes de irse de este mundo reveló secretos que no había contado nunca, y pidió que ese día fuera de alegría y no de tristeza.",
+"Por eso en Lag BaOmer se prenden fogatas y miles de personas viajan a Merón, donde está enterrado."
+],
+"lleva": "Lo que uno estudia cuando nadie lo ve es lo que después ilumina a los demás.",
+"yar": [
+18,
+"Iyar"
+],
+"libros": [
+"zohar",
+"kabala-tikunei-zohar"
+],
+"hist": [
+"trece-anos-en-la-cueva",
+"ben-temalion"
+],
+"bus": "shimon bar yojai rashbi lag baomer meron"
+},
+{
+"id": "rabi-iehuda-hanasi",
+"n": "Rabí Iehudá HaNasí",
+"he": "רבי יהודה הנשיא",
+"ep": "jazal",
+"vivio": "Siglo II y principios del III",
+"donde": "Beit Shearim y Tzipori",
+"frase": "El que juntó la Mishná",
+"txt": [
+"La Guemará cuenta que nació el día en que murió Rabí Akiva. Lo llamaban directamente «Rabí», sin nombre, o Rabenu HaKadosh.",
+"Era muy rico y muy cercano a un emperador romano al que el Talmud llama Antoninus. Usó esa tranquilidad para algo enorme: hasta entonces la Torá oral pasaba de maestro a alumno, y él vio que con las persecuciones y los viajes se podía perder. Juntó, ordenó y editó las enseñanzas en la Mishná, los seis órdenes que estudiamos hasta hoy.",
+"Antes de morir levantó los diez dedos al cielo y dijo que se había esforzado en la Torá con los diez, y que no había disfrutado de este mundo ni con el más chiquito."
+],
+"lleva": "Tener mucho no es un problema: la pregunta es para qué lo usás.",
+"yar": [
+15,
+"Kislev"
+],
+"libros": [
+"mishna-40"
+],
+"hist": [
+"el-ternero-y-las-comadrejas",
+"el-ciego-y-el-rengo"
+],
+"bus": "yehuda hanasi rebi mishna"
+},
+{
+"id": "rashi",
+"n": "Rashi",
+"he": "רש״י",
+"ep": "rishonim",
+"vivio": "1040–1105",
+"donde": "Troyes, Francia",
+"frase": "El maestro de todos los maestros",
+"txt": [
+"Rabí Shlomó Itzjaki nació en Troyes, en el norte de Francia. De joven viajó a estudiar a las ieshivot de Maguncia y Worms, y volvió a su ciudad a enseñar.",
+"Escribió un comentario sobre casi todo el Tanaj y casi todo el Talmud. Su secreto es que siempre parece fácil: con tres palabras saca una duda que al alumno todavía no se le había ocurrido. Sin su comentario, para la mayoría la Guemará sería un libro cerrado.",
+"Tuvo hijas, y sus yernos y nietos fueron de los más grandes de la generación siguiente: Rashbam y Rabenu Tam, de los primeros Tosafot. En sus últimos años le tocó ver la Primera Cruzada, que destruyó las comunidades donde había estudiado."
+],
+"lleva": "Explicar difícil lo puede hacer cualquiera. Explicar simple es el trabajo de verdad.",
+"yar": [
+29,
+"Tamuz"
+],
+"libros": [
+"tanaj-01"
+],
+"hist": [
+"el-muro-de-la-madre-de-rashi"
+],
+"bus": "rabi shlomo itzjaki"
+},
+{
+"id": "rambam",
+"n": "El Rambam",
+"he": "רמב״ם",
+"ep": "rishonim",
+"vivio": "1138–1204",
+"donde": "Córdoba, Fez y Egipto",
+"frase": "De Moshé a Moshé no hubo como Moshé",
+"txt": [
+"Rabí Moshé ben Maimón nació en Córdoba. Era chico cuando los almohades conquistaron la ciudad y su familia tuvo que irse. Pasaron por Fez y por Eretz Israel hasta quedarse en Egipto.",
+"Su hermano David mantenía a la familia, y murió en un naufragio. El Rambam estuvo enfermo de tristeza un año entero, y después salió a trabajar de médico. Llegó a atender en la corte de El Cairo, y a la noche, agotado, seguía recibiendo enfermos y contestando preguntas de comunidades de todo el mundo.",
+"En medio de eso escribió el Mishné Torá, catorce libros que ordenan toda la halajá, en un hebreo clarísimo; el comentario a la Mishná; el Sefer HaMitzvot, y el Moré Nevujim. Está enterrado en Tiberias. Hoy miles de personas estudian el Mishné Torá todos los días."
+],
+"lleva": "No hace falta tener la vida resuelta para hacer algo grande: él lo hizo cansado y entre pacientes.",
+"yar": [
+20,
+"Tevet"
+],
+"libros": [
+"rambam-01",
+"halaja-sefer-hamitzvot",
+"musar-more-nevujim"
+],
+"hist": [],
+"bus": "maimonides moshe ben maimon"
+},
+{
+"id": "ramban",
+"n": "El Ramban",
+"he": "רמב״ן",
+"ep": "rishonim",
+"vivio": "1194–1270",
+"donde": "Girona y Eretz Israel",
+"frase": "Defendió la Torá delante del rey",
+"txt": [
+"Rabí Moshé ben Najmán nació en Girona. Fue médico, posek, comentarista y cabalista. Su comentario a la Torá discute con Rashi y con Ibn Ezra con mucho respeto, y deja asomar la parte escondida de la Torá.",
+"En 1263 lo obligaron a debatir en público, en Barcelona, delante del rey Jaime I de Aragón. Pidió hablar con libertad, se la dieron, y defendió a los iehudim sin achicarse. El rey le reconoció lo bien que había argumentado, pero al final tuvo que irse del país.",
+"Con más de setenta años llegó a Eretz Israel y encontró una Jerusalem en ruinas, casi sin iehudim. Se puso a levantar una casa de estudio y una comunidad."
+],
+"lleva": "A los setenta, en una ciudad destruida, él no miró las ruinas: empezó a construir.",
+"yar": [
+11,
+"Nisan"
+],
+"libros": [
+"ramban-t-01"
+],
+"hist": [],
+"bus": "najmanides moshe ben najman"
+},
+{
+"id": "iehuda-halevi",
+"n": "Rabí Iehudá HaLeví",
+"he": "רבי יהודה הלוי",
+"ep": "rishonim",
+"vivio": "Alrededor de 1075–1141",
+"donde": "España, Egipto y Eretz Israel",
+"frase": "Mi corazón está en el oriente",
+"txt": [
+"Fue médico y uno de los más grandes poetas en hebreo de todos los tiempos. Muchos de sus poemas se siguen cantando en Shabat y se dicen en Tishá BeAv.",
+"Escribió el Kuzari, que cuenta la charla entre un rey que busca la verdad y un sabio de Israel. Su idea central: la emuná no arranca de una teoría sino de algo que vivió un pueblo entero, la salida de Egipto y el Sinaí.",
+"Escribía que su corazón estaba en el oriente mientras él vivía en el extremo de occidente. Ya grande, dejó familia, fama y comodidad, y viajó a Eretz Israel. Una tradición cuenta que murió en las puertas de Jerusalem."
+],
+"lleva": "Si algo te tira de verdad, en algún momento hay que subirse al barco.",
+"libros": [
+"musar-kuzari"
+],
+"hist": [],
+"bus": "kuzari yehuda halevi"
+},
+{
+"id": "iosef-caro",
+"n": "Rabí Iosef Caro",
+"he": "רבי יוסף קארו",
+"ep": "ajaronim",
+"vivio": "1488–1575",
+"donde": "De la Península Ibérica a Tzfat",
+"frase": "El que preparó la mesa",
+"txt": [
+"Era un chico cuando expulsaron a los iehudim de España. Creció entre mudanzas, y terminó en Tzfat, que en esos años estaba llena de gigantes.",
+"Durante veinte años escribió el Beit Iosef, que busca el origen de cada halajá y compara todas las opiniones, y le dedicó muchos años más a corregirlo. Después hizo un resumen para que cualquiera pudiera repasar la halajá en poco tiempo: lo llamó Shulján Aruj, «la mesa servida».",
+"Ese resumen terminó siendo el código de halajá más importante del pueblo judío. También escribió el Kesef Mishné sobre el Rambam."
+],
+"lleva": "Lo simple que usa todo el mundo suele tener veinte años de trabajo atrás.",
+"yar": [
+13,
+"Nisan"
+],
+"libros": [
+"shulchan-aruj-oraj-jaim",
+"beit-iosef-oj"
+],
+"hist": [],
+"bus": "yosef karo shuljan aruj beit yosef mejaber"
+},
+{
+"id": "rama",
+"n": "El Ramá",
+"he": "רמ״א",
+"ep": "ajaronim",
+"vivio": "Alrededor de 1530–1572",
+"donde": "Cracovia, Polonia",
+"frase": "El que puso el mantel",
+"txt": [
+"Rabí Moshé Isserles fue rabino de Cracovia siendo muy joven, y abrió una ieshivá en la que él mismo mantenía a los alumnos.",
+"Estaba escribiendo su propia obra sobre el Tur cuando le llegó el Beit Iosef. En vez de competir, la convirtió en notas. Y cuando salió el Shulján Aruj, que seguía sobre todo las costumbres sefaradíes, le agregó las ashkenazíes. Si aquel libro era «la mesa servida», al suyo le puso HaMapá: «el mantel».",
+"Gracias a eso hay un solo libro para todos: en la misma página conviven las dos tradiciones."
+],
+"lleva": "Cuando alguien ya hizo lo que ibas a hacer, a veces lo más grande es sumarle.",
+"yar": [
+18,
+"Iyar"
+],
+"libros": [
+"shulchan-aruj-oraj-jaim"
+],
+"hist": [],
+"bus": "rema moshe isserles"
+},
+{
+"id": "arizal",
+"n": "El Arizal",
+"he": "האר״י ז״ל",
+"ep": "ajaronim",
+"vivio": "1534–1572",
+"donde": "Jerusalem, Egipto y Tzfat",
+"frase": "Menos de tres años que cambiaron todo",
+"txt": [
+"Rabí Itzjak Luria nació en Jerusalem. Quedó huérfano de padre de chico y lo criaron en Egipto, en la casa de un tío. Allá estudió con Rabí Betzalel Ashkenazi, y después pasó años apartado, junto al Nilo, metido en el Zohar.",
+"En 1570 llegó a Tzfat. Enseñó ahí menos de tres años y murió a los treinta y ocho. Casi no escribió: lo que sabemos es lo que anotó su alumno Rabí Jaim Vital, en libros como Etz Jaim y Shaar HaGuilgulim.",
+"Con ese tiempo tan corto alcanzó para cambiar la forma de entender la Torá, la tefilá y las mitzvot. El nusaj del sidur de Jabad se llama «Nusaj HaArí» por él."
+],
+"lleva": "No se mide cuánto tiempo tuviste sino qué hiciste con él.",
+"yar": [
+5,
+"Av"
+],
+"libros": [
+"kabala-etz-jaim",
+"kabala-shaar-hagilgulim"
+],
+"hist": [
+"el-arizal-y-las-almas"
+],
+"bus": "ari hakadosh itzjak luria"
+},
+{
+"id": "maharal",
+"n": "El Maharal de Praga",
+"he": "מהר״ל מפראג",
+"ep": "ajaronim",
+"vivio": "Principios del siglo XVI–1609",
+"donde": "Praga",
+"frase": "Mucho más que el Golem",
+"txt": [
+"Rabí Iehudá Loew fue rabino en Moravia, en Poznan y en Praga. Todo el mundo lo conoce por la leyenda del Golem, que no aparece en ninguno de sus libros.",
+"Lo que sí dejó es una obra enorme: Gur Arié sobre Rashi, Netivot Olam sobre las midot, Tiféret Israel sobre la Torá, Netzaj Israel sobre el exilio y la gueulá. Explica las historias más raras del Talmud mostrando que cada detalle dice algo profundo.",
+"También peleó por cómo se enseña a los chicos: primero Jumash, después Mishná, después Guemará, cada cosa en su edad. El Alter Rebe venía de su familia."
+],
+"lleva": "Cuando algo de la Torá te parece raro, ahí suele estar lo más profundo.",
+"yar": [
+18,
+"Elul"
+],
+"libros": [
+"majshava-netivot-olam",
+"majshava-tiferet-israel"
+],
+"hist": [
+"el-golem-de-praga"
+],
+"bus": "yehuda loew golem"
+},
+{
+"id": "shela",
+"n": "El Shelá HaKadosh",
+"he": "השל״ה הקדוש",
+"ep": "ajaronim",
+"vivio": "Alrededor de 1560–1630",
+"donde": "Praga y Eretz Israel",
+"frase": "La tefilá de los padres por los hijos",
+"txt": [
+"Rabí Ieshaiá HaLeví Horowitz fue rabino de comunidades importantes, entre ellas Fráncfort y Praga. Cuando quedó viudo, dejó todo y subió a Eretz Israel.",
+"En Jerusalem encontró una comunidad que crecía, hasta que un gobernador metió preso al rabino y a otros para sacarles plata. Después de eso siguió hacia el norte. Está enterrado en Tiberias, al lado del Rambam.",
+"Lo llaman por las iniciales de su libro, Shnei Lujot HaBrit, que mezcla halajá, musar y kabalá y que escribió como herencia para sus hijos. De ahí viene la famosa Tefilat HaShelá, que muchos padres dicen antes de Rosh Jódesh Siván."
+],
+"lleva": "La mejor herencia es lo que querés que tus hijos sepan.",
+"yar": [
+11,
+"Nisan"
+],
+"libros": [
+"musar-shenei-lujot-haberit"
+],
+"hist": [],
+"bus": "shla horowitz"
+},
+{
+"id": "or-hajaim",
+"n": "El Or HaJaim HaKadosh",
+"he": "אור החיים הקדוש",
+"ep": "ajaronim",
+"vivio": "1696–1743",
+"donde": "Salé, Marruecos, y Jerusalem",
+"frase": "El comentario que brilla",
+"txt": [
+"Rabí Jaim ben Atar nació en Salé, Marruecos. Pasó pobreza y persecuciones, y vivía de su trabajo para no depender de nadie.",
+"Escribió Or HaJaim, un comentario a la Torá que los jasidim estudian con un cariño especial. Se cuenta que el Baal Shem Tov quiso muchísimo encontrarse con él y no pudo.",
+"Viajó a Eretz Israel con un grupo de alumnos y abrió una ieshivá en Jerusalem. Vivió ahí menos de un año. Está enterrado en el Monte de los Olivos, y en su iortzait van miles de personas."
+],
+"lleva": "Sumarle un viaje largo a un sueño grande vale la pena, aunque el tiempo después sea corto.",
+"yar": [
+15,
+"Tamuz"
+],
+"libros": [
+"or-hajaim-01"
+],
+"hist": [],
+"bus": "jaim ben attar"
+},
+{
+"id": "ramjal",
+"n": "El Ramjal",
+"he": "רמח״ל",
+"ep": "ajaronim",
+"vivio": "1707–1746",
+"donde": "Padua, Ámsterdam y Acre",
+"frase": "El camino de los rectos",
+"txt": [
+"Rabí Moshé Jaim Luzzatto nació en Padua, Italia, y de muy joven ya sabía Torá, kabalá, gramática y poesía. Eso le trajo problemas: muchos rabinos desconfiaron, y lo obligaron a dejar de enseñar kabalá.",
+"Se mudó a Ámsterdam y trabajó puliendo lentes. Ahí escribió Mesilat Iesharim, una escalera paso a paso para mejorar como persona, que hoy se estudia en casi todas las ieshivot, y Dérej Hashem, que explica los fundamentos de la emuná con un orden increíble.",
+"Subió a Eretz Israel y murió en una epidemia, con su familia, antes de cumplir cuarenta. Los mismos libros que discutieron en su época hoy los estudia todo el mundo."
+],
+"lleva": "Uno mejora de a un escalón, no de un salto.",
+"yar": [
+26,
+"Iyar"
+],
+"libros": [
+"musar-mesilat-iesharim",
+"majshava-derej-hashem"
+],
+"hist": [],
+"bus": "luzzatto luzato mesilat yesharim"
+},
+{
+"id": "gaon-de-vilna",
+"n": "El Gaón de Vilna",
+"he": "הגאון מווילנא",
+"ep": "ajaronim",
+"vivio": "1720–1797",
+"donde": "Vilna, Lituania",
+"frase": "Ni un minuto perdido",
+"txt": [
+"Rabí Eliahu de Vilna ya era famoso de chico por su memoria. Nunca aceptó un cargo de rabino: quería estudiar.",
+"Se cuenta que dormía apenas un par de horas por día, de a ratitos, y que estudiaba con los pies en agua fría para no dormirse. Dejó notas sobre casi toda la Torá: Tanaj, Mishná, los dos Talmud, Shulján Aruj y Zohar. Muchas veces corrige un texto con una sola palabra y todo cierra.",
+"Su alumno Rabí Jaim fundó la ieshivá de Volozhin, el modelo de las ieshivot lituanas. Otros alumnos suyos subieron a Eretz Israel y ayudaron a renovar las comunidades de Tzfat y Jerusalem."
+],
+"lleva": "Cinco minutos también son tiempo de estudio.",
+"yar": [
+19,
+"Tishri"
+],
+"libros": [
+"shulchan-aruj-oraj-jaim"
+],
+"hist": [],
+"bus": "gra eliahu eliyahu vilna"
+},
+{
+"id": "jida",
+"n": "El Jidá",
+"he": "החיד״א",
+"ep": "ajaronim",
+"vivio": "1724–1806",
+"donde": "Jerusalem y Livorno",
+"frase": "El viajero de los libros",
+"txt": [
+"Rabí Jaim Iosef David Azulai nació en Jerusalem y fue alumno del Or HaJaim. Lo eligieron para viajar por el mundo juntando tzedaká para las comunidades de Eretz Israel.",
+"Cruzó Europa y el norte de África, a veces en condiciones muy duras, y anotó todo en un diario que se lee como una novela. En cada ciudad pedía lo mismo: ver los manuscritos. Con eso armó Shem HaGuedolim, una especie de enciclopedia de sabios y libros.",
+"Escribió decenas de obras. Pasó sus últimos años en Livorno, y en 1960 trajeron sus restos a Jerusalem."
+],
+"lleva": "A cualquier lugar que vayas, buscá qué se puede aprender ahí.",
+"yar": [
+11,
+"Adar"
+],
+"libros": [],
+"hist": [],
+"bus": "azulai chida"
+},
+{
+"id": "kitzur",
+"n": "Rabí Shlomó Ganzfried",
+"he": "רבי שלמה גאנצפריד",
+"ep": "ajaronim",
+"vivio": "1804–1886",
+"donde": "Ungvar, Hungría",
+"frase": "El autor del Kitzur Shulján Aruj",
+"txt": [
+"Quedó huérfano de chico y lo crió uno de los rabinos de la ciudad. De joven probó con el comercio, le fue mal, y terminó siendo rabino y juez en su ciudad, Ungvar.",
+"Vio que la gente común, que trabajaba todo el día, no tenía cómo saber la halajá: los libros eran largos y difíciles. Entonces escribió el Kitzur Shulján Aruj, con las leyes del día a día en un lenguaje simple.",
+"Fue un éxito enorme ya en su época, y desde entonces se imprimió una y otra vez, y se tradujo a muchos idiomas. Para muchísimas familias fue el primer libro de halajá de la casa."
+],
+"lleva": "Hacer algo que la gente pueda usar es una forma de grandeza.",
+"yar": [
+28,
+"Tamuz"
+],
+"libros": [
+"kitzur-shulchan-aruj"
+],
+"hist": [],
+"bus": "ganzfried kitzur"
+},
+{
+"id": "salanter",
+"n": "Rabí Israel Salanter",
+"he": "רבי ישראל סלנטר",
+"ep": "ajaronim",
+"vivio": "1809–1883",
+"donde": "Lituania y Alemania",
+"frase": "El padre del musar",
+"txt": [
+"Era un genio del Talmud que se dio cuenta de algo incómodo: se puede saber muchísima Torá y seguir teniendo mal carácter. Entonces dijo que las midot hay que estudiarlas y entrenarlas, igual que la Guemará.",
+"Así empezó el movimiento del Musar: estudiar libros de musar todos los días, en voz alta, con emoción, y revisar la propia conducta. Al principio hubo resistencia. Con el tiempo entró en casi todas las ieshivot de Lituania.",
+"De él se cuentan sobre todo cosas chiquitas: cómo cuidaba que una mitzvá suya no le cayera encima a otra persona."
+],
+"lleva": "Que tu mitzvá no la pague otro.",
+"yar": [
+25,
+"Shevat"
+],
+"libros": [
+"musar-mesilat-iesharim"
+],
+"hist": [
+"salanter-y-el-colera",
+"mientras-arde-la-vela"
+],
+"bus": "musar lipkin"
+},
+{
+"id": "ben-ish-jai",
+"n": "El Ben Ish Jai",
+"he": "הבן איש חי",
+"ep": "ajaronim",
+"vivio": "1835–1909",
+"donde": "Bagdad",
+"frase": "La voz de los iehudim de Bagdad",
+"txt": [
+"Rabí Iosef Jaim era muy joven cuando murió su padre, el jajam de Bagdad, y la comunidad le pidió que siguiera en su lugar. Durante cincuenta años habló cada Shabat delante de miles de personas.",
+"Mezclaba halajá, kabalá, historias y parábolas, y lo entendían todos: el sabio y el que recién llegaba del mercado. De esas charlas salió Ben Ish Jai, ordenado por parashá, que muchas comunidades sefaradíes estudian hasta hoy.",
+"No cobraba por su trabajo y costeaba él mismo sus libros. También escribió un libro de halajá pensado para las mujeres, algo muy poco común en su época."
+],
+"lleva": "Hablar para que entiendan todos no es bajar el nivel: es respeto.",
+"yar": [
+13,
+"Elul"
+],
+"libros": [],
+"hist": [],
+"bus": "yosef jaim bagdad ben ish chai"
+},
+{
+"id": "jafetz-jaim",
+"n": "El Jafetz Jaim",
+"he": "החפץ חיים",
+"ep": "ajaronim",
+"vivio": "1838–1933",
+"donde": "Radin",
+"frase": "El que nos enseñó a cuidar la boca",
+"txt": [
+"Rabí Israel Meir HaCohén vivió casi toda su vida en Radin, un pueblito. Tenía un almacén chico con su mujer, y se cuenta que lo cerraba temprano para no sacarles clientes a los demás.",
+"Su primer libro, Jafetz Jaim, trata sobre lashón hará, y le quedó de nombre. Después escribió la Mishná Brurá, a la que le dedicó más de veinte años, y que hoy es el libro de halajá de todos los días en muchísimas casas.",
+"Era uno de los rabinos más respetados del mundo y vivía con una mesa y unos bancos. No quería honores, y trataba a cada persona como si fuera la única."
+],
+"lleva": "Una palabra que no dijiste también es una mitzvá.",
+"yar": [
+24,
+"Elul"
+],
+"libros": [
+"mishna-brura"
+],
+"hist": [
+"los-muebles-del-jafetz-jaim",
+"nos-estan-viendo"
+],
+"bus": "chofetz chaim israel meir hacohen mishna brura"
+},
+{
+"id": "sara-schenirer",
+"n": "Sara Schenirer",
+"he": "שרה שנירר",
+"ep": "ajaronim",
+"vivio": "1883–1935",
+"donde": "Cracovia, Polonia",
+"frase": "La modista que abrió una escuela",
+"txt": [
+"Era modista en Cracovia. Veía que los varones iban al jéder y a la ieshivá, y que las chicas crecían sin que nadie les enseñara Torá, y se iban alejando. Pensó: les hago la ropa a medida, pero ¿quién les viste el alma?",
+"En 1917 empezó con un grupito de nenas en su taller. Buscó y recibió el apoyo de grandes rabinos de su tiempo, y así nació Beis Iaakov.",
+"En pocos años había cientos de escuelas y decenas de miles de alumnas. No tuvo hijos, y miles de chicas la llamaban mamá. Hoy hay escuelas Beis Iaakov en todo el mundo."
+],
+"lleva": "Si ves que falta algo y nadie lo hace, capaz te toca a vos.",
+"yar": [
+26,
+"Adar I"
+],
+"libros": [],
+"hist": [],
+"bus": "beis yaakov mujeres schenirer"
+},
+{
+"id": "arie-levin",
+"n": "Rabí Arié Levin",
+"he": "רבי אריה לוין",
+"ep": "ajaronim",
+"vivio": "1885–1969",
+"donde": "Jerusalem",
+"frase": "El tzadik de Jerusalem",
+"txt": [
+"Vivía en una piecita humilde de Jerusalem y se ocupaba de los que nadie visitaba: enfermos de lepra, presos, viudas y gente sola.",
+"Durante el Mandato Británico iba cada Shabat, caminando, a rezar con los presos de la resistencia. Les llevaba noticias de las familias, y a las familias noticias de ellos. No les preguntaba de qué partido eran.",
+"Fue también el que acompañaba a los alumnos de la escuela Etz Jaim: miraba si tenían los zapatos rotos o si habían desayunado. No dejó libros enormes. Dejó una forma de mirar a la gente."
+],
+"lleva": "A veces la mitzvá más grande es ir a ver a alguien.",
+"yar": [
+9,
+"Nisan"
+],
+"libros": [],
+"hist": [
+"nos-duele-la-pierna"
+],
+"bus": "aryeh levin"
+},
+{
+"id": "baba-sali",
+"n": "El Baba Sali",
+"he": "בבא סאלי",
+"ep": "ajaronim",
+"vivio": "1889–1984",
+"donde": "Marruecos y Netivot",
+"frase": "Rezar por el pueblo",
+"txt": [
+"Rabí Israel Abujatzira nació en la región de Tafilalt, en Marruecos, en una familia de tzadikim. Desde chico estudiaba, ayunaba y rezaba con una fuerza que impresionaba a todos.",
+"Cuando mataron a su hermano mayor, Rabí David, le tocó guiar a la comunidad. Más adelante subió a Eretz Israel y se quedó en Netivot, un pueblo del sur donde vivía mucha gente que recién llegaba.",
+"A su puerta venían a pedir una brajá de todos lados: sefaradíes, ashkenazíes, religiosos y no religiosos. Él contestaba con mucha simpleza, casi siempre con una brajá y un poco de agua. Su tumba en Netivot es uno de los lugares más visitados del país."
+],
+"lleva": "La puerta abierta para todos, sin preguntar de dónde vienen.",
+"yar": [
+4,
+"Shevat"
+],
+"libros": [],
+"hist": [],
+"bus": "israel abujatzera abuhatzeira netivot"
+},
+{
+"id": "baal-shem-tov",
+"n": "El Baal Shem Tov",
+"he": "הבעל שם טוב",
+"ep": "jasidut",
+"vivio": "1698–1760",
+"donde": "Okop y Mezhibuzh",
+"frase": "El que prendió el fuego de la jasidut",
+"txt": [
+"Rabí Israel ben Eliezer quedó huérfano muy chico. Su padre le dejó dos frases: no le tengas miedo a nada, solo a Hashem; y amá a cada iehudí con todo el corazón.",
+"Durante años vivió escondido: fue ayudante en el jéder y llevaba a los chicos cantando a la escuela, y trabajó con las manos en las montañas. A los treinta y seis empezó a enseñar en público.",
+"Decía que Hashem está en todo, que cada cosa que uno ve u oye le enseña algo, y que la alegría y una tefilá sincera del más simple llegan más alto que mil cálculos. Él no escribió libros: lo que tenemos lo anotaron sus alumnos. De ahí sale toda la jasidut."
+],
+"lleva": "De todo lo que veas hoy, hay algo que te están queriendo enseñar.",
+"yar": [
+6,
+"Sivan"
+],
+"libros": [
+"jasidut-keter-shem-tov",
+"jasidut-tzavaat-harivash",
+"jasidut-shivjei-habesht"
+],
+"hist": [
+"lo-que-le-dijo-su-padre",
+"la-revelacion-del-besht",
+"baruj-hashem-del-besht",
+"flauta-iom-kipur"
+],
+"bus": "besht israel ben eliezer"
+},
+{
+"id": "maguid",
+"n": "El Maguid de Mezritch",
+"he": "המגיד ממזריטש",
+"ep": "jasidut",
+"vivio": "Principios del siglo XVIII–1772",
+"donde": "Mezritch",
+"frase": "El maestro de los maestros",
+"txt": [
+"Rabí Dov Ber era un gran estudioso y un predicador conocido, y estaba enfermo. Fue a ver al Baal Shem Tov sin muchas ganas, y se quedó para siempre.",
+"Después de la partida del Baal Shem Tov quedó al frente. Casi no viajaba por su salud, así que la gente fue a él, y en su casa se formó una generación increíble: el Alter Rebe, Rabí Levi Itzjak de Berditchev, Rabí Elimélej, Rabí Zusia, Rabí Menajem Najum de Chernóbil y muchos más.",
+"Los mandó a cada uno a una región distinta, y así la jasidut llegó a toda Europa oriental. Partió un 19 de Kislev, la misma fecha en que años después liberaron al Alter Rebe."
+],
+"lleva": "A veces lo más grande que hacés es formar a otros.",
+"yar": [
+19,
+"Kislev"
+],
+"libros": [
+"jasidut-maguid-devarav-leiaakov"
+],
+"hist": [
+"el-maguid-llega-al-besht"
+],
+"bus": "dov ber mezeritch maggid"
+},
+{
+"id": "elimelej",
+"n": "Rabí Elimélej de Lizhensk",
+"he": "רבי אלימלך מליזענסק",
+"ep": "jasidut",
+"vivio": "1717–1787",
+"donde": "Lizhensk, Polonia",
+"frase": "El padre de la jasidut polaca",
+"txt": [
+"Junto con su hermano Zusia anduvo años de pueblo en pueblo, como un pobre más, sin decir quién era, para trabajar sobre sí mismo y acercar a la gente.",
+"Fue alumno del Maguid de Mezritch y se instaló en Lizhensk. De sus alumnos salieron casi todas las ramas de la jasidut de Polonia y Galitzia: el Jozé de Lublin, el Maguid de Kozhnitz, el Ohev Israel de Apta.",
+"Su libro, Nóam Elimélej, habla de cuál es el trabajo de un tzadik y cómo se une la gente a él. También es muy conocida la tefilá que escribió para decir antes de rezar, en la que pide ver lo bueno del otro y no lo que le falta."
+],
+"lleva": "Pedir ver lo bueno en el otro, y no lo que le falta.",
+"yar": [
+21,
+"Adar"
+],
+"libros": [
+"jasidut-noam-elimelej"
+],
+"hist": [
+"los-golpes-de-la-posada",
+"el-balde-en-la-celda"
+],
+"bus": "elimelech lizensk noam"
+},
+{
+"id": "zusia",
+"n": "Rabí Zusia de Anipoli",
+"he": "רבי זושא מאניפולי",
+"ep": "jasidut",
+"vivio": "1718–1800",
+"donde": "Anipoli",
+"frase": "El que siempre estaba agradecido",
+"txt": [
+"Era hermano de Rabí Elimélej, y muy distinto. No quiso ser rebe con corte ni dirigir multitudes. Vivió pobre, enfermo muchas veces, y nadie lo escuchó quejarse.",
+"De sí mismo hablaba siempre como «Zusia», en tercera persona, sin darse importancia. Los sabios de su tiempo lo tenían por un grande de verdad: su firma aparece en una de las aprobaciones del Tania.",
+"Sus historias son cortitas y se te quedan pegadas. La más famosa: decía que en el cielo no le iban a preguntar por qué no fue Moshé Rabenu, sino por qué no fue Zusia."
+],
+"lleva": "No tenés que ser otro. Tenés que ser vos, entero.",
+"yar": [
+2,
+"Shevat"
+],
+"libros": [
+"jasidut-tania"
+],
+"hist": [
+"por-que-no-fuiste-zusia",
+"el-que-nunca-sufrio",
+"zusia-y-los-pajaros"
+],
+"bus": "zushe zusha"
+},
+{
+"id": "levi-itzjak",
+"n": "Rabí Levi Itzjak de Berditchev",
+"he": "רבי לוי יצחק מברדיטשוב",
+"ep": "jasidut",
+"vivio": "1740–1809",
+"donde": "Berditchev",
+"frase": "El abogado del pueblo de Israel",
+"txt": [
+"Alumno del Maguid de Mezritch, fue rabino de varias ciudades y lo persiguieron por ser jasid, hasta que llegó a Berditchev, donde estuvo más de veinte años.",
+"Se lo recuerda por una cosa: siempre encontraba algo bueno para decir de un iehudí. Y se lo decía a Hashem, en ídish, en medio de la tefilá, como un abogado defendiendo a su cliente.",
+"Escribió Kedushat Leví, sobre la parashá y las fiestas. Una costumbre cuenta que quien menciona su nombre pide que se ablanden los juicios."
+],
+"lleva": "Antes de criticar a alguien, buscale una defensa.",
+"yar": [
+25,
+"Tishri"
+],
+"libros": [
+"jasidut-kedushat-levi"
+],
+"hist": [
+"la-cuenta-del-sastre",
+"el-jametz-de-berditchev",
+"hay-un-dios-en-el-mundo",
+"el-que-fumaba-en-shabat"
+],
+"bus": "berdichev levi yitzchak"
+},
+{
+"id": "chernobil",
+"n": "Rabí Menajem Najum de Chernóbil",
+"he": "רבי מנחם נחום מצ׳רנוביל",
+"ep": "jasidut",
+"vivio": "1730–1797",
+"donde": "Chernóbil",
+"frase": "La luz que hay adentro de todo",
+"txt": [
+"Fue de los pocos que llegaron a estar con el Baal Shem Tov y después con el Maguid de Mezritch. Vivía con muy poco, y lo que juntaba lo usaba para liberar presos y ayudar a familias pobres.",
+"Su libro, Meor Einaim, es uno de los primeros de jasidut que se imprimieron. Repite una idea de mil formas: Hashem está en todos lados, también adentro de lo que parece oscuro, y el trabajo es encontrarlo ahí.",
+"De su hijo Rabí Mordejai y sus nietos salieron muchas dinastías jasídicas de Ucrania."
+],
+"lleva": "Hasta en el momento más oscuro hay una luz escondida: buscala.",
+"yar": [
+11,
+"Heshvan"
+],
+"libros": [
+"jasidut-meor-einaim"
+],
+"hist": [],
+"bus": "chernobyl twersky meor enaim najum"
+},
+{
+"id": "najman",
+"n": "Rabí Najman de Breslov",
+"he": "רבי נחמן מברסלב",
+"ep": "jasidut",
+"vivio": "1772–1810",
+"donde": "Mezhibuzh, Breslov y Uman",
+"frase": "Prohibido bajar los brazos",
+"txt": [
+"Era bisnieto del Baal Shem Tov. De joven viajó a Eretz Israel en plena guerra de Napoleón, y volvió diciendo que a cualquier lado que fuera, iba hacia allá.",
+"Enseñó a hablar con Hashem todos los días con las propias palabras, como con un amigo; a buscar siempre un puntito bueno en uno mismo y en el otro; y que es una gran mitzvá estar siempre alegre. También contó cuentos largos, de reyes y princesas, llenos de secretos.",
+"Murió de tuberculosis a los treinta y ocho, en Uman. Sus enseñanzas las escribió su alumno Rabí Natán. Cada Rosh Hashaná viajan a su tumba decenas de miles de personas."
+],
+"lleva": "Si creés que se puede arruinar, creé que se puede arreglar.",
+"yar": [
+18,
+"Tishri"
+],
+"libros": [],
+"hist": [
+"el-principe-pavo",
+"el-sabio-y-el-simple",
+"el-trigo-que-volvia-loco"
+],
+"bus": "breslev nachman uman"
+},
+{
+"id": "moshe-leib",
+"n": "Rabí Moshé Leib de Sasov",
+"he": "רבי משה לייב מסאסוב",
+"ep": "jasidut",
+"vivio": "1745–1807",
+"donde": "Sasov",
+"frase": "Querer es saber qué le duele al otro",
+"txt": [
+"Fue alumno de Rabí Shmelke de Nikolsburg. Lo conocían como «el padre de las viudas y los huérfanos», y no era una forma de decir: se ocupaba de ellos uno por uno.",
+"Cuidaba enfermos con sus propias manos y se pasaba la vida juntando plata para liberar presos. Se cuenta que aprendió qué es el amor escuchando a dos campesinos en una posada.",
+"Escribió jidushim sobre el Talmud, pero lo que quedó de él son sobre todo sus actos."
+],
+"lleva": "¿Sabés qué le hace falta hoy a alguien que decís que querés?",
+"yar": [
+4,
+"Shevat"
+],
+"libros": [],
+"hist": [
+"el-amor-de-sasov"
+],
+"bus": "sassov"
+},
+{
+"id": "simja-bunim",
+"n": "Rabí Simja Bunim de Pshisja",
+"he": "רבי שמחה בונים מפשיסחא",
+"ep": "jasidut",
+"vivio": "1765–1827",
+"donde": "Pshisja, Polonia",
+"frase": "El farmacéutico que llegó a rebe",
+"txt": [
+"No tenía el recorrido típico: fue comerciante, viajó a las ferias de Alemania, sabía idiomas y se recibió de farmacéutico.",
+"Después de estudiar con el Iehudí HaKadosh quedó al frente de Pshisja. Ahí no interesaban las apariencias ni los milagros: había que pensar, ser sincero y no engañarse a uno mismo.",
+"De su escuela salieron rebes enormes, como el de Kotzk, el de Ger y el de Vurke. En sus últimos años perdió la vista, y decía que lo ayudaba a ver para adentro."
+],
+"lleva": "Dos papelitos, uno en cada bolsillo: el mundo se creó para mí, y soy polvo y ceniza.",
+"yar": [
+12,
+"Elul"
+],
+"libros": [],
+"hist": [
+"los-dos-bolsillos",
+"el-tesoro-abajo-del-horno"
+],
+"bus": "bunem peshischa przysucha"
+},
+{
+"id": "kotzk",
+"n": "El Rebe de Kotzk",
+"he": "הרבי מקוצק",
+"ep": "jasidut",
+"vivio": "1787–1859",
+"donde": "Kotzk, Polonia",
+"frase": "La verdad, aunque duela",
+"txt": [
+"Rabí Menajem Mendel siguió el camino de Pshisja y lo llevó al extremo: la verdad completa, sin maquillaje. No le interesaba tener miles de jasidim, sino un grupo que estuviera dispuesto a buscar en serio.",
+"Sus frases son como un cachetazo de una línea. A uno que dijo que ya había pasado por todo el Talmud, le preguntó cuánto del Talmud había pasado por él.",
+"Los últimos veinte años casi no salió de su habitación. No dejó ningún libro. Todo lo que tenemos lo recordaron sus alumnos."
+],
+"lleva": "No alcanza con pasar por la Torá: que la Torá pase por vos.",
+"yar": [
+22,
+"Shevat"
+],
+"libros": [],
+"hist": [
+"donde-vive-hashem"
+],
+"bus": "kotzker menajem mendel morgensztern"
+},
+{
+"id": "alter-rebe",
+"n": "El Alter Rebe",
+"he": "אדמו״ר הזקן",
+"ep": "jabad",
+"vivio": "1745–1812",
+"donde": "Liozna y Liadi",
+"frase": "Que la mente mande sobre el corazón",
+"txt": [
+"Rabí Shneur Zalman nació el 18 de Elul, el mismo día que el Baal Shem Tov. De joven eligió ir a Mezritch: a estudiar sabía, dijo, y quería aprender a rezar. El Maguid le encargó escribir un nuevo Shulján Aruj.",
+"Fundó Jabad, iniciales de jojmá, biná y daat: que la jasidut no quede solo en la emoción, sino que se entienda con la cabeza y baje al corazón. Eso es el Tania, que escribió para los que no podían ir a verlo en persona.",
+"Lo denunciaron y estuvo preso en Petersburgo. Lo liberaron el 19 de Kislev de 5559 (1798), y desde entonces es el «Rosh Hashaná de la jasidut». Murió en el camino, escapando de Napoleón. Está enterrado en Haditch."
+],
+"lleva": "Lo que entendés de verdad, tarde o temprano te cambia.",
+"yar": [
+24,
+"Tevet"
+],
+"libros": [
+"jasidut-tania",
+"shulchan-aruj-harav",
+"jasidut-tora-or",
+"jasidut-likutei-tora"
+],
+"hist": [
+"llanto-del-bebe",
+"iud-tet-kislev",
+"la-sopa-de-iom-kipur",
+"donde-estas",
+"el-alter-rebe-y-1812"
+],
+"bus": "shneur zalman schneur tania admur hazaken"
+},
+{
+"id": "mitteler-rebe",
+"n": "El Mitteler Rebe",
+"he": "אדמו״ר האמצעי",
+"ep": "jabad",
+"vivio": "1773–1827",
+"donde": "Lubavitch",
+"frase": "El río ancho de la jasidut",
+"txt": [
+"Rabí Dov Ber, el hijo del Alter Rebe, llevó la corte a un pueblito llamado Lubavitch. Desde ahí el nombre.",
+"Explicaba la jasidut con muchísimo detalle, con ejemplos y más ejemplos, para que nadie se quedara afuera. Se decía que si le cortaban un dedo, en lugar de sangre iba a salir jasidut. Escribió muchos libros, y a cada tipo de alumno le dedicó uno distinto.",
+"También se ocupó de lo material: ayudó a armar colonias agrícolas para que las familias pudieran vivir de su trabajo. Lo denunciaron y lo metieron preso. Lo liberaron el 10 de Kislev. Nació y partió el mismo día: el 9 de Kislev."
+],
+"lleva": "Explicar una vez más, con otro ejemplo, también es querer al otro.",
+"yar": [
+9,
+"Kislev"
+],
+"libros": [
+"jasidut-shaar-hayijud",
+"jasidut-kuntres-hahitpaalut"
+],
+"hist": [
+"llanto-del-bebe"
+],
+"bus": "dov ber emtzai miteler"
+},
+{
+"id": "tzemaj-tzedek",
+"n": "El Tzemaj Tzedek",
+"he": "הצמח צדק",
+"ep": "jabad",
+"vivio": "1789–1866",
+"donde": "Lubavitch",
+"frase": "Halajá y jasidut, juntas",
+"txt": [
+"Rabí Menajem Mendel quedó huérfano de madre a los tres años, y lo crió su abuelo, el Alter Rebe. Lo llaman por el nombre de su libro de respuestas de halajá, Tzemaj Tzedek, que consultaban rabinos de todos lados, jasidim y no jasidim.",
+"En 1843 el gobierno ruso citó a varios líderes para obligarlos a cambiar la educación judía. Él se plantó, aunque lo arrestaron varias veces durante esas reuniones.",
+"En esos años el ejército se llevaba chicos iehudim por décadas para que olvidaran quiénes eran. El Tzemaj Tzedek armó una red para rescatarlos y para acompañar a los que ya estaban adentro."
+],
+"lleva": "Estudiar mucho no te saca la obligación de salir a ayudar.",
+"yar": [
+13,
+"Nisan"
+],
+"libros": [
+"jasidut-derej-mitzvoteja"
+],
+"hist": [
+"tzemaj-tzedek-1843",
+"el-prestamo-del-tzemaj-tzedek"
+],
+"bus": "menajem mendel tzemach tzedek"
+},
+{
+"id": "maharash",
+"n": "El Rebe Maharash",
+"he": "אדמו״ר מהר״ש",
+"ep": "jabad",
+"vivio": "1834–1882",
+"donde": "Lubavitch",
+"frase": "Lejatjila ariber: de entrada, por arriba",
+"txt": [
+"Rabí Shmuel era el menor de los hijos del Tzemaj Tzedek, y fue el que siguió en Lubavitch.",
+"Su frase quedó para siempre: el mundo dice que si no se puede pasar por abajo, se pasa por arriba. Yo digo que hay que ir de entrada por arriba. Lejatjila ariber.",
+"Hablaba varios idiomas y viajó por Europa para defender a los iehudim de Rusia de los pogromos, reuniéndose con ministros y personas de influencia. Estuvo muchos años enfermo, y murió a los cuarenta y ocho."
+],
+"lleva": "Ante un obstáculo, no busques la vuelta: arrancá por arriba.",
+"yar": [
+13,
+"Tishri"
+],
+"libros": [
+"jasidut-tania"
+],
+"hist": [
+"lejatjila-arieber"
+],
+"bus": "shmuel lejatjila ariber"
+},
+{
+"id": "rebe-rashab",
+"n": "El Rebe Rashab",
+"he": "אדמו״ר מוהרש״ב",
+"ep": "jabad",
+"vivio": "1860–1920",
+"donde": "Lubavitch y Rostov",
+"frase": "El Rambam de la jasidut",
+"txt": [
+"Rabí Shalom Dovber ordenó la jasidut como nadie: sus discursos siguen un tema durante meses, paso a paso. Por eso lo llaman «el Rambam de la jasidut».",
+"En 1897 fundó Tomjei Tmimim, una ieshivá donde la jasidut se estudia con la misma seriedad que la Guemará. A los alumnos los llamó tmimim, y les pidió que fueran como faroleros: ir a prender la luz donde haga falta, aunque sea lejos y haga frío.",
+"Con la Primera Guerra Mundial tuvo que dejar Lubavitch y se fue a Rostov, donde murió, ya con los comunistas en el poder. Dijo: «Yo me voy al cielo, y los escritos se los dejo a ustedes»."
+],
+"lleva": "Ser farolero: llevar la luz hasta el farol que está apagado.",
+"yar": [
+2,
+"Nisan"
+],
+"libros": [
+"jasidut-tania"
+],
+"hist": [
+"tomjei-tmimim",
+"por-que-a-mi-no",
+"la-hoja-arrancada"
+],
+"bus": "shalom dovber rashab tomchei"
+},
+{
+"id": "friediker-rebe",
+"n": "El Rebe Anterior",
+"he": "אדמו״ר מוהריי״צ",
+"ep": "jabad",
+"vivio": "1880–1950",
+"donde": "Rusia, Polonia y Nueva York",
+"frase": "No le tuvo miedo al arma",
+"txt": [
+"Rabí Iosef Itzjak quedó al frente cuando los comunistas cerraban sinagogas, mikves y jéders. Él armó una red clandestina que los volvía a abrir, y mandaba maestros a escondidas, sabiendo lo que arriesgaban.",
+"En 1927 lo arrestaron y lo condenaron a muerte. Hubo presión del mundo entero, cambiaron la condena por exilio y el 12 de Tamuz le avisaron que quedaba libre. Esa fecha se festeja hasta hoy.",
+"Se fue de Rusia, vivió en Riga y en Polonia, y en 1940 escapó de Varsovia bajo los bombardeos. Llegó a Nueva York en silla de ruedas. Le dijeron que Norteamérica era otra cosa, y contestó: América no es distinta. Ahí empezó todo de nuevo."
+],
+"lleva": "No existe un lugar donde no se pueda.",
+"yar": [
+10,
+"Shevat"
+],
+"libros": [
+"jasidut-tania"
+],
+"hist": [
+"este-juguete",
+"el-chico-que-defendio-al-carnicero"
+],
+"bus": "iosef itzjak yosef yitzchak rayatz previous rebbe frierdiker"
+},
+{
+"id": "rebetzin-jaia-mushka",
+"n": "La Rebetzin Jaia Mushka",
+"he": "הרבנית חיה מושקא",
+"ep": "jabad",
+"vivio": "1901–1988",
+"donde": "Rusia, Europa y Nueva York",
+"frase": "Grande en silencio",
+"txt": [
+"Era hija del Rebe Anterior. En los años del comunismo ayudó a su padre en el trabajo clandestino, llevando comida y mensajes a escondidas. La noche que lo arrestaron se las arregló para avisar, y así pudieron esconder papeles antes de que llegaran a otros.",
+"En 1928 se casó con el Rebe. Se escaparon juntos de Europa y llegaron a Nueva York en 1941. Fue una persona muy culta, y a la vez muy reservada: al teléfono se presentaba como «la señora Schneerson, de la calle President».",
+"Quienes la conocieron cuentan cómo cada uno sentía que lo escuchaba solo a él. Cuando partió, el Rebe pidió que se hicieran cosas buenas en su recuerdo, y miles de chicas de todo el mundo llevan su nombre."
+],
+"lleva": "No todo lo grande hace ruido.",
+"yar": [
+22,
+"Shevat"
+],
+"libros": [],
+"hist": [],
+"bus": "mujeres chaya mushka schneerson rebbetzin"
+},
+{
+"id": "el-rebe",
+"n": "El Rebe de Lubavitch",
+"he": "הרבי מליובאוויטש",
+"ep": "jabad",
+"vivio": "Nació el 11 de Nisán de 5662 (1902)",
+"donde": "Nikolaiev, París y Nueva York",
+"frase": "Ningún iehudí queda afuera",
+"txt": [
+"Rabí Menajem Mendel Schneerson nació en Nikolaiev. Su padre, Rabí Levi Itzjak, fue rabino de Iekaterinoslav y un gran cabalista. De joven estudió Torá sin parar, y también ciencias en Berlín y en París. En 1941 llegó a Nueva York, escapando de la guerra.",
+"Al año del fallecimiento de su suegro, el 10 de Shvat de 5711 (1951), aceptó ser el Rebe. Desde el principio dijo cuál era la tarea de esta generación: terminar de traer al mundo la presencia de Hashem. Para eso mandó shlujim, parejas jóvenes que se van a vivir a cualquier ciudad donde haya un iehudí. Hoy son miles, en más de cien países.",
+"Impulsó campañas de tefilín, velas de Shabat y muchas más, y el estudio diario del Rambam. Desde 1986 recibía los domingos a miles de personas, una por una, y les daba un dólar para tzedaká. Sus enseñanzas llenan cientos de tomos. El 3 de Tamuz es el día en que más gente visita el Ohel, en Nueva York, donde se sigue llevando cartas y pedidos todo el año."
+],
+"lleva": "Si sabés Álef, enseñá Álef. No esperes a saber todo.",
+"yar": [
+3,
+"Tamuz"
+],
+"libros": [
+"jasidut-tania"
+],
+"hist": [
+"los-dolares-del-rebe",
+"hincha-o-jugador"
+],
+"bus": "menajem mendel schneerson lubavitcher rebbe chabad jabad"
+}
+]
+}

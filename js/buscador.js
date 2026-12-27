@@ -159,7 +159,7 @@ Tefilín|tefilin,tefillin,tfilin,filacterias,phylacteries,ponerse tefilin,rabenu
 Tzitzit y talit|tzitzit,tzitzis,sisit,zizit,flecos,talit,tallit,tales,tallis,talis,manto,ציצית,טלית|bavli-menajot|b:tzitzit~La brajá del talit,b:talit-katan~Talit katán,oj8~Hiljot Tzitzit,k9~Tzitzit en el Kitzur
 Mezuzá|mezuza,mezuzah,mesusa,mezuzot,puerta,poner mezuza,casa nueva,jinukat habait,מזוזה||b:mezuza~La brajá,yd285~Hiljot Mezuzá,k11~Mezuzá en el Kitzur
 Kipá|kipa,kippah,kipah,iarmulke,yarmulke,kapel,cubrirse la cabeza,gorro,כיפה||k3~Vestirse y caminar con recato
-Lashón hakódesh|hebreo,ivrit,aprender hebreo,leer hebreo,alef bet,alefato,fonetica||#/tefila/shajarit~El sidur, con fonética,#/brajot~Brajot con fonética
+Lashón hakódesh|hebreo,ivrit,aprender hebreo,leer hebreo,alef bet,alefato,fonetica||#/hebreo~Aprender hebreo desde cero,#/tefila/shajarit~El sidur, con fonética,#/brajot~Brajot con fonética
 
 Brajot|berajot,brajot,brachot,brochos,berachot,braja,beraja,bracha,bendicion,bendiciones,blessing,blessings,que braja se dice,ברכות,ברכה,braha,brajas,berajas,beraca,brocha,birajot,las brajot,birjot hanehenin,birkot|bavli-berajot,mishna-01|#/brajot~Todas las brajot,b:hamotzi~Hamotzí,b:mezonot~Mezonot,b:hagafen~Hagafen,b:haetz~Haetz,b:haadama~Haadamá,b:shehakol~Shehakol,b:shehejeianu~Shehejeianu
 Birkat Hamazón|birkat hamazon,birkas hamazon,bircat hamazon,bentchen,benching,bentsh,bendicion despues de comer,despues de comer,grace after meals,zimun,ברכת המזון||b:birkat-hamazon~El texto completo,k44~Birkat Hamazón en el Kitzur,k45~El zimún,oj182~Shulján Aruj
@@ -244,6 +244,7 @@ Sueños|sueno,suenos,sonar,dreams,interpretacion de suenos,hatavat jalom|bavli-b
 Dormir|antes de dormir,noche,acostarse,kriat shema al hamita,bedtime,hamapil||k71~La noche y el Shemá de dormir,oj239~Shulján Aruj
 Mujeres|mujer judia,mujeres en la tora,mitzvot de la mujer,women||b:nerot-shabat~Las velas,b:jala~Jalá,k162~La tevilá,t7.4~Devorá,t8.1~Jana,t28.31~Éshet jáil
 
+Tzadikim|biografia,biografias,vida de tzadikim,vidas,quien fue,quien era,tzadikim,tzadik,iortzait,yahrzeit,yortzait,hilula,צדיקים,יארצייט||#/tzadikim~La vida de los tzadikim,#/maasiot~Historias de tzadikim
 Historias|historia,historias,maase,maasiot,maises,mases,cuento,cuentos,relatos,stories,tzadik,tzadikim,milagros de tzadikim,para contar,מעשיות|ein-iaakov,jasidut-shivjei-habesht|#/maasiot~Las 150 historias,m:flauta-iom-kipur,m:kamtza-y-bar-kamtza,m:rabi-akiva-y-rajel,m:el-principe-pavo
 Rabí Akiva|rabi akiva,rabbi akiva,akiva,akiba|bavli-berajot|m:rabi-akiva-y-rajel,m:todo-es-para-bien,m:la-gota-y-la-piedra,g:bavli-berajot.61b~Rabí Akiva y el Shemá
 Hilel y Shamai|hilel,hillel,shamai,shammai,beit hilel,beit shamai,no hagas a otro,lo que no te gusta|mishna-40|m:en-un-solo-pie,m:hilel-en-el-techo,g:bavli-shabat.31a~Las historias de Hilel (Guemará),g:mishna-40.1~«Si yo no soy para mí…»
