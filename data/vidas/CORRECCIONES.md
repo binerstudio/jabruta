@@ -198,3 +198,9 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **maharshal** (vida larga, es): Las fuentes no coinciden sobre el lugar de nacimiento ni sobre el orden Brisk/Ostrog.
 - **alshij** (vida larga, es): La versión de la vida anterior no se pudo comprobar.
 - **ramak** (vida larga, es): Datos sin dos fuentes; la semijá de R. Berav está discutida.
+- **bruria** (ficha corta, frase, es): El pasaje de Pesajim 62b dice que aprendía trescientas enseñanzas en un día; no menciona el invierno.
+- **bruria** (ficha corta, txt, es): El pasaje de Pesajim 62b dice que aprendía trescientas enseñanzas en un día; no menciona el invierno.
+- **bruria** (ficha corta, frase, he): El pasaje de Pesajim 62b dice que aprendía trescientas enseñanzas en un día; no menciona el invierno.
+- **bruria** (vida larga, es): En el Midrash Mishlei el versículo no lo dice Rabí Meir; lo trae el propio midrash.
+- **vorki** (vida larga, es): En Ruda no fue rab: dejó el rabinato y trabajó para Temerel.
+- **sanz** (vida larga, es): La descendencia del Jajam Tzvi es por la madre, no por el padre.
