@@ -1904,3 +1904,6 @@ summary { -webkit-tap-highlight-color: transparent; }
 .exp .ms-n svg { width: 18px; height: 18px; }
 @media (max-width: 420px) { .nav a { padding-inline: 12px; } }
 [data-tema="oscuro"] .ms-cat-tit { color: #C9BFA3; }
+@media (max-width: 860px) { .nav:has(a:nth-of-type(6)) { gap: 0; padding-inline: 5px; } .nav:has(a:nth-of-type(6)) a { min-width: 0; padding-inline: 11px; } .nav:has(a:nth-of-type(6)) a[aria-current="page"] { padding-inline: 12px 13px; gap: 6px; } }
+@media (max-width: 375px) { .nav:has(a:nth-of-type(6)) a { padding-inline: 8px; } }
+@media (min-width: 700px) { .exp-grilla { grid-template-columns: repeat(5, 1fr); } .exp-c img { width: 92px; } }
