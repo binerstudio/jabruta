@@ -211,3 +211,8 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **shela** (vida larga, es): El año y el lugar de la muerte no coinciden entre fuentes; lo firme es la tumba en Tiberias.
 - **iaakov-culi** (vida larga, es): Esos detalles aparecían en una sola fuente.
 - **iaakov-culi** (vida larga, es): No se pudo confirmar en dos fuentes la relación con Shabtai Tzvi; se sacó.
+- **maharam-rotenburg** (ficha corta, txt, es): Que el Maharam rechazó el rescate es tradición (hay historiadores que la ponen en duda); la ficha lo daba como hecho.
+- **maharam-rotenburg** (ficha corta, txt, he): El rechazo del rescate es tradición, no hecho seguro.
+- **rashba** (vida larga, es): Mishméret HaBáit es del Rashbá, publicada sin firma.
+- **iehuda-hejasid** (vida larga, es): Séfer Jasidim permite reprender en público si en privado no hizo caso.
+- **maharam-rotenburg** (vida larga, es): No está comprobado que haya estado más de cuarenta años en Rotenburg (también vivió en Worms y otras).
