@@ -406,9 +406,9 @@
   function bienvenida() {
     const { pintar, barra } = J(), he = dir() === "he"; barra({ titulo: L("Aprender hebreo", "Learn Hebrew", "לימוד ספרדית"), atras: "#/explorar" });
     let niv = "", lee = null;
-    const op = (d, t, s, x) => `<button class="cu-op" data-${d}><b class="cu-op-ic" ${x[1] || ""}>${x[0]}</b><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`;
+    const op = (d, t, s, x) => `<button class="cu-op" data-${d}>${x[1] ? `<b class="cu-op-num" dir="ltr">${x[1]}</b>` : `<img class="cu-op-med" src="assets/ui/niv-${x[0]}.webp" alt="" width="192" height="192">`}<span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`;
     const paso = (k) => {
-      const v = NIV(), G = he ? [["א", 'lang="he"'], ["שָׁ", 'lang="he"'], ["דַּף", 'lang="he"'], ["תּוֹ", 'lang="he"']] : [["a"], ["ñ"], ["¿?", 'dir="ltr"'], ["che"]];
+      const v = NIV(), G = (he ? ["alef", "abierto", "corona", "rollo"] : ["enie", "abierto", "corona", "pluma"]).map((k) => [k]);
       const cab = (t, s) => `<div class="cu-bien"><img src="assets/ui/${window.Extras.imgHebreo()}.webp" alt="" width="353" height="360"><h1>${esc(t)}</h1><p>${esc(s)}</p>`;
       if (k === 1) {
         pintar(cab(he ? L("¿Cuánto hebreo sabés?", "How much Hebrew do you know?") : "מה רמת הספרדית שלכם?", L("Así arrancás desde el lugar justo. Después lo podés cambiar.", "So you start in the right place. You can change it later.", "נתחיל בדיוק מהמקום המתאים. אפשר לשנות בכל רגע.")) + `<div class="cu-lista">${v.map((n, i) => op(`niv="${n[0]}"`, n[1], n[2], G[i])).join("")}</div><button class="cu-txt" data-prueba>${esc(L("No sé, tomame una prueba corta", "Not sure, give me a short test", "לא בטוחים? מבחן רמה קצר"))} ›</button></div>`);
@@ -417,7 +417,7 @@
         pintar(cab(L("¿Sabés leer las letras?", "Can you read the letters?"), L("Si ya leés, salteamos el abecedario.", "If you already read, we skip the alphabet.")) + `<div class="cu-lista">${op('lee="0"', L("No, quiero empezar por ahí", "No, start me there"), L("Letras, puntitos y tus primeras palabras", "Letters, vowels and your first words"), G[0])}${op('lee="1"', L("Sí, ya leo", "Yes, I can read"), L("Vamos directo a hablar", "Straight to speaking"), G[1])}</div></div>`);
         document.querySelectorAll("[data-lee]").forEach((b) => (b.onclick = () => { lee = b.dataset.lee === "1"; paso(3); }));
       } else {
-        pintar(cab(L("¿Cuánto querés estudiar por día?", "How much do you want to study a day?", "כמה זמן ביום תרצו ללמוד?"), L("Un ratito todos los días rinde más que mucho una vez.", "A little every day beats a lot once.", "עדיף קצת בכל יום מהרבה בבת אחת.")) + `<div class="cu-lista">${[[20, "5", L("Tranqui", "Easy", "בנחת")], [40, "10", L("Constante", "Steady", "קבוע")], [60, "15", L("En serio", "Serious", "ברצינות")], [100, "25", L("A full", "All in", "בכל הכוח")]].map((x) => op(`meta="${x[0]}"`, x[2], L(`Unos ${x[1]} minutos por día`, `About ${x[1]} minutes a day`, `כ־${x[1]} דקות ביום`), [(he ? x[1] + "′" : "\u200E" + x[1] + "′")])).join("")}</div></div>`);
+        pintar(cab(L("¿Cuánto querés estudiar por día?", "How much do you want to study a day?", "כמה זמן ביום תרצו ללמוד?"), L("Un ratito todos los días rinde más que mucho una vez.", "A little every day beats a lot once.", "עדיף קצת בכל יום מהרבה בבת אחת.")) + `<div class="cu-lista">${[[20, "5", L("Tranqui", "Easy", "בנחת")], [40, "10", L("Constante", "Steady", "קבוע")], [60, "15", L("En serio", "Serious", "ברצינות")], [100, "25", L("A full", "All in", "בכל הכוח")]].map((x) => op(`meta="${x[0]}"`, x[2], L(`Unos ${x[1]} minutos por día`, `About ${x[1]} minutes a day`, `כ־${x[1]} דקות ביום`), ["", x[1]])).join("")}</div></div>`);
         document.querySelectorAll("[data-meta]").forEach((b) => (b.onclick = () => { cambiar((c) => { c.niv = niv; c.meta = +b.dataset.meta; if (lee) c.ab.saludos = 1; if (niv !== "A") c.op.fon = niv !== "C"; }); vista = niv; camino(); scrollTo(0, 0); }));
       }
       scrollTo(0, 0);

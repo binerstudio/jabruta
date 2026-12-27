@@ -84,3 +84,6 @@ html.cu-abierta, html.cu-abierta body { overflow: hidden; }
 .cu-res bdi, .cu-res span[dir] { unicode-bidi: isolate; }
 .cu-lec .cu-ok:disabled { background: var(--hilo-2) !important; color: var(--tinta-3) !important; }
 .cu-pega { white-space: nowrap; }
+.cu-op-med { flex: none; width: 64px; height: 64px; filter: drop-shadow(0 5px 8px rgba(30, 40, 30, .28)); }
+.cu-op-num { flex: none; width: 64px; height: 64px; display: grid; place-items: center; background: url(../assets/ui/niv-vacio.webp) center / contain no-repeat; font: 700 25px/1 "Cinzel", "Frank Ruhl Libre", serif; color: #F0CE7E; text-shadow: 0 2px 2px rgba(0, 0, 0, .55); filter: drop-shadow(0 5px 8px rgba(30, 40, 30, .28)); }
+.cu-bien > img { width: 106px; }
