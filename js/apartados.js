@@ -230,7 +230,7 @@
       pintar(`<article class="ms-hist tz-vida ap-mom"><div class="ap-anio"><small>${esc(L("Año", "Year", "שנת"))}${e.ap ? " · " + esc(L("hacia", "about", "בערך")) : ""}</small><b>${esc(anioHeb(e.a))}</b>${e.c ? `<i dir="ltr">${e.c}</i>` : ""}</div>
         <h1>${esc(t)}</h1><p class="ms-quien">${esc(L3(e.x))}</p>
         ${E().acciones(E().btnOir([t + "."].concat(caps.flatMap(([a, ps]) => [a + "."].concat(ps))).map((z) => ({ txt: z, lang: l }))), E().btnCompartir(t, L3(e.x), "#/tiempo/" + id))}
-        ${caps.map((c) => `<section class="tz-cap"><h2>${esc(c[0])}</h2>${c[1].map((z) => `<p>${esc(z)}</p>`).join("")}</section>`).join("")}
+        ${lg() === "en" ? E().notaEs() : ""}${caps.map((c) => `<section class="tz-cap"><h2>${esc(c[0])}</h2>${c[1].map((z) => `<p>${esc(z)}</p>`).join("")}</section>`).join("")}
         ${gente.length ? `<h2 class="bj-cat">${esc(L("Tzadikim de ese tiempo", "Tzaddikim of that time", "צדיקי אותם ימים"))}</h2><ul class="lista ms-lista">${gente.map((g) => `<li><a class="fila ms-fila" href="#/tzadikim/${esc(g.id)}"><span class="tz-mini" lang="he" aria-hidden="true">${esc(M().inicial(g))}</span><span class="fila-txt"><b>${esc(nom(g))}</b><small>${esc(g.frase)}</small></span></a></li>`).join("")}</ul>` : ""}
         <div data-mom-hist></div>
         ${libros.length ? `<h2 class="bj-cat">${esc(L("Para estudiar", "To study", "ללימוד"))}</h2><ul class="lista ms-lista">${libros.map((b) => `<li><a class="fila ms-fila" href="#/obra/${esc(b.id)}"><span class="ms-n">${J().I.biblioteca || ""}</span><span class="fila-txt"><b>${/^mishna-\d/.test(b.id) ? esc(L("Mishná", "Mishnah", "משנה")) + " · " : ""}${esc(J().nom(b.titulo))}</b></span></a></li>`).join("")}</ul>` : ""}

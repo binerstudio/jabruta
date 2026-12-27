@@ -206,12 +206,14 @@
     try { if (navigator.share) { await navigator.share({ title: c.titulo, text: txt }); return; } } catch (er) { if (er && er.name === "AbortError") return; }
     try { await navigator.clipboard.writeText(txt); const sp = b.querySelector("span"), antes = sp.textContent; sp.textContent = L3({ es: "¡Copiado!", en: "Copied!", he: "הועתק!" }); setTimeout(() => (sp.textContent = antes), 1800); } catch (er) { /* nada */ }
   });
+  // Lo que todavía no está en el idioma de la persona se avisa
+  const notaEs = () => (lg() === "es" ? "" : `<p class="ms-enes">${L3({ es: "", en: "For now, this text is only in Spanish and Hebrew.", he: "הסיפור עצמו מופיע בינתיים בספרדית." })}</p>`);
   let maasiot = null, catsMs = [], catMs = "";
   let lgMs = "";
   // En hebreo, los títulos salen de data/maasiot-he.json (y el texto de las que ya están traducidas)
   const cargarMaasiot = () => maasiot && lgMs === lg() ? Promise.resolve(maasiot) : Promise.all([fetch("data/maasiot.json").then((r) => r.json()), lg() === "he" ? fetch("data/maasiot-he.json").then((r) => r.json()).catch(() => null) : null]).then(([d, h]) => {
     lgMs = lg(); catMs = ""; catsMs = (d.cats || []).map((c) => (h && h.cats[c.id] ? { id: c.id, t: h.cats[c.id] } : c));
-    return (maasiot = (d.maasiot || []).map((m) => { const k = h && h.m[m.id]; return k ? Object.assign({}, m, { t: k[0], quien: k[1], fuente: k[2], txt: (h.txt || {})[m.id] || m.txt, enEs: !(h.txt || {})[m.id] }) : m; }));
+    return (maasiot = (d.maasiot || []).map((m) => { const k = h && h.m[m.id]; return k ? Object.assign({}, m, { t: k[0], quien: k[1], fuente: k[2], txt: (h.txt || {})[m.id] || m.txt, enEs: !(h.txt || {})[m.id] }) : lg() === "en" ? Object.assign({}, m, { enEs: true }) : m; }));
   });
   // Minutos de lectura (unas 180 palabras por minuto)
   const minMs = (x) => Math.max(1, Math.round(x.txt.join(" ").split(/\s+/).length / 180));
@@ -223,8 +225,8 @@
         barra({ titulo: m.t, atras: "#/maasiot" });
         const i = lista.indexOf(m), sig = lista[i + 1];
         pintar(`<article class="ms-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
-          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() }].concat(m.txt.map((p) => ({ txt: p, lang: m.enEs ? "es" : lg() }))), { tipo: "maasiot", id: m.id, lang: "es" }), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
-          ${m.enEs ? `<p class="ms-enes">הסיפור עצמו מופיע בינתיים בספרדית.</p>` : ""}${m.txt.map((p) => `<p${m.enEs ? ' lang="es" dir="ltr"' : ""}>${esc(p)}</p>`).join("")}
+          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() === "en" ? "es" : lg() }].concat(m.txt.map((p) => ({ txt: p, lang: m.enEs ? "es" : lg() }))), { tipo: "maasiot", id: m.id, lang: "es" }), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
+          ${m.enEs ? notaEs() : ""}${m.txt.map((p) => `<p${m.enEs ? ' lang="es" dir="ltr"' : ""}>${esc(p)}</p>`).join("")}
           <p class="ms-fuente">${esc(L3({ es: "Fuente", en: "Source", he: "מקור" }))}: ${esc(m.fuente)}</p>
           ${sig ? `<a class="btn pri ms-sig" href="#/maasiot/${esc(sig.id)}">${esc(L3({ es: "Siguiente historia", en: "Next story", he: "הסיפור הבא" }))}: ${esc(sig.t)} ›</a>` : ""}
         </article>`);
@@ -475,5 +477,5 @@
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "medallon-espanol" : "medallon-hebreo"), cargarMaasiot, btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { notaEs, imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "medallon-espanol" : "medallon-hebreo"), cargarMaasiot, btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();

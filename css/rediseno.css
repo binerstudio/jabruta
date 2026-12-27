@@ -1402,14 +1402,6 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .ms-lista .ms-nada { list-style: none; padding: 20px; text-align: center; color: var(--tinta-2); }
 .marca-caja { flex: 1; display: flex; align-items: center; gap: 2px; min-width: 0; }
 .marca-caja .marca { flex: 0 1 auto; }
-.beta-chip { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--laton-claro, #c9a656) 70%, transparent); background: color-mix(in srgb, var(--laton-claro, #c9a656) 18%, transparent); color: var(--tinta); font: 700 11px/1 var(--f-ui, system-ui); letter-spacing: .08em; cursor: pointer; vertical-align: middle; }
-.pie2-ver .beta-chip { margin-inline-start: 6px; }
-.beta-chip.grande { font-size: 13px; padding: 6px 12px; cursor: default; }
-.beta-hoja { padding: 8px 4px 16px; }
-.beta-hoja h2 { margin: 12px 0 8px; font-size: 22px; }
-.beta-hoja p, .beta-hoja li { font-size: 16px; line-height: 1.55; color: var(--tinta-2); }
-.beta-hoja ul { padding-inline-start: 20px; margin: 8px 0; }
-.beta-hoja .beta-err { display: inline-flex; margin-top: 8px; }
 .pdf-sel { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 42px; border-radius: 12px; padding: 0 12px; background: var(--hoja); color: var(--tinta); border: 1px solid var(--hilo-2); font: inherit; font-size: 15px; text-align: start; cursor: pointer; min-width: 0; }
 .pdf-sel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pdf-sel.abierto { border-color: var(--verde); box-shadow: 0 0 0 2px color-mix(in srgb, var(--verde) 25%, transparent); }
@@ -2000,7 +1992,10 @@ html[lang="he"] .ap-hoja i { font-size: 12.5px; } html[lang="he"] .ap-hoja.gr i 
 html[lang="he"] .ms-fila .ms-n { font: 700 15px/1 "Frank Ruhl Libre", serif; } html[lang="he"] .tz-caps button::before { content: counter(c, hebrew) "׳"; font-family: "Frank Ruhl Libre", serif; width: 28px; }
 html[lang="he"] :is(.tz-caps button, .ap-hace li) { font-size: 17.5px; }
 html[lang="he"] .daf b { font-size: 21px; } html[lang="he"] .daf { align-content: center; }
-html[lang="he"] .beta-chip { font-family: "Heebo", sans-serif; letter-spacing: 0; }
 html[lang="he"] .ms-hist > p[lang="es"] { font: 400 18.5px/1.6 var(--f-serif); }
 html[lang="he"] .d-card-ref { white-space: normal; }
 html[lang="he"] .capa-etq { font-style: normal !important; font-family: "Frank Ruhl Libre", serif !important; }
+
+/* Verde oscuro sobre fondo oscuro no se leía */
+html[data-tema="oscuro"] :is(.bj-heb, .en-par) { color: var(--laton-claro, #D9BE7C); }
+html:not([lang="he"]) .ms-hist > p.ms-enes { font-family: "Instrument Sans", sans-serif; font-size: 14px; line-height: 1.45; text-align: center; color: var(--tinta-3); margin: 14px 0 16px; }

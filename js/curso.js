@@ -266,7 +266,7 @@
     ses.el.appendChild(d); d.querySelector("[data-q]").onclick = () => d.remove(); d.querySelector("[data-s]").onclick = irCurso; d.onclick = (e) => { if (e.target === d) d.remove(); };
   }
   const $ = (s) => ses && ses.el.querySelector(s), $$ = (s) => [...ses.el.querySelectorAll(s)];
-  function pie(txt, on, f) { const b = $(".cu-ok"); b.textContent = txt; b.disabled = !on; b.onclick = f; }
+  function pie(txt, on, f) { const b = $(".cu-ok"); if (!b) return; b.textContent = txt; b.disabled = !on; b.onclick = f; }
   function barraP() { $(".cu-barra i").style.width = Math.round((ses.hechos / Math.max(1, ses.total)) * 100) + "%"; const s = $(".cu-seg"); s.hidden = ses.seg < 3; if (s.dataset.v !== String(ses.seg)) { s.dataset.v = ses.seg; s.innerHTML = ic("fue") + `<b>${ses.seg}</b>`; } }
   const COMP = () => L("Comprobar", "Check", "בדיקה"), SIG = () => L("Seguir", "Continue", "המשך");
   // Las palabras conocidas de la frase se pueden tocar para ver qué quieren decir

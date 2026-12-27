@@ -217,6 +217,12 @@
   }
   const cargarSeccionEstatica = window.cargarSeccion;
   const enCamino = {}, revisada = {};
+  // Restos que quedaron en algunos textos: «&lt;», «&amp;» y los asteriscos de negrita
+  const sinRestos = (x) => (typeof x !== "string" || !/&[a-z]+;|\*\*/.test(x) ? x : x.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\*\*/g, ""));
+  function limpiarSegs(segs) {
+    (segs || []).forEach((g) => { g.original = sinRestos(g.original); g.nikud = sinRestos(g.nikud); ["traduccion", "explicacion"].forEach((k) => { const o = g[k]; if (o && typeof o === "object") Object.keys(o).forEach((l) => { o[l] = sinRestos(o[l]); }); }); });
+    return segs;
+  }
   // Un solo pedido por sección a la vez (si dos partes la piden juntas, comparten la respuesta)
   function traerSeccion(obraId, secId) {
     const clave = "sec:" + obraId + "/" + secId;
@@ -229,6 +235,7 @@
           .eq("obra_id", obraId).eq("seccion_id", secId).order("orden");
         if (error || !data || !data.length) return null;
         if (data.some((g) => !g.nikud)) mezclarNikudAuto(data, await auto);
+        limpiarSegs(data);
         const o = obraPorId(obraId), sx = o && (o.secciones || []).find((x) => x.id === secId);
         const r = { titulo: (sx && sx.titulo) || {}, segmentos: data };
         revisada[clave] = Date.now(); idb.set(clave, r);
@@ -274,6 +281,7 @@
     const clave = "sec:" + obraId + "/" + secId;
     const guardada = await idb.get(clave);
     if (guardada && guardada.segmentos && guardada.segmentos.length) {
+      limpiarSegs(guardada.segmentos);
       // Lo guardado se muestra ya; la versión de la base se revisa por detrás (como mucho cada 2 minutos)
       if (enLinea() && !(op && op.fondo === false) && Date.now() - (revisada[clave] || 0) > 120000) {
         revisada[clave] = Date.now();
@@ -305,8 +313,16 @@
     subidaTimer = setTimeout(() => { subidaTimer = null; subir(); }, 4000);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && subidaTimer) { clearTimeout(subidaTimer); subidaTimer = null; subir(); } });
+  // Mientras no se haya bajado lo que hay en la nube no se sube nada: si no, con mala señal se pisaría lo guardado en otro dispositivo
+  let bajada = null;
+  const bajarSiFalta = () => {
+    if (!sb || !sesionCta.usuario || sesionCta.bajado) return Promise.resolve();
+    return (bajada = bajada || alEntrar(sesionCta.usuario).catch(() => marcarEstado("offline")).finally(() => { bajada = null; }));
+  };
+  addEventListener("online", () => setTimeout(bajarSiFalta, 1500));
   async function subir() {
     if (!sb || !sesionCta.usuario) return;
+    if (!sesionCta.bajado) return bajarSiFalta(); // al terminar de bajar y unir, sube solo
     marcarEstado("sync");
     const { error } = await sb.from("datos_usuario").upsert({
       user_id: sesionCta.usuario.id, favoritos: datos.fav, notas: datos.notas, colecciones: datos.cols,
@@ -343,9 +359,9 @@
     return { fav, notas, cols, hist, dias };
   }
   async function alEntrar(usuario) {
-    sesionCta.usuario = usuario;
+    sesionCta.usuario = usuario; sesionCta.bajado = false;
     marcarEstado("sync");
-    const [{ data: fila }, { data: perfil }] = await Promise.all([
+    const [{ data: fila, error: sinFila }, { data: perfil }] = await Promise.all([
       sb.from("datos_usuario").select("*").eq("user_id", usuario.id).maybeSingle(),
       sb.from("perfiles").select("nombre, rol, premium").eq("id", usuario.id).maybeSingle()
     ]);
@@ -353,7 +369,9 @@
     sesionCta.rol = (perfil && perfil.rol) || "usuario";
     if (sesionCta.rol === "admin") try { localStorage.setItem("jabruta.noMedir", "1"); } catch (e) { /* nada */ }
     sesionCta.premium = !!(perfil && (perfil.premium || perfil.rol === "admin"));
+    if (sinFila || !sesionCta.usuario || sesionCta.usuario.id !== usuario.id) { if (sesionCta.usuario) marcarEstado("offline"); return; }
     const u = unir(datos, fila || {});
+    sesionCta.bajado = true;
     sesionCta.conCurso = !!fila && "curso" in fila;
     if (window.Curso) alm.set("curso", window.Curso.unir(alm.get("curso", null), fila && fila.curso));
     Object.assign(datos, u);
@@ -366,11 +384,13 @@
     }
   }
   async function salir() {
+    if (subidaTimer) { clearTimeout(subidaTimer); subidaTimer = null; await Promise.race([subir(), new Promise((f) => setTimeout(f, 4000))]).catch(() => {}); } // lo último que se escribió
     if (sb) await sb.auth.signOut();
+    const cursoEnNube = sesionCta.conCurso; sesionCta.bajado = false; sesionCta.conCurso = false;
     sesionCta.usuario = null; sesionCta.nombre = ""; sesionCta.estado = ""; sesionCta.rol = ""; sesionCta.premium = false;
     // En un dispositivo compartido no deben quedar los datos de la cuenta
     datos.fav = []; datos.notas = {}; datos.cols = []; datos.hist = []; datos.dias = [];
-    ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : [])); alm.set("curso", {});
+    ["favoritos", "notas", "colecciones", "historial", "dias"].forEach((k) => alm.set(k, k === "notas" ? {} : [])); if (cursoEnNube) alm.set("curso", {}); // si no está guardado en la cuenta, borrarlo sería perderlo
     aviso(t("sesionCerrada"));
     rutear();
   }
@@ -540,14 +560,14 @@
     const items = [["#/", "inicio", I.inicio], ["#/explorar", "explora", I.brujula], ["#/biblioteca", "biblioteca", I.biblioteca], ["#/buscar", "buscar", I.buscar], ["#/mi-estudio", "misCosas", I.estudio]];
     if (sesionCta.rol === "admin") items.push(["#/panel", "panel", I.panel]);
     $nav.innerHTML = `<div class="nav-marca marca">${marcaHTML}</div>` +
-      items.map(([h, k, ic]) => `<a href="${h}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
+      items.map(([h, k, ic]) => `<a href="${h}" aria-label="${esc(t(k))}" ${actual === k ? 'aria-current="page"' : ""}>${ic}<span>${esc(t(k))}</span></a>`).join("");
   }
   function barra(op = {}) {
     let html = "";
     if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
-      : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a><button class="beta-chip" type="button" data-beta aria-label="${esc({ es: "Versión beta: qué significa", en: "Beta version: what it means", he: "גרסת בטא: מה זה אומר" }[prefs.idiomaApp])}">${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</button></div>`;
+      : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a></div>`;
     if (!op.lector) html += `<button class="btn-ic btn-idioma" id="b-idioma" aria-label="${esc({ es: "Cambiar idioma", en: "Change language", he: "החלפת שפה" }[prefs.idiomaApp])}">${I.mundo}<small ${prefs.idiomaApp === "he" ? 'lang="he"' : ""}>${prefs.idiomaApp === "he" ? "עב" : prefs.idiomaApp.toUpperCase()}</small><span class="flechita" aria-hidden="true"></span></button>`;
     if ((op.lector || op.libro) && window.Libro) html += window.Libro.htmlBarra(op);
     html += `<button class="btn-ic" id="b-ajustes" aria-label="${esc(t(op.lector ? "ajustesLectura" : "ajustes"))}">${op.lector ? I.aa : I.ajustes}</button>`;
@@ -961,7 +981,7 @@
     return `<footer class="pie2">
       <img class="adorno" src="assets/ui/adorno.webp" alt="" width="900" height="97" loading="lazy">
       <img class="logo logo-claro" src="assets/logo.png" alt="Jabruta" width="120" height="83" loading="lazy"><img class="logo logo-oscuro" src="assets/logo-oscuro.png" alt="Jabruta" width="120" height="83" loading="lazy">
-      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0 <button class="beta-chip" type="button" data-beta>${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</button></p>
+      <p class="pie2-ver"><span lang="he">חברותא</span> · ${esc(prefs.idiomaApp === "he" ? "גרסה" : prefs.idiomaApp === "en" ? "Version" : "Versión")} 1.0</p>
       <div class="pie2-datos"><span><b>${num(totalLibros())}</b>${esc(T[0])}</span><span><b>${num(nSec)}</b>${esc(T[1])}</span><span><b>3</b>${esc(T[2])}</span></div>
       <p class="pie2-frase">${esc(T[4])}</p>
       ${btnDonar()}
@@ -1145,6 +1165,7 @@
     he: "העיצוב, הקוד והתכנים המקוריים שייכים לחברותא. טקסטי המקור ותרגומים של אחרים שייכים ליוצריהם." }[prefs.idiomaApp] || "");
   const CRED_HE = { "Talmud Bavli": "תלמוד בבלי", "Talmud Ierushalmi": "תלמוד ירושלמי", "Mishná": "משנה", "Midrash Rabá": "מדרש רבה", "Mishné Torá": "משנה תורה", "Sefer HaMitzvot · Shaarei Teshuvá": "ספר המצוות · שערי תשובה", "Tania · Torá Or · Likutei Torá · Shulján Aruj HaRav · Derej Mitzvoteja": "תניא · תורה אור · לקוטי תורה · שולחן ערוך הרב · דרך מצוותיך", "Likutei Sijot": "לקוטי שיחות", "Shaar HaIjud": "שער היחוד", "Kuntres HaHitpaalut": "קונטרס ההתפעלות", "Mesilat Iesharim · Jovot HaLevavot": "מסילת ישרים · חובות הלבבות", "Orjot Tzadikim": "אורחות צדיקים", "Kuzari": "ספר הכוזרי", "Kitzur Shulján Aruj": "קיצור שולחן ערוך", "Zohar": "זוהר", "Moré Nevujim": "מורה נבוכים", "Ein Iaakov": "עין יעקב", "Tanaj": "תנ״ך", "Sidurim": "סידורים", "Diccionario": "מילון", "Calendario de estudio diario": "לוח הלימוד היומי", "Voz": "קול" };
   const creditoHe = ([a, b]) => [CRED_HE[a] || a, [["Traducción al inglés", "תרגום לאנגלית"], ["Texto hebreo con nekudot", "טקסט עברי מנוקד"], ["Texto hebreo", "טקסט עברי"], ["Wikisource", "ויקיטקסט"], ["Proyecto Ben Yehuda", "פרויקט בן־יהודה"], ["Fundación Neirot", "קרן נרות"], [", edición colaborativa", ", מהדורה שיתופית"], ["(parcial)", "(חלקי)"], ["Ibn Tibon", "אבן תיבון"], ["Sidur Metsudá", "סידור מצודה"], ["Torat Emet", "תורת אמת"], ["Edición Shaliehsaboo", "מהדורת Shaliehsaboo"], ["transcripción de", "הקלדה:"], [" y Jastrow", " ו־Jastrow"]].reduce((s, [x, y]) => s.replace(x, y), b)];
+  const creditoEn = (c) => c.map((x) => [["Traducción al inglés", "English translation"], ["Texto hebreo con nekudot", "Hebrew text with vowels"], ["Texto hebreo", "Hebrew text"], ["Proyecto Ben Yehuda", "Project Ben-Yehuda"], ["Fundación Neirot", "Neirot Foundation"], [", edición colaborativa", ", community edition"], ["(parcial)", "(partial)"], ["Edición Shaliehsaboo", "Shaliehsaboo edition"], ["transcripción de", "transcribed by"], [" y Jastrow", " and Jastrow"], ["Diccionario", "Dictionary"], ["Calendario de estudio diario", "Daily study calendar"], ["Mishná", "Mishnah"], ["Mishné Torá", "Mishneh Torah"], ["Midrash Rabá", "Midrash Rabbah"], ["Talmud Ierushalmi", "Jerusalem Talmud"], ["Tanaj", "Tanakh"]].reduce((s, [p, q]) => s.replace(p, q), x).replace(/^Voz$/, "Voice"));
   // Cada licencia, con el link a su resumen oficial
   const LICENCIAS = { "CC BY-NC": "licenses/by-nc/4.0/", "CC BY-SA": "licenses/by-sa/4.0/", "CC BY 4.0": "licenses/by/4.0/", "CC BY": "licenses/by/4.0/", CC0: "publicdomain/zero/1.0/" };
   const conLicencias = (txt) => esc(txt).replace(/\((CC BY-NC|CC BY-SA|CC BY 4\.0|CC BY|CC0)\)/g, (_, l) => `<a class="cr-lic" href="https://creativecommons.org/${LICENCIAS[l]}" target="_blank" rel="noopener license">${l}</a>`);
@@ -1154,7 +1175,7 @@
       he: ["קרדיטים ורישיונות", "חברותא מאגדת טקסטים בנחלת הכלל וטקסטים שפורסמו ברישיונות פתוחים. אלה המהדורות והתרגומים שבהם אנו משתמשים, עם הרישיון של כל אחד."] }[prefs.idiomaApp] || [];
     pintarNav("inicio");
     barra({ titulo: T[0], atras: "#/" });
-    pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map((c) => (prefs.idiomaApp === "he" ? creditoHe(c) : c)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${conLicencias(b)}</dd>`).join("")}</dl>
+    pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map((c) => (prefs.idiomaApp === "he" ? creditoHe(c) : prefs.idiomaApp === "en" ? creditoEn(c) : c)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${conLicencias(b)}</dd>`).join("")}</dl>
       <p class="cr-nota">${esc({ es: "Tocá una licencia para ver qué permite. El link lleva al resumen de la versión actual; algunas ediciones pueden usar una anterior.", en: "Tap a license to see what it allows. The link opens the summary of the current version; some editions may use an earlier one.", he: "לחצו על רישיון כדי לראות מה הוא מתיר. הקישור מוביל לתקציר הגרסה הנוכחית; ייתכן שחלק מהמהדורות משתמשות בגרסה קודמת." }[prefs.idiomaApp] || "")}</p>
       <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p></div></div>`);
   }
@@ -2704,18 +2725,6 @@
 
   /* ---------- Hoja inferior ---------- */
   let focoPrevio = null, cierreHoja = null;
-  // Cartel que explica la versión beta (botón «BETA» de arriba y del pie)
-  function hojaBeta() {
-    const T = {
-      es: ["Jabruta está en versión beta", "La app ya funciona y se puede usar todos los días, pero todavía la estamos terminando de armar.", ["Se siguen sumando libros, traducciones, explicaciones y nekudot.", "Algunas traducciones y explicaciones todavía se están revisando, así que puede haber errores.", "Puede que algo no ande del todo bien o cambie de lugar."], "Si ves un error o tenés una idea, contanos: nos ayuda muchísimo.", "Reportar un error"],
-      en: ["Jabruta is in beta", "The app already works and can be used every day, but we're still finishing it.", ["Books, translations, explanations and vowels are still being added.", "Some translations and explanations are still being reviewed, so there may be mistakes.", "Some things may not work perfectly yet or may move around."], "If you spot a mistake or have an idea, let us know — it helps a lot.", "Report a mistake"],
-      he: ["חברותא בגרסת בטא", "האפליקציה כבר עובדת ואפשר להשתמש בה כל יום, אבל אנחנו עדיין משלימים אותה.", ["עדיין מתווספים ספרים, תרגומים, ביאורים וניקוד.", "חלק מהתרגומים והביאורים עדיין בבדיקה, ולכן ייתכנו טעויות.", "ייתכן שדברים מסוימים עוד לא יעבדו בצורה מושלמת או ישתנו."], "ראיתם טעות או יש לכם רעיון? ספרו לנו — זה עוזר מאוד.", "דיווח על טעות"],
-    }[prefs.idiomaApp] || null;
-    const x = T || [];
-    abrirHoja(`<div class="beta-hoja"><span class="beta-chip grande">${prefs.idiomaApp === "he" ? "בטא" : "BETA"}</span><h2>${esc(x[0])}</h2><p>${esc(x[1])}</p><ul>${x[2].map((l) => `<li>${esc(l)}</li>`).join("")}</ul><p>${esc(x[3])}</p>
-      <a class="btn pri beta-err" href="https://wa.me/972539325551?text=${encodeURIComponent({ es: "Hola, encontré un error en Jabruta: ", en: "Hi, I found a mistake in Jabruta: ", he: "שלום, מצאתי טעות בחברותא: " }[prefs.idiomaApp])}" target="_blank" rel="noopener">${esc(x[4])}</a></div>`);
-  }
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-beta]"); if (b) { e.preventDefault(); hojaBeta(); } });
   // Todas las ventanas que suben desde abajo pasan por acá: el título y la cruz quedan siempre a la vista,
   // se arrastran desde cualquier lado y, si cambia lo de adentro, el alto se acomoda suave.
   let tituloHoja = "", altoAnim = null;
@@ -3983,7 +3992,7 @@
       if (u && (!sesionCta.usuario || sesionCta.usuario.id !== u.id)) {
         // Fuera del callback para no bloquear a Supabase
         setTimeout(() => alEntrar(u).then(() => { if (!location.hash.startsWith("#/leer/")) rutear(); }), 0);
-      } else if (!u && evento === "SIGNED_OUT") { sesionCta.usuario = null; }
+      } else if (!u && evento === "SIGNED_OUT") { sesionCta.usuario = null; sesionCta.bajado = false; }
     });
     linkDeMail();
   }
