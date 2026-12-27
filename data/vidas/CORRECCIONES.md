@@ -86,3 +86,24 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **rebetzin-jana** (ficha corta, txt, he): El mismo dato: los libros quedaron en manos de confianza y llegaron a Nueva York años después.
 - **hilel-paritch** (vida larga, es): La versión comprobable es que el Tzemaj Tzedek lo llamó medio jasid y el Rebe Anterior completó la frase (es y he).
 - **rebe-rashab** (vida larga, es): Se distinguen los dos años de la campaña de matzá; el faltante del segundo año fue en Harbin, no en el frente (es y he).
+- **rav-ada-bar-ahava** (ficha corta, donde, es): Alumno de Rav; donde consta su casa de estudio y sus alumnos es en Pumbedita (Yevamot 110b, y las obras de referencia lo ubican allí), no en Sura.
+- **rav-ada-bar-ahava** (ficha corta, donde, he): Alumno de Rav; donde consta su casa de estudio y sus alumnos es en Pumbedita (Yevamot 110b, y las obras de referencia lo ubican allí), no en Sura.
+- **rav-iehuda** (vida larga, es): En Taanit 24b la gente se amontona por residuos de dátiles, no por una canasta, y no dice que ayunara.
+- **resh-lakish** (vida larga, es): En Shabbat 119b Resh Lakish lo enseña en nombre de Rabí Iehudá Nesiá.
+- **rav-jisda** (ficha corta, txt, es): La Guemará (Shabat 140b) dice que cuando era pobre no comía verdura porque abre el apetito, no que no tuviera con qué comprarla.
+- **rav-jisda** (ficha corta, txt, he): La Guemará (Shabat 140b) dice que cuando era pobre no comía verdura porque abre el apetito, no que no tuviera con qué comprarla.
+- **raba-bar-bar-jana** (ficha corta, txt, es): El relato de las olas que hablan (Bava Batra 73a) lo cuenta Rabá, sin «bar bar Janá»; de Rabá bar bar Janá es, entre otros, el de la rana grande como una aldea (73b).
+- **raba-bar-bar-jana** (ficha corta, txt, he): El relato de las olas que hablan (Bava Batra 73a) lo cuenta Rabá, sin «bar bar Janá»; de Rabá bar bar Janá es, entre otros, el de la rana grande como una aldea (73b).
+- **saadia** (ficha corta, txt, es): No lo trajeron desde Egipto: se había ido hacia 915, pasó por la Tierra de Israel y Siria, ya vivía en Babilonia y allí fue nombrado gaón en 928.
+- **saadia** (ficha corta, txt, he): No fue traído desde Egipto: ya vivía en Babilonia cuando lo nombraron gaón en 928.
+- **rokeaj** (ficha corta, txt, es): En 1196 no había ejércitos cruzados en Alemania; los estudios indican que fueron dos delincuentes armados (quizá con insignias de cruzados).
+- **rokeaj** (ficha corta, txt, he): Los atacantes de 1196 no eran un grupo de cruzados sino dos hombres armados, al parecer delincuentes.
+- **rashash-sharabi** (ficha corta, txt, es): El casamiento con la hija de Rabí Guedalia Jayón es tradición; hay fuentes que lo dan por no fundado. Que dirigió Bet El sí está comprobado.
+- **rashash-sharabi** (ficha corta, txt, he): El casamiento es tradición, no un dato seguro.
+- **maguid-dubno** (vida larga, es): Las fuentes dicen que fue a los 18, ya como predicador (se casó allí), no como estudiante.
+- **jaim-volozhin** (vida larga, es): Las fuentes no coinciden (19 o 25 años; orden de los maestros invertido).
+- **abir-iaakov** (vida larga, es): El robo y el sueño salen de un solo autor; el impedimento de las autoridades no aparece en ninguna fuente.
+- **salanter** (vida larga, es): Solo una fuente los respalda.
+- **moshe-leib** (vida larga, es): La versión con las Selijot es la del cuento literario de I. L. Peretz sobre otro rebe; lo que se cuenta del de Sasov no la menciona.
+- **apter** (vida larga, es): El final del relato del tabernero no coincidía con la historia: la conclusión del rebe es sobre la ley de los socios.
+- **simja-bunim** (vida larga, es): La boda de Ustila es un relato tradicional discutido por historiadores; el año se sacó y quedó marcado como tradición.
