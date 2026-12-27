@@ -18,6 +18,7 @@ for (const f of readdirSync(D).filter((x) => x.endsWith(".json") && x !== "indic
   if (e.length) mal.push(id + ": " + e.join("; ")); else ok.push(id);
 }
 const orden = tz.map((x) => x.id).filter((i) => ok.includes(i)); writeFileSync(D + "indice.json", JSON.stringify(orden));
+writeFileSync("data/vidas-todas.json", JSON.stringify(Object.fromEntries(orden.map((i) => [i, JSON.parse(readFileSync(D + i + ".json", "utf8"))])))); // todas juntas, para leer sin internet
 console.log(`${ok.length} vidas bien de ${tz.length}. Faltan ${tz.length - ok.length}.`); if (mal.length) console.log("CON PROBLEMAS\n" + mal.join("\n"));
 if (process.argv.includes("--faltan")) console.log(tz.map((x) => x.id).filter((i) => !ok.includes(i)).join(" "));
 process.exit(mal.length ? 1 : 0);
