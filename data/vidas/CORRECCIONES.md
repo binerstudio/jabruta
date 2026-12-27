@@ -301,3 +301,6 @@ Lo que se corrigió al revisar, en las vidas y en los datos cortos.
 - **tzemaj-tzedek** (vida larga): Se sacó el relato del abuelo que quiso regalarle un nivel de Torá (sin fuente); detalles de la red de cantonistas y los arrestos de 1843 (en hebreo) marcados como tradición.
 - **friediker-rebe** (vida larga): Fue nombrado director de Tomjei Temimim en 1898, a los dieciocho y no a los diecisiete; la ieshivá en Nueva York se abrió enseguida (las fuentes no coinciden en que fuera al día siguiente).
 - **el-rebe** (vida larga): En el pogrom las fuentes hablan de un refugio, no de un sótano; en hebreo decía que las casas de Jabad se duplicaron y crecieron bastante más.
+- **pitjei-teshuva** (ficha corta, yar): faltaba el iortzait; se agregó 3 de Elul.
+- **kaf-hajaim** (ficha corta, yar): faltaba el iortzait; se agregó 9 de Sivan.
+- **rabenu-iona** (ficha corta, yar): faltaba el iortzait; se agregó 28 de Heshvan (algunas fuentes dan otros días).
