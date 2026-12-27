@@ -78,8 +78,8 @@
 
   function elegirLugar(listo) {
     const { esc, abrirHoja, cerrarHoja, I } = J();
-    const T = { tit: { es: "¿Dónde estás?", en: "Where are you?", he: "איפה אתה?" }, sub: { es: "Para mostrarte de qué hora a qué hora rezar cada tefilá.", en: "To show you the times for each prayer.", he: "כדי להראות את זמני התפילות." },
-      gps: { es: "Usar mi ubicación", en: "Use my location", he: "השתמש במיקום שלי" }, o: { es: "O elegí tu ciudad", en: "Or choose your city", he: "או בחר עיר" }, no: { es: "No se pudo obtener la ubicación. Elegí tu ciudad.", en: "Couldn't get your location. Choose your city.", he: "לא הצלחנו לקבל מיקום. בחר עיר." } };
+    const T = { tit: { es: "¿Dónde estás?", en: "Where are you?", he: "איפה אתם?" }, sub: { es: "Para mostrarte de qué hora a qué hora rezar cada tefilá.", en: "To show you the times for each prayer.", he: "כדי להראות את זמני התפילות." },
+      gps: { es: "Usar mi ubicación", en: "Use my location", he: "לפי המיקום שלי" }, o: { es: "O elegí tu ciudad", en: "Or choose your city", he: "או בחירת עיר" }, no: { es: "No se pudo obtener la ubicación. Elegí tu ciudad.", en: "Couldn't get your location. Choose your city.", he: "לא הצלחנו לקבל מיקום. בחרו עיר." } };
     const actual = (X().prefs.lugar || {}).id;
     abrirHoja(`<div class="aj-cab"><span class="aj-cab-ic">${I.reloj || "🕰"}</span><h2>${esc(L3(T.tit))}</h2></div>
       <p class="lug-sub">${esc(L3(T.sub))}</p>
@@ -108,7 +108,7 @@
   }
   function htmlHorarios(zmanim) {
     const { esc } = J(), h = horas(zmanim);
-    if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Ver horarios de tefilá", en: "Tap here to see the times for each prayer", he: "לחץ כאן כדי לראות את זמני התפילות" }))}</button>`;
+    if (!h) return `<button class="tile b-ancho tef-horas tef-horas-vacio" id="tef-lugar">${esc(L3({ es: "Ver horarios de tefilá", en: "Tap here to see the times for each prayer", he: "הצגת זמני התפילות" }))}</button>`;
     const { l, z, hm } = h;
     const fila = (he, nm, de, a) => `<div class="th-fila"><b lang="he">${he}</b><small>${esc(L3(nm))}</small><span>${esc(de)}${a ? " – " + esc(a) : ""}</span></div>`;
     return `<section class="tile b-ancho tef-horas">
@@ -118,7 +118,7 @@
         ${fila("מנחה", { es: "Minjá", en: "Mincha", he: "מנחה" }, hm(z.minjaG), hm(z.shkia))}
         ${fila("ערבית", { es: "Maariv", en: "Maariv", he: "ערבית" }, L3({ es: "desde ", en: "from ", he: "מ־" }) + hm(z.tzeit), "")}
       </div>
-      <p class="th-nota">${esc(L3({ es: "Shajarit: de la salida del sol al fin del horario de la tefilá. Horarios aproximados: verificá con el luaj de tu comunidad.", en: "Approximate times: check your community's calendar.", he: "זמנים משוערים: בדוק בלוח הקהילה." }))}</p>
+      <p class="th-nota">${esc(L3({ es: "Shajarit: de la salida del sol al fin del horario de la tefilá. Horarios aproximados: verificá con el luaj de tu comunidad.", en: "Approximate times: check your community's calendar.", he: "זמנים משוערים: בדקו בלוח הקהילה." }))}</p>
     </section>`;
   }
   function atarHorarios(repintar) {
@@ -143,7 +143,7 @@
     return `<button class="racha-fuego ${n ? "" : "apagado"}" id="racha-fuego" aria-label="${J().esc(textoRacha(n))}">${FUEGO}<b>${n}</b></button>`;
   }
   function textoRacha(n) {
-    return n === 0 ? L3({ es: "Todavía no tenés racha. ¡Estudiá hoy y prendé el fueguito!", en: "No streak yet. Study today to light it up!", he: "עדיין אין רצף. למד היום!" })
+    return n === 0 ? L3({ es: "Todavía no tenés racha. ¡Estudiá hoy y prendé el fueguito!", en: "No streak yet. Study today to light it up!", he: "עדיין אין רצף. לומדים היום ומתחילים!" })
       : n === 1 ? L3({ es: "🔥 1 día de racha. ¡Seguí mañana!", en: "🔥 1-day streak. Keep going tomorrow!", he: "🔥 יום אחד ברצף" })
       : L3({ es: `🔥 ${n} días seguidos estudiando. ¡No cortes la racha!`, en: `🔥 ${n}-day streak. Don't break it!`, he: `🔥 ${n} ימים ברצף!` });
   }
@@ -165,13 +165,13 @@
      Enseñanzas diarias · Maasiot · Brajot (por ahora, sin contenido)
      ========================================================= */
   const SECC = {
-    ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "וורט על הפרשה, כל יום" } },
+    ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "רעיון קצר על הפרשה, בכל יום" } },
     tzadikim: { img: "med-tzadikim", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, s: { es: "La vida de los grandes", en: "The lives of the greats", he: "חייהם של גדולי ישראל" } },
-    maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "מעשיות" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "סיפורי צדיקים" } },
-    hebreo: { img: "med-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לומדים ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
+    maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "מחז״ל ועד ימינו" } },
+    hebreo: { img: "med-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
   };
-  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "לגלות" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכל" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
+  const htmlMedallas = () => `<div class="b-ancho cinta-cab"><h2>${L3({ es: "Explorar", en: "Explore", he: "גילוי" })}</h2><a href="#/explorar">${L3({ es: "Ver todo", en: "See all", he: "הכול" })} ›</a></div><div class="b-ancho cinta"><div class="medallas">` + Object.entries(SECC).map(([k, v]) => `<a class="tile medalla" href="#/${k}"><img src="assets/ui/${k === "hebreo" ? window.Extras.imgHebreo() : v.img}.webp" alt="" width="353" height="360" loading="lazy"><b>${J().esc(L3(v.t))}</b><small>${J().esc(L3(v.s))}</small></a>`).join("") + `</div></div>`;
   // Maasiot: lista de títulos con buscador; al tocar, la historia completa
   // Botón "Escuchar" (voz del dispositivo)
   const textosOir = {};
@@ -200,7 +200,12 @@
     try { await navigator.clipboard.writeText(txt); const sp = b.querySelector("span"), antes = sp.textContent; sp.textContent = L3({ es: "¡Copiado!", en: "Copied!", he: "הועתק!" }); setTimeout(() => (sp.textContent = antes), 1800); } catch (er) { /* nada */ }
   });
   let maasiot = null, catsMs = [], catMs = "";
-  const cargarMaasiot = () => maasiot ? Promise.resolve(maasiot) : fetch("data/maasiot.json").then((r) => r.json()).then((d) => { catsMs = d.cats || []; return (maasiot = d.maasiot || []); });
+  let lgMs = "";
+  // En hebreo, los títulos salen de data/maasiot-he.json (el texto de cada historia sigue en español)
+  const cargarMaasiot = () => maasiot && lgMs === lg() ? Promise.resolve(maasiot) : Promise.all([fetch("data/maasiot.json").then((r) => r.json()), lg() === "he" ? fetch("data/maasiot-he.json").then((r) => r.json()).catch(() => null) : null]).then(([d, h]) => {
+    lgMs = lg(); catMs = ""; catsMs = (d.cats || []).map((c) => (h && h.cats[c.id] ? { id: c.id, t: h.cats[c.id] } : c));
+    return (maasiot = (d.maasiot || []).map((m) => { const k = h && h.m[m.id]; return k ? Object.assign({}, m, { t: k[0], quien: k[1], fuente: k[2], txt: k[3] || m.txt, enEs: !k[3] }) : m; }));
+  });
   // Minutos de lectura (unas 180 palabras por minuto)
   const minMs = (x) => Math.max(1, Math.round(x.txt.join(" ").split(/\s+/).length / 180));
   function pantallaMaasiot(id) {
@@ -211,8 +216,8 @@
         barra({ titulo: m.t, atras: "#/maasiot" });
         const i = lista.indexOf(m), sig = lista[i + 1];
         pintar(`<article class="ms-hist"><img class="ms-med" src="assets/ui/${v.img}.webp" alt="" width="353" height="360">
-          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() }].concat(m.txt.map((p) => ({ txt: p, lang: lg() }))), { tipo: "maasiot", id: m.id, lang: "es" }), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
-          ${m.txt.map((p) => `<p>${esc(p)}</p>`).join("")}
+          <h1>${esc(m.t)}</h1><p class="ms-quien">${esc(m.quien)}</p>${acciones(btnOir([{ txt: m.t + ".", lang: lg() }].concat(m.txt.map((p) => ({ txt: p, lang: m.enEs ? "es" : lg() }))), { tipo: "maasiot", id: m.id, lang: "es" }), btnCompartir(m.t, m.txt.join("\n\n") + "\n\n— " + m.quien + " (" + m.fuente + ")", "#/maasiot/" + m.id))}<div class="ms-orn"><i></i></div>
+          ${m.enEs ? `<p class="ms-enes">הסיפור עצמו מופיע בינתיים בספרדית.</p>` : ""}${m.txt.map((p) => `<p${m.enEs ? ' lang="es" dir="ltr"' : ""}>${esc(p)}</p>`).join("")}
           <p class="ms-fuente">${esc(L3({ es: "Fuente", en: "Source", he: "מקור" }))}: ${esc(m.fuente)}</p>
           ${sig ? `<a class="btn pri ms-sig" href="#/maasiot/${esc(sig.id)}">${esc(L3({ es: "Siguiente historia", en: "Next story", he: "הסיפור הבא" }))}: ${esc(sig.t)} ›</a>` : ""}
         </article>`);
@@ -220,13 +225,13 @@
       }
       barra({ titulo: L3(v.t), atras: "#/explorar" });
       const norm = (z) => z.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${lista.indexOf(x) + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} min${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "ארוך" })) : ""}</small></span></a></li>`;
+      const fila = (x) => `<li><a class="fila ms-fila" href="#/maasiot/${esc(x.id)}"><span class="ms-n">${lista.indexOf(x) + 1}</span><span class="fila-txt"><b>${esc(x.t)}</b><small>${esc(x.quien)} · ${minMs(x)} ${lg() === "he" ? "דק׳" : "min"}${minMs(x) >= 3 ? " · " + esc(L3({ es: "larga", en: "long", he: "סיפור ארוך" })) : ""}</small></span></a></li>`;
       const filas = (q) => {
         const ok = (x) => (!q || norm(x.t + " " + x.quien).includes(q)) && (!catMs || (catMs === "largas" ? minMs(x) >= 3 : x.cat === catMs));
         if (q || catMs) { const r = lista.filter(ok); return r.length ? r.map(fila).join("") : `<li class="ms-nada">${esc(L3({ es: "No hay historias con eso.", en: "No stories found.", he: "לא נמצאו סיפורים." }))}</li>`; }
         return catsMs.map((c) => { const r = lista.filter((x) => x.cat === c.id); return r.length ? `<li class="ms-cat-tit">${esc(c.t)}</li>` + r.map(fila).join("") : ""; }).join("") + lista.filter((x) => !catsMs.some((c) => c.id === x.cat)).map(fila).join("");
       };
-      const chips = [["", L3({ es: "Todas", en: "All", he: "הכל" })]].concat(catsMs.map((c) => [c.id, c.t]), [["largas", L3({ es: "Largas", en: "Long", he: "ארוכים" })]]);
+      const chips = [["", L3({ es: "Todas", en: "All", he: "הכול" })]].concat(catsMs.map((c) => [c.id, c.t]), [["largas", L3({ es: "Largas", en: "Long", he: "ארוכים" })]]);
       pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))} · ${lista.length}</p>
         <label class="sx-buscar"><input type="search" id="ms-q" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}"></label></section>
         <div class="ms-cats" role="group">${chips.map(([k, t]) => `<button data-mscat="${k}" aria-pressed="${catMs === k}">${esc(t)}</button>`).join("")}</div>
@@ -267,7 +272,7 @@
       const lista = () => d.cats.filter((c) => !filtro || c.id === filtro).map((c) => {
         const xs = d.brajot.filter((x) => x.cats.includes(c.id) && (!q || sinAcento(nombre(x)).includes(q)));
         if (!xs.length) return "";
-        return `<h2 class="bj-cat">${esc(L3(c.t))}</h2><ul class="lista ms-lista">${xs.map((x) => `<li><a class="fila ms-fila" href="#/brajot/${esc(x.id)}"><span class="bj-heb" lang="he" dir="rtl">${esc(x.t.he)}</span><span class="fila-txt"><b>${esc(l === "he" ? x.t.he : L3(x.t))}</b><small>${esc(L3(x.cuando))}</small></span></a></li>`).join("")}</ul>`;
+        return `<h2 class="bj-cat">${esc(L3(c.t))}</h2><ul class="lista ms-lista">${xs.map((x) => `<li><a class="fila ms-fila" href="#/brajot/${esc(x.id)}">${l === "he" ? "" : `<span class="bj-heb" lang="he" dir="rtl">${esc(x.t.he)}</span>`}<span class="fila-txt"><b>${esc(l === "he" ? x.t.he : L3(x.t))}</b><small>${esc(L3(x.cuando))}</small></span></a></li>`).join("")}</ul>`;
       }).join("") || `<p class="bj-nada">${esc(L3({ es: "No hay brajot con ese nombre.", en: "No blessings match.", he: "לא נמצאו ברכות." }))}</p>`;
       pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))} · ${d.brajot.length}</p>
         <label class="sx-buscar"><input type="search" id="bj-q" placeholder="${esc(L3({ es: "Buscar una brajá…", en: "Search a blessing…", he: "חיפוש ברכה…" }))}"></label>
@@ -297,7 +302,7 @@
         ${tarjeta(x, true)}
         ${anteriores.length ? `<button class="btn sx-ant" id="en-ant" type="button">${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button><div id="en-lista" hidden>${anteriores.map((y) => tarjeta(y)).join("")}</div>` : ""}`);
       const bt = document.getElementById("en-ant");
-      if (bt) bt.onclick = () => { const li = document.getElementById("en-lista"); li.hidden = !li.hidden; bt.textContent = li.hidden ? L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }) : L3({ es: "Ocultar días anteriores", en: "Hide previous days", he: "הסתר ימים קודמים" }); };
+      if (bt) bt.onclick = () => { const li = document.getElementById("en-lista"); li.hidden = !li.hidden; bt.textContent = li.hidden ? L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }) : L3({ es: "Ocultar días anteriores", en: "Hide previous days", he: "הסתרת ימים קודמים" }); };
     }).catch(() => pantalla("ensenanzas-vacio"));
   }
   function pantalla(k, sub) {
@@ -329,10 +334,10 @@
     inicio: {
       t: { es: "El inicio", en: "Home", he: "דף הבית" },
       pasos: [
-        ["saluda", { es: "¡Shalom! Soy tu jabruta. Te muestro en un minuto cómo funciona la app. Podés saltearlo cuando quieras.", en: "Shalom! I'm your study partner. Let me show you around in a minute.", he: "שלום! אני החברותא שלך. אראה לך איך האפליקציה עובדת." }],
+        ["saluda", { es: "¡Shalom! Soy tu jabruta. Te muestro en un minuto cómo funciona la app. Podés saltearlo cuando quieras.", en: "Shalom! I'm your study partner. Let me show you around in a minute.", he: "שלום! אני החברותא שלכם. בואו נראה איך האפליקציה עובדת." }],
         ["arriba", { es: "Arriba elegís el idioma de la app y abrís los ajustes: tamaño de letra, colores, sonidos y más.", en: "Up here you choose the app language and open settings.", he: "למעלה בוחרים שפה ופותחים הגדרות." }, "#b-ajustes"],
-        ["pulgar", { es: "Este fueguito es tu racha: los días seguidos que estudiaste. ¡Tocalo para ver cuántos llevás!", en: "This little flame is your streak of days in a row.", he: "האש הזאת היא הרצף שלך." }, "#racha-fuego"],
-        ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מאיפה שעצרת." }, ".mesa"],
+        ["pulgar", { es: "Este fueguito es tu racha: los días seguidos que estudiaste. ¡Tocalo para ver cuántos llevás!", en: "This little flame is your streak of days in a row.", he: "האש הזאת היא הרצף שלכם." }, "#racha-fuego"],
+        ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מהמקום שבו עצרתם." }, ".mesa"],
         ["reloj", { es: "El Jitas y el Rambam de hoy, y la tefilá que corresponde ahora con sus horarios.", en: "Today's Chitas and Rambam, and the prayer for now with its times.", he: "החת״ת והרמב״ם של היום, והתפילה של עכשיו." }, ".jitas-hoy"],
         ["abajo", { es: "Abajo está el menú: Inicio, Biblioteca, Buscar, Mi estudio y más.", en: "Down here is the menu: Home, Library, Search, My study.", he: "למטה התפריט." }, "#nav"],
         ["gracias", { es: "Jabruta es gratis y sin publicidad. ¡Que te sea de mucho provecho! Podés volver a ver esto en Ajustes → Tutoriales.", en: "Jabruta is free and ad-free. You can see this again in Settings → Tutorials.", he: "חברותא חינמית וללא פרסומות. אפשר לראות שוב בהגדרות." }],
@@ -357,13 +362,13 @@
     estudio: {
       t: { es: "Mi estudio", en: "My study", he: "הלימוד שלי" },
       pasos: [
-        ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן כל מה ששמרת." }, ".numeros"],
-        ["pulgar", { es: "Y los libros que fuiste marcando como estudiados, con su progreso.", en: "And the books you marked as studied.", he: "והספרים שסימנת כנלמדו." }],
+        ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן נמצא כל מה ששמרתם." }, ".numeros"],
+        ["pulgar", { es: "Y los libros que fuiste marcando como estudiados, con su progreso.", en: "And the books you marked as studied.", he: "וגם הספרים שסימנתם שנלמדו." }],
       ] },
     tefila: {
       t: { es: "El sidur", en: "The siddur", he: "הסידור" },
       pasos: [
-        ["reza", { es: "Se abre la tefilá que corresponde, con tu nusaj. Lo de hoy (Rosh Jodesh, Tajanún…) ya viene puesto.", en: "The right prayer opens in your nusach, adjusted for today.", he: "התפילה המתאימה נפתחת בנוסח שלך." }],
+        ["reza", { es: "Se abre la tefilá que corresponde, con tu nusaj. Lo de hoy (Rosh Jodesh, Tajanún…) ya viene puesto.", en: "The right prayer opens in your nusach, adjusted for today.", he: "התפילה המתאימה נפתחת בנוסח שלכם." }],
         ["arriba", { es: "El botón verde de arriba abre todas las partes para saltar directo, y la pronunciación de la fonética.", en: "The green button lists every part to jump to.", he: "הכפתור הירוק פותח את כל חלקי התפילה." }, "#tef-sigue"],
         ["reloj", { es: "Las etiquetas del día te llevan a lo que cambia hoy, por ejemplo la lectura de la Torá.", en: "Today's tags take you to what changes today.", he: "התגיות של היום מובילות למה שמשתנה היום." }, ".tef-dia"],
       ] },
@@ -389,7 +394,7 @@
     capa.className = "tut-capa"; capa.setAttribute("role", "dialog"); capa.setAttribute("aria-modal", "true");
     document.body.appendChild(capa); bloquear("tutorial", true);
     capa.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
-    const T = { sig: { es: "Siguiente", en: "Next", he: "הבא" }, fin: { es: "¡Listo!", en: "Done!", he: "סיום!" }, saltar: { es: "Saltar", en: "Skip", he: "דלג" } };
+    const T = { sig: { es: "Siguiente", en: "Next", he: "הבא" }, fin: { es: "¡Listo!", en: "Done!", he: "סיימנו!" }, saltar: { es: "Saltar", en: "Skip", he: "דלג" } };
     const cerrar = () => { marcarVisto(k); bloquear("tutorial", false); capa.classList.add("sale"); setTimeout(() => capa.remove(), 250); document.removeEventListener("keydown", tecla); };
     const tecla = (e) => { if (e.key === "Escape") cerrar(); };
     document.addEventListener("keydown", tecla);
@@ -462,5 +467,5 @@
   }
   addEventListener("hashchange", revisarRuta);
   addEventListener("load", () => setTimeout(revisarRuta, 800));
-  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "med-espanol" : "med-hebreo"), btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
+  window.Extras = { imgHebreo: () => (J().x.prefs.idiomaApp === "he" ? "med-espanol" : "med-hebreo"), cargarMaasiot, btnCompartir, btnOir, acciones, bloquear,  lugar, elegirLugar, htmlHorarios, atarHorarios, htmlRacha, atarRacha, racha, htmlMedallas, pantalla, tutorial: mostrar, alEntrar, htmlAjustesTut: htmlAjustes, atarAjustesTut: atarAjustes, SECC };
 })();

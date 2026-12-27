@@ -11,9 +11,9 @@
     bajar: { es: "Descargar el diccionario", en: "Download the dictionary", he: "להוריד את המילון" },
     bajarSub: { es: "Se guarda en el teléfono y funciona sin internet (unos 2 MB).", en: "It's saved on your phone and works offline (about 2 MB).", he: "נשמר בטלפון ועובד בלי אינטרנט (כ־2 MB)." },
     bajando: { es: "Descargando…", en: "Downloading…", he: "מוריד…" },
-    error: { es: "No se pudo descargar. Probá de nuevo con internet.", en: "Couldn't download. Try again online.", he: "ההורדה נכשלה. נסה שוב עם אינטרנט." },
+    error: { es: "No se pudo descargar. Probá de nuevo con internet.", en: "Couldn't download. Try again online.", he: "ההורדה נכשלה. נסו שוב עם אינטרנט." },
     nada: { es: "No encontré esta palabra en el diccionario.", en: "This word isn't in the dictionary.", he: "המילה לא נמצאה במילון." },
-    ver: { es: "ver", en: "see", he: "ראה" },
+    ver: { es: "ver", en: "see", he: "ראו" },
     nota: { es: "Significados posibles: el sentido exacto depende del contexto.", en: "Possible meanings: the exact sense depends on context.", he: "פירושים אפשריים: המשמעות המדויקת תלויה בהקשר." }
   };
   const tx = (k) => TX[k][L()] || TX[k].es;
@@ -21,7 +21,7 @@
   const fuente = (f) => typeof FUENTE[f] === "object" ? FUENTE[f][L()] || FUENTE[f].es : FUENTE[f] || "";
   Object.assign(TX, {
     oir: { es: "Escuchar", en: "Listen", he: "להשמיע" },
-    gen: { es: "Generar nekudot", en: "Add vowels", he: "הוסף ניקוד" },
+    gen: { es: "Generar nekudot", en: "Add vowels", he: "הוספת ניקוד" },
     aprox: { es: "nekudot aproximadas", en: "approximate vowels", he: "ניקוד משוער" },
     sinNik: { es: "No encontré cómo vocalizar esta palabra.", en: "Couldn't find the vowels for this word.", he: "לא נמצא ניקוד למילה." },
     sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },

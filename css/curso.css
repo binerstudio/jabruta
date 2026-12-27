@@ -83,3 +83,4 @@ html.cu-abierta, html.cu-abierta body { overflow: hidden; }
 .cu-bien > img { display: block; width: 100px; margin: 0 auto; } .cu-bien h1 { margin-top: 8px; } .cu-bien > p { margin-bottom: 14px; } .cu-bien .cu-op { padding: 10px 16px 10px 10px; } .cu-bien .cu-op-ic { width: 54px; height: 54px; } .cu-bien .cu-lista { gap: 8px; }
 .cu-res bdi, .cu-res span[dir] { unicode-bidi: isolate; }
 .cu-lec .cu-ok:disabled { background: var(--hilo-2) !important; color: var(--tinta-3) !important; }
+.cu-pega { white-space: nowrap; }

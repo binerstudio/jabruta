@@ -1900,3 +1900,26 @@ summary { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 860px) { .nav:has(a:nth-of-type(6)) { gap: 0; padding-inline: 5px; } .nav:has(a:nth-of-type(6)) a { min-width: 0; padding-inline: 11px; } .nav:has(a:nth-of-type(6)) a[aria-current="page"] { padding-inline: 12px 13px; gap: 6px; } }
 @media (max-width: 375px) { .nav:has(a:nth-of-type(6)) a { padding-inline: 8px; } }
 @media (min-width: 700px) { .exp-grilla { grid-template-columns: repeat(5, 1fr); } .exp-c img { width: 92px; } }
+
+/* ---------- Hebreo: tipografía y dirección ----------
+   En hebreo no hay mayúsculas ni cursiva, y separar las letras las desarma. Los títulos van con la letra clásica de los libros. */
+html[lang="he"] body * { letter-spacing: 0 !important; }
+html[lang="he"] :is(i, em, .ms-fuente, .en-fuente, .pie2 *, .pie2-lema) { font-style: normal; }
+html[lang="he"] :is(#app h1, #app h2, .sx-cab h1, .exp-cab h1, .ms-hist h1, .cu-bien h1, .cinta-cab h2, .hero h1, .cu-guia h2, .cu-uni h2, .cu-lec main > h2, .hoja h2, #hoja h2, .en-par, .seccion h2, .b-ancho > h2, .bienv h1, .vacio b) { font-family: "Frank Ruhl Libre", "Heebo", serif; font-weight: 700; }
+html[lang="he"] :is(.sx-cab h1, .ms-hist h1) { font-size: 34px; line-height: 1.15; }
+html[lang="he"] .exp-cab h1 { font-size: 38px; line-height: 1.1; }
+html[lang="he"] .cu-bien h1 { font-size: 32px; line-height: 1.15; }
+html[lang="he"] :is(.exp-c b, .cu-op span b, .tz-prox b, .desta b) { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 19px; line-height: 1.25; }
+html[lang="he"] .medalla b { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 16px; }
+html[lang="he"] .desta.gr b { font-size: 22px; }
+html[lang="he"] .ms-lista .fila-txt b { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 18.5px; line-height: 1.3; }
+html[lang="he"] .ms-lista .fila-txt small { font-size: 14px; line-height: 1.4; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+html[lang="he"] :is(.bj-cat, .ms-lista .ms-cat-tit) { font: 700 17px/1.3 "Frank Ruhl Libre", serif; color: var(--laton); }
+html[lang="he"] .ms-quien { font-size: 16px; }
+html[lang="he"] :is(.ms-hist > p:not(.ms-quien):not(.ms-fuente):not(.bj-he):not([lang="es"]), .en-txt) { font-family: "Frank Ruhl Libre", serif; font-size: 20px; line-height: 1.7; }
+html[lang="he"] .tz-lleva b { font-family: "Frank Ruhl Libre", serif; font-size: 22px; }
+html[lang="he"] .ms-hist > p[lang="es"] { text-align: left; }
+html[lang="he"] .ms-hist > p.ms-enes { font: 500 14px/1.45 var(--f-ui); text-align: center; color: var(--tinta-3); margin: 0 0 16px; }
+html[lang="he"] :is(.cu-op small, .exp-c small) { font-size: 14px; line-height: 1.4; }
+html[lang="he"] .creditos dt { font-family: "Frank Ruhl Libre", serif; font-weight: 700; font-size: 18px; }
+html[lang="he"] .creditos .cr-lic { unicode-bidi: isolate; direction: ltr; }

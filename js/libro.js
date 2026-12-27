@@ -67,22 +67,22 @@ window.LibroInit = function (J) {
       comoda: "קריאה נוחה", modoLibro: "מצב ספר", indice: "תוכן", herr: "כלים", indiceHerr: "תוכן וכלים",
       irA: "מעבר אל… (45b, 3:12, 87)", ir: "עבור", perek: "פרק", vista: "תצוגה", fondo: "רקע", letra: "גודל אות",
       papeles: { crema: "שמנת", blanco: "לבן", sepia: "ספיה", piedra: "אפור", noche: "כהה" },
-      edicion: "מהדורה", textoHeb: "הטקסט", conNikud: "מנוקד", sinNikud: "בלי ניקוד", tradEn: "תרגום ב־", mostrar: "הצג", lecturaPor: "קריאה",
+      edicion: "מהדורה", textoHeb: "הטקסט", conNikud: "מנוקד", sinNikud: "בלי ניקוד", tradEn: "תרגום ב־", mostrar: "הצגה", lecturaPor: "קריאה",
       unaFuente: "לכל ספר מהדורה אחת. כאן בוחרים איך להציג אותה.",
-      coment: "מפרשים", ninguno: "ללא", sinComent: "אין מפרשים לקטע זה.", comentAyuda: "אחד בכל פעם. הקש על האות הזהובה ליד הטקסט כדי לקרוא.",
-      audio: "שמע", oirPag: "השמע מכאן", estudio: "הלימוד שלך", progreso: (a, b) => `${a} מתוך ${b} נלמדו`,
-      ponerMarc: "שים סימניה כאן", quitarMarc: "הסר סימניה", marcadores: "סימניות", resaltados: "הדגשות", resaltar: "הדגש", quitarRes: "הסר הדגשה",
-      calendario: "לוח", estudioDiario: "לימוד יומי: חת״ת ורמב״ם", foco: "מצב ריכוז", salirFoco: "צא ממצב ריכוז",
-      dic: "מילון", dicAyuda: "סמן מילה בטקסט כדי לראות את פירושה.", dicFuente: "", dicNada: "המילה לא נמצאה במילון.",
-      dicOffline: "לא ניתן לפנות למילון. בדוק את החיבור.", dicIngles: "הגדרות המילון באנגלית.", enPasaje: "בקטע זה", buscando: "מחפש…",
-      refs: "מראי מקומות", refsAcc: "מראי מקומות", buscandoRefs: "מחפש מראי מקומות…", sinRefs: "אין מראי מקומות לקטע זה.", refsOffline: "לא ניתן לטעון. בדוק את החיבור.",
+      coment: "מפרשים", ninguno: "ללא", sinComent: "אין מפרשים לקטע זה.", comentAyuda: "אחד בכל פעם. לחצו על האות הזהובה שליד הטקסט כדי לקרוא.",
+      audio: "שמע", oirPag: "האזנה מכאן", estudio: "הלימוד שלי", progreso: (a, b) => `${a} מתוך ${b} נלמדו`,
+      ponerMarc: "הוספת סימניה כאן", quitarMarc: "הסרת סימניה", marcadores: "סימניות", resaltados: "הדגשות", resaltar: "הדגשה", quitarRes: "הסרת הדגשה",
+      calendario: "לוח", estudioDiario: "לימוד יומי: חת״ת ורמב״ם", foco: "מצב ריכוז", salirFoco: "יציאה ממצב ריכוז",
+      dic: "מילון", dicAyuda: "סמנו מילה בטקסט כדי לראות את פירושה.", dicFuente: "", dicNada: "המילה לא נמצאה במילון.",
+      dicOffline: "לא ניתן לפנות למילון. בדקו את החיבור.", dicIngles: "הגדרות המילון באנגלית.", enPasaje: "בקטע זה", buscando: "מחפש…",
+      refs: "מראי מקומות", refsAcc: "מראי מקומות", buscandoRefs: "מחפש מראי מקומות…", sinRefs: "אין מראי מקומות לקטע זה.", refsOffline: "לא ניתן לטעון. בדקו את החיבור.",
       masRefs: "ועוד {n} מקורות שעדיין אינם בחברותא", comentSobre: "מפרשים על קטע זה", textoBase: "אל הטקסט המפורש",
-      volver: "חזרה לטקסט", sobre: "על", abrirCompleto: "פתח את {n} במלואו", cargando: "טוען…", sinComentSeg: "לא ניתן לטעון את הפירוש.",
-      generar: "צור תרגום אוטומטי", generando: "יוצר…", auto: "תרגום אוטומטי · לא נבדק", descartar: "בטל", faltaClave: "מפתח התרגום לא הוגדר (לוח ← תרגום).",
+      volver: "חזרה לטקסט", sobre: "על", abrirCompleto: "{n} – לפתיחה מלאה", cargando: "טוען…", sinComentSeg: "לא ניתן לטעון את הפירוש.",
+      generar: "יצירת תרגום אוטומטי", generando: "יוצר…", auto: "תרגום אוטומטי · לא נבדק", descartar: "ביטול", faltaClave: "מפתח התרגום לא הוגדר (לוח ← תרגום).",
       sinPermiso: "רק מנהל יכול ליצור תרגומים.", errGen: "לא ניתן ליצור תרגום.", guardada: "התרגום נשמר",
-      pagAnt: "העמוד הקודם", pagSig: "העמוד הבא", empezar: "להתחיל ללמוד", toc: "תוכן הענינים", estados: ["נלמד", "כאן עצרת", "נותר"],
+      pagAnt: "העמוד הקודם", pagSig: "העמוד הבא", empezar: "להתחיל ללמוד", toc: "תוכן הענינים", estados: ["נלמד", "כאן עצרתם", "נותר"],
       masAjustes: "הגדרות נוספות", buscarTodo: "חיפוש בכל הספרייה", lectura: "קריאה", libroOp: "ספר", comodaOp: "נוחה", marcPuesto: "הסימניה הונחה", marcQuitado: "הסימניה הוסרה",
-      nada: "עדיין אין כאן דבר.", misFav: "שמורים", sinSel: "סמן טקסט כדי להדגיש."
+      nada: "עדיין אין כאן דבר.", misFav: "שמורים", sinSel: "סמנו טקסט כדי להדגיש."
     }
   };
   const tx = (k, n) => { const v = (TX[prefs.idiomaApp] || TX.es)[k]; const s = v == null ? TX.es[k] : v; return typeof s === "string" && n != null ? s.replace("{n}", n) : s; };
@@ -1109,9 +1109,9 @@ window.LibroInit = function (J) {
       tit: "Downloads", libro: "Download book", parte: "Download", listo: "Downloaded", parcial: "{n} saved", bajando: "Downloading… {n}%", borrar: "Delete", borrarTodo: "Delete all downloads",
       todo: "Download everything (except Talmud)", espacio: "Space used: {n}", error: "Could not download. Check your connection.", hecho: "Saved for offline reading", borrado: "Download deleted",
       secciones: "{n} sections", confirmar: "Delete everything downloaded?", ver: "See chapters", pesado: "This is a large book: it may take a few minutes." },
-    he: { elegir: "בחר מה להוריד", nota: "בחר אילו ספרים ופרקים לשמור לקריאה בלי חיבור. אפשר גם להוריד מכל ספר ומכל פרק.",
-      tit: "הורדות", libro: "הורד ספר", parte: "הורד", listo: "הורד", parcial: "{n} נשמרו", bajando: "מוריד… {n}%", borrar: "מחק", borrarTodo: "מחק את כל ההורדות",
-      todo: "הורד הכול (חוץ מגמרא)", espacio: "שטח בשימוש: {n}", error: "ההורדה נכשלה. בדוק את החיבור.", hecho: "נשמר לקריאה בלי אינטרנט", borrado: "ההורדה נמחקה",
+    he: { elegir: "מה להוריד?", nota: "בחרו אילו ספרים ופרקים לשמור לקריאה בלי חיבור. אפשר גם להוריד מכל ספר ומכל פרק.",
+      tit: "הורדות", libro: "הורדת ספר", parte: "הורדה", listo: "הורד", parcial: "{n} נשמרו", bajando: "מוריד… {n}%", borrar: "מחיקה", borrarTodo: "מחיקת כל ההורדות",
+      todo: "הורדת הכול (חוץ מגמרא)", espacio: "שטח בשימוש: {n}", error: "ההורדה נכשלה. בדקו את החיבור.", hecho: "נשמר לקריאה בלי אינטרנט", borrado: "ההורדה נמחקה",
       secciones: "{n} פרקים", confirmar: "למחוק את כל ההורדות?", ver: "פרקים", pesado: "ספר גדול: זה יכול לקחת כמה דקות." }
   };
   const txDesc = (k, n) => { const v = (DX[prefs.idiomaApp] || DX.es)[k] || DX.es[k]; return n != null ? v.replace("{n}", n) : v; };

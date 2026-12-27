@@ -7,7 +7,7 @@
   const TXT = {
     es: { titulo: "Jitas y Rambam", sub: "Estudio diario", hoy: "Hoy", jumash: "Jumash con Rashi", tehilim: "Tehilim", tania: "Tania", r3: "Rambam · 3 perakim", r1: "Rambam · 1 perek", sm: "Sefer HaMitzvot", pronto: "Próximamente", elegir: "Qué estudio cada día", fuera: "Fuera de Israel", traduccion: "Traducción", hecho: "Estudiado", marcar: "Marcar como estudiado", cargando: "Cargando…", error: "No se pudo cargar el texto. Revisá la conexión.", fuente: "", enIngles: "Traducción al inglés (el español llega pronto)", aliya: (n) => `Aliá ${n}`, rashi: "Rashi", perek: "Perek", de: (a, b) => `${a} de ${b}` },
     en: { titulo: "Chitas & Rambam", sub: "Daily study", hoy: "Today", jumash: "Chumash with Rashi", tehilim: "Tehillim", tania: "Tanya", r3: "Rambam · 3 chapters", r1: "Rambam · 1 chapter", sm: "Sefer HaMitzvot", pronto: "Coming soon", elegir: "What I study each day", fuera: "Outside Israel", traduccion: "Translation", hecho: "Done", marcar: "Mark as studied", cargando: "Loading…", error: "Couldn't load the text. Check your connection.", fuente: "", enIngles: "English translation", aliya: (n) => `Aliyah ${n}`, rashi: "Rashi", perek: "Chapter", de: (a, b) => `${a} of ${b}` },
-    he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סמן כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
+    he: { titulo: "חת״ת ורמב״ם", sub: "לימוד יומי", hoy: "היום", jumash: "חומש עם רש״י", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם · ג׳ פרקים", r1: "רמב״ם · פרק אחד", sm: "ספר המצוות", pronto: "בקרוב", elegir: "מה אני לומד כל יום", fuera: "חוץ לארץ", traduccion: "תרגום", hecho: "נלמד", marcar: "סימון כנלמד", cargando: "טוען…", error: "לא ניתן לטעון את הטקסט.", fuente: "", enIngles: "תרגום לאנגלית", aliya: (n) => `עלייה ${n}`, rashi: "רש״י", perek: "פרק", de: (a, b) => `${a} מתוך ${b}` }
   };
   const L = () => TXT[document.documentElement.lang] || TXT.es;
   const HEB = { jumash: "חומש", tehilim: "תהלים", tania: "תניא", r3: "רמב״ם", r1: "רמב״ם", sm: "ספר המצוות" };
@@ -379,7 +379,7 @@
   const TXT2 = {
     es: { faltan: (n) => n === 1 ? "Te falta 1" : `Te faltan ${n}`, listo: "¡Jitas completo!", racha: (n) => `${n} días seguidos`, personalizar: "Personalizar", rambamTit: "Rambam", lugar: "Calendario", israel: "Israel", abrir: "Abrir" },
     en: { faltan: (n) => `${n} left`, listo: "Chitas complete!", racha: (n) => `${n} days in a row`, personalizar: "Customize", rambamTit: "Rambam", lugar: "Calendar", israel: "Israel", abrir: "Open" },
-    he: { faltan: (n) => `נשארו ${n}`, listo: "החת״ת הושלם!", racha: (n) => `${n} ימים ברצף`, personalizar: "התאמה אישית", rambamTit: "רמב״ם", lugar: "לוח", israel: "ארץ ישראל", abrir: "פתח" }
+    he: { faltan: (n) => `נשארו ${n}`, listo: "החת״ת הושלם!", racha: (n) => `${n} ימים ברצף`, personalizar: "התאמה אישית", rambamTit: "רמב״ם", lugar: "לוח", israel: "ארץ ישראל", abrir: "פתיחה" }
   };
   const L2 = () => TXT2[document.documentElement.lang] || TXT2.es;
   // Nombres de las hiljot del Rambam en castellano (Sefaria los da en inglés)
@@ -436,7 +436,7 @@
           <span class="d-card-txt">
             <b>${esc(T[it.clave])}</b>
             ${it.he ? `<span class="d-card-ref" lang="he" dir="rtl">${esc(it.he)}</span>` : ""}
-            <small>${esc(it.muestra || "")}</small>
+            ${it.he && document.documentElement.lang === "he" ? "" : `<small>${esc(it.muestra || "")}</small>`}
           </span>
         </a>
         <button class="d-check" data-k="${it.clave}" aria-pressed="${ok}" aria-label="${esc(ok ? T.hecho : T.marcar)}">${I.check}</button>
@@ -481,7 +481,7 @@
   function fiesta() {
     const an = document.querySelector(".d-anillo"); if (!an) return;
     an.classList.add("festeja");
-    const T2 = L2(), msg = { es: "¡Completaste el día! ", en: "Day complete! ", he: "השלמת את היום! " }[document.documentElement.lang] || "";
+    const T2 = L2(), msg = { es: "¡Completaste el día! ", en: "Day complete! ", he: "השלמתם את היום! " }[document.documentElement.lang] || "";
     const cartel = document.createElement("div"); cartel.className = "d-festejo"; cartel.innerHTML = `<b>${msg}</b><span>${"✦"}</span>`;
     document.body.appendChild(cartel); setTimeout(() => cartel.remove(), 2600);
     if (navigator.vibrate) navigator.vibrate([18, 60, 28]);

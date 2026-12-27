@@ -315,7 +315,7 @@ Por dónde empezar|empezar,por donde empiezo,por donde empezar,principiante,basi
     return out;
   }
   let extra = null; // brajot e historias, para mostrar su nombre
-  const cargarExtra = () => (extra = extra || Promise.all(["brajot", "maasiot"].map((f) => fetch(`data/${f}.json`).then((r) => r.json()).catch(() => null))).then(([b, m]) => ({
+  const cargarExtra = () => (extra = extra || Promise.all([fetch("data/brajot.json").then((r) => r.json()).catch(() => null), window.Extras.cargarMaasiot().catch(() => null)]).then(([b, m]) => ({
     b: Object.fromEntries(((b && b.brajot) || []).map((x) => [x.id, x])), m: Object.fromEntries((Array.isArray(m) ? m : (m && (m.maasiot || m.items)) || []).map((x) => [x.id, x])) })));
   const SA = { oj: "shulchan-aruj-oraj-jaim", yd: "shulchan-aruj-yore-dea", eh: "shulchan-aruj-even-haezer", jm: "shulchan-aruj-joshen-mishpat" };
   function lugar(cod, tema, E) {
