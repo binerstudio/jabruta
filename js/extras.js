@@ -13,11 +13,13 @@
     if (si) bloqueos.add(quien); else bloqueos.delete(quien);
     const b = document.body;
     if (!antes && bloqueos.size) {
-      yGuardada = scrollY;
+      yGuardada = scrollY; const alto = document.documentElement.scrollHeight;
       b.classList.add("fondo-quieto");
+      // La página conserva su alto: si se achica de golpe, en el iPhone queda una franja sin tapar abajo
+      document.documentElement.style.minHeight = alto + "px";
       b.style.top = -yGuardada + "px";
     } else if (antes && !bloqueos.size) {
-      b.classList.remove("fondo-quieto"); b.style.top = "";
+      b.classList.remove("fondo-quieto"); b.style.top = ""; document.documentElement.style.minHeight = "";
       // vuelve al mismo lugar sin animación
       const html = document.documentElement, sb = html.style.scrollBehavior; html.style.scrollBehavior = "auto";
       scrollTo(0, yGuardada); html.style.scrollBehavior = sb;

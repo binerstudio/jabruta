@@ -10,6 +10,7 @@
   const mezcla = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = azar(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const sinN = (s) => String(s).replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, "");
   const dia = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const nDia = (k) => k.split("-").reduce((a, x) => a * 100 + +x, 0);
   const ayer = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dia(d); };
   const NLEC = 7, ALTO = 86400000;
 
@@ -55,7 +56,7 @@
     a = a || {}; b = b || {}; const o = {};
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (!a[k] || !b[k]) { o[k] = a[k] || b[k]; continue; }
-      const nu = (a[k].at || 0) >= (b[k].at || 0) ? a[k] : b[k], r = Object.assign({}, nu, { h: {}, p: {}, ab: Object.assign({}, a[k].ab, b[k].ab) });
+      const nu = (a[k].at || 0) >= (b[k].at || 0) ? a[k] : b[k], r = Object.assign({}, nu, { h: {}, p: {}, dias: Object.assign({}, a[k].dias, b[k].dias, nu.dias), ab: Object.assign({}, a[k].ab, b[k].ab) });
       ["xp", "rm", "lec", "perf"].forEach((z) => (r[z] = Math.max(a[k][z] || 0, b[k][z] || 0)));
       for (const u of new Set([...Object.keys(a[k].h || {}), ...Object.keys(b[k].h || {})])) { const p = (a[k].h || {})[u] || [], q = (b[k].h || {})[u] || []; r.h[u] = Array.from({ length: NLEC }, (_, i) => Math.max(p[i] || 0, q[i] || 0)); }
       for (const w of new Set([...Object.keys(a[k].p || {}), ...Object.keys(b[k].p || {})])) { const p = (a[k].p || {})[w], q = (b[k].p || {})[w]; r.p[w] = !p ? q : !q ? p : p[1] >= q[1] ? p : q; }
@@ -112,7 +113,7 @@
     if (!C().op.son) return;
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume();
-      ({ ok: [[660, 0], [880, .09]], no: [[220, 0], [185, .12]], fin: [[523, 0], [659, .12], [784, .24], [1047, .38]], par: [[740, 0]] })[q].forEach(([f, t]) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + t; o.type = q === "no" ? "triangle" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, z); g.gain.linearRampToValueAtTime(.13, z + .015); g.gain.exponentialRampToValueAtTime(.001, z + .32); o.connect(g).connect(ac.destination); o.start(z); o.stop(z + .34); });
+      ({ ok: [[660, 0], [880, .09]], no: [[220, 0], [185, .12]], fin: [[523, 0], [659, .12], [784, .24], [1047, .38]], par: [[740, 0]], toca: [[430, 0]] })[q].forEach(([f, t]) => { const o = ac.createOscillator(), g = ac.createGain(), z = ac.currentTime + t; o.type = q === "no" ? "triangle" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, z); g.gain.linearRampToValueAtTime(q === "toca" ? .045 : .13, z + (q === "toca" ? .004 : .015)); g.gain.exponentialRampToValueAtTime(.001, z + (q === "toca" ? .07 : .32)); o.connect(g).connect(ac.destination); o.start(z); o.stop(z + .34); });
     } catch (e) { /* sin sonido */ }
   }
 
@@ -249,7 +250,7 @@
   }
   const $ = (s) => ses && ses.el.querySelector(s), $$ = (s) => [...ses.el.querySelectorAll(s)];
   function pie(txt, on, f) { const b = $(".cu-ok"); b.textContent = txt; b.disabled = !on; b.onclick = f; }
-  function barraP() { $(".cu-barra i").style.width = Math.round((ses.hechos / Math.max(1, ses.total)) * 100) + "%"; const s = $(".cu-seg"); s.hidden = ses.seg < 3; s.textContent = "×" + ses.seg; }
+  function barraP() { $(".cu-barra i").style.width = Math.round((ses.hechos / Math.max(1, ses.total)) * 100) + "%"; const s = $(".cu-seg"); s.hidden = ses.seg < 3; if (s.dataset.v !== String(ses.seg)) { s.dataset.v = ses.seg; s.innerHTML = ic("fue") + `<b>${ses.seg}</b>`; } }
   const COMP = () => L("Comprobar", "Check", "בדיקה"), SIG = () => L("Seguir", "Continue", "המשך");
   // Las palabras conocidas de la frase se pueden tocar para ver qué quieren decir
   function conPistas(txt) {
@@ -261,7 +262,7 @@
   function mostrar() {
     const e = ses.cola[ses.n]; if (!e) return terminar(); callar(); barraP();
     const m = $("main"), f = $("footer"); f.className = ""; const r = f.querySelector(".cu-res"); if (r) r.remove(); m.scrollTop = 0;
-    m.classList.remove("entra"); void m.offsetWidth; m.classList.add("entra");
+    m.classList.remove("entra", "bien", "mal"); void m.offsetWidth; m.classList.add("entra");
     ({ nueva: pNueva, nl: pLetra, nv: pVocal, el: pElegir, sel: pSel, par: pPares, ar: pArmar, co: pCompletar, lt: pLetras, esc: pEscribir, vf: pVF, di: pDialogo })[e.k](e, m);
     m.querySelectorAll("[data-oir]").forEach((b) => (b.onclick = () => decir(e.dice || (e.w || e.s).t, false, b))); m.querySelectorAll("[data-oirl]").forEach((b) => (b.onclick = () => decir(e.dice || (e.w || e.s).t, true, b)));
     m.querySelectorAll("[data-pis]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); m.querySelectorAll(".cu-glo").forEach((g) => g.remove()); const g = document.createElement("span"); g.className = "cu-glo"; g.dir = "auto"; g.textContent = b.dataset.pis; b.appendChild(g); setTimeout(() => g.remove(), 2200); }));
@@ -273,7 +274,7 @@
     if (ses.tipo !== "pru") cambiar((c) => anotar(c, w, ok));
     if (ok) { ses.bien++; ses.seg++; ses.segM = Math.max(ses.segM, ses.seg); ses.hechos++; } else { ses.mal++; ses.seg = 0; if (["lec", "rep"].includes(ses.tipo) && (e.rep || 0) < 2) { ses.cola.push(Object.assign({}, e, { rep: (e.rep || 0) + 1, ops: e.ops && mezcla(e.ops), pool: e.pool && mezcla(e.pool) })); } else ses.hechos++; }
     if (ses.tipo === "pru") { ses.niv = ses.niv || {}; ses.niv[e.niv] = (ses.niv[e.niv] || 0) + (ok ? 1 : 0); }
-    barraP(); const f = $("footer"), d = document.createElement("div"); f.className = ok ? "bien" : "mal"; d.className = "cu-res"; d.setAttribute("role", "status");
+    barraP(); const f = $("footer"), d = document.createElement("div"); f.className = ok ? "bien" : "mal"; $("main").classList.add(ok ? "bien" : "mal"); if (navigator.vibrate) try { navigator.vibrate(ok ? 12 : [18, 50, 18]); } catch (er) { /* nada */ } d.className = "cu-res"; d.setAttribute("role", "status");
     const lin = uno([L("¡Bien!", "Nice!", "יפה!"), L("¡Eso!", "That's it!", "בדיוק!"), L("¡Joya!", "Great!", "מצוין!"), L("¡Muy bien!", "Very good!", "טוב מאוד!")]);
     d.innerHTML = `<span class="cu-res-ic">${ic(ok ? "ok" : "x")}</span><div><b>${esc(ok ? (casi ? L("¡Vale! Lo más común es:", "OK! More common:", "נכון! נפוץ יותר:") : ses.seg >= 5 && ses.seg % 5 === 0 ? L(`¡${ses.seg} seguidas!`, `${ses.seg} in a row!`, `${ses.seg} ברצף!`) : lin) : L("La respuesta es:", "The answer is:", "התשובה:"))}</b>${sol && (!ok || casi || e.audio) ? `<p>${sol}</p>` : ""}</div>`;
     f.insertBefore(d, f.firstChild); pie(SIG(), true, avanzar); $(".cu-ok").focus({ preventScroll: true });
@@ -318,11 +319,21 @@
     m.querySelectorAll("[data-a]").forEach((z) => (z.onclick = () => { if (sa) sa.setAttribute("aria-pressed", "false"); sa = z; z.setAttribute("aria-pressed", "true"); ver(); }));
     m.querySelectorAll("[data-b]").forEach((z) => (z.onclick = () => { if (sb) sb.setAttribute("aria-pressed", "false"); sb = z; z.setAttribute("aria-pressed", "true"); if (C().op.aud) decir(b[+z.dataset.b].t); ver(); }));
   }
-  // Fichas que suben y bajan entre el banco y la respuesta
-  function tablero(m, pool, atr, clase, alCambiar) {
+  // Fichas que vuelan entre el banco y la respuesta. Con «lugares» se ven los casilleros vacíos.
+  const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tablero(m, pool, atr, clase, alCambiar, lugares) {
     const caja = m.querySelector(".cu-resp"), ban = m.querySelector(".cu-banco"); let r = [];
-    const pinta = () => { caja.innerHTML = r.map((i) => `<button data-q="${i}" class="${clase}">${esc(pool[i])}</button>`).join(""); ban.querySelectorAll("[data-f]").forEach((b) => { const u = r.includes(+b.dataset.f); b.classList.toggle("usada", u); b.disabled = u; }); caja.querySelectorAll("[data-q]").forEach((b) => (b.onclick = () => { r = r.filter((x) => x !== +b.dataset.q); pinta(); })); alCambiar(r); };
-    ban.innerHTML = pool.map((x, i) => `<button data-f="${i}" class="${clase}">${esc(x)}</button>`).join(""); ban.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { r.push(+b.dataset.f); pinta(); }));
+    const donde = () => { const o = {}; ban.querySelectorAll("[data-f]").forEach((b) => (o[b.dataset.f] = b.getBoundingClientRect())); caja.querySelectorAll("[data-q]").forEach((b) => (o[b.dataset.q] = b.getBoundingClientRect())); return o; };
+    const volar = (b, de) => { if (!de || !b.animate || quieto()) return; const a = b.getBoundingClientRect(), x = de.left - a.left, y = de.top - a.top; if (Math.abs(x) + Math.abs(y) < 1) return; b.animate([{ transform: `translate(${x}px, ${y}px) scale(${Math.abs(y) > 20 ? 1.06 : 1})` }, { transform: "none" }], { duration: Math.abs(y) > 20 ? 300 : 200, easing: "cubic-bezier(.3, .9, .3, 1)" }); };
+    const pinta = (ini) => {
+      const antes = ini ? {} : donde(), usadas = new Set(r);
+      caja.innerHTML = r.map((i, k) => `<button data-q="${i}" class="${clase}" style="--k:${k}">${esc(pool[i])}</button>`).join("") + (lugares ? '<i class="cu-lugar"></i>'.repeat(Math.max(0, lugares - r.length)) : "");
+      caja.classList.toggle("vacia", !r.length);
+      ban.querySelectorAll("[data-f]").forEach((b) => { const u = usadas.has(+b.dataset.f), volvio = b.disabled && !u; b.classList.toggle("usada", u); b.disabled = u; if (volvio) volar(b, antes[b.dataset.f]); });
+      caja.querySelectorAll("[data-q]").forEach((b) => { volar(b, antes[b.dataset.q]); b.onclick = () => { r = r.filter((x) => x !== +b.dataset.q); son("toca"); pinta(); }; }); alCambiar(r);
+    };
+    ban.innerHTML = pool.map((x, i) => `<button data-f="${i}" class="${clase}">${esc(x)}</button>`).join("");
+    ban.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { if (lugares && r.length >= lugares) { if (caja.animate) caja.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 180 }); return; } r.push(+b.dataset.f); son("toca"); pinta(); })); pinta(true);
     return { fin: () => m.querySelectorAll(".cu-resp button, .cu-banco button").forEach((b) => (b.disabled = true)) };
   }
   function pArmar(e, m) {
@@ -336,8 +347,8 @@
   }
   function pLetras(e, m) {
     const w = e.w, he = dir() === "he", b = he ? w.t.match(/[\u05D0-\u05EA][\u05B0-\u05C7]*/g) : [...w.t.toLowerCase().replace(/[^a-záéíóúñü]/g, "")], ex = he ? "בלמנרשתדק" : "aeosrlnt", extra = mezcla([...ex].filter((c) => !b.some((x) => x.startsWith(c)))).slice(0, 2), pool = mezcla(b.concat(extra));
-    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div>${C().op.fon && he ? `<i class="cu-fon">${esc(fon(w))}</i>` : ""}</div><div class="cu-resp lt" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>`;
-    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w)); })); pie(COMP(), false);
+    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div>${C().op.fon && he ? `<i class="cu-fon">${esc(fon(w))}</i>` : ""}</div><div class="cu-resp lt${b.length > 9 ? " muchas" : ""}" style="--n:${b.length}" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>`;
+    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w)); }), b.length); pie(COMP(), false);
   }
   function pCompletar(e, m) {
     const tk = e.s.t.split(/\s+/), v = (x) => (dir() === "he" && !C().op.nik ? sinN(x) : x);
@@ -371,7 +382,7 @@
 
   /* ---------- Final de la lección ---------- */
   function sumar(c, xp) {
-    if (c.hoy.d !== dia()) c.hoy = { d: dia(), xp: 0 }; const antes = c.hoy.xp; c.hoy.xp += xp; c.xp += xp;
+    if (c.hoy.d !== dia()) c.hoy = { d: dia(), xp: 0 }; const antes = c.hoy.xp; c.hoy.xp += xp; c.xp += xp; c.dias = Object.assign({}, c.dias, { [dia()]: c.hoy.xp }); Object.keys(c.dias).sort((a, b) => nDia(a) - nDia(b)).slice(0, -14).forEach((k) => delete c.dias[k]);
     let nueva = false; if (c.ult !== dia()) { c.racha = c.ult === ayer() ? c.racha + 1 : 1; c.ult = dia(); nueva = true; } c.rm = Math.max(c.rm, c.racha); return { nueva, meta: antes < c.meta && c.hoy.xp >= c.meta };
   }
   function terminar() {
@@ -426,19 +437,33 @@
   }
   const NOMI = ["lib", "lib", "lib", "fra", "oir", "rep", "cor"], NOMI_L = ["ltr", "ltr", "ltr", "lib", "oir", "rep", "cor"], X_ZIG = [0, 46, 70, 46, 0, -46, 0];
   const nomLec = (u, i) => (u.let != null ? [L("Letras nuevas", "New letters"), L("Más letras", "More letters"), L("Sílabas", "Syllables"), L("Primeras palabras", "First words"), L("Leer y escuchar", "Read and listen"), L("Repaso", "Review"), L("Examen", "Exam")] : [L("Palabras 1", "Words 1", "מילים א׳"), L("Palabras 2", "Words 2", "מילים ב׳"), L("Palabras 3", "Words 3", "מילים ג׳"), L("Frases", "Sentences", "משפטים"), u.d ? L("Conversación", "Conversation", "שיחה") : L("Más frases", "More sentences", "עוד משפטים"), L("Repaso", "Review", "חזרה"), L("Examen", "Exam", "מבחן")])[i];
+  const he0 = () => dir() === "he";
+  // La línea que une las lecciones: dorada hasta donde llegaste, punteada lo que falta
+  function trazar() {
+    document.querySelectorAll(".cu-cam").forEach((cam) => {
+      const ns = [...cam.querySelectorAll(".cu-nodo")], w = cam.clientWidth, h = cam.clientHeight; if (!w || !ns.length) return;
+      const P = ns.map((n) => { const z = n.querySelector(".cu-circ"); return [w / 2 + parseFloat(n.style.getPropertyValue("--x")), n.offsetTop + z.offsetTop + z.offsetHeight / 2]; });
+      const via = (q) => q.map((a, i) => (i ? `C${q[i - 1][0]} ${(q[i - 1][1] + a[1]) / 2} ${a[0]} ${(q[i - 1][1] + a[1]) / 2} ${a[0]} ${a[1]}` : `M${a[0]} ${a[1]}`)).join("");
+      const k = ns.filter((n) => n.classList.contains("hecho")).length; let v = cam.querySelector("svg.cu-via"); if (!v) { cam.insertAdjacentHTML("afterbegin", '<svg class="cu-via" aria-hidden="true"><path class="a"/><path class="b"/></svg>'); v = cam.querySelector("svg.cu-via"); }
+      v.setAttribute("viewBox", `0 0 ${w} ${h}`); v.querySelector(".a").setAttribute("d", via(P)); v.querySelector(".b").setAttribute("d", k ? via(P.slice(0, Math.min(P.length, k + 1))) : "");
+    });
+  }
+  addEventListener("resize", () => { if (document.querySelector(".cu-cam")) trazar(); });
   function camino() {
     const { pintar, barra } = J(), c = C(), v = NIV(); if (!v.some((x) => x[0] === vista)) vista = c.niv; const us = deNivel(vista), act = actual(c, vista), ven = vencidas(c).length, hoy = xpHoy(c), r = rachaViva(c), p = Math.min(1, hoy / c.meta);
     barra({ titulo: L("Aprender hebreo", "Learn Hebrew", "לימוד ספרדית"), atras: "#/explorar" });
-    const nodo = (u, i, ab) => { const e = est(c, u, i), li = ab && libre(c, u, i), es = act && act.u === u && act.i === i; return `<a class="cu-nodo${e ? " hecho" : ""}${es ? " act" : ""}${li ? "" : " cerr"}" style="--x:${(lg() === "he" ? -1 : 1) * X_ZIG[i]}px" ${li ? `href="#/hebreo/x-${u.id}-${i}"` : 'aria-disabled="true"'} data-nodo aria-label="${esc(nomLec(u, i) + (e ? ", " + e + "/3" : ""))}">${es ? `<span class="cu-glob">${esc(L("Empezar", "Start", "להתחיל"))}</span>` : ""}<span class="cu-circ">${ic(li ? (u.let != null ? NOMI_L : NOMI)[i] : "can")}</span><span class="cu-est">${[1, 2, 3].map((k) => `<i class="${e >= k ? "si" : ""}"></i>`).join("")}</span><small>${esc(nomLec(u, i))}</small></a>`; };
-    pintar(`<div class="cu niv-${vista}"><div class="cu-cab"><button class="cu-dato fue${r ? " si" : ""}" data-prog>${ic("fue")}<b>${r}</b><small>${esc(r === 1 ? L("día", "day", "יום") : L("días", "days", "ימים"))}</small></button><button class="cu-dato" data-prog>${ic("est")}<b>${c.xp}</b><small>${esc(L("puntos", "points", "נקודות"))}</small></button><button class="cu-dato meta" data-prog><span class="cu-anillo" style="--p:${p}"></span><b>${Math.min(hoy, 999)}/${c.meta}</b><small>${esc(L("hoy", "today", "היום"))}</small></button><button class="cu-aju" data-aju aria-label="${esc(L("Ajustes del curso", "Course settings", "הגדרות"))}">${ic("aju")}</button></div>
-      <div class="cu-acc"><a href="#/hebreo/repaso" class="${ven ? "hay" : ""}">${ic("rep")}<span>${esc(L("Repasar", "Review", "חזרה"))}</span>${ven ? `<em>${ven > 99 ? "99+" : ven}</em>` : ""}</a><a href="#/hebreo/palabras">${ic("lib")}<span>${esc(L("Mis palabras", "My words", "המילים שלי"))}</span></a>${dir() === "he" ? `<a href="#/hebreo/letras">${ic("ltr")}<span>${esc(L("Abecedario", "Alphabet"))}</span></a>` : ""}</div>
-      <div class="ms-cats cu-nivs" role="group">${v.map((x) => `<button data-nv="${x[0]}" aria-pressed="${x[0] === vista}">${esc(x[1])}</button>`).join("")}</div>
-      ${us.map((u, k) => { const ab = abierta(c, u), n = (c.h[u.id] || []).filter(Boolean).length; return `<section class="cu-uni${ab ? "" : " cerr"}" id="cu-${u.id}"><header><div><small>${esc(L("Unidad", "Unit", "יחידה"))} ${k + 1}${n ? ` · ${n}/${NLEC}` : ""}</small><h2>${esc(u.tit)}</h2><p><bdi>${esc(u.sub)}</bdi></p></div><button data-guia="${u.id}">${ic("lib")}<span>${esc(L("Guía", "Guide", "מדריך"))}</span></button></header>${ab ? "" : `<button class="cu-salto" data-salto="${u.id}">${esc(L("Rendir para saltar hasta acá", "Test out to jump here", "מבחן קצר כדי לדלג לכאן"))}</button>`}<div class="cu-cam">${Array.from({ length: NLEC }, (_, i) => nodo(u, i, ab)).join("")}</div></section>`; }).join("")}
+    const nodo = (u, i, ab) => { const e = est(c, u, i), li = ab && libre(c, u, i), es = act && act.u === u && act.i === i; return `<a class="cu-nodo${e ? " hecho" : ""}${es ? " act" : ""}${li ? "" : " cerr"}" style="--x:${(lg() === "he" ? -1 : 1) * X_ZIG[i]}px" ${li ? `href="#/hebreo/x-${u.id}-${i}"` : 'aria-disabled="true"'} data-nodo aria-label="${esc(nomLec(u, i) + (e ? ", " + e + "/3" : ""))}">${es ? `<span class="cu-glob">${esc(L("Empezar", "Start", "להתחיל"))}</span>` : ""}<span class="cu-circ">${ic(li ? (u.let != null ? NOMI_L : NOMI)[i] : "can")}${e ? `<span class="cu-tic">${ic("ok")}</span>` : ""}</span><small>${esc(nomLec(u, i))}</small><span class="cu-est">${[1, 2, 3].map((k) => `<i class="${e >= k ? "si" : ""}"></i>`).join("")}</span></a>`; };
+    const imgs = he0() ? ["alef", "abierto", "corona", "rollo"] : ["enie", "abierto", "corona", "pluma"], num = (z, n) => String(n).length > z ? " ch" : "";
+    pintar(`<div class="cu niv-${vista}"><div class="cu-cab"><button class="cu-dato fue${r ? " si" : ""}" data-prog>${ic("fue")}<span><b>${r}</b><small>${esc(r === 1 ? L("día", "day", "יום") : L("días", "days", "ימים"))}</small></span></button><button class="cu-dato" data-prog>${ic("est")}<span><b class="${num(4, c.xp)}">${c.xp}</b><small>${esc(L("puntos", "points", "נקודות"))}</small></span></button><button class="cu-dato meta" data-prog><span class="cu-anillo" style="--p:${p}">${p >= 1 ? ic("ok") : ""}</span><span><b dir="ltr">${Math.min(hoy, 999)}/${c.meta}</b><small>${esc(L("hoy", "today", "היום"))}</small></span></button></div>
+      <div class="cu-nivs" role="group">${v.map((x, i) => `<button data-nv="${x[0]}" aria-pressed="${x[0] === vista}"><img src="assets/ui/niv-${imgs[i]}.webp" alt="" width="192" height="192"><span>${esc(x[1])}</span></button>`).join("")}</div>
+      <div class="cu-acc"><a href="#/hebreo/repaso" class="${ven ? "hay" : ""}">${ic("rep")}<span>${esc(L("Repasar", "Review", "חזרה"))}</span>${ven ? `<em>${ven > 99 ? "99+" : ven}</em>` : ""}</a><a href="#/hebreo/palabras">${ic("lib")}<span>${esc(L("Palabras", "Words", "המילים שלי"))}</span></a>${dir() === "he" ? `<a href="#/hebreo/letras"><b lang="he" class="cu-alef">א</b><span>${esc(L("Letras", "Letters"))}</span></a>` : ""}<button data-aju>${ic("aju")}<span>${esc(L("Ajustes", "Settings", "הגדרות"))}</span></button></div>
+      ${us.map((u, k) => { const ab = abierta(c, u), n = (c.h[u.id] || []).filter(Boolean).length; return `<section class="cu-uni${ab ? "" : " cerr"}" id="cu-${u.id}"><header><div><small>${esc(L("Unidad", "Unit", "יחידה"))} ${k + 1}${n ? ` · ${n}/${NLEC}` : ""}</small><h2>${esc(u.tit)}</h2><p><bdi>${esc(u.sub)}</bdi></p>${ab ? `<span class="cu-pro"><i style="width:${Math.round(n / NLEC * 100)}%"></i></span>` : ""}</div><button data-guia="${u.id}">${ic("lib")}<span>${esc(L("Guía", "Guide", "מדריך"))}</span></button></header>${ab ? "" : `<button class="cu-salto" data-salto="${u.id}">${esc(L("Rendir para saltar hasta acá", "Test out to jump here", "מבחן קצר כדי לדלג לכאן"))}</button>`}<div class="cu-cam">${Array.from({ length: NLEC }, (_, i) => nodo(u, i, ab)).join("")}</div></section>`; }).join("")}
       ${act ? "" : `<p class="cu-exp cu-finniv">${esc(L("¡Terminaste este nivel! Seguí con el próximo o repetí lecciones para juntar las tres estrellas.", "You finished this level! Go on to the next or repeat lessons for all three stars.", "סיימתם את הרמה! אפשר להמשיך לבאה."))}</p>`}</div>`);
-    document.querySelectorAll("[data-nv]").forEach((b) => (b.onclick = () => { vista = b.dataset.nv; const y = scrollY; camino(); scrollTo(0, y); }));
+    document.querySelectorAll("[data-nv]").forEach((b) => (b.onclick = () => { vista = b.dataset.nv; const y = scrollY; camino(); scrollTo(0, y); const z = document.querySelector(".cu"); if (z) z.classList.add("cambia"); }));
     document.querySelectorAll("[data-guia]").forEach((b) => (b.onclick = () => hojaGuia(porId(b.dataset.guia)))); document.querySelectorAll("[data-salto]").forEach((b) => (b.onclick = () => { location.hash = "#/hebreo/s-" + b.dataset.salto; }));
     document.querySelectorAll("[data-prog]").forEach((b) => (b.onclick = hojaProgreso)); document.querySelector("[data-aju]").onclick = hojaAjustes;
     document.querySelectorAll(".cu-nodo.cerr").forEach((b) => (b.onclick = (e) => { e.preventDefault(); J().aviso(L("Se abre cuando terminás la anterior.", "Finish the previous one to unlock it.", "נפתח כשמסיימים את השיעור הקודם.")); }));
+    trazar(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(trazar);
     const k = vista + (act ? act.u.id + act.i : ""); if (act && saltado !== k && (us.indexOf(act.u) || act.i > 1)) { saltado = k; setTimeout(() => { const n = document.querySelector(".cu-nodo.act"); if (n && !ses) n.scrollIntoView({ block: "center", behavior: "smooth" }); }, 420); }
   }
   const filaPal = (w, c) => { const n = c && c.p[w.k] ? c.p[w.k][0] : 0; return `<li><button data-dice="${esc(w.t)}" ${atrT()}>${esc(verT(w))}</button><i>${esc(fon(w))}</i><span ${atrN()}>${esc(w.n)}</span>${c ? `<em class="cu-fza" style="--f:${n / 6}"></em>` : ""}</li>`; };
@@ -448,15 +473,26 @@
   }
   function hojaProgreso() {
     const c = C(), s = sabidas(c), fir = s.filter((w) => c.p[w.k][0] >= 4).length, uc = U.filter((u) => completa(c, u)).length, tot = U.length * NLEC, hec = U.reduce((a, u) => a + (c.h[u.id] || []).filter(Boolean).length, 0);
-    const LG = [[c.lec >= 1, L("Primera lección", "First lesson", "השיעור הראשון")], [c.rm >= 3, L("3 días seguidos", "3 days in a row", "3 ימים ברצף")], [c.rm >= 7, L("Una semana entera", "A whole week", "שבוע שלם")], [c.rm >= 30, L("Un mes sin aflojar", "A month straight", "חודש שלם")], [s.length >= 50, L("50 palabras", "50 words", "50 מילים")], [s.length >= 200, L("200 palabras", "200 words", "200 מילים")], [c.perf >= 5, L("5 lecciones perfectas", "5 perfect lessons", "5 שיעורים מושלמים")], [uc >= 1, L("Primera unidad", "First unit", "היחידה הראשונה")], [uc >= 10, L("10 unidades", "10 units", "10 יחידות")], [c.xp >= 1000, L("1000 puntos", "1000 points", "1000 נקודות")]];
-    J().abrirHoja(`<div class="cu-guia"><h2>${esc(L("Mi progreso", "My progress", "ההתקדמות שלי"))}</h2><div class="cu-nums">${[[rachaViva(c), L("días seguidos", "day streak", "ימים ברצף")], [c.xp, L("puntos", "points", "נקודות")], [hec + "/" + tot, L("lecciones", "lessons", "שיעורים")], [s.length, L("palabras vistas", "words seen", "מילים")], [fir, L("bien sabidas", "well known", "ידועות היטב")], [c.rm, L("mejor racha", "best streak", "הרצף הארוך")]].map((n) => `<div><b dir="ltr">${n[0]}</b><small>${esc(n[1])}</small></div>`).join("")}</div><h3>${esc(L("Logros", "Achievements", "הישגים"))}</h3><div class="cu-logros">${LG.map((l) => `<span class="${l[0] ? "si" : ""}">${ic(l[0] ? "est" : "can")}<b>${esc(l[1])}</b></span>`).join("")}</div></div>`);
+    const LG = [[c.lec, 1, "lib", L("Primera lección", "First lesson", "השיעור הראשון")], [c.rm, 3, "fue", L("3 días seguidos", "3 days in a row", "3 ימים ברצף")], [c.rm, 7, "fue", L("Una semana entera", "A whole week", "שבוע שלם")], [c.rm, 30, "fue", L("Un mes sin aflojar", "A month straight", "חודש שלם")], [s.length, 50, "fra", L("50 palabras", "50 words", "50 מילים")], [s.length, 200, "fra", L("200 palabras", "200 words", "200 מילים")], [c.perf, 5, "ok", L("5 lecciones perfectas", "5 perfect lessons", "5 שיעורים מושלמים")], [uc, 1, "cor", L("Primera unidad", "First unit", "היחידה הראשונה")], [uc, 10, "cor", L("10 unidades", "10 units", "10 יחידות")], [c.xp, 1000, "est", L("1000 puntos", "1000 points", "1000 נקודות")], [c.lec, 50, "lib", L("50 lecciones", "50 lessons", "50 שיעורים")], [c.xp, 5000, "est", L("5000 puntos", "5000 points", "5000 נקודות")]];
+    const v = NIV(), ni = Math.max(0, v.findIndex((x) => x[0] === c.niv)), img = (he0() ? ["alef", "abierto", "corona", "rollo"] : ["enie", "abierto", "corona", "pluma"])[ni], hoy = xpHoy(c), p = Math.min(1, hoy / c.meta), gan = LG.filter((l) => l[0] >= l[1]).length;
+    const sem = Array.from({ length: 7 }, (_, i) => { const f = new Date(); f.setDate(f.getDate() - 6 + i); return { n: i === 6 ? hoy : ((c.dias || {})[dia(f)] || 0), t: f.toLocaleDateString(lg() === "he" ? "he-IL" : lg(), { weekday: "narrow" }), h: i === 6 }; }), mx = Math.max(c.meta, ...sem.map((x) => x.n));
+    J().abrirHoja(`<div class="cu-guia cu-pg"><h2>${esc(L("Mi progreso", "My progress", "ההתקדמות שלי"))}</h2>
+      <div class="cu-hero"><div class="cu-aro" style="--p:${p}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54" pathLength="1"/></svg><img src="assets/ui/niv-${img}.webp" alt="" width="192" height="192"></div>
+        <div><small>${esc(L("Tu nivel", "Your level", "הרמה שלכם"))}</small><b>${esc(v[ni][1])}</b><p>${esc(p >= 1 ? L("Meta de hoy cumplida", "Daily goal reached", "היעד היומי הושג") : L(`Te faltan ${c.meta - hoy} puntos hoy`, `${c.meta - hoy} points to go today`, `עוד ${c.meta - hoy} נקודות להיום`))}</p></div></div>
+      <div class="cu-sem">${sem.map((x, i) => `<span class="${x.h ? "h" : ""}${x.n >= c.meta ? " si" : ""}"><i style="--h:${x.n ? Math.max(.1, x.n / mx) : 0};--k:${i}"></i><small>${esc(x.t)}</small></span>`).join("")}</div>
+      <div class="cu-tab">${[["fue", rachaViva(c), L("días seguidos", "day streak", "ימים ברצף")], ["est", c.xp, L("puntos", "points", "נקודות")], ["lib", hec, L("de " + tot + " lecciones", "of " + tot + " lessons", "מתוך " + tot + " שיעורים")], ["fra", s.length, L("palabras vistas", "words seen", "מילים")], ["ok", fir, L("bien sabidas", "well known", "ידועות היטב")], ["cor", c.rm, L("mejor racha", "best streak", "הרצף הארוך")]].map((n) => `<div>${ic(n[0])}<b dir="ltr" data-sube="${n[1]}">${n[1]}</b><small>${esc(n[2])}</small></div>`).join("")}</div>
+      <h3>${esc(L("Logros", "Achievements", "הישגים"))}<em dir="ltr">${gan}/${LG.length}</em></h3><div class="cu-logros">${LG.map((l, i) => { const q = Math.min(1, l[0] / l[1]); return `<div class="${q >= 1 ? "si" : ""}" style="--p:${q};--k:${i}"><span>${ic(l[2])}</span><b>${esc(l[3])}</b><small dir="ltr">${q >= 1 ? "" : Math.min(l[0], l[1]) + "/" + l[1]}</small></div>`; }).join("")}</div></div>`, () => {
+      if (quieto()) return; document.querySelectorAll("#hoja [data-sube]").forEach((b) => { const n = +b.dataset.sube; if (n < 2) return; const t0 = performance.now(), pas = (t) => { const k = Math.min(1, (t - t0) / 750); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1 && b.isConnected) requestAnimationFrame(pas); }; requestAnimationFrame(pas); });
+    });
   }
   function hojaAjustes() {
-    const c = C(), he = dir() === "he", sw = (k, t, s) => `<label class="cu-sw"><span><b>${esc(t)}</b><small>${esc(s)}</small></span><input type="checkbox" data-op="${k}" ${c.op[k] ? "checked" : ""}></label>`;
-    J().abrirHoja(`<div class="cu-guia"><h2>${esc(L("Ajustes del curso", "Course settings", "הגדרות הקורס"))}</h2><h3>${esc(L("Meta de cada día", "Daily goal", "יעד יומי"))}</h3><div class="ms-cats cu-metas">${[[20, 5], [40, 10], [60, 15], [100, 25]].map((x) => `<button data-mt="${x[0]}" aria-pressed="${c.meta === x[0]}">${x[1]} ${lg() === "he" ? "דק׳" : "min"}</button>`).join("")}</div>
-      ${sw("fon", L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("aud", L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Usa la voz de tu teléfono", "Uses your phone's voice", "בקול של הטלפון") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}
-      <button class="btn" data-nivel>${esc(L("Cambiar de nivel", "Change level", "שינוי רמה"))}</button><button class="cu-txt" data-cero>${esc(L("Empezar de cero", "Start over", "התחלה מחדש"))}</button></div>`, () => {
-      const h = document.getElementById("hoja"); h.querySelectorAll("[data-op]").forEach((i) => (i.onchange = () => cambiar((x) => { x.op[i.dataset.op] = i.checked; }))); h.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => { cambiar((x) => { x.meta = +b.dataset.mt; }); h.querySelectorAll("[data-mt]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); if (!ses) camino(); }));
+    const c = C(), he = he0(), v = NIV(), ni = Math.max(0, v.findIndex((x) => x[0] === c.niv)), img = (he ? ["alef", "abierto", "corona", "rollo"] : ["enie", "abierto", "corona", "pluma"])[ni];
+    const sw = (k, i, t, s) => `<label class="cu-sw"><em>${i}</em><span><b>${esc(t)}</b><small>${esc(s)}</small></span><input type="checkbox" data-op="${k}" ${c.op[k] ? "checked" : ""}></label>`, let_ = (x) => `<b lang="he">${x}</b>`;
+    J().abrirHoja(`<div class="cu-guia cu-ajs"><h2>${esc(L("Ajustes del curso", "Course settings", "הגדרות הקורס"))}</h2><h3>${esc(L("Meta de cada día", "Daily goal", "יעד יומי"))}</h3><div class="cu-metas">${[[20, 5], [40, 10], [60, 15], [100, 25]].map((x) => `<button data-mt="${x[0]}" aria-pressed="${c.meta === x[0]}"><b dir="ltr">${x[1]}</b><small>${lg() === "he" ? "דקות" : "min"}</small></button>`).join("")}</div>
+      <h3>${esc(L("En las lecciones", "In lessons", "בשיעורים"))}</h3><div class="cu-grupo">
+      ${sw("fon", ic("fra"), L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", let_("אָ"), L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("aud", ic("oir"), L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Usa la voz de tu teléfono", "Uses your phone's voice", "בקול של הטלפון") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", ic("alt"), L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}</div>
+      <h3>${esc(L("Tu nivel", "Your level", "הרמה שלכם"))}</h3><button class="cu-grupo cu-niv" data-nivel><img src="assets/ui/niv-${img}.webp" alt="" width="192" height="192"><span><b>${esc(v[ni][1])}</b><small>${esc(v[ni][2])}</small></span><em>${esc(L("Cambiar", "Change", "שינוי"))}</em></button><button class="cu-txt" data-cero>${esc(L("Empezar de cero", "Start over", "התחלה מחדש"))}</button></div>`, () => {
+      const h = document.getElementById("hoja"); h.querySelectorAll("[data-op]").forEach((i) => (i.onchange = () => cambiar((x) => { x.op[i.dataset.op] = i.checked; }))); h.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => { cambiar((x) => { x.meta = +b.dataset.mt; }); h.querySelectorAll("[data-mt]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); son("toca"); if (!ses) camino(); }));
       h.querySelector("[data-nivel]").onclick = () => { J().cerrarHoja(); bienvenida(); }; const z = h.querySelector("[data-cero]"); z.onclick = () => { if (!z.dataset.si) { z.dataset.si = 1; z.textContent = L("¿Seguro? Se borra todo tu progreso. Tocá de nuevo", "Sure? This erases your progress. Tap again", "בטוח? הכול יימחק. לחצו שוב"); z.classList.add("rojo"); return; } guardar(VACIO()); vista = ""; J().cerrarHoja(); bienvenida(); };
     });
   }
