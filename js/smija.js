@@ -92,6 +92,8 @@
         ${falta ? `<p class="sm-falta">${esc(L("La explicación amplia de este siman todavía se está escribiendo. Mientras, tenés el texto con su traducción y las preguntas.", "The full explanation of this siman is still being written. Meanwhile you have the text with its translation, and the questions.", "הביאור המורחב לסימן הזה עדיין נכתב."))}</p>` : ""}
         <div class="sm-txt${V.tr ? "" : " sin-tr"}${V.ex ? "" : " sin-ex"}">${items.join("")}</div>
         ${k === "sa" ? `<h2 class="bj-cat">${esc(L("De dónde sale", "Sources", "מקורות"))}</h2><div class="sm-fu">${s.g.map((g) => `<a href="#/leer/${esc(g)}">${esc(daf(g))}</a>`).join("")}<a href="#/leer/tur-yd/${n}">${esc(L("Tur", "Tur", "טור"))}</a><a href="#/leer/beit-iosef-yd/${n}">${esc(L("Beit Iosef", "Beit Yosef", "בית יוסף"))}</a></div>` : ""}${pie}${aviso()}`);
+      // Los otros dos libros del siman se van guardando, para pasar de uno a otro al instante y sin internet
+      KS.filter((y) => y !== k).forEach((y) => window.cargarSeccion(OBRA[y], String(n), { fondo: false }).catch(() => {}));
       document.querySelectorAll("[data-sm]").forEach((b) => (b.onclick = () => {
         const r = b.dataset.sm, ya = !!est()[r]; if (ya) delete est()[r]; else est()[r] = { obra: OBRA[k], seccion: String(n), at: Date.now() };
         X().persistir("est"); b.setAttribute("aria-pressed", String(!ya));
