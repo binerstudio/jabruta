@@ -487,7 +487,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $app = $("#app"), $barra = $("#barra"), $nav = $("#nav"), $hoja = $("#hoja"), $hojaFondo = $("#hoja-fondo"), $aviso = $("#aviso");
 
-  // ---------- Tipografías (Google Fonts, se cargan sólo cuando se eligen) ----------
+  // ---------- Tipografías (propias; se cargan sólo cuando se eligen) ----------
   const FUENTES_HE = [
     ["frank", "Frank Ruhl Libre", "serif"], ["david", "David Libre", "serif"], ["noto", "Noto Serif Hebrew", "serif"],
     ["heebo", "Heebo", "sans-serif"], ["rashi", "Noto Rashi Hebrew", "serif"], ["notosans", "Noto Sans Hebrew", "sans-serif"], ["assistant", "Assistant", "sans-serif"],
@@ -503,26 +503,17 @@
     ["cormorant", "Cormorant Garamond", "serif"], ["playfair", "Playfair Display", "serif"], ["robotoslab", "Roboto Slab", "serif"], ["inter", "Inter", "sans-serif"],
     ["nunito", "Nunito", "sans-serif"], ["lexend", "Lexend", "sans-serif"], ["atkinson", "Atkinson Hyperlegible", "sans-serif"], ["notoserif", "Noto Serif", "serif"]
   ];
-  const FUENTES_CDN = {};
+  // Todas las letras están adentro de Jabruta (tools/letras/bajar.py): no se le pide nada a Google
   const FUENTES_YA = ["Frank Ruhl Libre", "David Libre", "Noto Serif Hebrew", "Heebo", "Noto Rashi Hebrew", "Newsreader", "EB Garamond", "Literata", "Instrument Sans"];
   const fuentesPedidas = {};
+  const hojaLetras = (n) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/letras/${n}.css`; document.head.appendChild(l); };
   function cargarFuente(fam) {
     if (!fam || FUENTES_YA.includes(fam) || fuentesPedidas[fam]) return;
-    fuentesPedidas[fam] = 1;
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = FUENTES_CDN[fam] || `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@400;500;700&display=swap`;
-    document.head.appendChild(l);
+    fuentesPedidas[fam] = 1; hojaLetras(fam.toLowerCase().replace(/ /g, "-"));
   }
-  // Para las muestras de la tira: sólo las letras que se ven (pedido chiquito)
+  // Para las muestras de la tira: sólo las letras que se ven (archivos chiquitos)
   let muestrasPedidas = false;
-  function cargarMuestrasFuentes() {
-    if (muestrasPedidas) return; muestrasPedidas = true;
-    const fams = FUENTES_HE.concat(FUENTES_TR).map((f) => f[1]).filter((f) => !FUENTES_YA.includes(f) && !FUENTES_CDN[f]);
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?" + fams.map((f) => "family=" + encodeURIComponent(f).replace(/%20/g, "+")).join("&") + "&text=" + encodeURIComponent("אבגדAaBb") + "&display=swap";
-    document.head.appendChild(l);
-    Object.keys(FUENTES_CDN).forEach(cargarFuente);
-  }
+  function cargarMuestrasFuentes() { if (muestrasPedidas) return; muestrasPedidas = true; hojaLetras("muestras"); }
   const famDe = (lista, id) => lista.find((f) => f[0] === id) || lista[0];
 
   function aplicarPrefs() {
@@ -1011,7 +1002,7 @@
             "חברותא מתקיימת מתרומות."] }[prefs.idiomaApp] || []).map((x) => `<p>${esc(x)}</p>`).join("")}
       </details>
       <a class="pie2-biner" href="https://binerstudio.pages.dev/" target="_blank" rel="noopener"><small>${esc(T[3])}</small><img src="assets/ui/biner.webp" alt="" width="240" height="218" loading="lazy"><b>Biner Studio</b></a>
-      <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p><a href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a></div>
+      <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p><a href="#/creditos">${esc({ es: "Créditos y licencias", en: "Credits and licenses", he: "קרדיטים ורישיונות" }[prefs.idiomaApp] || "Créditos y licencias")}</a> <span aria-hidden="true">·</span> <a href="#/privacidad">${esc(L_PRIV())}</a></div>
     </footer>`;
   }
   const EMBLEMA = { jumash: "jumash", tehilim: "tehilim", tania: "tania", r3: "rambam", r1: "rambam", sm: "smitzvot" };
@@ -1179,6 +1170,51 @@
     pintar(`<div class="creditos"><p class="cr-intro">${esc(T[1])}</p><dl>${CREDITOS.map((c) => (prefs.idiomaApp === "he" ? creditoHe(c) : prefs.idiomaApp === "en" ? creditoEn(c) : c)).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${conLicencias(b)}</dd>`).join("")}</dl>
       <p class="cr-nota">${esc({ es: "Tocá una licencia para ver qué permite. El link lleva al resumen de la versión actual; algunas ediciones pueden usar una anterior.", en: "Tap a license to see what it allows. The link opens the summary of the current version; some editions may use an earlier one.", he: "לחצו על רישיון כדי לראות מה הוא מתיר. הקישור מוביל לתקציר הגרסה הנוכחית; ייתכן שחלק מהמהדורות משתמשות בגרסה קודמת." }[prefs.idiomaApp] || "")}</p>
       <div class="pie2-der"><b>© ${new Date().getFullYear()} Jabruta</b><p>${esc(txDerechos())}</p></div></div>`);
+  }
+
+  // ---------- Privacidad: qué se guarda y para qué. Si cambia lo que guarda la app, hay que cambiar esto ----------
+  const L_PRIV = () => ({ es: "Privacidad", en: "Privacy", he: "פרטיות" }[prefs.idiomaApp] || "Privacidad");
+  const MAIL_J = '<a class="cr-lic" href="mailto:contact@jabruta.com" dir="ltr">contact@jabruta.com</a>';
+  const PRIVACIDAD = {
+    es: ["Jabruta es para estudiar, no para juntar datos. No vendemos información de nadie ni ponemos rastreadores de publicidad. Acá está todo lo que se guarda y para qué.", [
+      ["Si usás la app sin cuenta", "Tus favoritos, tus notas, lo que venías leyendo y tus ajustes quedan guardados en tu teléfono o computadora, no en nuestros servidores."],
+      ["Si creás una cuenta", "Guardamos tu mail, tu nombre si lo ponés, y tus favoritos, notas, colecciones, historial y días de estudio, para que los tengas en todos tus dispositivos. La contraseña se guarda cifrada: nosotros no la podemos ver."],
+      ["Visitas", "Contamos las visitas con un sistema propio. Anotamos qué pantalla o libro se abrió, el país, la zona horaria, el tipo de teléfono o computadora, el navegador, el idioma, el tamaño de pantalla y desde qué página llegaste. Va con un número al azar que identifica al navegador, no a vos. No guardamos tu dirección IP en esas estadísticas ni grabamos lo que hacés en la pantalla."],
+      ["Mails", "Si te anotás para recibir Torá en tu mail, guardamos tu dirección, el idioma, la zona horaria y que aceptaste. Te podés dar de baja cuando quieras desde el link que va en cada mail."],
+      ["Donaciones y dedicatorias", "El pago se hace en PayPal o Mercado Pago. Nosotros nunca vemos los datos de tu tarjeta. Guardamos el monto, la moneda, si se acreditó y el nombre de la dedicatoria, que se muestra en la app porque para eso se pone."],
+      ["Ubicación", "Se usa solo si la permitís, para los horarios del día y para saber hacia dónde queda Jerusalem. Se guarda en tu dispositivo y no nos llega."],
+      ["Errores y preguntas", "Si reportás un error, guardamos lo que escribiste. Si usás Jabruta IA, tu pregunta se manda a Anthropic, la empresa que hace esa IA, para poder responderte; guardamos solo cuántas preguntas hiciste por día."],
+      ["Con quién trabajamos", "La app funciona con Cloudflare (la página) y Supabase (la base de datos). El calendario judío y el diccionario de palabras consultan servicios externos: les llega la fecha o la palabra que tocaste. Como en cualquier página de internet, esas empresas reciben la dirección IP de quien se conecta."],
+      ["Menores", "Jabruta es para toda la familia y se puede usar sin cuenta. Si sos menor, pedile permiso a tus padres antes de crear una cuenta o dejar tu mail. Si sos padre o madre y querés que borremos los datos de tu hijo, escribinos."],
+      ["Ver o borrar tus datos", "Escribinos a @ y te decimos qué tenemos tuyo, lo corregimos o lo borramos."]], "Última actualización: 29 de diciembre de 2026."],
+    en: ["Jabruta is for studying, not for collecting data. We don't sell anyone's information and we don't use advertising trackers. Here is everything that is stored, and why.", [
+      ["If you use the app without an account", "Your favorites, notes, reading position and settings are kept on your phone or computer, not on our servers."],
+      ["If you create an account", "We store your email, your name if you give it, and your favorites, notes, collections, history and study days, so you have them on all your devices. Your password is stored encrypted: we can't see it."],
+      ["Visits", "We count visits with our own system. We record which screen or book was opened, the country, time zone, type of device, browser, language, screen size and which site you came from. This goes with a random number that identifies the browser, not you. We don't store your IP address in these statistics and we don't record what you do on the screen."],
+      ["Emails", "If you sign up for Torah in your inbox, we store your address, language, time zone and the fact that you agreed. You can unsubscribe at any time from the link in every email."],
+      ["Donations and dedications", "Payment takes place on PayPal or Mercado Pago. We never see your card details. We store the amount, the currency, whether it went through and the name in the dedication, which is shown in the app because that is its purpose."],
+      ["Location", "Used only if you allow it, for the times of the day and the direction of Jerusalem. It is kept on your device and never reaches us."],
+      ["Error reports and questions", "If you report an error, we store what you wrote. If you use Jabruta AI, your question is sent to Anthropic, the company behind that AI, so it can be answered; we only store how many questions you asked per day."],
+      ["Who we work with", "The app runs on Cloudflare (the site) and Supabase (the database). The Jewish calendar and the word dictionary query outside services: they receive the date or the word you tapped. As with any website, these companies receive the IP address of whoever connects."],
+      ["Minors", "Jabruta is for the whole family and can be used without an account. If you are a minor, ask your parents before creating an account or leaving your email. If you are a parent and want us to delete your child's data, write to us."],
+      ["See or delete your data", "Write to @ and we'll tell you what we have, correct it or delete it."]], "Last updated: December 29, 2026."],
+    he: ["חברותא נועדה ללימוד, לא לאיסוף מידע. איננו מוכרים מידע של אף אחד ואין אצלנו מעקב לצורכי פרסום. הנה כל מה שנשמר, ולשם מה.", [
+      ["שימוש בלי חשבון", "המועדפים, ההערות, המקום שבו עצרתם וההגדרות נשמרים בטלפון או במחשב שלכם, ולא בשרתים שלנו."],
+      ["אם פותחים חשבון", "אנו שומרים את כתובת המייל, את השם אם נתתם, ואת המועדפים, ההערות, האוספים, ההיסטוריה וימי הלימוד, כדי שיהיו לכם בכל המכשירים. הסיסמה נשמרת מוצפנת ואיננו יכולים לראות אותה."],
+      ["ביקורים", "אנו סופרים ביקורים במערכת משלנו: איזה מסך או ספר נפתח, המדינה, אזור הזמן, סוג המכשיר, הדפדפן, השפה, גודל המסך ומאיזה אתר הגעתם. לכך מצורף מספר אקראי שמזהה את הדפדפן, לא אתכם. איננו שומרים את כתובת ה-IP בנתונים האלה ואיננו מקליטים את מה שעושים על המסך."],
+      ["מיילים", "אם נרשמתם לקבל תורה למייל, אנו שומרים את הכתובת, השפה, אזור הזמן ואת הסכמתכם. אפשר להסיר את עצמכם בכל עת דרך הקישור שבכל מייל."],
+      ["תרומות והקדשות", "התשלום נעשה ב-PayPal או ב-Mercado Pago. איננו רואים לעולם את פרטי הכרטיס. אנו שומרים את הסכום, המטבע, אם התשלום התקבל ואת השם שבהקדשה, שמוצג באפליקציה כי זו מטרתו."],
+      ["מיקום", "משמש רק אם אישרתם, לזמני היום ולכיוון ירושלים. הוא נשמר במכשיר שלכם ואינו מגיע אלינו."],
+      ["דיווחים ושאלות", "אם דיווחתם על טעות, אנו שומרים את מה שכתבתם. אם השתמשתם ב-AI של חברותא, השאלה נשלחת ל-Anthropic, החברה שמפעילה אותו, כדי שיוכל לענות; אנו שומרים רק כמה שאלות נשאלו בכל יום."],
+      ["עם מי אנו עובדים", "האפליקציה פועלת על Cloudflare (האתר) ו-Supabase (מסד הנתונים). הלוח העברי והמילון פונים לשירותים חיצוניים, שמקבלים את התאריך או את המילה שנגעתם בה. כמו בכל אתר, חברות אלה מקבלות את כתובת ה-IP של מי שמתחבר."],
+      ["קטינים", "חברותא מיועדת לכל המשפחה ואפשר להשתמש בה בלי חשבון. אם אתם קטינים, בקשו רשות מההורים לפני פתיחת חשבון או השארת מייל. הורים שרוצים שנמחק את נתוני ילדם מוזמנים לכתוב לנו."],
+      ["לראות או למחוק את הנתונים", "כתבו לנו אל @ ונאמר לכם מה שמור אצלנו, נתקן או נמחק."]], "עדכון אחרון: 29 בדצמבר 2026."]
+  };
+  function pantallaPrivacidad() {
+    const T = PRIVACIDAD[prefs.idiomaApp] || PRIVACIDAD.es;
+    pintarNav("inicio");
+    barra({ titulo: L_PRIV(), atras: "#/" });
+    pintar(`<div class="creditos privacidad"><p class="cr-intro">${esc(T[0])}</p><dl>${T[1].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b).replace("@", MAIL_J)}</dd>`).join("")}</dl><p class="cr-nota">${esc(T[2])}</p></div>`);
   }
 
   // ---------- Lector ----------
@@ -3359,7 +3395,8 @@
         ${window.Correo ? window.Correo.htmlAjustes() : ""}
         ${window.Instalar ? window.Instalar.htmlAjustes() : ""}
         ${tarjetaDonar(true)}
-        <a class="aj-creditos" href="#/creditos">${L("Créditos y licencias", "Credits and licenses", "קרדיטים ורישיונות")}</a>`)}
+        <a class="aj-creditos" href="#/creditos">${L("Créditos y licencias", "Credits and licenses", "קרדיטים ורישיונות")}</a>
+        <a class="aj-creditos" href="#/privacidad">${esc(L_PRIV())}</a>`)}
       ${panel("lectura", `
         <div class="aj-previa"><div><small>${L("Así se va a ver", "This is how it will look", "כך זה ייראה")}</small><p class="aj-pre-he" lang="he" dir="rtl">וּקְנֵה לְךָ חָבֵר</p><p class="aj-pre-tr">${prefs.idiomaApp === "en" ? "And acquire a friend for yourself" : "Y conseguite un compañero"}</p></div></div>
         ${window.Lectura ? `<button class="ajuste aj-fila aj-abre" type="button" data-tipolec>${ic("lec")}<span class="aj-tx"><b>${L("Tipo de lectura", "Reading style", "סוג קריאה")}</b><small>${L("Cómo se acomoda la página", "How the page is laid out", "איך הדף מסודר")}</small></span><span class="aj-val">${esc(window.Lectura.nombre(window.Lectura.actual()))}</span></button>` : ""}
@@ -3883,6 +3920,7 @@
         return;
       }
       case "creditos": return pantallaCreditos();
+      case "privacidad": return pantallaPrivacidad();
       case "dedicaciones": return pantallaDedicaciones(new URLSearchParams(location.hash.split("?")[1] || "").get("t"));
       case "dedicar":
       case "recibo": {
