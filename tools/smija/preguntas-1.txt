@@ -58,7 +58,11 @@
 @74|El bazo|דין הטחול|Parece lleno de sangre, pero su ley es la de cualquier carne.|bavli-julin/111a
 1|El bazo es rojo y parece lleno de sangre. ¿Cuál es su ley?|La de cualquier carne: se sala|La del hígado: hay que asarlo|No necesita salarse|El color engaña: se sala como el resto.
 1|¿Qué costumbre trae el Ramá sobre los riñones y los testículos?|No cocinarlos, porque tienen mucha sangre|Salarlos dos veces|No comerlos nunca|A posteriori no hay que preocuparse.
-1|¿Se pueden salar con el resto de la carne?|Sí, si se les sacó la membrana y el jélev|No, nunca|Solo si hay sesenta|El problema ahí es el jélev, no la sangre.
+1|¿Se pueden salar con el resto de la carne?|Sí, si se les sacó la membrana y el jélev|No, nunca|Solo si hay sesenta|El Ramá lo permite aunque tengan mucha sangre, si antes se quitan las membranas y el jélev.
+1|Según el Shaj, ¿se puede cocinar el bazo junto con otra carne?|Sí, se permite incluso con otra carne|Solo en una olla separada de la carne|Solo asado y nunca dentro de una olla|El Shaj (1) dice que se puede cocinar, aun con la demás carne.
+1|¿En qué se diferencian estos órganos del hígado al salarlos sobre carne?|Con estos se permite aun de entrada|Con estos se prohíbe aun a posteriori|Con estos se permite solo a posteriori|El Shaj (4) dice que el hígado sobre carne está prohibido de entrada, pero estos no.
+1|¿Cómo explica el Taz las palabras «tanto para asado como para olla» del Tur?|El bazo es como la carne en todos los asuntos|El bazo necesita salarse también para asarlo|El bazo asado no necesita quitarle el jélev|El Taz (1) dice que no van sobre la salazón: el bazo es como la carne en todo, por ejemplo en el enjuague.
+1|Según el Taz, ¿se puede suponer que todo bazo tiene sesenta contra su jélev?|No, porque la cantidad de jélev cambia|Sí, porque así lo midieron los Sabios|Sí, pero solamente si el bazo se asó|El Taz (1) dice que a veces hay mucho jélev y a veces poco, y está prohibido mientras no haya sesenta.
 @75|Los intestinos y los huevos de adentro|דין מליחת המעיים|En los intestinos no se presume sangre, pero la grasa que tienen encima sí se sala.|bavli-julin/113a
 1|Se cocinaron intestinos sin salar. ¿Qué pasa?|Están permitidos, salvo que se hayan puesto rojos|Están prohibidos|Hacen falta sesenta|En los intestinos no se presume sangre. Si se ven rojos, sí hay.
 1|¿Y la grasa que tienen encima?|Tiene la ley de la carne: se sala|No necesita nada|Está prohibida siempre|Por eso se los sala del lado de afuera, donde está pegada la grasa.
