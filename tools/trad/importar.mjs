@@ -17,7 +17,7 @@ for (let i = 0; i < lista.length; i += 20) {
   const r = await fetch(URL_SB + "/functions/v1/trad-importar", {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: CLAVE_PUBLICA, Authorization: "Bearer " + CLAVE_PUBLICA },
-    body: JSON.stringify({ sha, archivos: grupo }),
+    body: JSON.stringify({ sha, rama: process.env.GITHUB_REF_NAME || "", archivos: grupo }),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { fallos += grupo.length; console.log("Falló:", r.status, JSON.stringify(d).slice(0, 500)); continue; }
