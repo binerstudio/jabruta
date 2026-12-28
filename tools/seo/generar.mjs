@@ -2,6 +2,7 @@
 // Arma una página de verdad por cada libro (jabruta.com/libros/<id>/), el índice /libros/,
 // el sitemap.xml y el llms.txt, a partir del catálogo de Supabase. No usa ninguna IA.
 // Uso: node tools/seo/generar.mjs <carpeta-del-sitio>
+import { cabeceras } from "./cabeceras.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -125,6 +126,7 @@ ${porCat.map(([k, l]) => `## ${(CAT[k] || { es: k }).es}\n${l.map((o) => `- [${n
 `;
 }
 
+cabeceras(OUT); // primero: que estén aunque falle el resto
 const obras = await catalogo();
 const urls = [`${SITIO}/`, `${SITIO}/libros/`];
 mkdirSync(join(OUT, "libros"), { recursive: true });

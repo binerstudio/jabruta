@@ -51,6 +51,7 @@
       <div class="ap-marc"><div><b>${Math.floor((T.y / T.n) * 100)}%</b><small>${esc(L("estudiado", "studied", "נלמד"))}</small></div><div><b>${idx.filter((s) => av(s, h).p === 100).length}/${idx.length}</b><small>${esc(L("simanim completos", "simanim finished", "סימנים שהושלמו"))}</small></div><div><b>${ok}/${preg}</b><small>${esc(L("preguntas que sabés", "answers you know", "תשובות שידעתם"))}</small></div></div>
       <a class="ap-jugar" href="#/smija/${su ? su.n + (ult.k && ult.k !== "sa" ? "-" + ult.k : "") : 87}"><span><b>${esc(su ? L("Seguir estudiando", "Keep studying", "להמשיך ללמוד") : L("Empezar", "Start", "להתחיל"))}</b><small>${esc(L("Siman", "Siman", "סימן") + " " + num(su ? su.n : 87) + " · " + tit(su || idx.find((s) => s.n === 87)))}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" fill="currentColor"/></svg></a>
       <details class="sm-plan"${plan ? "" : ""}><summary><b>${esc(L("Mi plan", "My plan", "התוכנית שלי"))}</b><small id="sm-res">${esc(resumenPlan(plan, T))}</small></summary><div class="sm-pl"><p>${esc(L("¿Para cuándo querés terminar?", "When do you want to finish?", "מתי תרצו לסיים?"))}</p><div class="sm-plz" role="group">${[3, 6, 12, 24].map((m) => `<button data-plz="${enMeses(m)}" aria-pressed="${!!plan && plan.f === enMeses(m)}">${esc(({ 3: L("3 meses", "3 months", "3 חודשים"), 6: L("6 meses", "6 months", "חצי שנה"), 12: L("1 año", "1 year", "שנה"), 24: L("2 años", "2 years", "שנתיים") })[m])}</button>`).join("")}</div><label class="sm-otra"><span id="sm-ft">${esc(fechaLinda(plan))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M8 3v4M16 3v4M5.500 5h13A1.500 1.500 0 0 1 20 6.500v12a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500v-12A1.500 1.500 0 0 1 5.500 5z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg><input type="date" id="sm-f" aria-label="${esc(L("Elegir la fecha", "Choose the date", "בחירת תאריך"))}" value="${esc((plan && plan.f) || "")}" min="${iso(new Date(Date.now() + 864e5))}"></label></div></details>
+      ${btnBaja(L("Descargar para estudiar sin internet", "Download to study offline", "הורדה ללימוד בלי אינטרנט"))}
       ${TEMAS.map((t) => { const ss = idx.filter((s) => s.n >= t.a && s.n <= t.b); return `<h2 class="bj-cat">${esc(L3(t.t))} <span>${num(t.a)}–${num(t.b)}</span></h2><p class="sm-sub">${esc(L3(t.s))}</p><ul class="lista ms-lista">${ss.map((s) => { const x = av(s, h), q = sabe(s, S); return `<li><a class="fila ms-fila sm-fila" href="#/smija/${s.n}"><span class="sm-aro${x.p === 100 ? " ok" : ""}" style="--p:${x.p}"><i>${num(s.n)}</i></span><span class="fila-txt"><b>${esc(tit(s))}</b><small>${s.c[0]} ${esc(L("seifim", "seifim", "סעיפים"))} · ${total(s)} ${esc(L("preguntas", "questions", "שאלות"))}${q ? ` (${q} ✓)` : ""}</small></span></a></li>`; }).join("")}</ul><a class="btn sm-ex" href="#/smija/examen-${t.id}">${esc(L("Examen de ", "Exam: ", "מבחן: ") + L3(t.t))}</a>`; }).join("")}
       <a class="btn pri sm-ex" href="#/smija/examen">${esc(L("Examen de todo", "Exam on everything", "מבחן על הכול"))}</a>${aviso()}`);
     const f = document.getElementById("sm-f");
@@ -98,7 +99,7 @@
           ${ex ? htmlEx(ex, exL) : ""}</article>`;
       });
       const falta = d.segmentos.some((g) => !(a.x || {})[g.ref] && ((g.explicacion && g.explicacion.es) || "").length < 200);
-      pintar(cab + `<div class="sm-ver" role="group">${[["tr", L("Traducción", "Translation", "תרגום")], ["ex", L("Explicación", "Explanation", "ביאור")]].filter(([z]) => !(z === "tr" && lg() === "he")).map(([z, t]) => `<button data-smv="${z}" aria-pressed="${!!V[z]}">${esc(t)}</button>`).join("")}</div>
+      pintar(cab + `<div class="sm-ver" role="group">${[["tr", L("Traducción", "Translation", "תרגום")], ["ex", L("Explicación", "Explanation", "ביאור")]].filter(([z]) => !(z === "tr" && lg() === "he")).map(([z, t]) => `<button data-smv="${z}" aria-pressed="${!!V[z]}">${esc(t)}</button>`).join("")}<button type="button" class="sm-bic" data-smb="${n}">${IC_BAJA}${esc(L("Descargar", "Download", "הורדה"))}</button></div>
         ${falta ? `<p class="sm-falta">${esc(L("La explicación amplia de este siman todavía se está escribiendo. Mientras, tenés el texto con su traducción y las preguntas.", "The full explanation of this siman is still being written. Meanwhile you have the text with its translation, and the questions.", "הביאור המורחב לסימן הזה עדיין נכתב."))}</p>` : ""}
         <div class="sm-txt${V.tr ? "" : " sin-tr"}${V.ex ? "" : " sin-ex"}">${items.join("")}</div>
         ${k === "sa" ? `<h2 class="bj-cat">${esc(L("De dónde sale", "Sources", "מקורות"))}</h2><div class="sm-fu">${s.g.map((g) => `<a href="#/leer/${esc(g)}">${esc(daf(g))}</a>`).join("")}<a href="#/leer/tur-yd/${n}">${esc(L("Tur", "Tur", "טור"))}</a><a href="#/leer/beit-iosef-yd/${n}">${esc(L("Beit Iosef", "Beit Yosef", "בית יוסף"))}</a></div>` : ""}${pie}${aviso()}`);
@@ -134,6 +135,41 @@
         return `<article class="sm-vc"><span class="vc-n" lang="he">${esc(x.num || "")}</span><p class="original" lang="he" dir="rtl">${dh ? `<b>${esc(dh[0])}</b>${esc(t.slice(dh[0].length))}` : esc(t)}</p>${tr && lg() !== "he" ? `<p class="vc-tr" lang="${x.traduccion && x.traduccion[lg()] && !(a.t || {})[x.ref] ? lg() : "es"}">${esc(tr)}</p>` : ""}${ex ? `<details><summary>${esc(L("Explicación", "Explanation (Spanish)", "ביאור"))}</summary>${htmlEx(ex, exL)}</details>` : ""}</article>`;
       }).join("") + `<a class="btn sm-ex" href="#/smija/${s.n}-${c}">${esc(L("Ver completo: ", "Open in full: ", "לפתיחה מלאה: ") + L3(NOM[c]))}</a>`;
     }).catch(() => { const el = document.getElementById("sm-vc"); if (el) el.innerHTML = `<p class="h-nota">${esc(L("No se pudo cargar. Probá de nuevo con internet.", "Couldn't load. Try again online.", "הטעינה נכשלה. נסו שוב עם אינטרנט."))}</p>`; });
+  }
+
+  /* ===== Descargar: PDF del siman, o todo guardado en el teléfono ===== */
+  const IC_BAJA = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 19.500h14"/></svg>';
+  const btnBaja = (t, n) => `<button class="btn sm-baja" type="button" data-smb="${n || ""}">${IC_BAJA}<span>${esc(t)}</span></button>`;
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-smb]"); if (b) hojaBaja(+b.dataset.smb || 0); });
+  const guardado = () => { const d = (X().descargas() || {})[OBRA.sa] || [], G = new Set(d.map(String)); return idx.every((s) => G.has(String(s.n))); };
+  function hojaBaja(n) {
+    const op = Object.assign({ sa: 1, shaj: 1, taz: 1, ex: 1 }, alm().get("smijaPdf", {})), s = idx.find((y) => y.n === n), chk = (k, t) => `<label class="pdf-chk"><input type="checkbox" data-smo="${k}" ${op[k] ? "checked" : ""}><span>${esc(t)}</span></label>`;
+    J().abrirHoja(`<div class="sm-bj"><div class="aj-cab"><h2>${esc(L("Descargar", "Download", "הורדה"))}</h2></div>
+      ${s ? `<h3>${esc(L("PDF del siman ", "PDF of siman ", "PDF של סימן ") + num(n))}</h3><p>${esc(L("Para imprimir, guardar o mandar.", "To print, save or send.", "להדפסה, לשמירה או לשליחה."))}</p><div class="sm-bjo">${KS.map((k) => chk(k, L3(NOM[k]))).join("")}${chk("ex", L("Con explicación", "With explanation", "עם ביאור"))}</div><button class="btn pri" id="sm-pdf">${esc(L("Crear PDF", "Create PDF", "יצירת PDF"))}</button>` : ""}
+      <h3>${esc(L("Todo Smijá sin internet", "All of Semichah offline", "כל הסמיכה בלי אינטרנט"))}</h3><p>${esc(L("Guarda en este teléfono los 35 simanim, con el Shaj, el Taz, las explicaciones y las preguntas.", "Saves all 35 simanim on this phone, with Shach, Taz, explanations and questions.", "שומר בטלפון הזה את 35 הסימנים, עם הש״ך, הט״ז, הביאורים והשאלות."))}</p>
+      <button class="btn${s ? "" : " pri"}" id="sm-off" ${guardado() ? "disabled" : ""}>${esc(guardado() ? L("Ya está guardado ✓", "Already saved ✓", "כבר נשמר ✓") : L("Guardar todo", "Save everything", "לשמור הכול"))}</button><p class="sm-bje" role="status" aria-live="polite"></p></div>`);
+    const est = document.querySelector(".sm-bje"), pdf = document.getElementById("sm-pdf"), off = document.getElementById("sm-off");
+    document.querySelectorAll("[data-smo]").forEach((c) => (c.onchange = () => { op[c.dataset.smo] = c.checked ? 1 : 0; alm().set("smijaPdf", op); pdf.disabled = !KS.some((k) => op[k]); }));
+    if (pdf) pdf.disabled = !KS.some((k) => op[k]);
+    if (pdf) pdf.onclick = async () => {
+      pdf.disabled = true; est.textContent = L("Armando el PDF…", "Building the PDF…", "מכינים את הקובץ…");
+      try {
+        const [a, aH] = await Promise.all([cargarAmp(s), cargarAmpHe(n)]), he = lg() === "he", datos = [];
+        for (const k of KS.filter((y) => op[y])) {
+          const d = await window.cargarSeccion(OBRA[k], String(n)); if (!d || !(d.segmentos || []).length) throw 0;
+          datos.push({ s: { titulo: { he: `סימן ${J().gem(n)} · ${NOM[k].he}`, es: he ? "" : `Siman ${n} · ${NOM[k].es}`, en: he ? "" : `Siman ${n} · ${NOM[k].en}` } }, cs: [], base: d.segmentos.map((g) => { const [ex, l] = op.ex ? explica(g, a, aH) : ["", ""], t = (a.t || {})[g.ref]; return Object.assign({}, g, { traduccion: he ? null : t ? { es: t, en: (g.traduccion || {}).en || t } : g.traduccion, explicacion: null, exP: ex ? ex.split(/\n+/).filter((x) => x.trim()) : null, exL: l }); }) });
+        }
+        window.PDF.directo({ id: "smija", titulo: { he: `סמיכה · סימן ${J().gem(n)}`, es: `Smijá · Siman ${n}`, en: `Semichah · Siman ${n}` }, secciones: datos.map((x) => x.s) }, datos, { textos: he ? "he" : "ambos" });
+      } catch (e) { est.textContent = L("No se pudo armar. Probá de nuevo con internet.", "Couldn't build it. Try again online.", "לא הצלחנו. נסו שוב עם אינטרנט."); pdf.disabled = false; }
+    };
+    off.onclick = async () => {
+      off.disabled = true; const o = X().obraPorId(OBRA.sa), pc = (x) => { est.textContent = L("Guardando… ", "Saving… ", "שומרים… ") + Math.round(x) + "%"; };
+      try {
+        pc(0); await X().descargarSecciones(o, idx.map((y) => String(y.n)), (h, t) => pc((h / t) * 85));
+        let i = 0; for (const y of idx) { await cargarAmp(y); if (heb && (heb[y.n] || {}).a) await cargarAmpHe(y.n); pc(85 + (++i / idx.length) * 15); }
+        off.textContent = L("Ya está guardado ✓", "Already saved ✓", "כבר נשמר ✓"); est.textContent = L("Listo. Ya podés estudiar sin internet.", "Done. You can now study offline.", "מוכן. אפשר ללמוד בלי אינטרנט.");
+      } catch (e) { est.textContent = L("Se cortó. Probá de nuevo con internet.", "It stopped. Try again online.", "ההורדה נקטעה. נסו שוב עם אינטרנט."); off.disabled = false; }
+    };
   }
 
   /* ===== Respuestas escritas =====

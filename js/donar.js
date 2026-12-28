@@ -226,7 +226,7 @@ window.Donar = (() => {
   // ---------- Códigos QR ----------
   let qrLib = null;
   function qrs() {
-    qrLib = qrLib || new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+    qrLib = qrLib || new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "js/vendor/qrcode.js"; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
     qrLib.then(() => raiz.querySelectorAll("[data-qr]").forEach((d) => {
       const q = window.qrcode(0, "M"); q.addData(CONFIG.cripto[+d.dataset.qr].dir); q.make();
       d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
