@@ -38,7 +38,7 @@
   const Q = () => alm().get("smijaQ", { v: {}, rec: {} });
   const sabe = (s, S) => s.p.filter((_, i) => (S.v[s.n + "." + i] || 0) > 0).length + (s.w || []).filter((_, i) => (S.v[s.n + ".w" + i] || 0) > 0).length;
 
-  const aviso = () => `<p class="sm-aviso">${esc(L("Esto te ayuda a prepararte. La smijá la da un rav después de tomarte examen, y en la práctica siempre se le pregunta a un rav.", "This helps you prepare. Semichah is given by a rav after an exam, and for practice always ask a rav.", "הלימוד כאן הוא הכנה בלבד. הסמיכה ניתנת על ידי רב אחרי מבחן, ולמעשה יש לשאול רב."))}</p>`;
+  const aviso = () => `<p class="sm-aviso">${esc(L("Esto te ayuda a prepararte. La smijá la da un rav después de tomarte examen, y en la práctica siempre se le pregunta a un rav. Las explicaciones están en revisión: si algo no te cierra, fijate en el hebreo.", "This helps you prepare. Semichah is given by a rav after an exam, and for practice always ask a rav. The explanations are under review: if something seems off, check the Hebrew.", "הלימוד כאן הוא הכנה בלבד. הסמיכה ניתנת על ידי רב אחרי מבחן, ולמעשה יש לשאול רב."))}</p>`;
   const soloEs = (ok) => (lg() === "es" || ok ? "" : `<p class="ms-enes">${esc(L("", "The explanations and questions are only in Spanish for now.", "הביאורים והשאלות מופיעים בינתיים בספרדית בלבד."))}</p>`);
 
   function inicio() {
