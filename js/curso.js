@@ -103,7 +103,7 @@
   const fon = (w) => (dir() === "he" ? M().fon(w.t).replace(/["״]/g, "") : enHebreo(w.t));
   const fonH = (w) => (C().op.fon ? `<i class="cu-fon">${esc(fon(w))}</i>` : "");
   let vozOk = null;
-  const hayVoz = () => { try { if (!X().hayVozDisp()) return false; if (!vozOk || vozOk.d !== dir() || Date.now() - vozOk.t > 4000) { const v = speechSynthesis.getVoices() || []; vozOk = { d: dir(), t: Date.now(), si: !v.length || v.some((x) => (dir() === "he" ? /^(he|iw)/i : /^es/i).test(x.lang)) }; } return vozOk.si; } catch (e) { return false; } };
+  const hayVoz = () => { try { if (!X().hayVozDisp()) return false; if (!vozOk || vozOk.d !== dir() || Date.now() - vozOk.t > 4000) { vozOk = { d: dir(), t: Date.now(), si: !!X().vozPara(dir()) }; } return vozOk.si; } catch (e) { return false; } };
   function decir(txt, lento, btn) {
     if (!hayVoz()) return; const p = X().prefs, v = p.velocidad; p.velocidad = lento ? .55 : .9;
     try { speechSynthesis.cancel(); X().leerEnVoz([{ txt: String(txt).replace(/[«»]/g, ""), lang: dir() }], btn || null); } catch (e) { /* sin voz */ } p.velocidad = v;

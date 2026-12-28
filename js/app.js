@@ -2196,22 +2196,25 @@
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
   // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
   const usarIA = () => !!sb && navigator.onLine !== false && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
-  // Voz de ElevenLabs por defecto: River (tranquila y neutra). Quien quiera otra la elige en los ajustes de voz
-  const VOZ_IA = "SAz9YHcvj6GT2YYXdXww";
+  // REGLA DE JABRUTA: siempre voz de hombre, nunca de mujer ni «neutra», ni con IA ni con la del teléfono.
+  // Si el teléfono no tiene una voz que sea seguro de hombre, no se lee (nunca se deja que elija él).
+  // Voz de ElevenLabs por defecto: Tomás (hombre, argentino)
+  const VOZ_IA = "QK4xDwo9ESPHA4JNUpX3";
   if (prefs.vozBase !== VOZ_IA) { prefs.vozBase = VOZ_IA; delete prefs.vozIA; guardarPrefs(); }
   const vozIA = () => prefs.vozIA || VOZ_IA;
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-  const HOMBRES = /\b(jorge|juan|diego|carlos|pablo|enrique|alvaro|álvaro|raul|raúl|andres|andrés|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])\b/i;
-  const esHombre = (v) => HOMBRES.test(v.name);
+  const HOMBRES = /(?<![\p{L}])(jorge|juan|diego|carlos|pablo|enrique|[aá]lvaro|ra[uú]l|andr[eé]s|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])(?![\p{L}])/iu;
+  const MUJERES = /(?<![\p{L}])(female|woman|mujer|femenin[oa]|grandma)(?![\p{L}])/iu;
+  const esHombre = (v) => HOMBRES.test(v.name) && !MUJERES.test(v.name);
   let vocesCache = [];
   const cargarVoces = () => { if (hayVoz) vocesCache = speechSynthesis.getVoices(); return vocesCache; };
   if (hayVoz) { cargarVoces(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", cargarVoces); }
   function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
-    const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0);
+    const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - (/reed|rocko|eddy|grandpa/i.test(v.name) ? 1 : 0);
     return (vocesCache.length ? vocesCache : cargarVoces())
-      .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)))
-      .sort((a, b) => (esHombre(b) - esHombre(a)) * 10 + calidad(b) - calidad(a));
+      .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)) && esHombre(v))
+      .sort((a, b) => calidad(b) - calidad(a));
   }
   function vozPara(l) {
     const lista = vocesDe(l), elegida = (prefs.voces || {})[l];
@@ -2236,17 +2239,17 @@
     const segs = (lec.d && lec.d.segmentos) || [];
     let k0 = Math.max(0, segs.findIndex((g) => g.ref === refInicio));
     const lista = todo ? segs.slice(k0) : segs.slice(k0, k0 + 1);
-    const items = []; let sinHebreo = false;
+    const items = []; let sinHebreo = false, sinHombre = false;
     lista.forEach((g) => {
       const k = segs.indexOf(g);
       bloquesSeif(g, k).forEach((b) => {
         if (b.falta || !b.txt) return;
         const v = vozPara(b.lang);
-        if (!v && b.lang === "he") { sinHebreo = true; return; }
+        if (!v) { if (b.lang === "he") sinHebreo = true; else sinHombre = true; return; }
         trozos(b.txt).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
       });
     });
-    if (sinHebreo) aviso(t("sinVozHe"));
+    if (sinHebreo || sinHombre) aviso(t(items.length && !sinHombre ? "sinVozHe" : "sinVozHombre"));
     return items;
   }
   function empezarVoz(ref, todo) {
@@ -2271,12 +2274,11 @@
     if (it.ref !== voz.ref) voz.ref = it.ref;
     marcarVoz(true);
     const inicio = voz.pos, texto = it.txt.slice(inicio);
-    if (!texto.trim()) { voz.i++; voz.pos = 0; hablarActual(); return; }
+    if (!texto.trim() || !it.v) { voz.i++; voz.pos = 0; hablarActual(); return; }
     const u = new SpeechSynthesisUtterance(texto);
-    if (it.v) u.voice = it.v;
-    u.lang = it.v ? it.v.lang : it.lang === "he" ? "he-IL" : it.lang === "en" ? "en-US" : "es-ES";
+    u.voice = it.v; u.lang = it.v.lang;
     u.rate = prefs.velocidad || 1;
-    u.pitch = prefs.tono || 1;
+    u.pitch = Math.min(1, prefs.tono || 1);
     voz.bordes = false;
     let t0 = 0, ult = 0;
     const seguir = () => {
@@ -2664,7 +2666,7 @@
         </select><button class="btn" data-probar="${l}">${I.play}${esc(t("probar"))}</button></div>`
         : `<p class="nota-voz">${esc(t("sinVocesIdioma"))}</p>`}</div>`;
     };
-    const vel = prefs.velocidad || 1, tono = prefs.tono || 1;
+    const vel = prefs.velocidad || 1, tono = Math.min(1, prefs.tono || 1);
     abrirHoja(`<h2>${esc(t("vozAudio"))}</h2>
       ${sb ? `<div class="ajuste"><span>${esc(t("tipoVoz"))}</span><div class="seg" role="group">
         <button data-motor="ia" aria-pressed="${ia}">${esc(t("vocesIA"))}</button>
@@ -2674,7 +2676,7 @@
       <div class="ajuste"><span>${esc(t("velocidad"))} <b id="v-vel">${vel.toFixed(2).replace(".", ",")}×</b></span>
         <div class="rango"><small>0,5×</small><input type="range" id="r-velocidad" min="0.5" max="2" step="0.05" value="${vel}" aria-label="${esc(t("velocidad"))}"><small>2×</small></div></div>
       ${ia ? "" : `<div class="ajuste"><span>${esc(t("tono"))}</span>
-        <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1.5" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("agudo"))}</small></div></div>`}
+        <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("normal"))}</small></div></div>`}
       <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
       ${ia ? "" : `<p class="nota-voz">${esc(t("consejoVoces"))}</p>`}
       <div class="hoja-botones"><button class="btn pri" id="voz-listo">${esc(t("listo"))}</button></div>`, () => {
@@ -2688,8 +2690,8 @@
         const $v = document.getElementById("voces-ia"); if (!$v) return;
         if (!d || !d.voces || !d.voces.length) { $v.innerHTML = `<p class="nota-voz">${esc(t("iaNoDisp"))}</p>`; return; }
         const actual = vozIA();
-        const orden = d.voces.slice().sort((a, b) => (b.genero === "male") - (a.genero === "male") || a.nombre.localeCompare(b.nombre));
-        $v.innerHTML = `<div class="voz-fila"><select class="entrada" id="sel-vozia">${orden.map((v) => `<option value="${esc(v.id)}" ${v.id === actual ? "selected" : ""}>${esc(v.nombre)}${v.genero === "male" ? " · " + esc(t("hombre")) : v.genero === "female" ? " · " + esc(t("mujer")) : ""}${v.acento ? " · " + esc(v.acento) : ""}</option>`).join("")}</select>
+        const orden = d.voces.filter((v) => v.genero === "male").sort((a, b) => (b.id === VOZ_IA) - (a.id === VOZ_IA) || a.nombre.localeCompare(b.nombre));
+        $v.innerHTML = `<div class="voz-fila"><select class="entrada" id="sel-vozia">${orden.map((v) => `<option value="${esc(v.id)}" ${v.id === actual ? "selected" : ""}>${esc(v.nombre)}${v.genero === "male" ? " · " + esc(t("hombre")) : ""}${v.acento ? " · " + esc(v.acento) : ""}</option>`).join("")}</select>
           <button class="btn" id="probar-ia">${I.play}${esc(t("probar"))}</button></div>`;
         $("#sel-vozia").onchange = (e) => { prefs.vozIA = e.target.value; guardarPrefs(); audioCache.clear(); reconstruirVoz(); };
         $("#probar-ia").onclick = () => {
@@ -2704,12 +2706,12 @@
         prefs.voces = Object.assign({}, prefs.voces, { [s.dataset.vozl]: s.value }); guardarPrefs(); reconstruirVoz();
       });
       $hoja.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => {
-        const l = b.dataset.probar, v = vozPara(l);
+        const l = b.dataset.probar, v = vozPara(l); if (!v) return;
         if (voz.activa && !voz.pausado) pausarVoz();
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(muestra[l]);
-        if (v) { u.voice = v; u.lang = v.lang; }
-        u.rate = prefs.velocidad || 1; u.pitch = prefs.tono || 1;
+        u.voice = v; u.lang = v.lang;
+        u.rate = prefs.velocidad || 1; u.pitch = Math.min(1, prefs.tono || 1);
         speechSynthesis.speak(u);
       });
       $("#r-velocidad").oninput = (e) => { $("#v-vel").textContent = (+e.target.value).toFixed(2).replace(".", ",") + "×"; };
@@ -3956,9 +3958,9 @@
     partes.forEach((x, i) => {
       const lang = x.lang || extra.lang || "es", ref = `x:${extra.tipo}:${extra.id}:${i}`;
       if (motor === "ia") items.push({ ref, extra: { tipo: extra.tipo, id: extra.id, parte: i }, lang, txt: x.txt, el: null, base: 0 });
-      else { const v = vozPara(lang); if (!v && lang === "he") return; trozos(x.txt).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
+      else { const v = vozPara(lang); if (!v) return; trozos(x.txt).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
     });
-    if (!items.length) { destrabarAudio(false); return false; }
+    if (!items.length) { destrabarAudio(false); aviso(t("sinVozHombre")); return false; }
     Object.assign(voz, { activa: true, pausado: false, todo: true, items, i: 0, pos: 0, tiempo: 0, ref: items[0].ref, motor, extra: { btn, n: items.length, partes, def: extra } });
     if (btn) btn.classList.add("sonando");
     pintarReproductor(); hablarActual();
@@ -3979,8 +3981,8 @@
     oirBtn = null;
     if (yaEste) { destrabarAudio(false); return true; }
     const trozos = [];
-    partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim()) trozos.push({ txt: f.trim(), lang: x.lang }); }));
-    if (!trozos.length) return false;
+    partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim() && vozPara(x.lang)) trozos.push({ txt: f.trim(), lang: x.lang }); }));
+    if (!trozos.length) { aviso(t("sinVozHombre")); return false; }
     oirBtn = btn; if (btn) btn.classList.add("sonando");
     destrabarAudio(true);
     const fin = () => { if (turno !== oirTurno) return; destrabarAudio(false); if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
@@ -3988,8 +3990,9 @@
       if (turno !== oirTurno) return;
       if (i >= trozos.length) return fin();
       const x = trozos[i], u = new SpeechSynthesisUtterance(x.txt), v = vozPara(x.lang);
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = { he: "he-IL", es: "es-ES", en: "en-US" }[x.lang] || "es-ES";
-      u.rate = prefs.velocidad || 1; u.pitch = prefs.tono || 1;
+      if (!v) return decir(i + 1);
+      u.voice = v; u.lang = v.lang;
+      u.rate = prefs.velocidad || 1; u.pitch = Math.min(1, prefs.tono || 1);
       u.onend = () => decir(i + 1);
       u.onerror = (e) => { if (e && (e.error === "interrupted" || e.error === "canceled")) return; decir(i + 1); };
       speechSynthesis.speak(u);
@@ -4014,7 +4017,7 @@
     const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
-  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, vozPara, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, txDerechos, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

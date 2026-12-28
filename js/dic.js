@@ -24,7 +24,7 @@
     gen: { es: "Generar nekudot", en: "Add vowels", he: "הוספת ניקוד" },
     aprox: { es: "nekudot aproximadas", en: "approximate vowels", he: "ניקוד משוער" },
     sinNik: { es: "No encontré cómo vocalizar esta palabra.", en: "Couldn't find the vowels for this word.", he: "לא נמצא ניקוד למילה." },
-    sinVoz: { es: "Tu teléfono no tiene una voz en hebreo instalada.", en: "Your phone has no Hebrew voice installed.", he: "אין בטלפון קול בעברית." },
+    sinVoz: { es: "Tu teléfono no tiene una voz de hombre en hebreo.", en: "Your phone has no male Hebrew voice.", he: "אין בטלפון קול גברי בעברית." },
     expr: { es: "Expresión", en: "Expression", he: "ביטוי" },
     abrev: { es: "Abreviatura", en: "Abbreviation", he: "ראשי תיבות" },
     lit: { es: "Traducción", en: "Translation (Spanish)", he: "תרגום לספרדית" },
@@ -66,10 +66,10 @@
   // Pronunciación con la voz en hebreo del teléfono (funciona sin internet si el teléfono la tiene)
   function pronunciar(txt) {
     if (!window.speechSynthesis) { J.aviso(tx("sinVoz")); return; }
-    const voces = speechSynthesis.getVoices(), v = voces.find((x) => /^he/i.test(x.lang)) || voces.find((x) => /^iw/i.test(x.lang));
-    if (!v && voces.length) { J.aviso(tx("sinVoz")); return; }
+    const v = J.x.vozPara("he"); // sólo voz de hombre
+    if (!v) { J.aviso(tx("sinVoz")); return; }
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt); u.lang = v ? v.lang : "he-IL"; if (v) u.voice = v; u.rate = 0.8;
+    const u = new SpeechSynthesisUtterance(txt); u.lang = v.lang; u.voice = v; u.rate = 0.8;
     speechSynthesis.speak(u);
   }
   function indexar(d) {
