@@ -111,7 +111,7 @@
 1|¿Qué permite hacerlo de entrada, según el Mejaber?|Un horno grande y abierto, o que uno esté tapado|Poner papel|Que sea de noche|El Ramá trae que se es estricto de entrada aun en uno grande.
 1|Se horneó pan con carne. ¿Se come con leche, según el Ramá?|No, si tiene otro pan|Sí|Nunca|Si no consigue otro fácil, se considera a posteriori y se permite.
 1|¿Cuándo el olor prohíbe aun a posteriori?|Cuando uno es picante y los dos están destapados|Cuando el horno es de barro|Siempre|También si estaban bajo la misma sartén, destapados.
-4|Pan caliente sobre un barril abierto de vino prohibido. ¿Qué pasa?|Está prohibido|Está permitido|Se saca la corteza|Lo caliente absorbe el olor. Si el pan está frío, está permitido.
+4|Pan caliente sobre un barril abierto de vino prohibido. ¿Qué pasa?|Está prohibido|Está permitido|Se saca la corteza|Lo caliente absorbe el olor. Si el pan está frío, está permitido, salvo que sea de cebada y el barril esté abierto (Shaj 23).
 6|Especias que estuvieron en vino prohibido. ¿Se usan para Havdalá?|No, aunque se pueden oler|Sí|Solo en apuro|Para una mitzvá no se usan.
 7|¿Qué especias está prohibido oler?|Las de idolatría|Las de Shabat|Las molidas|También las de kilaim de la viña y las de orlá.
 @109|Seco con seco|דין יבש ביבש|Uno prohibido entre dos permitidos: se anula, pero ¿cómo se comen?|bavli-guitin/54b
@@ -120,6 +120,12 @@
 1|¿Y tirar uno, según el Ramá?|Es solo una estrictez|Es obligatorio|Está mal|Hay quienes tiran uno o se lo dan a un no judío.
 1|Se mezcló con otra especie y no se lo reconoce. ¿Cuánto hace falta?|Sesenta|Uno en dos|Mil|Así lo agrega el Ramá.
 2|Se anuló en seco y después cocinó los tres juntos. ¿Qué dice el Mejaber si no hay sesenta?|Están prohibidos|Están permitidos|Se tira el caldo|El caldo lleva el sabor. En caso de pérdida el Ramá permite, si la mezcla se conocía antes de cocinar.
+1|Según el Shaj, harina prohibida mezclada con harina permitida, ¿cómo se considera?|Como líquido con líquido, porque se funde|Como seco con seco, porque no está mojada|Como un pedazo digno de servirse|El Shaj trae al Baj y a varios más: lo que se funde cuenta como líquido con líquido.
+1|Otra especie, en seco, y la prohibición es solo de los Sabios. ¿Qué sostiene el Shaj, a diferencia del Ramá?|Que alcanza la mayoría|Que hacen falta sesenta|Que no se anula nunca|Los sesenta en seco son para no llegar al cocinar a una prohibición de la Torá, y acá eso es imposible.
+1|Los sesenta que se piden en seco con otra especie, según el Shaj, ¿de dónde son?|De los Sabios|De la Torá|Son solo una costumbre|Por la Torá en seco alcanza la mayoría. El Shaj lo sostiene aunque los Tosafot parecen decir otra cosa, porque hablan de líquido.
+1|Según el Taz, ¿por qué no se comen los tres pedazos juntos?|Porque así seguro come lo prohibido en esa comida|Porque juntos se pasan gusto por el caldo|Porque por la Torá deja de haber mayoría|De una forma o de otra, en esa misma comida está comiendo lo prohibido.
+2|Cocinó los pedazos en dos ollas sin haberse enterado antes de la mezcla. ¿Qué dice el Shaj?|Es una duda de la Torá y están prohibidos|Están permitidos, como dice el Baj|Se permite una olla a elección|Nada se había anulado todavía. Es como al final del siman 111, donde dos ollas de una persona se juntan para sesenta.
+2|¿Por qué agregar comida permitida hasta llegar a sesenta no es anular una prohibición a propósito, según el Taz?|Porque cada pedazo por separado ya está permitido|Porque la prohibición es siempre de los Sabios|Porque el caldo no lleva gusto|Ya se anuló en seco, así que no queda una prohibición que se esté anulando.
 @110|La duda|דין ספק טריפה|Lo importante, lo fijo, la mayoría y la doble duda.|bavli-julin/95a;bavli-zevajim/73b;bavli-zevajim/74a
 1|¿Los animales vivos se anulan?|No, son importantes|Sí, en la mayoría|Sí, en sesenta|El Ramá agrega que todo lo que siempre se cuenta tampoco se anula.
 2|Se mezclaron vivos y se faenaron sin querer. ¿Qué pasa?|Pierden la importancia y se anulan|Siguen sin anularse|Se prohíben más|El Ramá aclara que son animales chicos que no son dignos de servir.
@@ -134,6 +140,6 @@
 2|¿Qué condición hay, en lo rabínico?|Que lo prohibido no sea más que lo permitido|Que haya sesenta|Que las ollas sean iguales|Si lo prohibido es más, no se dice lo indulgente.
 3|¿Y si es prohibido por la Torá?|Lo permitido tiene que ser mayoría, para anularlo por la Torá|Se dice igual|Nunca se dice|Así lo que queda pendiente es solo rabínico.
 4|Si son de especies distintas y es de la Torá, ¿cuánto hace falta?|Sesenta|La mayoría|Nada|Ahí la Torá misma mira el sabor.
-5|Dos ollas kasher, y cayó un pedazo en cada una: uno permitido y uno prohibido. ¿Qué pasa?|Las dos quedan prohibidas|Se permite la más grande|Se permiten las dos|Si en una hay suficiente para anularlo, se permiten las dos.
+5|Dos ollas kasher, y cayó un pedazo en cada una: uno permitido y uno prohibido, y en ninguna hay para anularlo. ¿Qué pasa?|Las dos quedan prohibidas|Se permite la más grande|Se permiten las dos|Si en una hay suficiente para anularlo, se permiten las dos.
 6|Se sabe en cuál cayó la primera vez, y la segunda no se sabe. ¿Qué se dice?|Que cayó en la misma|Que cayó en la otra|Que se prohíben las dos|Se dice que cayó donde ya había algo prohibido.
 7|Entre las dos ollas hay sesenta, pero en cada una no. ¿Cuándo se suman?|Cuando son de una misma persona|Siempre|Nunca|Lo de una persona en algún momento se mezcla. El Ramá pide mezclarlo antes de comer.
