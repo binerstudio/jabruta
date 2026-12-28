@@ -1,0 +1,115 @@
+@98|Lo prohibido que se mezcló: los sesenta|דין איסור שנתערב בהיתר|El comienzo de taarovot: cuándo se anula, contra qué se mide y qué no se anula.|bavli-julin/97a;bavli-julin/97b;bavli-julin/98a;bavli-julin/98b
+1|Hoy, ¿cómo se decide si algo prohibido da sabor?|Se mide con sesenta|Lo prueba un no judío|Se huele|El Mejaber permite la prueba de un no judío. El Ramá dice que hoy no se acostumbra y se mide siempre.
+1|Lo prohibido se mezcló con lo mismo, de su misma especie. ¿Por qué se mide igual con sesenta?|Porque ahí no se puede distinguir por el gusto|Porque es más grave|Porque no se mezcla|Con la misma especie nadie puede sentir la diferencia.
+2|Se mezcló con su especie y se derramó, y se sabe que lo permitido era mayoría. ¿Qué pasa?|Está permitido|Está prohibido|Se tira la mitad|Por la Torá, en la misma especie alcanza con la mayoría.
+2|¿Cómo define el Ramá «la misma especie»?|Por el nombre, no por el gusto|Por el gusto|Por el color|Si se llaman igual, son la misma especie.
+3|La mezcla está adelante nuestro, pero no se puede medir. ¿Qué pasa?|Está prohibida|Se permite si parece mayoría|Se permite si es rabínico|El permiso del seif anterior es solo cuando se derramó.
+4|Se cocinó algo prohibido entero y se lo sacó entero. ¿Contra qué se mide?|Contra todo lo prohibido|Contra lo que falta|No hace falta medir|No sabemos cuánto salió de él.
+4|Cayó jélev en la comida y hay sesenta. ¿Qué hay que hacer igual, según el Ramá?|Echar agua fría para que flote, y sacarlo|Nada|Tirar el caldo|Como se puede sacar, es como si se lo reconociera.
+7|Un huevo con pollito se cocinó con otros. ¿Cuántos hacen falta?|Sesenta y uno|Sesenta|Cincuenta y nueve|Los huevos no son todos iguales, por eso se agrega uno.
+8|¿Qué no se anula aunque haya sesenta, según el Ramá?|Lo que da sabor y está prohibido por sí mismo|Lo rabínico|Lo que es líquido|Por ejemplo, sal o especias prohibidas.
+9|59 kezaitim de permitido, y cayeron uno de sangre y uno de jélev. ¿Qué pasa?|Está permitido: cada uno ayuda a anular al otro|Está prohibido|Solo se anula la sangre|59 más uno hacen sesenta contra el otro.
+@99|Los huesos, y no anular a propósito|דין עצמות, ואין מבטלין איסור לכתחילה|Qué cuenta para los sesenta, y qué pasa si alguien anuló con intención.|bavli-beitza/4b;bavli-julin/97b
+1|Cayó un pedazo de nevelá crudo con hueso. ¿Con quién cuenta el hueso, según el Mejaber?|Con lo permitido|Con lo prohibido|Con ninguno|El hueso no tiene gusto a carne. El Ramá trae a quienes son estrictos, y dice que en caso de pérdida uno se apoya en lo principal.
+1|¿Y la médula del hueso prohibido?|Con lo prohibido|Con lo permitido|Con ninguno|La médula sí tiene gusto.
+1|¿La olla misma cuenta para los sesenta?|No, para ninguno de los dos|Sí, para lo permitido|Sí, para lo prohibido|Se cuenta la comida.
+2|¿Cuándo el hueso de lo prohibido cuenta con lo prohibido?|Cuando la nevelá ya se había cocinado antes|Cuando es grande|Siempre|Al cocinarse solo, el hueso absorbió de la carne.
+4|El caldo se redujo mientras hervía. ¿Se cuenta lo que había al principio?|No, se mide lo que hay ahora|Sí|Se cuenta la mitad|Hay una excepción: en la misma especie se suma lo que quedó absorbido en la olla.
+5|Alguien anuló algo prohibido a propósito. ¿Para quién queda prohibido?|Para él, y para quien lo hizo|Para todo el mundo|Para nadie|Para los demás está permitido. Es una multa para que no saque provecho.
+5|¿Y si lo hizo sin querer?|Está permitido|Está prohibido para él|Se pide permiso|La multa es para el que lo hizo a propósito.
+6|Se anuló en sesenta y después cayó más de lo mismo. ¿Qué dice el Ramá?|Lo prohibido «se despierta» y se vuelve a medir todo|Lo primero ya no cuenta|Está permitido si pasó un día|Se suma lo primero con lo segundo.
+6|¿Se puede agregar para anular algo rabínico que cayó solo, según el Ramá?|No, igual que en lo de la Torá|Sí, siempre|Solo en Iom Tov|El Mejaber lo permite. El Ramá trae la costumbre de no hacerlo.
+7|Un poquito de prohibido se absorbió en una olla grande que siempre se usa llena. ¿Se puede usar?|Sí, de entrada|No|Solo después de hagalá|Nunca llega a dar sabor. Con un plato, que a veces se usa con poco, no.
+@100|La criatura entera (briá)|בריה אינה בטלה|Una hormiga entera no se anula ni en mil.|bavli-julin/99b;bavli-julin/100a;bavli-julin/96b
+1|¿Qué es una briá?|Algo que tuvo vida, prohibido desde que existe y entero|Cualquier cosa entera|Cualquier insecto, aun cortado|Tiene que cumplir todo junto.
+1|¿Por qué una gallina que se volvió nevelá no es briá?|Porque no estaba prohibida desde su creación|Porque es grande|Porque no está entera|Se prohibió después.
+1|¿Y el jélev?|No es briá, porque partido sigue llamándose jélev|Sí es briá|Solo si es un kezait|Una briá, si se la parte, pierde su nombre.
+2|Se cocinó una briá y se la reconoce. ¿Qué se hace?|Se la tira, y hacen falta sesenta contra ella|Se tira todo|Se la saca y no hace falta nada|Lo que no se anula es ella misma, no su gusto.
+2|¿Qué tiene de distinto el guid hanashé?|El nervio no da sabor, pero su grasa sí|Da más sabor que la carne|Se anula en la mayoría|Se mide contra la grasa.
+3|Cayó una briá en una olla de sopa y se perdió. ¿Qué pasa?|Todo está prohibido|Se cuela y listo|Se permite con sesenta|En cada cucharada puede estar.
+4|Se encontraron tres gusanos en la verdura cocida. ¿Qué pasa con el agua?|Se cuela y está permitida|Está prohibida|Se hierve de nuevo|La verdura sí queda prohibida.
+@101|El pedazo digno de servir|חתיכה הראויה להתכבד|Un pedazo que se le sirve a un invitado es importante y no se anula.|bavli-julin/100a
+1|¿Por qué no se anula un pedazo digno de servir?|Por su importancia|Porque da mucho sabor|Porque es de la Torá|Vale aunque esté prohibido solo por los Sabios, agrega el Ramá.
+1|Hay duda si es digno de servir. ¿Qué dice el Ramá?|Se es indulgente|Se es estricto|Se pregunta al dueño|Que no se anule es de los Sabios, así que en la duda se afloja.
+2|Un pedazo se prohibió por el sabor que absorbió. ¿Se anula?|Sí|No|Solo si es chico|No se anula el que está prohibido por sí mismo, como nevelá o carne con leche.
+3|¿Una gallina con plumas es digna de servir?|No, así que se anula|Sí|Solo si es gorda|Le falta mucho trabajo. En esto el Ramá está de acuerdo.
+3|¿Y un pedazo crudo o un cordero entero, según la costumbre del Ramá?|No se anulan|Se anulan|Se anulan en sesenta|El Mejaber decía que se anulan. El Ramá sigue a los que discrepan.
+6|Se cortaron los pedazos sin intención de anular. ¿Qué pasa?|Pierden su importancia y se anulan|Siguen igual|Se prohíben más|Si lo hizo a propósito, queda prohibido para él.
+7|De la mezcla se cortó un pedazo. ¿Qué queda permitido?|Solo el cortado|Todos|Ninguno|No se dice que justo se cortó el prohibido, para permitir los demás.
+9|Se encontró una cabeza de cordero trefá y no se sabe de cuál es. ¿Cómo se averigua?|Se la acerca a los cuellos y se ve en cuál coincide|Se tiran todos|Se prueba la carne|Si los cortes coinciden bien, uno se puede apoyar en eso.
+@102|Lo que se va a poder comer después|דבר שיש לו מתירין|¿Para qué comerlo anulado hoy, si mañana está permitido?|bavli-beitza/3b;bavli-beitza/4a
+1|¿Cuál es el ejemplo clásico?|Un huevo puesto en Iom Tov|Un huevo con sangre|Un pollo sin salar|Mañana se puede comer, por eso hoy no se anula ni en mil.
+1|¿Y si se mezcló con otra especie?|Se anula en sesenta|Tampoco se anula|Se anula en la mayoría|Pero si se usó para mejorar la comida, como para rellenar o clarificar, no se anula.
+2|Un huevo de una gallina que quizás es trefá. ¿Es «algo que se va a permitir»?|No, porque el permiso no es seguro ni depende de él|Sí|Solo si espera un año|Tiene que ser algo que va a llegar o que puede hacer sin pérdida.
+3|Un plato prohibido se mezcló con otros. ¿Por qué se anula en la mayoría, si se lo puede kasherizar?|Porque hacerle hagalá cuesta plata|Porque es de barro|Porque no se come|Si hay que gastar, no cuenta como «algo que se va a permitir».
+4|La comida se echa a perder hasta mañana. ¿Qué pasa según la opinión que trae el Mejaber?|No se aplica la regla|Se aplica igual|Se congela|No tiene sentido decirle que espere.
+4|¿Solo el sabor también se queda sin anular, según el Ramá?|No, el sabor se anula|Sí|Solo en líquidos|La regla es cuando hay algo de lo prohibido en la mezcla.
+4|El que hizo un voto y la cosa se mezcló. ¿Por qué no se anula para él?|Porque puede pedir que le anulen el voto|Porque prometió|Porque es de la Torá|Tiene un camino para que se le permita.
+@103|El sabor que arruina|דין נותן טעם לפגם|Si lo prohibido empeora la comida, no la prohíbe. De acá sale la regla de las 24 horas.|bavli-avoda-zara/65b;bavli-avoda-zara/67b
+1|¿Qué pasa si lo prohibido arruina la comida?|No la prohíbe|La prohíbe igual|La prohíbe un día|Y vale aunque lo prohibido, solo, sea rico.
+1|¿Y con una briá, según el Ramá?|No se anula, si ella misma no está arruinada|Se anula|Se anula en sesenta|Lo importante no se anula por arruinar la comida.
+2|¿Cuánto tiene que arruinar?|Alcanza con un poco|Hasta que dé asco|La mitad|No hace falta que quede incomible.
+2|Al principio mejoró y después arruinó. ¿Qué pasa?|Está prohibido|Está permitido|Depende del gusto final|Tiene que arruinar de principio a fin.
+5|¿Hasta cuándo una olla se llama «usada en el día»?|Hasta 24 horas después de cocinar|Hasta la noche|Hasta que se la lava|Después el sabor que absorbió se considera arruinado.
+5|Se cocinó en una olla prohibida después de 24 horas. ¿Qué condición hay?|Que no tenga grasa pegada|Que sea de metal|Que esté tapada|La grasa que se ve no se arruinó. Hay quienes permiten igual, y con sesenta contra lo pegado permiten todos.
+7|Se calentó agua en la olla antes de que pasara la noche. ¿Desde cuándo se cuentan las 24 horas?|Desde que se calentó el agua|Desde la carne|Desde que se lavó|El caso es una olla que absorbió carne y leche.
+@104|El ratón y los bichos|עכבר שנמצא ביין או בשכר|Qué cosas arruinan la comida, y qué da asco.|bavli-avoda-zara/68b
+1|Un ratón cayó en cerveza fría y lo sacaron entero antes de 24 horas. ¿Qué pasa?|Está permitida|Está prohibida|Hacen falta sesenta|En frío y en poco tiempo no suelta.
+1|¿Y si estuvo 24 horas?|Hacen falta sesenta|Se tira siempre|Está permitida igual|Un día entero en remojo es como cocinar.
+1|Se deshizo en pedacitos y no se puede colar. ¿Qué pasa?|Todo está prohibido|Se permite con sesenta|Se permite si no se ve|Uno puede comer un pedazo sin darse cuenta.
+2|Cayó en vino o aceite. ¿Por qué no hacen falta sesenta?|Porque seguro los arruina|Porque son líquidos|Porque son caros|Es sabor que arruina.
+3|Hormigas o moscas se deshicieron en la comida. ¿Qué alcanza?|Que lo permitido sea mayoría|Sesenta|Mil|Dan asco a todos. Lo que se pueda colar, se cuela.
+@105|Remojo, calor y sal|דין איסור הנופל לתוך ההיתר|El siman más grande: todas las formas en que lo prohibido pasa a lo permitido.|bavli-julin/97a;bavli-julin/97b;bavli-julin/111b;bavli-julin/112a;bavli-pesajim/76a
+1|Lo prohibido quedó en remojo con lo permitido 24 horas en frío. ¿Cómo se lo considera?|Como cocido|Como salado|Como que no pasó nada|Se llama kavush. Con menos tiempo alcanza con enjuagar.
+1|¿Y si el líquido es salmuera?|Alcanza el tiempo en que hierve una olla|También 24 horas|Una hora|Es la misma ley si el líquido es vinagre.
+2|¿Qué diferencia hay entre primer y segundo recipiente?|El segundo no cocina|El segundo es más grave|Ninguna|Primer recipiente es el que estuvo en el fuego.
+3|Lo prohibido caliente cayó sobre lo permitido frío. ¿Qué se prohíbe?|El grosor de una cáscara|Todo|Nada|«Lo de abajo prevalece», y lo de abajo está frío.
+4|Algo prohibido, sin grasa, cayó sobre un asado. ¿Cuánto se saca?|El grosor de un dedo|Una cáscara|Todo|En el asado no hay caldo que lleve el sabor.
+5|¿Y si es graso?|Hacen falta sesenta|También un dedo|Una cáscara|La grasa se expande por todo. El Ramá agrega que no sabemos distinguir bien magro de gordo.
+7|Un pedazo que solo absorbió algo no graso tocó a otro. ¿Lo prohíbe?|No|Sí|Solo si está arriba|Solo prohíbe el que está prohibido por sí mismo, o el que absorbió grasa.
+8|Se asó un riñón con su jélev. ¿Qué acostumbra el Ramá?|Tratarlo como cualquier jélev asado con carne|Sacar solo una cáscara|Permitirlo|El Mejaber decía que la membrana separa.
+9|¿Cómo se mide todo lo salado, según la costumbre del Ramá?|Con sesenta, como lo cocido|Siempre una cáscara|Siempre un dedo|Porque no sabemos distinguir entre magro y gordo.
+11|¿En lo salado importa cuál está abajo, según el Ramá?|No|Sí|Solo con grasa|El Mejaber sí distingue.
+13|Sal que estaba en un plato de carne. ¿Se pone en leche?|Sí, está seca y no absorbe|No|Solo si se tamiza|El que es estricto, que le venga brajá.
+@106|El pedazo que absorbió y volvió a la olla|כיצד מבטלין איסור בששים|Seco y líquido: por qué el pedazo sigue prohibido.|bavli-julin/108a;bavli-julin/100a
+1|Un pedazo absorbió jélev y cayó en una olla con sesenta. ¿Qué pasa con el pedazo?|Sigue prohibido|Se permite|Se permite si se lo lava|Lo que absorbió no sale del todo.
+1|¿Y si lo que se prohibió era caldo, y después se agregó más?|Se permite todo|Se prohíbe todo|Se saca la mitad|Los líquidos se mezclan y quedan como uno solo.
+1|Según el Ramá, ¿contra qué hacen falta los sesenta?|Contra todo el pedazo|Contra el jélev que absorbió|Contra la olla|Porque en todas las prohibiciones el pedazo se vuelve nevelá.
+2|Hay un pedazo con jélev en una olla con sesenta. ¿Qué hace, según el Mejaber?|Espera a que la olla se enfríe|Lo saca primero|Saca los demás primero|Si saca algo, puede quedarse sin sesenta. Según el Ramá, se saca el pedazo y listo.
+@107|Los huevos y la mosca|המבשל ביצים, ודבר מאוס|Por qué no sacar los huevos de a uno del agua caliente.|bavli-julin/98a
+1|¿Por qué no se sacan los huevos del agua caliente de a uno?|Porque el que tiene pollito puede quedar último, sin sesenta|Porque se rompen|Porque queman|Se espera a que se enfríen, o se echa agua fría.
+1|Los volcó en un bol y uno estaba prohibido. ¿Qué es lo principal según el Ramá?|Se permiten|Se prohíben todos|Se prohíbe el bol|No se presume que justo quedó último.
+2|Se encontró una mosca en la comida. ¿Qué se hace?|Se la tira y la comida está permitida|Se tira la comida|Hacen falta sesenta|Lo que suelta es desagradable y no prohíbe.
+2|Sacó con la cuchara un pescado impuro. ¿Puede volver a meter la cuchara?|No|Sí|Sí, si la sacude|Si la metió, hacen falta sesenta contra el pescado, no contra la cuchara.
+2|¿Y si había un poco de comida con el pescado en la cuchara?|Se mide también contra esa comida|No cambia|Se permite|Esa comida se volvió nevelá en la cuchara.
+@108|El olor en el horno|ריחא מילתא|Kasher y no kasher en el mismo horno, sin tocarse.|bavli-pesajim/76b;bavli-avoda-zara/66b
+1|Se asó carne kasher junto a nevelá en un horno chico, sin tocarse. ¿Qué pasa a posteriori?|Está permitida|Está prohibida|Se saca una cáscara|De entrada no se hace.
+1|¿Qué permite hacerlo de entrada, según el Mejaber?|Un horno grande y abierto, o que uno esté tapado|Poner papel|Que sea de noche|El Ramá trae que se es estricto de entrada aun en uno grande.
+1|Se horneó pan con carne. ¿Se come con leche, según el Ramá?|No, si tiene otro pan|Sí|Nunca|Si no consigue otro fácil, se considera a posteriori y se permite.
+1|¿Cuándo el olor prohíbe aun a posteriori?|Cuando uno es picante y los dos están destapados|Cuando el horno es de barro|Siempre|También si estaban bajo la misma sartén, destapados.
+4|Pan caliente sobre un barril abierto de vino prohibido. ¿Qué pasa?|Está prohibido|Está permitido|Se saca la corteza|Lo caliente absorbe el olor. Si el pan está frío, está permitido.
+6|Especias que estuvieron en vino prohibido. ¿Se usan para Havdalá?|No, aunque se pueden oler|Sí|Solo en apuro|Para una mitzvá no se usan.
+7|¿Qué especias está prohibido oler?|Las de idolatría|Las de Shabat|Las molidas|También las de kilaim de la viña y las de orlá.
+@109|Seco con seco|דין יבש ביבש|Uno prohibido entre dos permitidos: se anula, pero ¿cómo se comen?|bavli-guitin/54b
+1|Un pedazo prohibido común se mezcló con dos de su misma especie. ¿Qué pasa?|Se anula, uno en dos|Hacen falta sesenta|No se anula|En seco no hay sabor que se mezcle.
+1|¿Cómo se comen?|Uno por vez, no los tres juntos|Los tres juntos|Se tira uno siempre|Hay quien no deja que una sola persona los coma todos, y el Ramá dice que así se hace de entrada.
+1|¿Y tirar uno, según el Ramá?|Es solo una estrictez|Es obligatorio|Está mal|Hay quienes tiran uno o se lo dan a un no judío.
+1|Se mezcló con otra especie y no se lo reconoce. ¿Cuánto hace falta?|Sesenta|Uno en dos|Mil|Así lo agrega el Ramá.
+2|Se anuló en seco y después cocinó los tres juntos. ¿Qué dice el Mejaber si no hay sesenta?|Están prohibidos|Están permitidos|Se tira el caldo|El caldo lleva el sabor. En caso de pérdida el Ramá permite, si la mezcla se conocía antes de cocinar.
+@110|La duda|דין ספק טריפה|Lo importante, lo fijo, la mayoría y la doble duda.|bavli-julin/95a;bavli-zevajim/73b;bavli-zevajim/74a
+1|¿Los animales vivos se anulan?|No, son importantes|Sí, en la mayoría|Sí, en sesenta|El Ramá agrega que todo lo que siempre se cuenta tampoco se anula.
+2|Se mezclaron vivos y se faenaron sin querer. ¿Qué pasa?|Pierden la importancia y se anulan|Siguen sin anularse|Se prohíben más|El Ramá aclara que son animales chicos que no son dignos de servir.
+3|Nueve carnicerías kasher y una no. Compró en una y no sabe en cuál. ¿Qué pasa?|Está prohibido: lo fijo es mitad y mitad|Está permitido por la mayoría|Hacen falta sesenta|Es kavúa, algo que está en su lugar.
+3|¿Y la carne que se encontró en la calle, por la Torá?|Está permitida, porque viene de la mayoría|Está prohibida|Es mitad y mitad|Igual los Sabios la prohibieron.
+5|Se encontró una trefá en la carnicería. ¿Qué pasa con lo que se compró antes?|Está permitido|Está prohibido|Se devuelve|La duda nació cuando la carne ya había salido de su lugar.
+7|No se anula, y uno de la mezcla cayó al mar. ¿Qué pasa con los demás?|Se permiten, comiéndolos de a dos|Siguen prohibidos|Se permiten sin condición|Decimos que el que se fue era el prohibido.
+9|¿Qué es una doble duda que permite?|Dos dudas sobre si hay algo prohibido|Una duda y una mezcla|Dos testigos que dudan|El Ramá dice que tienen que haberse sabido juntas.
+9|Un ave con el ala rota: quizás fue después de la shejitá, y si fue antes quizás no se perforó el pulmón. ¿Qué pasa?|Se permite por doble duda|Se prohíbe|Se revisa sí o sí|Es el ejemplo que trae el Ramá, y no hace falta revisar.
+@111|¿En cuál de las dos ollas cayó?|דין שתי קדירות|Cuándo decimos que lo prohibido cayó donde no molesta.|bavli-yevamot/82a
+1|Una olla kasher y una no, y cayó algo prohibido de los Sabios en una. ¿Qué se dice?|Que cayó en la prohibida|Que cayó en la kasher|Que no se sabe, y se prohíbe|En lo rabínico uno se apoya en lo mejor.
+2|¿Qué condición hay, en lo rabínico?|Que lo prohibido no sea más que lo permitido|Que haya sesenta|Que las ollas sean iguales|Si lo prohibido es más, no se dice lo indulgente.
+3|¿Y si es prohibido por la Torá?|Lo permitido tiene que ser mayoría, para anularlo por la Torá|Se dice igual|Nunca se dice|Así lo que queda pendiente es solo rabínico.
+4|Si son de especies distintas y es de la Torá, ¿cuánto hace falta?|Sesenta|La mayoría|Nada|Ahí la Torá misma mira el sabor.
+5|Dos ollas kasher, y cayó un pedazo en cada una: uno permitido y uno prohibido. ¿Qué pasa?|Las dos quedan prohibidas|Se permite la más grande|Se permiten las dos|Si en una hay suficiente para anularlo, se permiten las dos.
+6|Se sabe en cuál cayó la primera vez, y la segunda no se sabe. ¿Qué se dice?|Que cayó en la misma|Que cayó en la otra|Que se prohíben las dos|Se dice que cayó donde ya había algo prohibido.
+7|Entre las dos ollas hay sesenta, pero en cada una no. ¿Cuándo se suman?|Cuando son de una misma persona|Siempre|Nunca|Lo de una persona en algún momento se mezcla. El Ramá pide mezclarlo antes de comer.
