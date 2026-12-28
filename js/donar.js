@@ -361,7 +361,7 @@ window.Donar = (() => {
       if (vuelta && vuelta.mp && vuelta.mp !== "ok") { el.innerHTML = `<div class="dc-espera"><p>${esc(vuelta.mp === "pendiente" ? T.pend : T.error)}</p><a class="btn" href="#/dedicar">${esc(T.cambiar)}</a></div>`; return; }
       try {
         const r = await llamar({ accion: "ded_confirmar", id: pedido, payment_id: vuelta && vuelta.payment_id });
-        if (r && r.recibo) { location.replace(`#/recibo/${pedido}`); return; }
+        if (r && r.recibo) { window.Jabruta.reenviar(`#/recibo/${pedido}`); return; }
       } catch (e) { /* abajo */ }
       el.innerHTML = `<div class="dc-espera"><p>${esc(T.pend)}</p><a class="btn" href="#/recibo/${esc(pedido)}">${esc(T.comp)}</a></div>`;
       return;

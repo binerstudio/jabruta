@@ -223,7 +223,7 @@
     const { barra, pintar } = J(), aqui = location.hash;
     Promise.all([cargar(), cargarHondo(), M().cargarTz()]).then(([d, h, tz]) => {
       if (location.hash !== aqui) return;
-      const T = d.tiempo, i = T.findIndex((e) => e.id === id), e = T[i], x = h[id]; if (!e || !x) { location.replace("#/tiempo"); return; }
+      const T = d.tiempo, i = T.findIndex((e) => e.id === id), e = T[i], x = h[id]; if (!e || !x) { window.Jabruta.reenviar("#/tiempo"); return; }
       const l = lg() === "he" ? "he" : "es", caps = x[l], t = L3(e.t), nom = (y) => (lg() === "he" ? y.he : y.n), ant = T[i - 1], sig = T[i + 1];
       const libros = x.libros.map((b) => X().obraPorId(b)).filter(Boolean), gente = e.tz.map((g) => tz.tzadikim.find((y) => y.id === g)).filter(Boolean);
       barra({ titulo: t, atras: "#/tiempo" });

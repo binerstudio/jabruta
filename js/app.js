@@ -564,7 +564,8 @@
   }
   function barra(op = {}) {
     let html = "";
-    if (op.atras) html += `<a class="btn-ic" href="${op.atras}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
+    op = { ...op, atras: flechaVuelve(op.atras) };
+    if (op.atras) html += `<a class="btn-ic" data-flecha href="${esc(op.atras)}" aria-label="${esc(t("volver"))}">${flechaAtras()}</a>`;
     html += op.titulo
       ? `<div class="barra-titulo"><b>${esc(op.titulo)}</b>${op.sub ? `<small>${esc(op.sub)}</small>` : ""}</div>`
       : `<div class="marca-caja"><a class="marca" href="#/">${marcaHTML}</a></div>`;
@@ -1210,7 +1211,7 @@
     const tefL = /^tefila-(\w+)/.exec(String(seccionId || ""));
     if (tefL && /^sidur-/.test(obraId)) {
       const n = NUSAJIM.find((x) => x.obra === obraId); if (n && !prefs.nusaj) { prefs.nusaj = n.id; guardarPrefs(); }
-      location.replace("#/tefila/" + tefL[1]); return;
+      reenviar("#/tefila/" + tefL[1]); return;
     }
     let o = obraPorId(obraId);
     pintarNav("biblioteca");
@@ -2949,6 +2950,52 @@
     };
     setTimeout(paso, 150);
   }
+  /* ---- La flecha de arriba vuelve al lugar de donde se vino ----
+     Cada pantalla tiene su "de arriba" fijo (un tzadik → la lista). Pero si se entró desde otro apartado (del daf a la Guemará,
+     de una fiesta a un libro), la flecha vuelve ahí, a la misma altura, aunque en el medio se haya pasado de capítulo. */
+  const CAMINO = "jabruta.camino", RAICES = ["", "biblioteca", "buscar", "mi-estudio", "explorar"];
+  const leerCamino = () => { try { return JSON.parse(sessionStorage.getItem(CAMINO) || "[]"); } catch (e) { return []; } };
+  const guardarCamino = (v) => { try { sessionStorage.setItem(CAMINO, JSON.stringify(v.slice(-15))); } catch (e) { /* nada */ } };
+  function apartadoDe(ruta) {
+    const p = ruta.split("/").filter(Boolean);
+    if (p[0] === "leer" || p[0] === "obra") return { g: "libro/" + p[1], n: p[0] === "obra" ? 1 : 2 };
+    if (/^(dedicar|recibo|dedicaciones)$/.test(p[0])) return { g: "dedicaciones", n: p[0] === "dedicaciones" ? 1 : 2 };
+    if (p[0] === "daf" && /^masej/.test(p[1] || "")) return { g: "daf/lista", n: p[1] === "masejtot" ? 1 : 2 };
+    if (p[0] === "daf") return { g: "daf", n: 1 };
+    return { g: p[0] || "", n: p.length + (/-jugar$/.test(p[1] || "") ? 1 : 0) };
+  }
+  const esRaiz = (ruta) => { const p = ruta.split("/").filter(Boolean); return p.length < 2 && RAICES.includes(p[0] || ""); };
+  let camRuta = null, camHash = "", camY = 0, camModo = "", camAntes = null, camSube = null;
+  // Antes de que cambie la pantalla: de dónde se sale (con lo buscado incluido) y a qué altura
+  window.addEventListener("hashchange", (e) => { camY = Math.round(scrollY); const i = (e.oldURL || "").indexOf("#"); camHash = i < 0 ? "#/" : e.oldURL.slice(i); }, true);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a, button"); if (!a) return;
+    const modo = a.hasAttribute("data-flecha") ? "flecha" : a.closest("#nav") || a.classList.contains("marca") ? "nav" : a.hasAttribute("data-salto") || a.id === "volver-flota" ? "salto" : "";
+    camModo = modo; if (modo) setTimeout(() => { if (camModo === modo) camModo = ""; }, 600);
+  }, true);
+  // Una dirección que sólo reenvía a otra no cuenta como parada
+  function reenviar(h) { camModo = "reenvio"; location.replace(h); }
+  function anotarCamino(ruta) {
+    if (ruta === camRuta) return;
+    let de = camRuta, hash = camHash || "#" + camRuta, y = camY, v = leerCamino();
+    const modo = camModo; camModo = ""; camSube = null;
+    if (modo === "reenvio" && camAntes) { v = camAntes.v; de = camAntes.de; hash = camAntes.hash; y = camAntes.y; }
+    camAntes = { v: v.slice(), de, hash, y }; camRuta = ruta; camHash = "";
+    if (de === null) { if (esRaiz(ruta)) guardarCamino([]); return; }
+    const A = apartadoDe(de), B = apartadoDe(ruta), u = v[v.length - 1];
+    if (u && u.g === A.g && rutaDe(u.de) === ruta) { v.pop(); if (modo === "flecha") camSube = u.y; } // volvió
+    else if (modo === "nav" || ruta === "/" || (esRaiz(ruta) && esRaiz(de))) v = [];
+    else if (!modo || modo === "reenvio") { if (A.g !== B.g && A.g !== "panel" && B.g !== "panel") v.push({ g: B.g, n: B.n, de: hash, y }); }
+    guardarCamino(v);
+    if (camSube > 150) volverAltura(camSube, ruta);
+  }
+  function flechaVuelve(fija) {
+    const ruta = rutaDe(location.hash || "#/"), u = leerCamino().slice(-1)[0], B = apartadoDe(ruta);
+    if (ruta === "/" || !u || u.g !== B.g || B.n > u.n) return fija;
+    // Si las dos llevan al mismo libro o pantalla queda la fija, que apunta al lugar justo
+    if (fija && (rutaDe(fija) === rutaDe(u.de) || (/^#\/leer\//.test(fija) && apartadoDe(rutaDe(fija)).g === apartadoDe(rutaDe(u.de)).g))) return fija;
+    return u.de;
+  }
   function revisarVuelta(ruta) {
     const v = leerVuelta(); let b = document.getElementById("volver-flota");
     const ultimo = v[v.length - 1];
@@ -3805,6 +3852,7 @@
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");
+    anotarCamino(ruta);
     revisarVuelta(ruta);
     cerrarFilaSeif();
     const p = ruta.split("/").filter(Boolean).map(decodeURIComponent);
@@ -3821,7 +3869,7 @@
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
       case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "fiestas": case "trivia": case "fechas": case "tiempo": case "smija": case "daf": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
-      case "premium": location.replace("#/"); return;
+      case "premium": reenviar("#/"); return;
       case "estadisticas": case "planes": {
         const P = window.Premium, T = P ? P.T() : {};
         const r = p[0];
@@ -3882,7 +3930,7 @@
   fetch("data/subcategorias.json").then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; subcats = j; if (location.hash.startsWith("#/biblioteca/")) rutear(); }).catch(() => {});
 
   // Lo que el panel de administración necesita de la app
-  window.Jabruta = { sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
+  window.Jabruta = { reenviar, sb, sesion: sesionCta, esc, nom, t, gem, I, barra, pintar, aviso, abrirHoja, cerrarHoja, vacio, flechaAdelante, recargarCatalogo: () => recargarCatalogo(true), rutear, $ };
   // Lee en voz alta textos sueltos (Enseñanzas, Maasiot, Brajot) con la voz del dispositivo
   let oirBtn = null;
   // Lee en voz alta (voz del dispositivo) los textos de Enseñanzas, Maasiot y Brajot.

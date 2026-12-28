@@ -372,7 +372,7 @@
   /* ---------- Pantallas ---------- */
   async function render(p, params) {
     const d = desdeIso(params.get("d")) || new Date();
-    if (p[0]) { location.replace(`#/leer/jitas/${p[0]}_${iso(d)}`); return; }
+    if (p[0]) { window.Jabruta.reenviar(`#/leer/jitas/${p[0]}_${iso(d)}`); return; }
     return lista(d);
   }
 
