@@ -12,11 +12,11 @@ export function cabeceras(out) {
   const csp = [
     "default-src 'self'",
     `script-src 'self' ${huellas.join(" ")} https://static.cloudflareinsights.com`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' data: https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     `img-src 'self' data: blob: https://${SB}`,
     "media-src 'self' data: blob: https:",
-    `connect-src 'self' data: blob: https://${SB} wss://${SB} https://www.hebcal.com https://www.sefaria.org https://nakdan-2-0.loadbalancer.dicta.org.il https://fonts.googleapis.com https://fonts.gstatic.com https://cloudflareinsights.com`,
+    `connect-src 'self' data: blob: https://${SB} wss://${SB} https://www.hebcal.com https://www.sefaria.org https://nakdan-2-0.loadbalancer.dicta.org.il https://cloudflareinsights.com`,
     "frame-src 'self' blob:", "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", "upgrade-insecure-requests",
   ].join("; ");
   // La página de PayPal va aparte: carga su propio código, pero sólo se puede mostrar dentro de Jabruta
