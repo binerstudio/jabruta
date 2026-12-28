@@ -3819,7 +3819,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
-      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "fiestas": case "trivia": case "fechas": case "tiempo": case "smija": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
+      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "fiestas": case "trivia": case "fechas": case "tiempo": case "smija": case "daf": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": location.replace("#/"); return;
       case "estadisticas": case "planes": {

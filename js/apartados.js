@@ -258,5 +258,5 @@
       }
     }).catch(falla);
   }
-  window.Apartados = { fiestas, trivia, fechas, tiempo, cerca, _: { cuando, conFechas, cargar, cargarPreg, proximas, ronda, deTz, dias } };
+  window.Apartados = { fiestas, trivia, fechas, tiempo, cerca, _: { mes, cuando, conFechas, cargar, cargarPreg, proximas, ronda, deTz, dias } };
 })();

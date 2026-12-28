@@ -173,6 +173,7 @@
     maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "מחז״ל ועד ימינו" } },
     hebreo: { img: "medallon-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
     brajot: { img: "med-brajot", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, s: { es: "Qué brajá se dice y cuándo", en: "Which blessing and when", he: "איזו ברכה ומתי" } },
+    daf: { nuevo: 1, img: "medallon-daf", t: { es: "Daf Iomi", en: "Daf Yomi", he: "הדף היומי" }, s: { es: "Un daf de Guemará por día", en: "A daf of Gemara every day", he: "דף גמרא בכל יום" } },
     smija: { nuevo: 1, img: "medallon-smija", t: { es: "Smijá", en: "Semichah", he: "סמיכה" }, s: { es: "Melijá, carne con leche y taarovot", en: "Salting, meat and milk, mixtures", he: "מליחה, בשר בחלב ותערובות" } },
     fiestas: { nuevo: 1, img: "medallon-fiestas", t: { es: "Fiestas", en: "Festivals", he: "חגים ומועדים" }, s: { es: "Qué es cada una y cuánto falta", en: "What each one is, and how long to go", he: "מה עושים, ומתי זה חל" } },
     trivia: { nuevo: 1, img: "medallon-trivia", t: { es: "Trivia", en: "Trivia", he: "טריוויה" }, s: { es: "¿Cuánto sabés de Torá?", en: "How much Torah do you know?", he: "כמה תורה אתם יודעים?" } },
