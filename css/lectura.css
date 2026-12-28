@@ -134,7 +134,7 @@ html[data-lec="noche"] { --papel: #000; --hoja: #000; --hoja-2: #0D0B07; --tinta
 .tl-pdf .tl { padding: 6px 6px 10px; border-radius: 15px; } .tl-pdf .tl b { font-size: 13.5px; padding-inline: 3px; } .tl-pdf .tl small { font-size: 11.5px; padding-inline: 3px; } .tl:disabled { opacity: .38; pointer-events: none; }
 .pdf-chk[hidden] { display: none; }
 .pp-ex { clear: both; margin: 3mm 0 0; padding-top: 2mm; font: 400 9.8pt/1.5 "Newsreader", serif; color: var(--pp-gris); text-align: justify; }
-.pp-seif > .pp-ex { border-top: .6px solid var(--pp-acento2); }
+.pp-seif > .pp-ex { border-top: .6px solid var(--pp-acento2); } .pp-seif > .pp-ex + .pp-ex { border-top: 0; margin-top: 1.2mm; padding-top: 0; }
 .pp-ex b { color: var(--pp-acento); font-style: italic; } .pp-a5 .pp-ex { font-size: 8.6pt; }
 .pp-tit { clear: both; margin: 9mm 0 4mm; padding-top: 4mm; border-top: 1.4px solid var(--pp-filete); text-align: center; font: 700 12pt "Newsreader", serif; color: var(--pp-acento); break-after: avoid; }
 .pp-n2 { font: 700 .74em "Frank Ruhl Libre", serif; color: var(--pp-acento2); }
@@ -150,7 +150,7 @@ html[data-lec="noche"] { --papel: #000; --hoja: #000; --hoja-2: #0D0B07; --tinta
 .pp-a5.pp-l-grande .pp-he { font-size: 18pt; } .pp-a5.pp-l-grande .pp-es { font-size: 13.5pt; } .pp-a5.pp-l-grande .pp-ex { font-size: 12pt; }
 /* En el iPhone el PDF se dibuja con html2canvas, que sube un poco las letras y no sabe cortar palabras */
 .pp-pag .pp-dos .pp-es, .pp-pag .pp-ex { hyphens: manual; text-align: left; }
-.pp-pag .pp-seif > .pp-ex { padding-top: 4mm; }
+.pp-pag .pp-seif > .pp-ex { padding-top: 4mm; } .pp-pag .pp-seif > .pp-ex + .pp-ex { padding-top: 0; }
 .pp:is(.pp-l-clasico, .pp-l-notas, .pp-l-repaso) .pp-pag .pp-he { padding-top: 1.6mm; }
 .pp-l-grande .pp-pag .pp-he { padding-top: 4mm; } .pp-l-grande .pp-pag .pp-num { margin-top: 0; } .pp-l-grande .pp-pag .pp-seif > .pp-ex { padding-top: 5.5mm; }
 

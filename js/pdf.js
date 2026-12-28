@@ -57,6 +57,7 @@
   /* ---------- Hoja de opciones ---------- */
   // «directo»: lo que está abierto en el lector (Jitas, sidur), que no es un libro del catálogo con capítulos
   function abrir(obraId, secId, directo) {
+    try { Object.assign(op, { textos: "ambos", estilo: "byn", tam: "a4", exp: false, lec: null }, JSON.parse(localStorage.getItem("jabruta.pdf") || "{}")); } catch (e) { /* quedan las de antes */ }
     const { esc, nom, abrirHoja } = J(); let o = X().obraPorId(obraId), dir = null;
     if (directo && directo.d && !(o && (o.secciones || []).some((x) => x.id === secId))) {
       const sec = Object.assign({ id: "actual", titulo: {} }, directo.seccion);
@@ -166,10 +167,10 @@
   }
   // Tope por PDF: más o menos 250 páginas A4. Más que eso, Safari en el iPhone se cuelga al imprimir.
   const TOPE_LETRAS = +(localStorage.getItem("jabruta.pdfTope") || 650000);
-  const letrasDe = (d) => [d.base].concat(d.cs.map((x) => x[1])).reduce((n, segs) => n + segs.reduce((m, g) => m + heb(g).length + tr(g).length + exp(g).length, 0), 0) * (LARGO[tipoReal()] || 1);
-  function partir(datos) {
+  const letrasDe = (d) => [d.base].concat(d.cs.map((x) => x[1])).reduce((n, segs) => n + segs.reduce((m, g) => m + heb(g).length + tr(g).length + exp(g).length + (g.exP ? g.exP.join("").length : 0), 0), 0) * (LARGO[tipoReal()] || 1);
+  function partir(datos, tope = TOPE_LETRAS) {
     const partes = []; let act = [], n = 0;
-    datos.forEach((d) => { const l = letrasDe(d); if (act.length && n + l > TOPE_LETRAS) { partes.push(act); act = []; n = 0; } act.push(d); n += l; });
+    datos.forEach((d) => { const l = letrasDe(d); if (act.length && n + l > tope) { partes.push(act); act = []; n = 0; } act.push(d); n += l; });
     if (act.length) partes.push(act);
     return partes;
   }
@@ -240,7 +241,7 @@
     const { esc } = J(), tp = tipoReal(), SEP = '<div class="pp-sep"></div>';
     const num = (g) => (g.num ? `<span class="pp-num" lang="he">${esc(g.num)}</span>` : "");
     const he = (h) => `<p class="pp-he" lang="he" dir="rtl">${conGlosas(esc(h))}</p>`, es = (e) => `<p class="pp-es">${conGlosas(esc(e))}</p>`;
-    const ex = (g) => { const x = exp(g); return x ? `<p class="pp-ex"><b>${esc(l3(TL.expl))}.</b> ${esc(x)}</p>` : ""; };
+    const ex = (g) => { if (g.exP) return g.exP.map((x, k) => `<p class="pp-ex" ${g.exL === "he" ? 'lang="he" dir="rtl"' : 'dir="ltr"'}>${k ? "" : `<b>${esc(g.exL === "he" ? "ביאור" : "Explicación")}.</b> `}${esc(x)}</p>`).join(""); const x = exp(g); return x ? `<p class="pp-ex"><b>${esc(l3(TL.expl))}.</b> ${esc(x)}</p>` : ""; };
     if (tp === "corrido") {
       const junto = (f, cls, at) => { const t = segs.filter(f).map((g) => `${g.num && cls === "pp-he" ? `<b class="pp-n2">${esc(g.num)}</b> ` : ""}${conGlosas(esc(f(g)))}`).join(" "); return t ? `<p class="${cls} pp-seguido" ${at}>${t}</p>` : ""; };
       const H = lado !== "tr" ? junto(heb, "pp-he", 'lang="he" dir="rtl"') : "", E = lado !== "he" ? junto(tr, "pp-es", "") : "";
@@ -287,7 +288,7 @@
     st.textContent = `@page { size: ${op.tam === "a5" ? "A5" : "A4"}; margin: ${op.tam === "a5" ? "13mm 12mm 15mm" : "17mm 16mm 19mm"}; @bottom-center { content: counter(page); font: 10pt "Frank Ruhl Libre", serif; color: #555; } @bottom-left { content: "jabruta.com"; font: 8pt sans-serif; color: #888; } }`;
     document.head.appendChild(st);
     const tituloAntes = document.title;
-    const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo || (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
+    const nombre = `Jabruta - ${nom(o.titulo)}${extra.sufijo != null ? extra.sufijo : (secs.length === 1 ? " - " + nom(secs[0].titulo) : "")}`.replace(/[\\/:*?"<>|]/g, "");
     document.getElementById("pdf-x").onclick = () => { cerrarVista(); document.title = tituloAntes; if (extra.alCerrar) extra.alCerrar(); };
     // En iPhone (sobre todo con la app instalada) window.print() no hace nada: ahí se arma el PDF de verdad
     // con jsPDF, hoja por hoja, y después se comparte o se guarda en Archivos.
@@ -502,5 +503,12 @@
     const b = e.target.closest("[data-pdf]"); if (!b) return;
     e.preventDefault(); abrir(b.dataset.pdf, b.dataset.pdfSec || null);
   });
-  window.PDF = { abrir, boton };
+  // Un PDF con los textos ya elegidos (Smijá): datos = [{ s: {titulo}, base: [párrafos], cs: [] }]
+  function directo(o, datos, ops) {
+    Object.assign(op, { estilo: "color", tam: "a4", lec: "clasico", exp: false }, ops);
+    const secs = datos.map((d) => d.s), partes = partir(datos, 200000);
+    if (partes.length > 1) return hojaPartes(o, partes, secs, new Set());
+    J().cerrarHoja(); mostrar(o, htmlDe(o, datos, secs), secs, { sufijo: "" });
+  }
+  window.PDF = { abrir, boton, directo };
 })();
