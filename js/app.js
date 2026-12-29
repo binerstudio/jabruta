@@ -2260,7 +2260,7 @@
   function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
     const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - (/reed|rocko|eddy|grandpa/i.test(v.name) ? 1 : 0);
-    const propias = VP() ? VP().VOCES.filter((v) => v.lenguas.includes(l)) : [];
+    const propias = VP() ? VP().VOCES.filter((v) => (v.lenguas || ["es"]).includes(l)) : [];
     return propias.concat(cargarVoces()
       .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)) && esHombre(v))
       .sort((a, b) => calidad(b) - calidad(a)));
