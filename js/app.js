@@ -1150,7 +1150,7 @@
     ["Sidurim", "Sidur Metsudá (1981) · Torat Emet · Edición Shaliehsaboo · Open Siddur Project (transcripción de Shmuel Gonzales)"],
     ["Diccionario", "Klein (CC BY-NC) y Jastrow"],
     ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
-    ["Voz", "ElevenLabs"]
+    ["Voz", "ElevenLabs · Voces libres del proyecto Piper: davefx (CC0), ald (Unlicense), sharvard, Universidad de Edimburgo (CC BY) y carlfm, dominio público"]
   ];
   const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores.",
     en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors.",
@@ -2248,8 +2248,11 @@
   let vocesCache = [];
   const cargarVoces = () => { if (hayVoz) { const l = speechSynthesis.getVoices(); if (l.length) vocesCache = l; } return vocesCache; };
   if (hayVoz) { cargarVoces(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", cargarVoces); [300, 1200, 4000].forEach((m) => setTimeout(cargarVoces, m)); }
+  // Voces propias (js/vozpropia.js): de hombre, gratis y sin internet, en español y hebreo. Van primero; las del teléfono quedan como opción.
+  const VP = () => (window.VozPropia && window.VozPropia.hay() ? window.VozPropia : null);
+  const puedeLeer = () => hayVoz || !!VP();
   // Sin voz de hombre no se lee: en vez de un cartel que no ayuda, se abre la guía paso a paso
-  const nombresHombre = () => { cargarVoces(); return ["es", "en", "he"].flatMap((l) => vocesDe(l).map((v) => v.name.replace(/\s*\(.*?\)\s*/g, " ").trim() + " (" + l + ")")); };
+  const nombresHombre = () => { cargarVoces(); return ["es", "en", "he"].flatMap((l) => vocesDe(l).filter((v) => !v.propia).map((v) => v.name.replace(/\s*\(.*?\)\s*/g, " ").trim() + " (" + l + ")")); };
   function faltaVoz(l) {
     if (l === "he" && vozPara(prefs.idiomaApp === "en" ? "en" : "es")) return aviso(t("sinVozHeSolo"));
     if (window.Instalar && window.Instalar.guiaVoz) window.Instalar.guiaVoz(nombresHombre()); else aviso(t("sinVozHombre"));
@@ -2257,9 +2260,10 @@
   function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
     const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - (/reed|rocko|eddy|grandpa/i.test(v.name) ? 1 : 0);
-    return cargarVoces()
+    const propias = VP() && (l === "es" || l === "he") ? VP().VOCES : [];
+    return propias.concat(cargarVoces()
       .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)) && esHombre(v))
-      .sort((a, b) => calidad(b) - calidad(a));
+      .sort((a, b) => calidad(b) - calidad(a)));
   }
   function vozPara(l) {
     const lista = vocesDe(l), elegida = (prefs.voces || {})[l];
@@ -2300,12 +2304,13 @@
   function empezarVoz(ref, todo) {
     if (!ref) return;
     voz.motor = usarIA() ? "ia" : "dispositivo";
-    if (voz.motor === "dispositivo" && !hayVoz) { if (window.Red.sin()) window.Red.cartel("voz"); else aviso(t("sinVoz")); return; }
+    if (voz.motor === "dispositivo" && !puedeLeer()) { if (window.Red.sin()) window.Red.cartel("voz"); else aviso(t("sinVoz")); return; }
     pararAudio();
-    if (voz.motor === "ia") desbloquearAudio(); else destrabarAudio(true);
+    if (voz.motor === "ia" || VP()) desbloquearAudio();
+    if (voz.motor !== "ia") destrabarAudio(true);
     const items = itemsDesde(ref, todo);
     if (!items.length) { if (window.Red.sin()) window.Red.cartel("voz"); return; }
-    if (window.Red.sin() && prefs.motor !== "dispositivo") aviso({ es: "Sin internet: leo con la voz del teléfono", en: "Offline: using your phone's voice", he: "אין אינטרנט: קריאה בקול של המכשיר" }[prefs.idiomaApp] || "Sin internet: leo con la voz del teléfono");
+    if (window.Red.sin() && prefs.motor !== "dispositivo" && !items[0].v.propia) aviso({ es: "Sin internet: leo con la voz del teléfono", en: "Offline: using your phone's voice", he: "אין אינטרנט: קריאה בקול של המכשיר" }[prefs.idiomaApp] || "Sin internet: leo con la voz del teléfono");
     Object.assign(voz, { activa: true, pausado: false, todo, items, i: 0, pos: 0, ref: items[0].ref });
     pintarReproductor();
     hablarActual();
@@ -2320,6 +2325,7 @@
     marcarVoz(true);
     const inicio = voz.pos, texto = it.txt.slice(inicio);
     if (!texto.trim() || !it.v) { voz.i++; voz.pos = 0; hablarActual(); return; }
+    if (it.v.propia) return hablarPropia(it, turno);
     const u = new SpeechSynthesisUtterance(texto);
     u.voice = it.v; u.lang = it.v.lang;
     u.rate = prefs.velocidad || 1;
@@ -2361,6 +2367,49 @@
     const hablar = () => { if (turno === voz.turno && !voz.pausado) speechSynthesis.speak(u); };
     if (espera > 0) { iluminar(it, inicio); setTimeout(hablar, espera); } else hablar();
   }
+  // Nekudot para leer bien el hebreo: primero las de ese mismo seif, después las de toda la biblioteca
+  async function ayudaHe(txt, ref) {
+    if (/[\u05B0-\u05BB]/.test(txt)) return null;
+    const M = new Map(), g = ref ? segPorRef(ref) : null, pon = (x) => { for (const w of String(x || "").split(/[\s־]+/)) { const k = w.replace(/[^א-ת]/g, ""); if (k && /[\u05B0-\u05BB]/.test(w) && !M.has(k)) M.set(k, w); } };
+    if (g) pon(g.nikud);
+    const N = window.Jabruta.mapaNik ? await window.Jabruta.mapaNik().catch(() => null) : null;
+    return { get: (k) => M.get(k) || (N && N.get(k)) };
+  }
+  const sonidoDe = async (it) => window.VozPropia.decir(it.txt, it.lang, it.v, it.lang === "he" ? await ayudaHe(it.txt, it.ref) : null);
+  const TXV = { baja: { es: "Bajando la voz (una sola vez)…", en: "Downloading the voice (just once)…", he: "מוריד את הקול (פעם אחת)…" }, falla: { es: "No se pudo preparar la voz. Probá otra vez.", en: "The voice couldn't be prepared. Try again.", he: "הכנת הקול נכשלה. נסו שוב." },
+    propias: { es: "Voces de Jabruta · gratis y sin internet", en: "Jabruta voices · free and offline", he: "קולות חברותא · חינם ובלי אינטרנט" }, tel: { es: "De este teléfono", en: "This device", he: "של המכשיר" },
+    nota: { es: "La voz se baja la primera vez que la usás y queda guardada para escuchar sin internet.", en: "The voice downloads the first time you use it and stays saved for offline listening.", he: "הקול יורד בשימוש הראשון ונשמר להאזנה בלי אינטרנט." },
+    todas: { es: "Bajar todas las voces", en: "Download all voices", he: "להוריד את כל הקולות" }, ya: { es: "Todas las voces guardadas", en: "All voices saved", he: "כל הקולות נשמרו" }, gratis: { es: "Gratis, sin internet", en: "Free, offline", he: "חינם, בלי אינטרנט" } };
+  const tv = (k) => TXV[k][prefs.idiomaApp] || TXV[k].es;
+  if (window.VozPropia) window.VozPropia.alBajar((d) => {
+    const e = document.querySelector("#reproductor .repro-info small"); if (!e || !voz.activa || !voz.cargando || !d.total) return;
+    const pc = Math.min(99, Math.floor((d.parte ? 40 + 60 * d.van / d.total : 40 * d.van / d.total))); e.textContent = tv("baja") + " " + pc + "%";
+  });
+  async function hablarPropia(it, turno) {
+    cancelAnimationFrame(voz.raf); voz.cargando = true; pintarReproductor(); iluminar(it, voz.pos);
+    let d;
+    try { d = await sonidoDe(it); } catch (e) {
+      if (turno !== voz.turno) return;
+      // Sin internet y todavía sin bajar: si el teléfono tiene una de hombre, sigue con esa
+      const tel = vocesDe(it.lang).find((v) => !v.propia);
+      if (tel) { voz.items.forEach((x) => { if (x.v && x.v.propia && x.lang === it.lang) x.v = tel; }); voz.cargando = false; pintarReproductor(); return hablarActual(); }
+      detenerVoz(); if (window.Red.sin()) window.Red.cartel("voz"); else aviso(tv("falla")); return;
+    }
+    if (turno !== voz.turno || voz.pausado) return;
+    const sigue = () => { if (turno !== voz.turno || voz.pausado) return; voz.i++; voz.pos = 0; hablarActual(); };
+    const sig = voz.items[voz.i + 1]; if (sig && sig.v && sig.v.propia) sonidoDe(sig).catch(() => {});
+    voz.cargando = false; pintarReproductor();
+    if (!d.url) return sigue();
+    voz.inicios = d.inicios; voz.marcas = tiemposPalabras(it.txt, it.txt, d.inicios); voz.ultimoIdx = -1; voz.meta = null;
+    const desde = voz.pos ? tiempoDe(voz.pos) : 0;
+    audioEl.onended = sigue; audioEl.onerror = () => { if (turno === voz.turno && audioEl.src.startsWith("blob:")) sigue(); };
+    audioEl.src = d.url; audioEl.playbackRate = prefs.velocidad || 1; audioEl.preservesPitch = true; audioEl.webkitPreservesPitch = true;
+    if (desde) audioEl.addEventListener("loadedmetadata", () => { try { audioEl.currentTime = desde; } catch (e) { /* nada */ } }, { once: true });
+    if (desde) voz.meta = { t: desde, o: voz.pos, hasta: Date.now() + 2500 };
+    try { await audioEl.play(); } catch (e) { if (turno === voz.turno) { voz.pausado = true; pintarReproductor(); marcarVoz(); } return; }
+    seguirAudio(it, turno);
+  }
+  const esPropia = () => voz.motor !== "ia" && voz.items[voz.i] && voz.items[voz.i].v && voz.items[voz.i].v.propia;
   const letras = (x) => sinNikud(x).length;
   function cortarHabla() { if (hayVoz) { if (speechSynthesis.speaking || speechSynthesis.pending) voz.corte = Date.now(); speechSynthesis.cancel(); } }
   function seguirEstimado(it, inicio, turno, t0) {
@@ -2411,6 +2460,7 @@
     if (!voz.activa) return;
     voz.pausado = true; voz.turno++; clearInterval(voz.timer);
     if (voz.motor === "ia") { if (audioEl) { audioEl.pause(); voz.tiempo = audioEl.currentTime; } cancelAnimationFrame(voz.raf); }
+    else if (esPropia()) { if (audioEl && !voz.cargando) { audioEl.pause(); if (voz.ultimoIdx > 0) voz.pos = voz.ultimoIdx; } cancelAnimationFrame(voz.raf); }
     else cortarHabla();
     pintarReproductor(); marcarVoz();
   }
@@ -2429,7 +2479,7 @@
   }
   function cambiarVelocidad(v) {
     prefs.velocidad = v; guardarPrefs(); pintarReproductor();
-    if (voz.motor === "ia") { if (audioEl) audioEl.playbackRate = v; return; }
+    if (voz.motor === "ia" || esPropia()) { if (audioEl) audioEl.playbackRate = v; return; }
     if (voz.activa && !voz.pausado) { voz.turno++; cortarHabla(); hablarActual(); } // sigue desde la misma palabra
   }
   // Si cambian las capas o el modo, se rearma la lista desde el seif actual
@@ -2559,9 +2609,9 @@
   // Si ElevenLabs no responde (sin clave, sin créditos, sin conexión), se usan las voces del dispositivo
   function pasarADispositivo() {
     voz.iaFalla = Date.now();
-    aviso(t("iaNoDisp"));
-    if (voz.extra) { const ex = voz.extra, k = voz.extra.partes ? voz.items[voz.i] && voz.items[voz.i].extra ? voz.items[voz.i].extra.parte : 0 : 0; if (!hayVoz) { detenerVoz(); return; } empezarExtra(ex.partes.slice(k), ex.btn, ex.def, "dispositivo"); return; }
-    if (!hayVoz) { detenerVoz(); return; }
+    if (!VP()) aviso(t("iaNoDisp"));
+    if (voz.extra) { const ex = voz.extra, k = voz.extra.partes ? voz.items[voz.i] && voz.items[voz.i].extra ? voz.items[voz.i].extra.parte : 0 : 0; if (!puedeLeer()) { detenerVoz(); return; } empezarExtra(ex.partes.slice(k), ex.btn, ex.def, "dispositivo"); return; }
+    if (!puedeLeer()) { detenerVoz(); return; }
     const ref = voz.ref, todo = voz.todo;
     pararAudio();
     voz.motor = "dispositivo";
@@ -2598,7 +2648,7 @@
         pintarReproductor(); hablarActualIA();
       }
     } else {
-      voz.turno++; clearInterval(voz.timer); cortarHabla();
+      voz.turno++; clearInterval(voz.timer); cancelAnimationFrame(voz.raf); cortarHabla(); if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
       Object.assign(voz, { i: idx, pos: o - it.base, pausado: false, ref: it.ref });
       pintarReproductor(); hablarActual();
     }
@@ -2707,7 +2757,8 @@
       const lista = vocesDe(l), actual = vozPara(l);
       return `<div class="ajuste voz-ajuste"><span>${esc(nombreIdioma[l])}</span>
         ${lista.length ? `<div class="voz-fila"><select class="entrada" data-vozl="${l}">
-          ${lista.map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, " ").trim())} · ${esc(v.lang)}${esc(esHombre(v) ? " · " + t("hombre") : "")}</option>`).join("")}
+          ${lista.some((v) => v.propia) ? `<optgroup label="${esc(tv("propias"))}">${lista.filter((v) => v.propia).map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(VP().etiqueta(v, prefs.idiomaApp))}</option>`).join("")}</optgroup>` : ""}
+          ${lista.some((v) => v.propia) && lista.some((v) => !v.propia) ? `<optgroup label="${esc(tv("tel"))}">` : ""}${lista.filter((v) => !v.propia).map((v) => `<option value="${esc(v.name)}" ${actual && v.name === actual.name ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, " ").trim())} · ${esc(v.lang)}${esc(esHombre(v) ? " · " + t("hombre") : "")}</option>`).join("")}${lista.some((v) => v.propia) && lista.some((v) => !v.propia) ? "</optgroup>" : ""}
         </select><button class="btn" data-probar="${l}">${I.play}${esc(t("probar"))}</button></div>`
         : `<p class="nota-voz">${esc(t("sinVocesIdioma"))}</p>`}</div>`;
     };
@@ -2715,15 +2766,15 @@
     abrirHoja(`<h2>${esc(t("vozAudio"))}</h2>
       ${sb ? `<div class="ajuste"><span>${esc(t("tipoVoz"))}</span><div class="seg" role="group">
         <button data-motor="ia" aria-pressed="${ia}">${esc(t("vocesIA"))}</button>
-        <button data-motor="dispositivo" aria-pressed="${!ia}">${esc(t("vocesDispositivo"))}</button></div></div>` : ""}
+        <button data-motor="dispositivo" aria-pressed="${!ia}">${esc(VP() ? tv("gratis") : t("vocesDispositivo"))}</button></div></div>` : ""}
       ${ia ? `<div class="ajuste voz-ajuste"><span>${esc(t("vozIA"))}</span><div id="voces-ia"><p class="nota-voz">${esc(t("cargandoVoz"))}</p></div>
-        <p class="nota-voz">${esc(t("notaIA"))}</p></div>` : (hayVoz ? ["he", "es", "en"].map(bloque).join("") : `<p class="nota-voz">${esc(t("sinVoz"))}</p>`)}
+        <p class="nota-voz">${esc(t("notaIA"))}</p></div>` : (puedeLeer() ? ["he", "es", "en"].filter((l) => !VP() || l !== "en" || prefs.idiomaApp === "en" || vocesDe(l).length).map(bloque).join("") + (VP() ? `<p class="nota-voz">${esc(tv("nota"))}</p><button class="btn" type="button" id="voz-todas" style="margin-bottom:14px">${esc(tv("todas"))}</button>` : "") : `<p class="nota-voz">${esc(t("sinVoz"))}</p>`)}
       <div class="ajuste"><span>${esc(t("velocidad"))} <b id="v-vel">${vel.toFixed(2).replace(".", ",")}×</b></span>
         <div class="rango"><small>0,5×</small><input type="range" id="r-velocidad" min="0.5" max="2" step="0.05" value="${vel}" aria-label="${esc(t("velocidad"))}"><small>2×</small></div></div>
-      ${ia ? "" : `<div class="ajuste"><span>${esc(t("tono"))}</span>
+      ${ia || VP() ? "" : `<div class="ajuste"><span>${esc(t("tono"))}</span>
         <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("normal"))}</small></div></div>`}
       <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
-      <button class="btn" type="button" id="voz-guia">${esc(t("guiaVoz"))}</button>
+      <button class="btn" type="button" id="voz-guia" ${VP() ? "hidden" : ""}>${esc(t("guiaVoz"))}</button>
       <div class="hoja-botones"><button class="btn pri" id="voz-listo">${esc(t("listo"))}</button></div>`, () => {
       $("#voz-listo").onclick = cerrarHoja;
       if ($("#voz-guia")) $("#voz-guia").onclick = () => { const n = nombresHombre(); cerrarHoja(); window.Instalar.guiaVoz(n); };
@@ -2754,12 +2805,30 @@
       $hoja.querySelectorAll("[data-probar]").forEach((b) => b.onclick = () => {
         const l = b.dataset.probar, v = vozPara(l); if (!v) return;
         if (voz.activa && !voz.pausado) pausarVoz();
+        if (v.propia) {
+          const era = b.innerHTML, no = VP().alBajar((d) => { if (d.total) b.textContent = Math.min(99, Math.floor(d.parte ? 40 + 60 * d.van / d.total : 40 * d.van / d.total)) + "%"; });
+          b.disabled = true; b.textContent = "…"; desbloquearAudio();
+          VP().decir(muestra[l], l, v).then((d) => { audioEl.onended = audioEl.onerror = null; audioEl.src = d.url; audioEl.playbackRate = prefs.velocidad || 1; return audioEl.play(); }).catch(() => { if (window.Red.sin()) window.Red.cartel("voz"); else aviso(tv("falla")); }).finally(() => { no(); b.disabled = false; b.innerHTML = era; });
+          return;
+        }
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(muestra[l]);
         u.voice = v; u.lang = v.lang;
         u.rate = prefs.velocidad || 1; u.pitch = Math.min(1, prefs.tono || 1);
         speechSynthesis.speak(u);
       });
+      const vt = $("#voz-todas");
+      if (vt) {
+        const ver = () => VP().guardadas().then((g) => { if (Object.values(g).every(Boolean)) { vt.textContent = "✓ " + tv("ya"); vt.disabled = true; } }).catch(() => {});
+        ver();
+        vt.onclick = async () => {
+          if (window.Red.sin()) return window.Red.cartel("voz");
+          vt.disabled = true; const bs = VP().VOCES.filter((v) => v.id === v.base); let k = 0;
+          const no = VP().alBajar((d) => { if (d.total && d.parte) vt.textContent = `${Math.min(99, Math.floor((k + d.van / d.total) / bs.length * 100))}%`; });
+          try { for (; k < bs.length; k++) await VP().bajar(bs[k]); if (window.Jabruta.mapaNik) await window.Jabruta.mapaNik(); } catch (e) { aviso(tv("falla")); }
+          no(); vt.disabled = false; vt.textContent = tv("todas"); ver();
+        };
+      }
       $("#r-velocidad").oninput = (e) => { $("#v-vel").textContent = (+e.target.value).toFixed(2).replace(".", ",") + "×"; };
       $("#r-velocidad").onchange = (e) => cambiarVelocidad(+e.target.value);
       if ($("#r-tono")) $("#r-tono").onchange = (e) => { prefs.tono = +e.target.value; guardarPrefs(); if (voz.activa && !voz.pausado) hablarActual(); };
@@ -3986,7 +4055,11 @@
   // Lee en voz alta (voz del dispositivo) los textos de Enseñanzas, Maasiot y Brajot.
   // En iPhone, hablar justo después de cancel() o poner muchas frases en fila hace que no suene nada:
   // por eso se cancela solo si algo está sonando y se va encadenando frase por frase.
-  let oirTurno = 0;
+  let oirTurno = 0, oirPropia = false;
+  function callarSuelto() {
+    if (hayVoz && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+    if (oirPropia) { oirPropia = false; oirTurno++; if (audioEl) { audioEl.onended = audioEl.onerror = null; audioEl.pause(); } destrabarAudio(false); }
+  }
   // En iPhone la voz del dispositivo no suena con el botón de silencio puesto. Si al mismo tiempo suena
   // un <audio> (acá, silencio en bucle), el teléfono pasa a modo "reproducción" y la voz se escucha.
   const SILENCIO = "data:audio/wav;base64,UklGRoQJAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YWAJAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=";
@@ -3998,10 +4071,11 @@
     } catch (e) { /* sin audio, sigue igual */ }
   }
   function empezarExtra(partes, btn, extra, motor) {
-    if (oirBtn) { oirTurno++; speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; }
+    if (oirBtn) { callarSuelto(); oirTurno++; oirBtn.classList.remove("sonando"); oirBtn = null; }
     if (voz.activa) detenerVoz();
     pararAudio();
-    if (motor === "ia") desbloquearAudio(); else destrabarAudio(true);
+    if (motor === "ia" || VP()) desbloquearAudio();
+    if (motor !== "ia") destrabarAudio(true);
     const items = [];
     partes.forEach((x, i) => {
       const lang = x.lang || extra.lang || "es", ref = `x:${extra.tipo}:${extra.id}:${i}`;
@@ -4015,15 +4089,16 @@
     return true;
   }
   function leerEnVoz(partes, btn, extra) {
+    const velo = prefs.velocidad || 1;
     // Mismo reproductor que el lector: con ElevenLabs si está disponible, si no con la voz del teléfono
-    if (extra && (usarIA() || hayVoz)) {
+    if (extra && (usarIA() || puedeLeer())) {
       if (voz.activa && voz.extra && voz.extra.btn === btn) { detenerVoz(); return true; }
       return empezarExtra(partes, btn, extra, usarIA() ? "ia" : "dispositivo");
     }
-    if (!hayVoz) return false;
-    const yaEste = oirBtn === btn && (speechSynthesis.speaking || speechSynthesis.pending);
+    if (!puedeLeer()) return false;
+    const yaEste = oirBtn === btn && (oirPropia || (hayVoz && (speechSynthesis.speaking || speechSynthesis.pending)));
+    callarSuelto();
     const turno = ++oirTurno;
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     if (voz.activa) detenerVoz();
     document.querySelectorAll(".sx-oir.sonando").forEach((b) => b.classList.remove("sonando"));
     oirBtn = null;
@@ -4032,13 +4107,24 @@
     partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim() && vozPara(x.lang)) trozos.push({ txt: f.trim(), lang: x.lang }); }));
     if (!trozos.length) { faltaVoz(partes.every((x) => x.lang === "he") ? "he" : "es"); return false; }
     oirBtn = btn; if (btn) btn.classList.add("sonando");
-    destrabarAudio(true);
-    const fin = () => { if (turno !== oirTurno) return; destrabarAudio(false); if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
+    destrabarAudio(true); if (trozos.some((x) => vozPara(x.lang).propia)) { desbloquearAudio(); oirPropia = true; }
+    const fin = () => { if (turno !== oirTurno) return; oirPropia = false; destrabarAudio(false); if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
     const decir = (i) => {
       if (turno !== oirTurno) return;
       if (i >= trozos.length) return fin();
-      const x = trozos[i], u = new SpeechSynthesisUtterance(x.txt), v = vozPara(x.lang);
+      const x = trozos[i], v = vozPara(x.lang);
       if (!v) return decir(i + 1);
+      if (v.propia) {
+        if (trozos[i + 1]) setTimeout(() => { const y = trozos[i + 1], w = vozPara(y.lang); if (w && w.propia) sonidoDe({ txt: y.txt, lang: y.lang, v: w }).catch(() => {}); }, 0);
+        sonidoDe({ txt: x.txt, lang: x.lang, v }).then((d) => {
+          if (turno !== oirTurno) return; if (!d.url) return decir(i + 1);
+          audioEl.onended = audioEl.onerror = () => { if (turno === oirTurno) decir(i + 1); };
+          audioEl.src = d.url; audioEl.playbackRate = velo; audioEl.preservesPitch = true;
+          return audioEl.play();
+        }).catch(() => { if (turno !== oirTurno) return; fin(); if (window.Red.sin()) window.Red.cartel("voz"); else aviso(tv("falla")); });
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(x.txt);
       u.voice = v; u.lang = v.lang;
       u.rate = prefs.velocidad || 1; u.pitch = Math.min(1, prefs.tono || 1);
       u.onend = () => decir(i + 1);
@@ -4049,7 +4135,7 @@
     decir(0);
     return true;
   }
-  addEventListener("hashchange", () => { if (oirBtn) { oirTurno++; speechSynthesis.cancel(); oirBtn.classList.remove("sonando"); oirBtn = null; } });
+  addEventListener("hashchange", () => { if (oirBtn) { callarSuelto(); oirTurno++; oirBtn.classList.remove("sonando"); oirBtn = null; } });
   function partesTefila() {
     const T = lec.tefila; if (!T) return null;
     let k = -1; (T.secs || []).forEach((x, i) => { const e = document.getElementById("tc-" + x.id); if (e && e.getBoundingClientRect().top < 140) k = i; });
@@ -4065,7 +4151,7 @@
     const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
-  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, vozPara, nombresHombre, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: puedeLeer, callarSuelto, abrirAjustesVoz, sonidoDe, vozPara, nombresHombre, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, txDerechos, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };

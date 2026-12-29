@@ -391,7 +391,7 @@
         ["pulgar", { es: "Tocás el nombre y se abre ahí mismo, con su traducción. Cerrás y seguís leyendo donde estabas.", en: "Tap a name and it opens right there, with its translation. Close it and keep reading.", he: "נוגעים בשם והמפרש נפתח במקום. סוגרים וממשיכים לקרוא." }, ".coment-btns"],
         ["arriba", { es: "Si te molestan tantas etiquetas, en Ajustes → Lectura las podés juntar en un solo botón.", en: "Too many tags? In Settings → Reading you can join them into one button.", he: "יותר מדי תגיות? בהגדרות אפשר לאחד אותן לכפתור אחד." }, "#b-ajustes"],
       ] },
-    escuchar: { foto: "escucha", t: { es: "Escuchar con voz de hombre", en: "Listen with a male voice", he: "האזנה בקול גברי" }, abre: () => window.Instalar.guiaVoz(X().nombresHombre()) },
+    escuchar: { foto: "escucha", t: { es: "Escuchar con voz de hombre", en: "Listen with a male voice", he: "האזנה בקול גברי" }, abre: () => (window.VozPropia && window.VozPropia.hay() ? X().abrirAjustesVoz() : window.Instalar.guiaVoz(X().nombresHombre())) },
     descargar: {
       t: { es: "Descargar y PDF", en: "Download and PDF", he: "הורדה ו-PDF" }, ruta: "#/obra/tanaj-01", listo: ".portada-iconos",
       pasos: [

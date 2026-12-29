@@ -106,9 +106,9 @@
   const hayVoz = () => { try { if (!X().hayVozDisp()) return false; if (!vozOk || vozOk.d !== dir() || Date.now() - vozOk.t > 4000) { vozOk = { d: dir(), t: Date.now(), si: !!X().vozPara(dir()) }; } return vozOk.si; } catch (e) { return false; } };
   function decir(txt, lento, btn) {
     if (!hayVoz()) return; const p = X().prefs, v = p.velocidad; p.velocidad = lento ? .55 : .9;
-    try { speechSynthesis.cancel(); X().leerEnVoz([{ txt: String(txt).replace(/[«»]/g, ""), lang: dir() }], btn || null); } catch (e) { /* sin voz */ } p.velocidad = v;
+    try { X().callarSuelto(); X().leerEnVoz([{ txt: String(txt).replace(/[«»]/g, ""), lang: dir() }], btn || null); } catch (e) { /* sin voz */ } p.velocidad = v;
   }
-  const callar = () => setTimeout(() => { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) { /* nada */ } }, 0);
+  const callar = () => setTimeout(() => { try { X().callarSuelto(); } catch (e) { /* nada */ } }, 0);
   let ac = null;
   function son(q) {
     if (!C().op.son) return;
