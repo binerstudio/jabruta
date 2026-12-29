@@ -86,6 +86,44 @@
     }
   }
 
+  /* ---------- Voz de hombre: cómo escuchar cualquier texto con la voz del teléfono ----------
+     Ojo: en iPhone, Apple no les presta a las páginas las voces que uno baja (bugs.webkit.org/show_bug.cgi?id=290497).
+     Por eso la guía usa el lector del propio teléfono, que sí las usa y lee lo que hay en pantalla. */
+  const TV = {
+    es: { tit: "Escuchá con voz de hombre", intro: "Este teléfono no le da a Jabruta una voz de hombre. Se arregla una sola vez:", introOk: "Para sumar una voz de hombre mejor, o para que el teléfono te lea cualquier pantalla:", noSale: "¿No te sale?",
+      acc: "Accesibilidad", voces: "Voces", leer: "Leer pantalla", ios: ["VoiceOver", "Zoom", "Texto flotante", "Lectura y voz"], esp: "Español", and: "Salida de texto a voz", sel: "Seleccionar para pronunciar",
+      i: [["Entrá a Accesibilidad", "Salí de Jabruta y abrí la app Configuración del iPhone (en algunos dice «Ajustes»). Bajá un poco y tocá «Accesibilidad»."], ["Tocá «Lectura y voz»", "Está en la parte de «Visión». En iPhones con una versión anterior se llama «Contenido leído»."], ["Bajá una voz de hombre", "Tocá «Voces», después «Español», y elegí Juan, Jorge, Diego o Carlos. Tocá la nubecita para bajarla y dejala marcada."], ["Prendé «Leer pantalla»", "Volvé una pantalla atrás y activá el botón de «Leer pantalla» (o «Leer pantalla en voz alta»)."], ["Deslizá con dos dedos", "Abrí el texto en Jabruta y bajá dos dedos juntos desde el borde de arriba de la pantalla. El iPhone te lo lee con esa voz."]],
+      a: [["Buscá la voz del teléfono", "Abrí los Ajustes del teléfono y, en el buscador de arriba, escribí «texto a voz». Tocá «Salida de texto a voz»."], ["Elegí una voz de hombre", "Tocá la ruedita, después «Instalar datos de voz» y «Español». Probá las voces y quedate con una de hombre."], ["Prendé el lector", "Volvé a Ajustes → Accesibilidad y activá «Seleccionar para pronunciar». Aparece un botoncito en la pantalla."], ["Tocá y escuchá", "Abrí el texto en Jabruta, tocá ese botoncito y después el párrafo que querés escuchar."]],
+      c: [["Abrí Jabruta en Edge", "El navegador Microsoft Edge trae voces de hombre gratis, incluso una argentina. Entrá ahí a jabruta.com y tocá Escuchar."]],
+      ay: (n) => `Los nombres pueden cambiar un poco según tu teléfono. ${n.length ? "Voces de hombre que ya encuentra Jabruta acá: " + n.join(", ") + "." : "Voces de hombre que encuentra Jabruta acá: ninguna."} Si no te sale, escribinos y te ayudamos.` },
+    en: { tit: "Listen with a male voice", intro: "This phone doesn't give Jabruta a male voice. You only fix it once:", introOk: "To add a better male voice, or have the phone read any screen to you:", noSale: "Not working?",
+      acc: "Accessibility", voces: "Voices", leer: "Speak Screen", ios: ["VoiceOver", "Zoom", "Hover Text", "Read & Speak"], esp: "English", and: "Text-to-speech", sel: "Select to Speak",
+      i: [["Open Accessibility", "Leave Jabruta and open the iPhone's Settings app. Scroll down a little and tap “Accessibility”."], ["Tap “Read & Speak”", "It's under “Vision”. On older versions it's called “Spoken Content”."], ["Download a male voice", "Tap “Voices”, then “English”, and pick Aaron, Daniel, Evan or Tom. Tap the cloud to download it and leave it selected."], ["Turn on “Speak Screen”", "Go back one screen and switch on “Speak Screen”."], ["Swipe with two fingers", "Open the text in Jabruta and swipe down with two fingers from the top edge. The iPhone reads it with that voice."]],
+      a: [["Find the phone's voice", "Open the phone's Settings and search for “text-to-speech”. Tap “Text-to-speech output”."], ["Pick a male voice", "Tap the gear, then “Install voice data” and your language. Try the voices and keep a male one."], ["Turn on the reader", "Go to Settings → Accessibility and switch on “Select to Speak”. A small button appears on screen."], ["Tap and listen", "Open the text in Jabruta, tap that small button and then the paragraph you want to hear."]],
+      c: [["Open Jabruta in Edge", "Microsoft Edge comes with free male voices. Open jabruta.com there and tap Listen."]],
+      ay: (n) => `Names may vary a little on your phone. ${n.length ? "Male voices Jabruta already finds here: " + n.join(", ") + "." : "Male voices Jabruta finds here: none."} If it doesn't work, write to us and we'll help.` },
+    he: { tit: "להאזין בקול גברי", intro: "הטלפון הזה לא נותן לחברותא קול גברי. מסדרים את זה פעם אחת:", introOk: "כדי להוסיף קול גברי טוב יותר, או שהטלפון יקריא כל מסך:", noSale: "לא מצליחים?",
+      acc: "נגישות", voces: "קולות", leer: "הקראת המסך", ios: ["VoiceOver", "זום", "···", "הקראה"], esp: "English", and: "המרת טקסט לדיבור", sel: "הקראת טקסט נבחר",
+      i: [["נכנסים לנגישות", "יוצאים מחברותא ופותחים את «הגדרות» של האייפון. גוללים מעט ונוגעים ב«נגישות»."], ["נוגעים בשורת ההקראה", "היא באזור «ראייה», עם סמל של בועת דיבור. השם משתנה לפי גרסת האייפון."], ["מורידים קול גברי", "נוגעים ב«קולות» ובוחרים שפה. שימו לב: בעברית אין באייפון קול גברי, אבל בספרדית (Juan) ובאנגלית (Daniel) יש. נוגעים בענן כדי להוריד."], ["מדליקים את הקראת המסך", "חוזרים מסך אחד אחורה ומפעילים את האפשרות להקריא את המסך."], ["מחליקים בשתי אצבעות", "פותחים את הטקסט בחברותא ומחליקים שתי אצבעות יחד מהקצה העליון כלפי מטה."]],
+      a: [["מחפשים את קול הטלפון", "פותחים את הגדרות הטלפון ומחפשים «טקסט לדיבור»."], ["בוחרים קול גברי", "נוגעים בגלגל השיניים, ואז בהתקנת נתוני קול ובשפה. מנסים את הקולות ובוחרים קול גברי."], ["מדליקים את ההקראה", "בהגדרות ← נגישות מפעילים את הקראת הטקסט הנבחר. מופיע כפתור קטן על המסך."], ["נוגעים ומאזינים", "פותחים את הטקסט בחברותא, נוגעים בכפתור הקטן ואז בפסקה."]],
+      c: [["פותחים את חברותא ב־Edge", "בדפדפן Microsoft Edge יש קולות גבריים בחינם. נכנסים שם ל־jabruta.com ונוגעים בהאזנה."]],
+      ay: (n) => `השמות עשויים להשתנות מעט בין טלפונים. ${n.length ? "קולות גבריים שחברותא מוצאת כאן: " + n.join(", ") + "." : "קולות גבריים שחברותא מוצאת כאן: אין."} אם זה לא מצליח, כתבו לנו ונעזור.` },
+  };
+  // Pantallas de la configuración del teléfono, con el renglón que hay que tocar marcado
+  const lista = (titulo, filas, sel, der) => celu(`${txt(80, 30, titulo, 'class="ins-op" text-anchor="middle"')}<rect class="ins-menu" x="29" y="42" width="102" height="${filas.length * 32 + 4}" rx="12"/>` + filas.map((f, i) => { const y = 44 + i * 32; return `${i === sel ? `<rect class="ins-sel" x="32" y="${y + 1}" width="96" height="30" rx="8"/>` : ""}<circle class="ins-lin" cx="42" cy="${y + 16}" r="5"/>${f ? txt(51, y + 19, f, 'class="ins-op ins-chi"') : `<rect class="ins-lin" x="51" y="${y + 13.5}" width="${44 - (i % 2) * 10}" height="5" rx="2.5"/>`}`; }).join("") + (der ? der(44 + sel * 32 + 16) : pulso(122, 44 + sel * 32 + 16, 9)));
+  const nube = (y) => `<g transform="translate(118 ${y})" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 3a3.6 3.6 0 0 1-.4-7A4.800 4.800 0 0 1 5-3.200 3 3 0 0 1 5 3M.3-1V6M-2 3.800.3 6 2.600 3.800"/></g>${pulso(118, y, 11)}`.replace(/(\.\d)00/g, "$1");
+  const llave = (y) => `<rect x="104" y="${y - 7}" width="24" height="14" rx="7" fill="#2F8A5B"/><circle cx="121" cy="${y}" r="5.500" fill="#fff"/>${pulso(116, y, 14)}`.replace(".500", ".5");
+  const renglones = [60, 74, 88, 102, 124, 138, 152].map((y, i) => `<rect class="${i > 3 ? "ins-lin" : "ins-sel"}" x="38" y="${y}" width="${84 - (i % 3) * 12}" height="6" rx="3"/>`).join("");
+  const dedos = celu(renglones + `<g class="ins-baja"><circle class="ins-aro" cx="70" cy="22" r="9"/><circle class="ins-aro" cx="92" cy="22" r="9"/><path d="M81 36v26M74 55l7 8 7-8" fill="none" stroke="#C9902B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  const toca = celu(renglones + `<circle cx="116" cy="178" r="12" fill="#1F3B2D"/><path d="M110 174h12M110 178h12M110 182h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>${pulso(116, 178, 17)}`);
+  function guiaVoz(nombres) {
+    const V = TV[idi()], eq = equipo(), n = nombres || [], N = idi() === "he" ? ["Juan", "Jorge", "Diego", "Carlos"] : idi() === "en" ? ["Aaron", "Daniel", "Evan", "Tom"] : ["Juan", "Jorge", "Diego", "Carlos"];
+    const P = /ios/.test(eq) ? [[V.i[0], lista(idi() === "he" ? "הגדרות" : idi() === "en" ? "Settings" : "Configuración", ["", "", V.acc, ""], 2)], [V.i[1], lista(V.acc, V.ios, 3)], [V.i[2], lista(V.voces, N, 0, nube)], [V.i[3], lista(V.ios[3], ["", V.leer, V.voces, ""], 1, llave)], [V.i[4], dedos]]
+      : /and|samsung/.test(eq) ? [[V.a[0], lista(idi() === "he" ? "הגדרות" : idi() === "en" ? "Settings" : "Ajustes", ["", idi() === "es" ? "Texto a voz" : V.and, ""], 1)], [V.a[1], lista(V.voces, idi() === "es" ? ["Voz 1", "Voz 2", "Voz 3", "Voz 4"] : ["1", "2", "3", "4"], 2)], [V.a[2], lista(V.acc, ["", "", ""], 1, llave)], [V.a[3], toca]]
+      : [[V.c[0], null]];
+    guia({ T: Object.assign({}, TX[idi()], { tit: V.tit, intro: n.length ? V.introOk : V.intro, noSale: V.noSale }), P, ayuda: V.ay(n), todos: true, ico: "assets/rab/escucha.webp" });
+  }
+
   let foco = null;
   function cerrar() { if (!$c) return; $c.remove(); $c = null; if (foco && foco.isConnected) try { foco.focus({ preventScroll: true }); } catch (e) { /* nada */ } }
   async function instalar() {
@@ -96,15 +134,16 @@
     }
     guia();
   }
-  function guia() {
-    const l = idi(), T = TX[l], eq = equipo(), P = pasos(eq, T), n = P.length > 1 ? P.length - 1 : 0;
-    const esIOS = /ios/.test(eq), ayuda = T.ayuda[esIOS ? "ios" : /and|samsung/.test(eq) ? "and" : "compu"];
+  // op: otra guía con el mismo formato (la de la voz). Sin op, la de instalar.
+  function guia(op) {
+    const l = idi(), eq = equipo(), T = op ? op.T : TX[l], P = op ? op.P : pasos(eq, T), n = P.length > 1 ? P.length - 1 : 0, tot = op ? P.length : n;
+    const esIOS = /ios/.test(eq), ayuda = op ? op.ayuda : T.ayuda[esIOS ? "ios" : /and|samsung/.test(eq) ? "and" : "compu"];
     cerrar(); foco = document.activeElement;
     $c = document.createElement("div"); $c.className = "ins-capa"; $c.dir = l === "he" ? "rtl" : "ltr";
     $c.innerHTML = `<div class="ins-caja" role="dialog" aria-modal="true" aria-labelledby="ins-t"><button type="button" class="ins-x" data-x aria-label="${T.cerrar}">×</button>
       <h2 id="ins-t">${T.tit}</h2><p class="ins-intro">${T.intro}</p>
-      <div class="ins-tira" tabindex="-1">${P.map(([x, dib, cop], i) => `<section class="ins-paso">${dib || `<img class="ins-ico" src="assets/icon-192.png" alt="" width="84" height="84">`}
-        ${n && i < n ? `<small>${T.paso(i + 1, n)}</small>` : ""}<h3>${x[0]}</h3><p>${x[1]}</p>${cop ? `<button type="button" class="btn" data-copiar>${T.copiar}</button>` : ""}</section>`).join("")}</div>
+      <div class="ins-tira" tabindex="-1">${P.map(([x, dib, cop], i) => `<section class="ins-paso">${dib || (op ? `<img class="ins-rab" src="${op.ico}" alt="" width="140" height="210">` : `<img class="ins-ico" src="assets/icon-192.png" alt="" width="84" height="84">`)}
+        ${n && i < tot ? `<small>${T.paso(i + 1, tot)}</small>` : ""}<h3>${x[0]}</h3><p>${x[1]}</p>${cop ? `<button type="button" class="btn" data-copiar>${T.copiar}</button>` : ""}</section>`).join("")}</div>
       ${n ? `<div class="ins-ptos" aria-hidden="true">${P.map((x, i) => `<i class="${i ? "" : "act"}"></i>`).join("")}</div>` : ""}
       <button type="button" class="btn pri ins-sig">${n ? T.sig : T.cerrar}</button>
       <button type="button" class="ins-no" aria-expanded="false">${T.noSale}</button><p class="ins-ayuda" hidden>${ayuda}</p></div>`;
@@ -132,5 +171,5 @@
   const htmlAjustes = () => `<div class="ins-fila">${dentro()}</div>`;
   function pintarBoton(ya) { document.querySelectorAll(".ins-fila").forEach((f) => (f.innerHTML = dentro(ya))); }
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-instalar]")) { e.preventDefault(); instalar(); } });
-  window.Instalar = { htmlAjustes, instalar, guia };
+  window.Instalar = { htmlAjustes, instalar, guia: () => guia(), guiaVoz };
 })();

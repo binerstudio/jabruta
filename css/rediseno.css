@@ -2049,3 +2049,9 @@ html:not([lang="he"]) .ms-hist > p.ms-enes { font-family: "Instrument Sans", san
 .sm-rev { display: flex; justify-content: center; width: 100%; min-height: 52px; margin-top: 14px; } .sm-rev:disabled { opacity: .45; }
 .sm-okv { margin: 6px 0; padding-inline-start: 20px; } .sm-okv li { list-style: disc; margin: 4px 0; font-weight: 600; }
 [dir="rtl"] .tut-globo::before { left: auto; right: -7px; }
+
+/* Guía de la voz */
+.ins-dib .ins-chi { font-size: 7.4px; } .ins-rab { width: 140px; height: 210px; object-fit: contain; }
+.ins-baja { animation: ins-baja 1.8s ease-in-out infinite; } @keyframes ins-baja { from { transform: translateY(-4px); opacity: .5; } 60% { transform: translateY(34px); opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ins-baja { animation: none; } }
+#voz-guia { width: 100%; justify-content: center; margin-top: 12px; }

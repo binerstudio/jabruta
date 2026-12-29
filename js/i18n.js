@@ -69,7 +69,7 @@ window.I18N = {
     cargandoVoz: "Preparando la voz…", iaNoDisp: "La voz de Jabruta no está disponible ahora.", tocaEscuchar: "Tocá «Escuchar» para seguir con la nueva voz.",
     notaIA: "Voces de ElevenLabs: cada texto se genera una vez y queda guardado.",
     listo: "Listo", hombre: "hombre", probar: "Probar", sinVocesIdioma: "Este dispositivo no tiene voz de hombre para este idioma.", tono: "Tono", grave: "Grave", agudo: "Agudo", seguirTexto: "Seguir el texto mientras lee",
-    consejoVoces: "¿Querés más voces o acentos (España, México, Argentina…)? En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces. En Android: Ajustes → Accesibilidad → Texto a voz. Acá aparecen solo las voces de hombre.",
+    sinVozHeSolo: "No hay voz de hombre en hebreo en este teléfono. Prendé la traducción y te la leo.", guiaVoz: "Cómo escuchar con voz de hombre",
     acciones: "Opciones del texto",
     atajo: "Atajo: /"
   },
@@ -142,7 +142,7 @@ window.I18N = {
     cargandoVoz: "Preparing the voice…", iaNoDisp: "Jabruta's voice isn't available right now.", tocaEscuchar: "Tap “Listen” to continue with the new voice.",
     notaIA: "ElevenLabs voices: each text is generated once and saved.",
     listo: "Done", hombre: "male", probar: "Try", sinVocesIdioma: "This device has no male voice for this language.", tono: "Pitch", grave: "Low", agudo: "High", seguirTexto: "Follow the text while reading",
-    consejoVoces: "Want more voices or accents? On iPhone: Settings → Accessibility → Spoken Content → Voices. On Android: Settings → Accessibility → Text-to-speech. Only male voices are listed here.",
+    sinVozHeSolo: "There’s no male Hebrew voice on this phone. Turn on the translation and I’ll read that.", guiaVoz: "How to listen with a male voice",
     acciones: "Text options",
     atajo: "Shortcut: /"
   },
@@ -215,7 +215,7 @@ window.I18N = {
     cargandoVoz: "מכין את הקול…", iaNoDisp: "הקול של האפליקציה לא זמין כרגע.", tocaEscuchar: "לחצו ״האזנה״ כדי להמשיך עם הקול החדש.",
     notaIA: "קולות ElevenLabs: כל טקסט נוצר פעם אחת ונשמר.",
     listo: "סיום", hombre: "גבר", probar: "ניסיון", sinVocesIdioma: "אין במכשיר קול גברי לשפה זו.", tono: "גובה הקול", grave: "נמוך", agudo: "גבוה", seguirTexto: "לעקוב אחרי הטקסט בזמן ההקראה",
-    consejoVoces: "רוצים עוד קולות? באייפון: הגדרות ← נגישות ← תוכן מוקרא ← קולות. באנדרואיד: הגדרות ← נגישות ← המרת טקסט לדיבור. כאן מופיעים רק קולות גבריים.",
+    sinVozHeSolo: "אין בטלפון הזה קול גברי בעברית. הדליקו את התרגום והוא יוקרא.", guiaVoz: "איך להאזין בקול גברי",
     acciones: "אפשרויות",
     atajo: "קיצור: /"
   }

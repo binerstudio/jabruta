@@ -2239,16 +2239,25 @@
   if (prefs.vozBase !== VOZ_IA) { prefs.vozBase = VOZ_IA; delete prefs.vozIA; guardarPrefs(); }
   const vozIA = () => prefs.vozIA || VOZ_IA;
   const VELOCIDADES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-  const HOMBRES = /(?<![\p{L}])(jorge|juan|diego|carlos|pablo|enrique|[aá]lvaro|ra[uú]l|andr[eé]s|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|asaf|avri|hemant|male|hombre|masculin[oa])(?![\p{L}])/iu;
-  const MUJERES = /(?<![\p{L}])(female|woman|mujer|femenin[oa]|grandma)(?![\p{L}])/iu;
-  const esHombre = (v) => HOMBRES.test(v.name) && !MUJERES.test(v.name);
+  const HOMBRES = /(?<![\p{L}])(jorge|juan|diego|carlos|pablo|enrique|[aá]lvaro|ra[uú]l|andr[eé]s|jos[eé]|miguel|alberto|eduardo|federico|tom[aá]s|lorenzo|sergio|gonzalo|daniel|david|alex|aaron|arthur|fred|tom|oliver|james|guy|ryan|eric|thomas|reed|rocko|eddy|grandpa|abuelo|asaf|avri|hemant|manuel|javier|roberto|mario|emilio|mateo|sebasti[aá]n|luis|rodrigo|marcelo|alonso|v[ií]ctor|mark|george|richard|sean|nathan|evan|rishi|gordon|jamie|male|hombre|masculin[oa])(?![\p{L}])/iu;
+  const MUJERES = /(?<![\p{L}])(female|woman|mujer|femenin[oa]|grandma|abuela|flo|sandy|shelley)(?![\p{L}])/iu;
+  // Voces de Google que no dicen el nombre pero se sabe que son de hombre (lista de readium/speech)
+  const HOMBRES_ID = /^(google español|google español [35] \(natural\)|google español de estados unidos [34] \(natural\)|google us english [346] \(natural\)|google uk english [135] \(natural\)|chrome os español [35]|chrome os us english [346])$|(es-es-x-ee[df]|es-us-x-es[df]|en-us-x-(iol|iom|tpd)|en-gb-x-(gbb|gbd|rjs)|he-il-x-he[bd])-(local|network)/i;
+  // El iPhone traduce algunos nombres («Abuelo»), por eso se mira también el código interno de la voz
+  const esHombre = (v) => { const id = v.name + " " + (v.voiceURI || ""); return !MUJERES.test(id) && (HOMBRES.test(id) || HOMBRES_ID.test(v.name)); };
   let vocesCache = [];
-  const cargarVoces = () => { if (hayVoz) vocesCache = speechSynthesis.getVoices(); return vocesCache; };
-  if (hayVoz) { cargarVoces(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", cargarVoces); }
+  const cargarVoces = () => { if (hayVoz) { const l = speechSynthesis.getVoices(); if (l.length) vocesCache = l; } return vocesCache; };
+  if (hayVoz) { cargarVoces(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", cargarVoces); [300, 1200, 4000].forEach((m) => setTimeout(cargarVoces, m)); }
+  // Sin voz de hombre no se lee: en vez de un cartel que no ayuda, se abre la guía paso a paso
+  const nombresHombre = () => { cargarVoces(); return ["es", "en", "he"].flatMap((l) => vocesDe(l).map((v) => v.name.replace(/\s*\(.*?\)\s*/g, " ").trim() + " (" + l + ")")); };
+  function faltaVoz(l) {
+    if (l === "he" && vozPara(prefs.idiomaApp === "en" ? "en" : "es")) return aviso(t("sinVozHeSolo"));
+    if (window.Instalar && window.Instalar.guiaVoz) window.Instalar.guiaVoz(nombresHombre()); else aviso(t("sinVozHombre"));
+  }
   function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
     const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - (/reed|rocko|eddy|grandpa/i.test(v.name) ? 1 : 0);
-    return (vocesCache.length ? vocesCache : cargarVoces())
+    return cargarVoces()
       .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)) && esHombre(v))
       .sort((a, b) => calidad(b) - calidad(a));
   }
@@ -2285,7 +2294,7 @@
         trozos(b.txt).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
       });
     });
-    if (sinHebreo || sinHombre) aviso(t(items.length && !sinHombre ? "sinVozHe" : "sinVozHombre"));
+    if (!items.length && (sinHebreo || sinHombre)) faltaVoz(sinHombre ? "es" : "he"); else if (sinHebreo) aviso(t("sinVozHe"));
     return items;
   }
   function empezarVoz(ref, todo) {
@@ -2714,9 +2723,10 @@
       ${ia ? "" : `<div class="ajuste"><span>${esc(t("tono"))}</span>
         <div class="rango"><small>${esc(t("grave"))}</small><input type="range" id="r-tono" min="0.5" max="1" step="0.05" value="${tono}" aria-label="${esc(t("tono"))}"><small>${esc(t("normal"))}</small></div></div>`}
       <label class="ajuste check"><input type="checkbox" id="c-seguir" ${prefs.seguirTexto !== false ? "checked" : ""}> ${esc(t("seguirTexto"))}</label>
-      ${ia ? "" : `<p class="nota-voz">${esc(t("consejoVoces"))}</p>`}
+      <button class="btn" type="button" id="voz-guia">${esc(t("guiaVoz"))}</button>
       <div class="hoja-botones"><button class="btn pri" id="voz-listo">${esc(t("listo"))}</button></div>`, () => {
       $("#voz-listo").onclick = cerrarHoja;
+      if ($("#voz-guia")) $("#voz-guia").onclick = () => { const n = nombresHombre(); cerrarHoja(); window.Instalar.guiaVoz(n); };
       $hoja.querySelectorAll("[data-motor]").forEach((b) => b.onclick = () => {
         prefs.motor = b.dataset.motor; voz.iaFalla = false; guardarPrefs();
         const y = $hoja.scrollTop; abrirAjustesVoz(); $hoja.scrollTop = y;
@@ -3998,7 +4008,7 @@
       if (motor === "ia") items.push({ ref, extra: { tipo: extra.tipo, id: extra.id, parte: i }, lang, txt: x.txt, el: null, base: 0 });
       else { const v = vozPara(lang); if (!v) return; trozos(x.txt).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
     });
-    if (!items.length) { destrabarAudio(false); aviso(t("sinVozHombre")); return false; }
+    if (!items.length) { destrabarAudio(false); faltaVoz(partes.every((x) => (x.lang || extra.lang) === "he") ? "he" : "es"); return false; }
     Object.assign(voz, { activa: true, pausado: false, todo: true, items, i: 0, pos: 0, tiempo: 0, ref: items[0].ref, motor, extra: { btn, n: items.length, partes, def: extra } });
     if (btn) btn.classList.add("sonando");
     pintarReproductor(); hablarActual();
@@ -4020,7 +4030,7 @@
     if (yaEste) { destrabarAudio(false); return true; }
     const trozos = [];
     partes.filter((x) => x && x.txt).forEach((x) => String(x.txt).split(/(?<=[.!?:;׃])\s+/).forEach((f) => { if (f.trim() && vozPara(x.lang)) trozos.push({ txt: f.trim(), lang: x.lang }); }));
-    if (!trozos.length) { aviso(t("sinVozHombre")); return false; }
+    if (!trozos.length) { faltaVoz(partes.every((x) => x.lang === "he") ? "he" : "es"); return false; }
     oirBtn = btn; if (btn) btn.classList.add("sonando");
     destrabarAudio(true);
     const fin = () => { if (turno !== oirTurno) return; destrabarAudio(false); if (btn) btn.classList.remove("sonando"); if (oirBtn === btn) oirBtn = null; };
@@ -4055,7 +4065,7 @@
     const TD = D ? D.L() : null, claves = ["jumash", "tehilim", "tania"].concat(D ? D.prefs().rambam : []), hechos = D ? D.hechos(m[2]) : [];
     return { titulo: TD ? TD.titulo : "Jitas", items: claves.map((k) => ({ k, nombre: (TD && TD[k]) || k, href: `#/leer/jitas/${k}_${m[2]}`, act: k === m[1], hecho: hechos.includes(k) })) };
   }
-  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, vozPara, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
+  window.Jabruta.x = { programarSubida, leerEnVoz, hayVozDisp: () => hayVoz, vozPara, nombresHombre, partesTefila, irParteTefila, partesJitas, hojaJitas, hojaIdiomas, capasArriba, idiomaArriba, ponerIdiomaArriba, conFonetica, idiomasLec, ponerIdiomas, nomIdioma: (k) => IDI1[k][prefs.idiomaApp], ponerIdiomaApp: (l) => { prefs.idiomaApp = l; guardarPrefs(); rutear(); }, pasoTam, fijarScroll, menuTefila: () => { if (lec.tefila) menuPartes(lec.tefila); }, lec, prefs, datos, alm, $app, guardarPrefs, persistir, obraPorId, catPorId, comentariosDe, etiquetaDe, sinNikud, iso, cuando, cuenta,
     cargarSeccion: (a, b) => window.cargarSeccion(a, b), registrarLectura, progresoDe, repintar: repintarConservandoScroll, txDerechos, pintarLector, abrirAcciones, abrirAjustes, abrirAjustesVoz,
     idb, descargarSecciones, borrarDescarga, descargarTodo, descargas: () => descargas, tOff,
     voz, hayVoz, empezarVoz, pausarVoz, reanudarVoz, cambiarVelocidad, reconstruirVoz, buscarReferencia, tapaDe, partesTitulo, tamTitulo, fechaHebrea, segPorRef, extracto, copiarTexto, rutearAhora, TAPAS_CLARAS, tarjetaDonar, obras: () => OBRAS };
