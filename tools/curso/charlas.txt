@@ -1,0 +1,257 @@
+# hola|A|saludos|Presentarte|Introducing yourself|היכרות
+A שלום! מה שמך?=¡Hola! ¿Cómo te llamás?=Hello! What's your name?
+T Decile cómo te llamás|Say your name|אמרו איך קוראים לכם
+R קוראים לי {דוד}=Me llamo {David}=My name is {David}=>נעים מאוד!=¡Mucho gusto!=Nice to meet you!
+R אני {דוד}=Soy {David}=I'm {David}=>נעים מאוד!=¡Mucho gusto!=Nice to meet you!
+A מה שלומך היום?=¿Cómo estás hoy?=How are you today?
+T Contale cómo estás|Say how you are|אמרו מה שלומכם
+R טוב, תודה=Bien, gracias=Fine, thanks=>יופי, אני שמח=Qué bueno, me alegro=Great, I'm glad
+R ברוך השם, מצוין=Baruj Hashem, excelente=Thank G-d, excellent=>ברוך השם!=¡Baruj Hashem!=Thank G-d!
+R ככה ככה=Más o menos=So so=>שיהיה יותר טוב=Que mejore pronto=I hope it gets better
+A מאיפה אתה?=¿De dónde sos?=Where are you from?
+T Decile de dónde sos|Say where you're from|אמרו מאיפה אתם
+R אני מ{ארגנטינה}=Soy de {Argentina}=I'm from {Argentina}=>איזה יופי!=¡Qué lindo!=How nice!
+R אני גר ב{ירושלים}=Vivo en {Jerusalén}=I live in {Jerusalem}=>איזה יופי!=¡Qué lindo!=How nice!
+A להתראות, היה נעים לדבר=Chau, fue lindo hablar con vos=Goodbye, it was nice talking
+T Despedite|Say goodbye|היפרדו לשלום
+R להתראות=Chau=Goodbye=>יום טוב!=¡Buen día!=Have a good day!
+R שלום ותודה=Chau y gracias=Goodbye and thanks=>יום טוב!=¡Buen día!=Have a good day!
+
+# mifamilia|A|familia|Tu familia|Your family|המשפחה שלך
+A יש לך אחים?=¿Tenés hermanos?=Do you have siblings?
+T Contestale|Answer|ענו
+R כן, יש לי אח אחד=Sí, tengo un hermano=Yes, I have one brother=>והוא גדול או קטן?=¿Y es grande o chico?=And is he older or younger?
+R כן, יש לי שתי אחיות=Sí, tengo dos hermanas=Yes, I have two sisters=>איזה כיף=Qué lindo=How nice
+R לא, אין לי אחים=No, no tengo hermanos=No, I have no siblings=>אז אתה בן יחיד=Entonces sos hijo único=So you're an only child
+A איפה המשפחה שלך גרה?=¿Dónde vive tu familia?=Where does your family live?
+T Decile dónde viven|Say where they live|אמרו איפה הם גרים
+R הם גרים ב{ירושלים}=Viven en {Jerusalén}=They live in {Jerusalem}=>רחוק מכאן?=¿Es lejos de acá?=Is it far from here?
+A אתה מדבר עם אמא כל יום?=¿Hablás con tu mamá todos los días?=Do you talk to your mom every day?
+T Contestale|Answer|ענו
+R כן, כל יום=Sí, todos los días=Yes, every day=>אמא בטח שמחה=Seguro que está contenta=She must be happy
+R לא, פעם בשבוע=No, una vez por semana=No, once a week=>תתקשר אליה היום!=¡Llamala hoy!=Call her today!
+R לפעמים=A veces=Sometimes=>תתקשר אליה היום!=¡Llamala hoy!=Call her today!
+
+# hambre|A|comida|Tenés hambre|You're hungry|אתה רעב
+A אתה רעב?=¿Tenés hambre?=Are you hungry?
+T Decile que sí o que no|Say yes or no|אמרו כן או לא
+R כן, אני רעב מאוד=Sí, tengo mucha hambre=Yes, I'm very hungry=>בוא נאכל משהו=Dale, comamos algo=Let's eat something
+R לא, אני צמא=No, tengo sed=No, I'm thirsty=>אני מביא מים=Traigo agua=I'll bring water
+A מה אתה רוצה לאכול?=¿Qué querés comer?=What do you want to eat?
+T Pedile algo de comer|Ask for some food|בקשו משהו לאכול
+R אני רוצה לחם וגבינה=Quiero pan y queso=I want bread and cheese=>מיד=Enseguida=Right away
+R אני רוצה מרק חם=Quiero una sopa caliente=I want hot soup=>מיד=Enseguida=Right away
+R אני רוצה דג=Quiero pescado=I want fish=>מיד=Enseguida=Right away
+A תה או קפה?=¿Té o café?=Tea or coffee?
+T Elegí|Choose|בחרו
+R תה, בבקשה=Té, por favor=Tea, please=>עם סוכר?=¿Con azúcar?=With sugar?
+R קפה עם חלב=Café con leche=Coffee with milk=>בכיף=Con gusto=With pleasure
+R רק מים, תודה=Solo agua, gracias=Just water, thanks=>בבקשה=Acá tenés=Here you go
+A טעים?=¿Está rico?=Is it tasty?
+T Decile qué te pareció|Say what you think|אמרו מה דעתכם
+R כן, טעים מאוד=Sí, muy rico=Yes, very tasty=>לבריאות!=¡Buen provecho!=Enjoy!
+R תודה, היה טעים=Gracias, estuvo rico=Thanks, it was tasty=>לבריאות!=¡Buen provecho!=Enjoy!
+
+# erevshabat|A|shabat|Llega Shabat|Shabbat is coming|שבת מתקרבת
+A שבת שלום!=¡Shabat Shalom!=Shabbat Shalom!
+T Contestale el saludo|Return the greeting|ענו לברכה
+R שבת שלום ומבורך=Shabat Shalom umevoraj=A blessed Shabbat=>איפה אתה בשבת?=¿Dónde pasás Shabat?=Where are you for Shabbat?
+R שבת שלום=Shabat Shalom=Shabbat Shalom=>איפה אתה בשבת?=¿Dónde pasás Shabat?=Where are you for Shabbat?
+A אתה רוצה לבוא אלינו לסעודה?=¿Querés venir a comer a casa?=Do you want to come to us for the meal?
+T Aceptá o decile que no podés|Accept or decline|הסכימו או סרבו בנימוס
+R כן, בשמחה=Sí, con gusto=Yes, gladly=>נהדר, מחכים לך=Buenísimo, te esperamos=Great, we'll be waiting
+R תודה, אבל אני אצל סבא וסבתא=Gracias, pero voy a lo de mis abuelos=Thanks, but I'm at my grandparents'=>אז בשבת הבאה=Entonces el próximo Shabat=Next Shabbat then
+A מה אתה יכול להביא?=¿Qué podés traer?=What can you bring?
+T Decile qué llevás|Say what you'll bring|אמרו מה תביאו
+R אני אביא יין=Llevo vino=I'll bring wine=>מצוין!=¡Excelente!=Excellent!
+R אני אביא חלה=Llevo jalá=I'll bring challah=>מצוין!=¡Excelente!=Excellent!
+R אני אביא עוגה=Llevo una torta=I'll bring a cake=>הילדים ישמחו=Los chicos se van a poner contentos=The kids will be happy
+
+# camino|A|lugares|Preguntar el camino|Asking the way|לשאול את הדרך
+A אפשר לעזור לך?=¿Te puedo ayudar?=Can I help you?
+T Preguntale dónde queda un lugar|Ask where a place is|שאלו איפה מקום
+R איפה בית הכנסת?=¿Dónde está la sinagoga?=Where is the synagogue?=>ישר ואז ימינה=Derecho y después a la derecha=Straight and then right
+R איפה התחנה?=¿Dónde está la parada?=Where is the station?=>ישר ואז ימינה=Derecho y después a la derecha=Straight and then right
+A זה לא רחוק. אתה הולך ברגל?=No es lejos. ¿Vas a pie?=It's not far. Are you walking?
+T Contestale|Answer|ענו
+R כן, אני הולך ברגל=Sí, voy a pie=Yes, I'm walking=>חמש דקות והגעת=En cinco minutos llegás=Five minutes and you're there
+R לא, אני נוסע באוטובוס=No, voy en colectivo=No, I'm taking the bus=>קו שמונה=La línea ocho=Line eight
+A הבנת את הדרך?=¿Entendiste el camino?=Did you get the directions?
+T Decile que sí, o que hable más despacio|Say yes, or ask to slow down|אמרו כן, או בקשו לדבר לאט
+R כן, תודה רבה=Sí, muchas gracias=Yes, thank you very much=>בהצלחה!=¡Suerte!=Good luck!
+R לא, אפשר יותר לאט?=No, ¿puede ser más despacio?=No, can you say it slower?=>בטח. ישר, ואז ימינה=Claro. Derecho, y después a la derecha=Sure. Straight, then right
+
+# midia|A|hacer|Tu día|Your day|היום שלך
+A מתי אתה קם בבוקר?=¿A qué hora te levantás?=When do you get up?
+T Decile a qué hora|Say what time|אמרו באיזו שעה
+R אני קם בשבע=Me levanto a las siete=I get up at seven=>מוקדם!=¡Temprano!=Early!
+R אני קם בשש=Me levanto a las seis=I get up at six=>מוקדם מאוד!=¡Muy temprano!=Very early!
+R אני קם מאוחר=Me levanto tarde=I get up late=>גם אני לפעמים=Yo también a veces=Me too sometimes
+A ומה אתה עושה אחר כך?=¿Y después qué hacés?=And what do you do next?
+T Contale qué hacés|Say what you do|ספרו מה אתם עושים
+R אני מתפלל ואוכל=Rezo y como=I pray and eat=>יפה מאוד=Muy bien=Very nice
+R אני הולך לעבודה=Voy al trabajo=I go to work=>בהצלחה=Suerte=Good luck
+R אני הולך ללמוד=Voy a estudiar=I go to study=>יפה מאוד=Muy bien=Very nice
+A מה אתה לומד?=¿Qué estudiás?=What do you study?
+T Contale qué estudiás|Say what you study|ספרו מה אתם לומדים
+R אני לומד תורה=Estudio Torá=I study Torah=>אשריך!=¡Dichoso de vos!=Good for you!
+R אני לומד עברית=Estudio hebreo=I study Hebrew=>אתה מדבר יפה!=¡Hablás muy bien!=You speak well!
+A מתי אתה הולך לישון?=¿A qué hora te vas a dormir?=When do you go to sleep?
+T Decile a qué hora|Say what time|אמרו באיזו שעה
+R בעשר=A las diez=At ten=>לילה טוב!=¡Buenas noches!=Good night!
+R מאוחר מאוד=Muy tarde=Very late=>צריך לישון יותר=Hay que dormir más=You need more sleep
+
+# micasa|A|casa|Una visita en casa|A guest at home|אורח בבית
+A שלום, אפשר להיכנס?=Hola, ¿se puede?=Hello, may I come in?
+T Hacelo pasar|Let him in|הזמינו אותו להיכנס
+R כן, בוא תיכנס=Sí, pasá=Yes, come in=>תודה רבה=Muchas gracias=Thank you very much
+R ברוך הבא=Bienvenido=Welcome=>ברוך הנמצא=Gracias, igualmente=Thank you
+A איזה בית יפה! כמה חדרים יש?=¡Qué linda casa! ¿Cuántas piezas tiene?=What a lovely house! How many rooms are there?
+T Decile cuántas|Say how many|אמרו כמה
+R יש שלושה חדרים=Tiene tres piezas=There are three rooms=>נחמד מאוד=Muy lindo=Very nice
+R יש ארבעה חדרים=Tiene cuatro piezas=There are four rooms=>גדול!=¡Grande!=Big!
+A איפה אפשר לשבת?=¿Dónde me siento?=Where can I sit?
+T Decile dónde|Say where|אמרו איפה
+R כאן, על הכיסא=Acá, en la silla=Here, on the chair=>תודה=Gracias=Thanks
+R שב ליד השולחן=Sentate al lado de la mesa=Sit by the table=>תודה=Gracias=Thanks
+
+# negocio|B|compras|En el negocio|At the shop|בחנות
+A שלום, מה אתה מחפש?=Hola, ¿qué buscás?=Hello, what are you looking for?
+T Decile qué buscás|Say what you're looking for|אמרו מה אתם מחפשים
+R אני מחפש מתנה לאמא=Busco un regalo para mi mamá=I'm looking for a gift for my mom=>יש לי משהו יפה=Tengo algo lindo=I have something nice
+R אני צריך נעליים חדשות=Necesito zapatos nuevos=I need new shoes=>איזה מספר?=¿Qué número?=What size?
+R אני רק מסתכל=Solo estoy mirando=I'm just looking=>בבקשה, תרגיש בבית=Adelante, como en tu casa=Go ahead, feel at home
+A זה עולה מאתיים שקל=Esto sale doscientos shekels=This costs two hundred shekels
+T Opiná del precio|React to the price|הגיבו למחיר
+R זה יקר מדי בשבילי=Es demasiado caro para mí=That's too expensive for me=>אני אעשה לך הנחה=Te hago un descuento=I'll give you a discount
+R יש משהו יותר זול?=¿Hay algo más barato?=Is there something cheaper?=>יש, במאה שקל=Hay, a cien shekels=Yes, for a hundred shekels
+R בסדר, אני לוקח את זה=Bueno, me lo llevo=Okay, I'll take it=>תתחדש!=¡Que lo disfrutes!=Enjoy it!
+A איך אתה רוצה לשלם?=¿Cómo querés pagar?=How do you want to pay?
+T Decile cómo pagás|Say how you'll pay|אמרו איך תשלמו
+R אני משלם בכרטיס=Pago con tarjeta=I'll pay by card=>תודה, הנה הקבלה=Gracias, acá está el recibo=Thanks, here's the receipt
+R במזומן=En efectivo=In cash=>הנה העודף=Acá está el vuelto=Here's your change
+
+# medico|B|cuerpo|En lo del médico|At the doctor's|אצל הרופא
+A שלום, מה כואב לך?=Hola, ¿qué te duele?=Hello, what hurts?
+T Decile qué te duele|Say what hurts|אמרו מה כואב
+R כואב לי הראש=Me duele la cabeza=My head hurts=>ממתי?=¿Desde cuándo?=Since when?
+R כואבת לי הבטן=Me duele la panza=My stomach hurts=>ממתי?=¿Desde cuándo?=Since when?
+R כואב לי הגב=Me duele la espalda=My back hurts=>ממתי?=¿Desde cuándo?=Since when?
+A כמה זמן זה כבר ככה?=¿Hace cuánto estás así?=How long has it been like this?
+T Decile desde cuándo|Say since when|אמרו ממתי
+R מאתמול=Desde ayer=Since yesterday=>אני מבין=Entiendo=I see
+R כבר שלושה ימים=Hace ya tres días=For three days now=>אני מבין=Entiendo=I see
+A יש לך חום?=¿Tenés fiebre?=Do you have a fever?
+T Contestale|Answer|ענו
+R כן, קצת חום=Sí, un poco de fiebre=Yes, a slight fever=>תנוח ותשתה הרבה מים=Descansá y tomá mucha agua=Rest and drink plenty of water
+R לא, אין לי חום=No, no tengo fiebre=No, I have no fever=>טוב מאוד=Muy bien=Very good
+A רפואה שלמה!=¡Que te mejores!=Get well soon!
+T Agradecele|Thank him|הודו לו
+R תודה, דוקטור=Gracias, doctor=Thank you, doctor=>להתראות=Chau=Goodbye
+R אמן, תודה רבה=Amén, muchas gracias=Amen, thank you very much=>להתראות=Chau=Goodbye
+
+# javruta|B|ieshiva|Con tu jabruta|With your study partner|עם החברותא
+A מה אנחנו לומדים היום?=¿Qué estudiamos hoy?=What are we learning today?
+T Proponele algo|Suggest something|הציעו משהו
+R בוא נלמד גמרא=Estudiemos Guemará=Let's learn Gemara=>איזה דף?=¿Qué daf?=Which page?
+R אני רוצה ללמוד הלכה=Quiero estudiar halajá=I want to learn halachah=>רעיון טוב=Buena idea=Good idea
+R בוא נלמד את הפרשה=Estudiemos la parashá=Let's learn the parashah=>רעיון טוב=Buena idea=Good idea
+A הבנת מה שרש״י אומר?=¿Entendiste lo que dice Rashi?=Did you understand what Rashi says?
+T Contestale|Answer|ענו
+R לא, אני לא מבין=No, no entiendo=No, I don't understand=>בוא נקרא עוד פעם=Leámoslo otra vez=Let's read it again
+R כן, הבנתי=Sí, entendí=Yes, I understood=>אז תסביר לי=Entonces explicame=Then explain it to me
+R יש לי שאלה=Tengo una pregunta=I have a question=>שאלה טובה!=¡Buena pregunta!=Good question!
+A מה דעתך, נחזור על זה?=¿Qué te parece, lo repasamos?=What do you think, shall we review it?
+T Contestale|Answer|ענו
+R כן, צריך לחזור=Sí, hay que repasar=Yes, we should review=>יישר כוח!=¡Iashar kóaj!=Well done!
+R מחר, אני עייף=Mañana, estoy cansado=Tomorrow, I'm tired=>בסדר, מחר בעשר=Bueno, mañana a las diez=Okay, tomorrow at ten
+
+# ayer|B|pasado1|¿Qué hiciste ayer?|What did you do yesterday?|מה עשית אתמול
+A מה עשית אתמול?=¿Qué hiciste ayer?=What did you do yesterday?
+T Contale algo que hiciste|Say something you did|ספרו מה עשיתם
+R למדתי כל היום=Estudié todo el día=I studied all day=>כל הכבוד!=¡Muy bien!=Well done!
+R עבדתי עד הערב=Trabajé hasta la noche=I worked until evening=>בטח היית עייף=Seguro estabas cansado=You must have been tired
+R הלכתי לבקר חבר=Fui a visitar a un amigo=I went to visit a friend=>איזה יופי=Qué lindo=How nice
+A ומה אכלת?=¿Y qué comiste?=And what did you eat?
+T Contale qué comiste|Say what you ate|ספרו מה אכלתם
+R אכלתי מרק ולחם=Comí sopa y pan=I ate soup and bread=>נשמע טעים=Suena rico=Sounds tasty
+R אכלתי דג וסלט=Comí pescado y ensalada=I ate fish and salad=>נשמע טעים=Suena rico=Sounds tasty
+A ישנת טוב?=¿Dormiste bien?=Did you sleep well?
+T Contestale|Answer|ענו
+R כן, ישנתי טוב=Sí, dormí bien=Yes, I slept well=>מצוין=Excelente=Excellent
+R לא, ישנתי מעט=No, dormí poco=No, I slept little=>היום תישן יותר=Hoy vas a dormir más=Today you'll sleep more
+
+# planes|B|futuro|Planes para mañana|Plans for tomorrow|תוכניות למחר
+A מה תעשה מחר?=¿Qué vas a hacer mañana?=What will you do tomorrow?
+T Contale tus planes|Say your plans|ספרו על התוכניות
+R מחר אסע לירושלים=Mañana voy a viajar a Ierushalaim=Tomorrow I'll travel to Jerusalem=>תתפלל גם בשבילי=Rezá también por mí=Pray for me too
+R מחר אני עובד=Mañana trabajo=Tomorrow I'm working=>ומתי אתה פנוי?=¿Y cuándo estás libre?=And when are you free?
+R אני עוד לא יודע=Todavía no sé=I don't know yet=>אז יש לי רעיון=Entonces tengo una idea=Then I have an idea
+A אולי ניפגש בערב?=¿Y si nos vemos a la noche?=Maybe we'll meet in the evening?
+T Aceptá o proponé otro momento|Accept or suggest another time|הסכימו או הציעו זמן אחר
+R כן, רעיון טוב=Sí, buena idea=Yes, good idea=>באיזו שעה?=¿A qué hora?=At what time?
+R אני לא יכול בערב=A la noche no puedo=I can't in the evening=>אז בצהריים=Entonces al mediodía=Then at noon
+A ניפגש ליד הכותל?=¿Nos encontramos al lado del Kotel?=Shall we meet by the Western Wall?
+T Cerrá el plan|Confirm the plan|סגרו את התוכנית
+R בסדר, ניפגש שם=Dale, nos vemos ahí=Okay, we'll meet there=>בעזרת השם=Si Hashem quiere=G-d willing
+R מצוין, להתראות מחר=Excelente, hasta mañana=Excellent, see you tomorrow=>בעזרת השם=Si Hashem quiere=G-d willing
+
+# mesa|B|restaurante|Pedir en el restaurante|Ordering at a restaurant|להזמין במסעדה
+A ערב טוב, כמה אתם?=Buenas noches, ¿cuántos son?=Good evening, how many are you?
+T Decile cuántos|Say how many|אמרו כמה
+R אנחנו שניים=Somos dos=We are two=>בבקשה, השולחן הזה=Adelante, esta mesa=Please, this table
+R שולחן לארבעה, בבקשה=Una mesa para cuatro, por favor=A table for four, please=>בבקשה, כאן=Adelante, acá=Please, here
+A מה תרצה להזמין?=¿Qué vas a pedir?=What would you like to order?
+T Pedí algo|Order something|הזמינו משהו
+R אני אקח דג וסלט=Yo quiero pescado y ensalada=I'll have fish and salad=>בחירה טובה=Buena elección=Good choice
+R יש לכם משהו לא חריף?=¿Tienen algo que no sea picante?=Do you have something not spicy?=>כן, המרק=Sí, la sopa=Yes, the soup
+R אפשר לראות את התפריט?=¿Puedo ver el menú?=Can I see the menu?=>בטח, הנה=Claro, acá está=Sure, here it is
+A עוד משהו?=¿Algo más?=Anything else?
+T Contestale|Answer|ענו
+R לא תודה, רק את החשבון=No, gracias, solo la cuenta=No thanks, just the bill=>מיד=Enseguida=Right away
+R כן, קפה בבקשה=Sí, un café, por favor=Yes, a coffee, please=>מיד=Enseguida=Right away
+
+# trabajo2|C|entrevista|La entrevista|The interview|הריאיון
+A ספר לי קצת על עצמך=Contame un poco de vos=Tell me a bit about yourself
+T Presentate como trabajador|Present yourself|הציגו את עצמכם
+R אני לומד מהר ועובד קשה=Aprendo rápido y trabajo duro=I learn fast and work hard=>יפה. ומה עם ניסיון?=Bien. ¿Y experiencia?=Nice. And experience?
+R יש לי ניסיון של שלוש שנים=Tengo tres años de experiencia=I have three years of experience=>מרשים=Impresionante=Impressive
+A למה אתה רוצה לעבוד כאן?=¿Por qué querés trabajar acá?=Why do you want to work here?
+T Dale un motivo|Give a reason|תנו סיבה
+R אני מחפש מקום להתקדם=Busco un lugar para progresar=I'm looking for a place to grow=>זאת תשובה טובה=Es una buena respuesta=That's a good answer
+R העבודה הזאת מתאימה לי=Este trabajo me viene bien=This job suits me=>אני שמח לשמוע=Me alegra escucharlo=Glad to hear it
+A אתה יכול לעבוד גם בשבת?=¿Podés trabajar también en Shabat?=Can you also work on Shabbat?
+T Aclarale que cuidás Shabat|Explain that you keep Shabbat|הבהירו שאתם שומרים שבת
+R לא, אני שומר שבת=No, cuido Shabat=No, I keep Shabbat=>אין בעיה, אנחנו מכבדים את זה=No hay problema, lo respetamos=No problem, we respect that
+A מתי תוכל להתחיל?=¿Cuándo podés empezar?=When can you start?
+T Decile cuándo|Say when|אמרו מתי
+R ביום ראשון הקרוב=El domingo que viene=This coming Sunday=>מצוין, התקבלת!=¡Excelente, quedaste!=Excellent, you're hired!
+R כבר מחר=Mañana mismo=As soon as tomorrow=>מצוין, התקבלת!=¡Excelente, quedaste!=Excellent, you're hired!
+
+# opinion|C|opinar|Dar tu opinión|Sharing an opinion|להביע דעה
+A לדעתי ילדים צריכים פחות טלפון. מה אתה חושב?=Para mí los chicos necesitan menos teléfono. ¿Vos qué pensás?=I think children need less phone time. What do you think?
+T Decile si estás de acuerdo|Say if you agree|אמרו אם אתם מסכימים
+R אני מסכים איתך=Estoy de acuerdo con vos=I agree with you=>שמח לשמוע=Me alegra=Glad to hear
+R אני לא מסכים, זה תלוי=No estoy de acuerdo, depende=I disagree, it depends=>תלוי במה?=¿De qué depende?=Depends on what?
+A למה אתה חושב ככה?=¿Por qué pensás así?=Why do you think so?
+T Dale un motivo|Give a reason|תנו סיבה
+R כי הם צריכים לשחק בחוץ=Porque necesitan jugar afuera=Because they need to play outside=>נכון מאוד=Muy cierto=Very true
+R כי אפשר גם ללמוד בטלפון=Porque con el teléfono también se puede estudiar=Because you can also learn on the phone=>זאת נקודה טובה=Buen punto=Good point
+A אז מה הפתרון?=¿Entonces cuál es la solución?=So what's the solution?
+T Proponé algo|Suggest something|הציעו משהו
+R צריך לתת דוגמה אישית=Hay que dar el ejemplo=We need to set an example=>בזה אנחנו מסכימים=En eso estamos de acuerdo=On that we agree
+R אפשר להגביל את הזמן=Se puede limitar el tiempo=We can limit the time=>רעיון הגיוני=Una idea razonable=A sensible idea
+
+# regateo|C|negociar|Regatear un precio|Haggling|להתמקח על המחיר
+A המנורה הזאת עולה מאתיים שקל=Esta menorá sale doscientos shekels=This menorah costs two hundred shekels
+T Pedile un descuento|Ask for a discount|בקשו הנחה
+R אפשר לקבל הנחה?=¿Me hacés un descuento?=Can I get a discount?=>היא עתיקה מאוד=Es muy antigua=It's very old
+R זה יקר, אולי מאה?=Es caro, ¿puede ser cien?=That's expensive, maybe a hundred?=>מאה? לא, חבר=¿Cien? No, amigo=A hundred? No, my friend
+A מאה שמונים, מחיר אחרון=Ciento ochenta, último precio=One eighty, final price
+T Hacé una contraoferta|Make a counteroffer|הציעו מחיר אחר
+R מאה וחמישים ואני לוקח=Ciento cincuenta y me la llevo=One fifty and I'll take it=>אתה מתמקח טוב=Regateás bien=You haggle well
+R בוא נתפשר באמצע=Arreglemos en el medio=Let's meet in the middle=>אתה מתמקח טוב=Regateás bien=You haggle well
+A בסדר, סגרנו?=Bueno, ¿trato hecho?=Okay, do we have a deal?
+T Cerrá el trato|Close the deal|סגרו את העסקה
+R סגרנו, תודה=Trato hecho, gracias=Deal, thanks=>תתחדש!=¡Que la disfrutes!=Enjoy it!
+R לא, אני אחשוב על זה=No, lo voy a pensar=No, I'll think about it=>אני אחכה לך=Te espero=I'll be waiting for you

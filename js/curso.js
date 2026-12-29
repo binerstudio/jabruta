@@ -32,8 +32,8 @@
   // Español adentro de una frase en hebreo: se aísla, para que los signos ¿? ¡! no se den vuelta
   const aisla = (s) => s.replace(/«([^»]*)»/g, "״$1״").replace(/[¿¡]?[A-Za-zÀ-ÿ](?:[A-Za-zÀ-ÿ0-9 .,'…?!¿¡\/+=-]*[A-Za-zÀ-ÿ?!])?/g, (z) => "\u2066" + z + "\u2069");
   let RESP = {}; // otras respuestas que también valen (data/curso-resp.json)
-  let banco = null, U = null, dirU = "";
-  const cargar = () => (banco ? Promise.resolve() : fetch("data/curso.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { banco = d; fetch("data/curso-resp.json").then((z) => (z.ok ? z.json() : {})).then((z) => { RESP = z; }).catch(() => { /* sin lista de sinónimos igual se corrige */ }); })).then(() => {
+  let banco = null, U = null, dirU = "", CHB = [], CH = [], VOZ = null; // CHB: charlas escritas; VOZ: números de cada frase para el oído
+  const cargar = () => (banco ? Promise.resolve() : fetch("data/curso.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { banco = d; fetch("data/curso-resp.json").then((z) => (z.ok ? z.json() : {})).then((z) => { RESP = z; }).catch(() => { /* sin lista de sinónimos igual se corrige */ }); return fetch("data/charlas.json").then((z) => (z.ok ? z.json() : [])).then((z) => { CHB = z; }).catch(() => { CHB = []; }); })).then(() => {
     const k = dir() + lg(); if (dirU === k) return; dirU = k; const he = dir() === "he", en = lg() === "en";
     const con = (x) => { const p = x[3] || sinN(x[0]); return he ? { t: x[0], p, n: en ? x[2] || x[1] : x[1] } : { t: x[1], p: x[1], n: p }; };
     const u = (o) => ({ id: o.id, n: o.n === "S" ? "A" : o.n, tit: he ? o.t[en ? 1 : 0] : o.t[2], sub: he ? sinN(o.t[2]) : o.t[0], w: o.w.map(con), s: o.s.map(con), g: he ? (en ? o.ge : o.g) : (o.gh || []).map(aisla),
@@ -43,11 +43,15 @@
     banco.forEach((o) => { if (he ? "ABCT".includes(o.n) : "SABCG".includes(o.n)) U.push(u(o)); });
     if (!he) U.sort((a, b) => "ABCG".indexOf(a.n) - "ABCG".indexOf(b.n) || (/^sonidos/.test(b.id) ? 1 : 0) - (/^sonidos/.test(a.id) ? 1 : 0));
     U.forEach((x) => x.w.forEach((w) => { w.u = x.id; w.k = w.p + "|" + w.n; }));
+    // Charlas: las escritas, y además el diálogo de cada unidad hecho entre la app y vos
+    const ix = he ? 0 : 1, cons = (q) => q[en ? 1 : he ? 0 : 2];
+    CH = CHB.filter((c) => porId(c.u)).map((c) => ({ id: "c" + c.id, u: c.u, n: porId(c.u).n, tit: c.t[en ? 1 : he ? 0 : 2], p: c.p.map((h) => ({ a: con(h.a), q: cons(h.q), r: h.r.map((x) => ({ s: con(x[0]), re: con(x[1]), fij: x[2] ? x[2][ix] : 0 })) })) }));
+    U.forEach((x) => { if (!x.d) return; const p = []; for (let i = 0; i + 1 < x.d.l.length; i += 2) p.push({ a: x.d.l[i], q: L("Contestale:", "Answer:", "ענו:"), r: [{ s: x.d.l[i + 1], re: null, fij: 0 }] }); if (p.length) CH.push({ id: "d" + x.id, u: x.id, n: x.n, tit: x.d.t, p }); });
   });
   const deNivel = (n) => U.filter((u) => u.n === n), porId = (id) => U.find((u) => u.id === id);
 
   /* ---------- Progreso (en el teléfono y, si hay cuenta, también en la nube) ---------- */
-  const VACIO = () => ({ niv: "", meta: 40, xp: 0, hoy: { d: "", xp: 0 }, racha: 0, rm: 0, ult: "", h: {}, ab: {}, p: {}, lec: 0, perf: 0, op: { fon: true, nik: true, aud: true, son: true, esc: true } });
+  const VACIO = () => ({ niv: "", meta: 40, xp: 0, hoy: { d: "", xp: 0 }, racha: 0, rm: 0, ult: "", h: {}, ab: {}, p: {}, lec: 0, perf: 0, ch: {}, op: { mic: true, fon: true, nik: true, aud: true, son: true, esc: true } });
   const todo = () => X().alm.get("curso", {}) || {};
   const C = () => { const c = Object.assign(VACIO(), todo()[dir()] || {}); c.op = Object.assign(VACIO().op, c.op); return c; };
   const guardar = (c) => { const t = todo(); c.at = Date.now(); t[dir()] = c; X().alm.set("curso", t); if (X().programarSubida) X().programarSubida(); };
@@ -58,6 +62,7 @@
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (!a[k] || !b[k]) { o[k] = a[k] || b[k]; continue; }
       const nu = (a[k].at || 0) >= (b[k].at || 0) ? a[k] : b[k], r = Object.assign({}, nu, { h: {}, p: {}, dias: Object.assign({}, a[k].dias, b[k].dias, nu.dias), ab: Object.assign({}, a[k].ab, b[k].ab) });
+      r.ch = Object.assign({}, a[k].ch); Object.entries(b[k].ch || {}).forEach(([z, v]) => { r.ch[z] = Math.max(v, r.ch[z] || 0); });
       ["xp", "rm", "lec", "perf"].forEach((z) => (r[z] = Math.max(a[k][z] || 0, b[k][z] || 0)));
       for (const u of new Set([...Object.keys(a[k].h || {}), ...Object.keys(b[k].h || {})])) { const p = (a[k].h || {})[u] || [], q = (b[k].h || {})[u] || []; r.h[u] = Array.from({ length: NLEC }, (_, i) => Math.max(p[i] || 0, q[i] || 0)); }
       for (const w of new Set([...Object.keys(a[k].p || {}), ...Object.keys(b[k].p || {})])) { const p = (a[k].p || {})[w], q = (b[k].p || {})[w]; r.p[w] = !p ? q : !q ? p : p[1] >= q[1] ? p : q; }
@@ -160,6 +165,7 @@
       const otra = bien ? s : mezcla(u.s.filter((x) => plano(x.n) !== plano(s.n))).map((x) => [x, plano(x.n).split(" ").filter((z) => ps.has(z)).length]).sort((a, b) => b[1] - a[1]).slice(0, 2).sort(() => Math.random() - .5)[0][0]; return { k: "vf", s, n: otra.n, bien: bien || !otra }; },
     dialogo: (u) => ({ k: "di", d: u.d }),
   };
+  F.hablar = (w) => ({ k: "ha", w });
   const oirFr = (s, u) => F.armar(s, u, true, 1);
   // Las letras: tarjetas, sonido y sílabas
   const letra = (c) => M().LETRAS.find((l) => l[0] === c), vocal = (n) => M().VOCALES.find((v) => v[1] === n);
@@ -194,11 +200,12 @@
   const hayAud = () => C().op.aud && hayVoz();
   // En cada lección hay que escribir algo. En la primera vuelta, palabras; en las siguientes también frases y dictado
   function armarLeccion(u, i) {
-    const r = armarBase(u, i), c = C(); if (!c.op.esc) return r; const dif = est(c, u, i), L1 = u.let != null; if (L1 && i < 3) return r;
+    const r = armarBase(u, i), c = C(), habla = c.op.mic && oidoYa && puedeHablar(); if (!c.op.esc && !habla) return r; const dif = est(c, u, i), L1 = u.let != null; if (L1 && i < 3) return r;
     const ap = (w) => limpio(w.n).length < 26 && w.t.split(/\s+/).length < 4, usadas = r.filter((e) => ["el", "lt", "nueva"].includes(e.k)).map((e) => e.w).filter((w) => w.k && ap(w)), ws = mezcla([...new Set(usadas)]).slice(0, dif ? 4 : i > 2 ? 3 : 2), resto = mezcla(u.w.filter((w) => ap(w) && !ws.includes(w)));
     while (ws.length < 2 && resto.length) ws.push(resto.pop());
-    const E = ws.map((w, j) => (dif && j === 1 && hayAud() ? F.dictado(w) : F.escribir(w, (j + dif) % 2 === 1)));
-    if (!L1 && (dif || i > 3)) { const fs = mezcla(u.s.filter((s) => s.t.split(/\s+/).length <= (dif > 1 ? 7 : 5))); if (fs[0]) E.push(F.frase(fs[0], false)); if (dif > 1 && fs[1]) E.push(F.frase(fs[1], true)); }
+    const E = !c.op.esc ? [] : ws.map((w, j) => (dif && j === 1 && hayAud() ? F.dictado(w) : F.escribir(w, (j + dif) % 2 === 1)));
+    if (c.op.esc && !L1 && (dif || i > 3)) { const fs = mezcla(u.s.filter((s) => s.t.split(/\s+/).length <= (dif > 1 ? 7 : 5))); if (fs[0]) E.push(F.frase(fs[0], false)); if (dif > 1 && fs[1]) E.push(F.frase(fs[1], true)); }
+    if (habla) { const a = usadas.find((w) => !ws.includes(w)) || usadas[0], b = mezcla(u.s).find((w) => w.t.split(/\s+/).length < 7); if (a) E.push(F.hablar(a)); if (b && i > 2) E.push(F.hablar(b)); }
     // Lo escrito va en la segunda mitad, después de haber visto la palabra
     E.forEach((e, j) => { const min = Math.max(Math.ceil(r.length / 2), 1 + r.reduce((a, x, z) => (x.k === "nueva" && x.w === e.w ? z : a), 0)); r.splice(Math.min(r.length, min + Math.floor(((r.length - min) * (j + 1)) / (E.length + .5))), 0, e); }); return r;
   }
@@ -255,7 +262,7 @@
     ses.cola.forEach((e, j) => (e.o = j));
     el.querySelector("[data-salir]").onclick = () => preguntarSalir(); requestAnimationFrame(() => el.classList.add("ver")); setTimeout(() => el.classList.add("ver"), 60); mostrar(); [250, 1200].forEach((t) => setTimeout(vigilar, t)); alTeclado();
   }
-  function cerrarSes(ya) { if (!ses) return; callar(); const el = ses.el; ses = null; document.documentElement.classList.remove("cu-abierta"); if (ya) el.remove(); else { el.classList.remove("ver"); setTimeout(() => el.remove(), 260); } }
+  function cerrarSes(ya) { if (!ses) return; if (window.Oido) window.Oido.cancelar(); callar(); const el = ses.el; ses = null; document.documentElement.classList.remove("cu-abierta"); if (ya) el.remove(); else { el.classList.remove("ver"); setTimeout(() => el.remove(), 260); } }
   // Con el teclado abierto la lección se achica, para que el botón de comprobar quede a la vista
   function alTeclado() { const v = window.visualViewport; if (!v || !ses) return; const el = ses.el, ab = innerHeight - v.height > 120 && !!el.querySelector("input:focus"); el.classList.toggle("teclado", ab); el.style.height = ab ? Math.round(v.height) + "px" : ""; el.style.top = ab ? Math.round(v.offsetTop) + "px" : ""; el.style.bottom = ab ? "auto" : ""; }
   if (window.visualViewport) ["resize", "scroll"].forEach((q) => visualViewport.addEventListener(q, alTeclado));
@@ -280,14 +287,14 @@
     const e = ses.cola[ses.n]; if (!e) return terminar(); barraP();
     const m = $("main"), f = $("footer"); f.className = ""; const r = f.querySelector(".cu-res"); if (r) r.remove(); m.scrollTop = 0;
     m.classList.remove("entra", "bien", "mal"); void m.offsetWidth; m.classList.add("entra");
-    ({ nueva: pNueva, nl: pLetra, nv: pVocal, el: pElegir, sel: pSel, par: pPares, ar: pArmar, co: pCompletar, lt: pLetras, esc: pEscribir, vf: pVF, di: pDialogo })[e.k](e, m);
+    ({ nueva: pNueva, nl: pLetra, nv: pVocal, el: pElegir, sel: pSel, par: pPares, ar: pArmar, co: pCompletar, lt: pLetras, esc: pEscribir, vf: pVF, di: pDialogo, ha: pHablar, ch: pCharla })[e.k](e, m);
     m.querySelectorAll("[data-oir]").forEach((b) => (b.onclick = () => decir(e.dice || (e.w || e.s).t, false, b))); m.querySelectorAll("[data-oirl]").forEach((b) => (b.onclick = () => decir(e.dice || (e.w || e.s).t, true, b)));
     m.querySelectorAll("[data-pis]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); m.querySelectorAll(".cu-glo").forEach((g) => g.remove()); const g = document.createElement("span"); g.className = "cu-glo"; g.dir = "auto"; g.textContent = b.dataset.pis; b.appendChild(g); setTimeout(() => g.remove(), 2200); }));
     if (e.audio || e.auto) setTimeout(() => { if (ses && ses.cola[ses.n] === e && C().op.aud) decir(e.dice || (e.w || e.s).t); }, 260);
   }
   // Si un ejercicio no se puede dibujar, se saltea: la lección nunca queda en blanco
   function mostrar() {
-    if (!ses) return; callar();
+    if (!ses) return; if (window.Oido) window.Oido.cancelar(); callar();
     for (let z = 0; z < 6; z++) {
       try { dibujar(); return; } catch (er) { console.error("curso", er); if (!ses) return; if (ses.cola[ses.n]) { ses.cola.splice(ses.n, 1); ses.total = Math.max(1, ses.total - 1); } else break; }
     }
@@ -497,6 +504,98 @@
     pie(SIG(), true, mas);
   }
 
+  /* ---------- Hablar: el micrófono y las charlas ----------
+     La app ya sabe qué se puede contestar: compara lo grabado con esas frases, en el teléfono y sin internet. */
+  const puedeHablar = () => !!(window.Oido && window.Oido.hay());
+  let oidoYa = false; setTimeout(() => { try { if (puedeHablar() && (todo().he || todo().es)) window.VozPropia.oidoListo().then((s) => { oidoYa = !!s; }).catch(() => {}); } catch (e) { /* nada */ } }, 2500);
+  const cargarVozD = () => (VOZ ? Promise.resolve(VOZ) : fetch("data/curso-voz.json").then((z) => { if (!z.ok) throw 0; return z.json(); }).then((z) => (VOZ = z)));
+  const sinPar = (t) => String(t).replace(/\(.*?\)/g, "").trim();
+  const clavesVoz = (t, p) => { const m = VOZ && VOZ[dir()]; return m && (m[p] || m[sinN(t)] || m[sinPar(t)]) || null; };
+  let prep = null; // se baja y arranca una sola vez
+  const prepararOido = () => prep || (prep = cargarVozD().then(() => window.VozPropia.prepararOido()).then(() => { oidoYa = true; }).catch((e) => { prep = null; throw e; }));
+  // Frases ajenas para comparar: si lo que dijiste se parece más a una de estas, no era la respuesta
+  function senuelos(no, n) { const v = new Set(no), m = VOZ[dir()], k = Object.keys(m), r = []; for (let g = 0; r.length < n && g < 60; g++) { const x = uno(k); if (!v.has(x) && m[x].length <= 5) { v.add(x); r.push(m[x]); } } return r; }
+  // buenas: [{ s, fij }] → { i: cuál dijiste, ok, bien: palabra por palabra }
+  async function juzgar(pcm, buenas) {
+    const val = buenas.map((b, i) => { const c = clavesVoz(b.s.t, b.s.p); return [c && (b.fij ? c.slice(0, b.fij) : c), i]; }).filter((x) => x[0]), otros = senuelos(buenas.map((b) => b.s.p), 4);
+    if (!val.length) throw new Error("sin claves"); const r = await window.VozPropia.oir(pcm, VOZ.ini[dir()], val.map((x) => x[0]).concat(otros));
+    let me = 0; val.forEach((_, k) => { if (r[k].m > r[me].m) me = k; }); const aj = Math.max(...r.slice(val.length).map((x) => x.m)), m = r[me].m;
+    return { i: val[me][1], ok: m > -2.7 && m > aj - .25, bien: r[me].w.map((q) => q > -3.4), m };
+  }
+  // Escrito a mano, para el que no puede hablar
+  const juzgarTxt = (txt, buenas) => { const i = buenas.findIndex((b) => { if (!b.fij) return corregirFrase(txt, b.s, "t"); const z = (x) => x.split(/\s+/).slice(0, b.fij).join(" "), q = txt.trim().split(/\s+/); return q.length > b.fij && corregirFrase(q.slice(0, b.fij).join(" "), Object.assign({}, b.s, { t: z(b.s.t), p: z(b.s.p) }), "t"); }); return { i: Math.max(0, i), ok: i >= 0, bien: [] }; };
+  const pintaPal = (w, bien) => verT(w).split(/\s+/).map((x, k) => `<span class="${bien && k < bien.length && !bien[k] ? "no" : ""}">${esc(x)}</span>`).join(" ");
+  const micSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>';
+  const barraMic = () => `<div class="cu-mic"><button class="cu-mic-b" data-mic aria-label="${esc(L("Hablar", "Speak", "לדבר"))}"><i></i>${micSvg}</button><p class="cu-mic-t" role="status"></p><div class="cu-mic-e" hidden><input class="cu-inp" ${dir() === "he" ? 'lang="he" dir="auto"' : 'lang="es" dir="ltr"'} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${esc(dir() === "he" ? L("En hebreo, o como suena: shalom", "In Hebrew, or as it sounds: shalom") : "בספרדית…")}"><button class="btn pri" data-manda>${esc(COMP())}</button></div></div>`;
+  // Conecta el botón del micrófono. alSaber(resultado) se llama con lo que se entendió
+  function atarMic(m, buenas, alSaber) {
+    const b = m.querySelector("[data-mic]"), t = m.querySelector(".cu-mic-t"), n = ses.n, vivo = () => ses && ses.n === n && b.isConnected, di = (x) => { if (vivo()) t.textContent = x; };
+    let ocupado = false; di(L("Tocá y hablá", "Tap and speak", "לחצו ודברו"));
+    const abrirTxt = (msj) => { m.querySelector(".cu-mic-e").hidden = false; b.hidden = true; di(msj || ""); const z = m.querySelector("[data-escr]"); if (z) z.remove(); };
+    b.onclick = async () => {
+      if (window.Oido.grabando()) return window.Oido.parar(); if (ocupado) return; ocupado = true; callar(); b.classList.add("prep");
+      try {
+        if (!prep || !oidoYa) {
+          const era = oidoYa; di(L("Preparando el oído…", "Getting ready to listen…", "מתכוננים להקשיב…"));
+          const no = era ? () => {} : window.VozPropia.alBajar((d) => { if (d.id === "oido" && d.total) di(L("Preparando el oído (una sola vez)…", "Getting ready (just once)…", "מתכוננים (פעם אחת)…") + " " + window.VozPropia.pct(d) + "%"); });
+          try { await prepararOido(); } finally { if (typeof no === "function") no(); }
+          if (!era) { ocupado = false; b.classList.remove("prep"); return di(L("¡Listo! Tocá y hablá", "Ready! Tap and speak", "מוכן! לחצו ודברו")); }
+        }
+        if (!vivo()) return; b.classList.remove("prep"); b.classList.add("graba"); di(L("Te escucho…", "Listening…", "מקשיבים…"));
+        const pcm = await window.Oido.grabar({ nivel: (v) => b.style.setProperty("--v", v) }); b.classList.remove("graba"); b.style.setProperty("--v", 0); if (!vivo()) return;
+        if (!pcm || pcm.length < 3200) { ocupado = false; return di(L("No escuché nada. Tocá y probá de nuevo", "I didn't hear anything. Tap and try again", "לא נשמע כלום. נסו שוב")); }
+        b.classList.add("prep"); di(L("A ver…", "Let's see…", "רגע…")); const r = await juzgar(pcm, buenas); if (!vivo()) return; b.classList.remove("prep"); ocupado = false; di(""); alSaber(r);
+      } catch (e) {
+        ocupado = false; if (!vivo()) return; b.classList.remove("prep", "graba"); const nom = e && e.name; console.warn("oido", nom, e && e.message);
+        if (nom === "NotAllowedError" || nom === "SecurityError") abrirTxt(L("Sin permiso para el micrófono. Dáselo en los ajustes del teléfono, o contestá escribiendo.", "No microphone permission. Allow it in your phone settings, or type your answer.", "אין הרשאה למיקרופון. אפשר לאשר בהגדרות, או לכתוב."));
+        else if (nom === "NotFoundError") abrirTxt(L("No encontré un micrófono. Contestá escribiendo.", "No microphone found. Type your answer.", "לא נמצא מיקרופון. אפשר לכתוב."));
+        else { console.error("oido", e); di(!navigator.onLine && !oidoYa ? L("La primera vez hace falta internet.", "The first time needs internet.", "בפעם הראשונה צריך אינטרנט.") : L("Algo falló. Tocá y probá de nuevo", "Something went wrong. Tap to retry", "משהו השתבש. נסו שוב")); }
+      }
+    };
+    const i = m.querySelector(".cu-mic-e input"), env = () => { if (i.value.trim()) alSaber(juzgarTxt(i.value, buenas)); }; m.querySelector("[data-manda]").onclick = env; i.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); env(); } }; i.onfocus = () => { setTimeout(alTeclado, 60); setTimeout(alTeclado, 400); }; i.onblur = () => setTimeout(alTeclado, 60);
+    if (!puedeHablar()) abrirTxt(""); else if (oidoYa) prepararOido().catch(() => {}); return { abrirTxt, di };
+  }
+  const NOENT = () => uno([L("No te entendí bien. Escuchala y probá otra vez.", "I didn't quite get that. Listen and try again.", "לא הבנתי. הקשיבו ונסו שוב."), L("Casi. Decilo un poco más despacio.", "Almost. Say it a bit slower.", "כמעט. קצת יותר לאט.")]);
+  // «Decilo en voz alta», adentro de las lecciones
+  function pHablar(e, m) {
+    const w = e.w; let fallos = 0;
+    m.innerHTML = `<h2>${esc(L("Decilo en voz alta", "Say it out loud", "אמרו בקול"))}</h2>${tarj(w)}<p class="cu-igual ch" ${atrN()}>${esc(w.n)}</p>${barraMic()}<button class="cu-txt" data-nomic>${esc(L("Ahora no puedo hablar", "I can't speak now", "אי אפשר לדבר עכשיו"))}</button>`;
+    pie(COMP(), false); cargarVozD().then(() => { if (!ses || ses.cola[ses.n] !== e) return;
+      const ctl = atarMic(m, [{ s: w, fij: 0 }], (r) => { if (r.ok) return resolver(e, true, sol(w)); if (++fallos >= 3) return resolver(e, false, sol(w)); son("no"); ctl.di(NOENT()); decir(w.t, fallos > 1); });
+    }).catch(() => avanzar());
+    m.querySelector("[data-nomic]").onclick = () => { if (window.Oido) window.Oido.cancelar(); cambiar((c) => { c.op.mic = false; }); ses.cola = ses.cola.filter((x, j) => j < ses.n || x.k !== "ha"); ses.total = Math.max(1, ses.cola.length); J().aviso(L("Listo, sin ejercicios de hablar. Se prenden de nuevo en Ajustes del curso.", "Speaking exercises are off. Turn them on in the course settings.", "תרגילי הדיבור כבויים.")); if (ses.n >= ses.cola.length) return avanzar(); mostrar(); };
+  }
+  const burb = (h, k) => `<div class="cu-bur ${h[1] ? "b" : "a"}"><button data-dl="${k}" ${atrT()}>${pintaPal(h[0], h[2])}</button>${fonH(h[0])}<small ${atrN()}>${esc(h[0].n)}</small></div>`;
+  // Una vuelta de charla: la app dice algo, vos contestás hablando, y ella te responde según lo que dijiste
+  function pCharla(e, m) {
+    const p = e.p, H = (ses.hist = ses.hist || []); let fallos = 0, listo = false; if (!e.puso) { H.push([p.a, 0]); e.puso = 1; }
+    const dia = () => H.map(burb).join(""), abajo = () => m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }), sigo = () => ses && ses.cola[ses.n] === e;
+    m.innerHTML = `<div class="cu-dia ch">${dia()}</div><div class="cu-toca"><h3>${esc(L("Te toca", "Your turn", "תורכם"))}</h3><p ${atrN()}>${esc(p.q)}</p><ul>${p.r.map((x, k) => `<li><button data-op="${k}"><span ${atrN()}>${esc(x.s.n)}</span><b ${atrT()} hidden>${esc(verT(x.s))}</b><i class="cu-fon" hidden>${esc(fon(x.s) || "")}</i></button></li>`).join("")}</ul><small class="cu-toca-t">${esc(p.r.length > 1 ? L("Elegí una y decila. Tocala si necesitás ver cómo se dice.", "Pick one and say it. Tap it to see how.", "בחרו אחת ואמרו אותה. לחצו כדי לראות איך אומרים.") : L("Tocala si necesitás ver cómo se dice.", "Tap it to see how to say it.", "לחצו כדי לראות איך אומרים."))}</small></div>${barraMic()}${puedeHablar() ? `<button class="cu-txt" data-escr>${esc(L("Prefiero escribir", "I'd rather type", "עדיף לכתוב"))}</button>` : ""}`;
+    const at = () => m.querySelectorAll("[data-dl]").forEach((d) => (d.onclick = () => decir(H[+d.dataset.dl][0].t))); at(); setTimeout(() => { if (sigo()) abajo(); }, 80);
+    const verOp = (k, habla) => { const b = m.querySelector(`[data-op="${k}"]`); if (!b) return; b.classList.add("abierta"); b.querySelector("b").hidden = false; if (C().op.fon) b.querySelector("i").hidden = false; if (habla) decir(p.r[k].s.t, fallos > 1); };
+    m.querySelectorAll("[data-op]").forEach((b) => (b.onclick = () => { if (!window.Oido || !window.Oido.grabando()) verOp(+b.dataset.op, true); }));
+    if (C().op.aud) setTimeout(() => { if (sigo() && !listo) decir(p.a.t); }, 320); pie(SIG(), false);
+    const cerrar = (x, bien, ok) => {
+      listo = true; H.push([x.s, 1, bien]); m.querySelectorAll(".cu-toca, .cu-mic, .cu-txt").forEach((z) => z.remove()); if (x.re) H.push([x.re, 0]);
+      m.querySelector(".cu-dia").innerHTML = dia(); at(); son(ok ? "ok" : "par"); ok ? ses.bien++ : ses.mal++; ses.hechos++; barraP(); if (x.re && C().op.aud) setTimeout(() => { if (sigo()) decir(x.re.t); }, 350);
+      if (!ok || !bien.every(Boolean)) (ses.flojas = ses.flojas || []).push(x.s); pie(SIG(), true, avanzar); setTimeout(() => { if (sigo()) abajo(); }, 60);
+    };
+    cargarVozD().catch(() => {}).then(() => { if (!sigo()) return;
+      const ctl = atarMic(m, p.r, (r) => {
+        if (listo) return; if (r.ok) return cerrar(p.r[r.i], r.bien, true); fallos++; son("no"); ctl.di(NOENT()); verOp(r.i, true);
+        if (fallos > 1 && !m.querySelector("[data-pasa]")) { m.insertAdjacentHTML("beforeend", `<button class="cu-txt" data-pasa>${esc(L("Seguir igual", "Continue anyway", "להמשיך בכל זאת"))}</button>`); m.querySelector("[data-pasa]").onclick = () => { if (window.Oido) window.Oido.cancelar(); cerrar(p.r[r.i], [], false); }; abajo(); }
+      });
+      const z = m.querySelector("[data-escr]"); if (z) z.onclick = () => { window.Oido.cancelar(); ctl.abrirTxt(""); z.remove(); abajo(); };
+    });
+  }
+  const armarCharla = (h) => h.p.map((p) => ({ k: "ch", p, w: null }));
+  const estCh = (c, h) => (c.ch || {})[h.id] || 0;
+  const filaCh = (c, h, ab) => `<a class="cu-ch${ab ? "" : " cerr"}" ${ab ? `href="#/hebreo/c-${h.id}"` : 'aria-disabled="true"'}><span class="cu-ch-i">${micSvg}</span><span><small>${esc(L("Charla con la app", "Talk with the app", "שיחה עם האפליקציה"))}</small><b>${esc(h.tit)}</b></span><em class="cu-ch-e" aria-label="${estCh(c, h)}/3">${[1, 2, 3].map((k) => `<i class="${estCh(c, h) >= k ? "si" : ""}">★</i>`).join("")}</em></a>`;
+  function pantallaCharlas() {
+    const { pintar, barra } = J(), c = C(); barra({ titulo: L("Charlas", "Conversations", "שיחות"), atras: "#/hebreo" });
+    pintar(`<div class="cu"><p class="hb-intro">${esc(L("La app te habla y vos le contestás en voz alta. Te escucha en el mismo teléfono: tu voz no sale de acá.", "The app speaks and you answer out loud. It listens on your phone: your voice never leaves it.", "האפליקציה מדברת ואתם עונים בקול. ההקשבה נעשית בטלפון עצמו, והקול לא יוצא ממנו."))}</p>${NIV().map((n) => { const l = CH.filter((h) => h.n === n[0]).sort((a, b) => (a.id[0] === b.id[0] ? 0 : a.id[0] === "c" ? -1 : 1)); return l.length ? `<h3 class="cu-ch-n">${esc(n[1])} <small dir="ltr">${l.filter((h) => estCh(c, h)).length}/${l.length}</small></h3>${l.map((h) => filaCh(c, h, true)).join("")}` : ""; }).join("")}</div>`);
+  }
+
   /* ---------- Final de la lección ---------- */
   function sumar(c, xp) {
     if (c.hoy.d !== dia()) c.hoy = { d: dia(), xp: 0 }; const antes = c.hoy.xp; c.hoy.xp += xp; c.xp += xp; c.dias = Object.assign({}, c.dias, { [dia()]: c.hoy.xp }); Object.keys(c.dias).sort((a, b) => nDia(a) - nDia(b)).slice(0, -14).forEach((k) => delete c.dias[k]);
@@ -507,6 +606,10 @@
     if (z.tipo === "pru") {
       const v = z.niv || {}, n = (v.A || 0) < 3 ? "A" : (v.B || 0) < 3 ? "B" : "C"; cambiar((c) => { c.niv = n; if (n === "A" && dir() === "he" && (v.A || 0) >= 1) c.ab.saludos = 1; }); vista = n;
       return fin("est", L("Listo, ya sé por dónde empezás", "Now we know where you start", "מצאנו את הרמה שלך"), `<p class="cu-exp">${esc(L("Tu nivel:", "Your level:", "הרמה שלך:"))} <b>${esc(NIV().find((x) => x[0] === n)[1])}</b>. ${esc(L("Lo podés cambiar cuando quieras.", "You can change it any time.", "אפשר לשנות מתי שרוצים."))}</p>`, []);
+    }
+    if (z.tipo === "cha") {
+      const nu = z.bien >= z.total ? 3 : z.bien * 2 >= z.total ? 2 : 1, fl = [...new Map((z.flojas || []).map((w) => [w.t, w])).values()]; cambiar((c) => { sumar(c, 15); c.lec++; c.ch = Object.assign({}, c.ch); c.ch[z.ch.id] = Math.max(nu, c.ch[z.ch.id] || 0); }); son("fin");
+      fin("fra", L("¡Buena charla!", "Good talk!", "שיחה יפה!"), fl.length ? `<p class="cu-exp">${esc(L("Para practicar un poco más:", "To practice a bit more:", "כדאי לתרגל עוד:"))}</p><ul class="cu-flo">${fl.map((w) => `<li><button data-dice="${esc(w.t)}" ${atrT()}>${esc(verT(w))}</button><span ${atrN()}>${esc(w.n)}</span></li>`).join("")}</ul>` : `<p class="cu-exp">${esc(L("Se te entendió todo.", "Everything you said was clear.", "הכול היה ברור."))}</p>`, [["+15", L("puntos", "points", "נקודות")], [`${z.bien}/${z.total}`, L("respuestas", "answers", "תשובות")], [min + (lg() === "he" ? " דק׳" : " min"), L("hablando", "talking", "של שיחה")]], fl.length ? () => empezar({ clave: z.clave, tipo: "cha", tit: z.tit, ch: z.ch, ejs: armarCharla(z.ch) }) : null); atarDice(ses.el); return;
     }
     const exa = z.tipo === "exa" || z.tipo === "sal", paso = !exa || pct >= 80; let inf = {};
     const xp = paso ? (exa ? 20 : 10) + (pct === 100 ? 5 : 0) + Math.min(5, Math.floor(z.segM / 4)) : 3;
@@ -574,7 +677,8 @@
     pintar(`<div class="cu niv-${vista}"><div class="cu-cab"><button class="cu-dato fue${r ? " si" : ""}" data-prog>${ic("fue")}<span><b>${r}</b><small>${esc(r === 1 ? L("día", "day", "יום") : L("días", "days", "ימים"))}</small></span></button><button class="cu-dato" data-prog>${ic("est")}<span><b class="${num(4, c.xp)}">${c.xp}</b><small>${esc(L("puntos", "points", "נקודות"))}</small></span></button><button class="cu-dato meta" data-prog><span class="cu-anillo" style="--p:${p}">${p >= 1 ? ic("ok") : ""}</span><span><b dir="ltr">${Math.min(hoy, 999)}/${c.meta}</b><small>${esc(L("hoy", "today", "היום"))}</small></span></button></div>
       <div class="cu-nivs" role="group">${v.map((x, i) => `<button data-nv="${x[0]}" aria-pressed="${x[0] === vista}"><img src="assets/ui/niv-${imgs[i]}.webp" alt="" width="192" height="192"><span>${esc(x[1])}</span></button>`).join("")}</div>
       <div class="cu-acc"><a href="#/hebreo/repaso" class="${ven ? "hay" : ""}">${ic("rep")}<span>${esc(L("Repasar", "Review", "חזרה"))}</span>${ven ? `<em>${ven > 99 ? "99+" : ven}</em>` : ""}</a><a href="#/hebreo/palabras">${ic("lib")}<span>${esc(L("Palabras", "Words", "המילים שלי"))}</span></a>${dir() === "he" ? `<a href="#/hebreo/letras"><b lang="he" class="cu-alef">א</b><span>${esc(L("Letras", "Letters"))}</span></a>` : ""}<button data-aju>${ic("aju")}<span>${esc(L("Ajustes", "Settings", "הגדרות"))}</span></button></div>
-      ${us.map((u, k) => { const ab = abierta(c, u), n = (c.h[u.id] || []).filter(Boolean).length; return `<section class="cu-uni${ab ? "" : " cerr"}" id="cu-${u.id}"><header><div><small>${esc(L("Unidad", "Unit", "יחידה"))} ${k + 1}${n ? ` · ${n}/${NLEC}` : ""}</small><h2>${esc(u.tit)}</h2><p><bdi>${esc(u.sub)}</bdi></p>${ab ? `<span class="cu-pro"><i style="width:${Math.round(n / NLEC * 100)}%"></i></span>` : ""}</div><button data-guia="${u.id}">${ic("lib")}<span>${esc(L("Guía", "Guide", "מדריך"))}</span></button></header>${ab ? "" : `<button class="cu-salto" data-salto="${u.id}">${esc(L("Rendir para saltar hasta acá", "Test out to jump here", "מבחן קצר כדי לדלג לכאן"))}</button>`}<div class="cu-cam">${Array.from({ length: NLEC }, (_, i) => nodo(u, i, ab)).join("")}</div></section>`; }).join("")}
+      ${CH.length ? `<a class="cu-ch-gran" href="#/hebreo/charlas"><span class="cu-ch-i">${micSvg}</span><span><b>${esc(L("Charlas habladas", "Spoken conversations", "שיחות בקול"))}</b><small>${esc(L("La app te pregunta y vos contestás hablando", "The app asks and you answer out loud", "האפליקציה שואלת ואתם עונים בקול"))}</small></span><em dir="ltr">${CH.filter((h) => estCh(c, h)).length}/${CH.length}</em></a>` : ""}
+      ${us.map((u, k) => { const ab = abierta(c, u), n = (c.h[u.id] || []).filter(Boolean).length; return `<section class="cu-uni${ab ? "" : " cerr"}" id="cu-${u.id}"><header><div><small>${esc(L("Unidad", "Unit", "יחידה"))} ${k + 1}${n ? ` · ${n}/${NLEC}` : ""}</small><h2>${esc(u.tit)}</h2><p><bdi>${esc(u.sub)}</bdi></p>${ab ? `<span class="cu-pro"><i style="width:${Math.round(n / NLEC * 100)}%"></i></span>` : ""}</div><button data-guia="${u.id}">${ic("lib")}<span>${esc(L("Guía", "Guide", "מדריך"))}</span></button></header>${ab ? "" : `<button class="cu-salto" data-salto="${u.id}">${esc(L("Rendir para saltar hasta acá", "Test out to jump here", "מבחן קצר כדי לדלג לכאן"))}</button>`}<div class="cu-cam">${Array.from({ length: NLEC }, (_, i) => nodo(u, i, ab)).join("")}</div>${CH.filter((h) => h.u === u.id).map((h) => filaCh(c, h, ab)).join("")}</section>`; }).join("")}
       ${act ? "" : `<p class="cu-exp cu-finniv">${esc(L("¡Terminaste este nivel! Seguí con el próximo o repetí lecciones para juntar las tres estrellas.", "You finished this level! Go on to the next or repeat lessons for all three stars.", "סיימתם את הרמה! אפשר להמשיך לבאה."))}</p>`}</div>`);
     document.querySelectorAll("[data-nv]").forEach((b) => (b.onclick = () => { vista = b.dataset.nv; const y = scrollY; camino(); scrollTo(0, y); const z = document.querySelector(".cu"); if (z) z.classList.add("cambia"); }));
     document.querySelectorAll("[data-guia]").forEach((b) => (b.onclick = () => hojaGuia(porId(b.dataset.guia)))); document.querySelectorAll("[data-salto]").forEach((b) => (b.onclick = () => { location.hash = "#/hebreo/s-" + b.dataset.salto; }));
@@ -607,7 +711,7 @@
     const sw = (k, i, t, s) => `<label class="cu-sw"><em>${i}</em><span><b>${esc(t)}</b><small>${esc(s)}</small></span><input type="checkbox" data-op="${k}" ${c.op[k] ? "checked" : ""}></label>`, let_ = (x) => `<b lang="he">${x}</b>`;
     J().abrirHoja(`<div class="cu-guia cu-ajs"><h2>${esc(L("Ajustes del curso", "Course settings", "הגדרות הקורס"))}</h2><h3>${esc(L("Meta de cada día", "Daily goal", "יעד יומי"))}</h3><div class="cu-metas">${[[20, 5], [40, 10], [60, 15], [100, 25]].map((x) => `<button data-mt="${x[0]}" aria-pressed="${c.meta === x[0]}"><b dir="ltr">${x[1]}</b><small>${lg() === "he" ? "דקות" : "min"}</small></button>`).join("")}</div>
       <h3>${esc(L("En las lecciones", "In lessons", "בשיעורים"))}</h3><div class="cu-grupo">
-      ${sw("fon", ic("fra"), L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", let_("אָ"), L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("esc", ic("lap"), L("Ejercicios de escribir", "Typing exercises", "תרגילי כתיבה"), L("Perdona los errores de tipeo", "Typos are forgiven", "שגיאות הקלדה לא נחשבות"))}${sw("aud", ic("oir"), L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Usa la voz de tu teléfono", "Uses your phone's voice", "בקול של הטלפון") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", ic("alt"), L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}</div>
+      ${sw("fon", ic("fra"), L("Ver cómo se pronuncia", "Show pronunciation", "הצגת ההגייה"), he ? L("El hebreo escrito con nuestras letras", "Hebrew in Latin letters") : "ספרדית באותיות עבריות")}${he ? sw("nik", let_("אָ"), L("Ver los puntitos", "Show vowels"), L("Sacalos para leer como en la calle", "Hide them to read like in the street")) : ""}${sw("esc", ic("lap"), L("Ejercicios de escribir", "Typing exercises", "תרגילי כתיבה"), L("Perdona los errores de tipeo", "Typos are forgiven", "שגיאות הקלדה לא נחשבות"))}${puedeHablar() ? sw("mic", micSvg, L("Ejercicios de hablar", "Speaking exercises", "תרגילי דיבור"), L("Decís la palabra y la app te corrige", "Say the word and the app checks it", "אומרים את המילה והאפליקציה בודקת")) : ""}${sw("aud", ic("oir"), L("Ejercicios de audio", "Audio exercises", "תרגילי שמע"), hayVoz() ? L("Escuchás y contestás", "Listen and answer", "מקשיבים ועונים") : L("Tu teléfono no tiene voz para este idioma", "Your phone has no voice for this language", "אין קול לשפה הזאת בטלפון"))}${sw("son", ic("alt"), L("Sonidos", "Sounds", "צלילים"), L("Al acertar y al terminar", "When you get it right and finish", "כשעונים נכון"))}</div>
       <h3>${esc(L("Tu nivel", "Your level", "הרמה שלכם"))}</h3><button class="cu-grupo cu-niv" data-nivel><img src="assets/ui/niv-${img}.webp" alt="" width="192" height="192"><span><b>${esc(v[ni][1])}</b><small>${esc(v[ni][2])}</small></span><em>${esc(L("Cambiar", "Change", "שינוי"))}</em></button><button class="cu-txt" data-cero>${esc(L("Empezar de cero", "Start over", "התחלה מחדש"))}</button></div>`, () => {
       const h = document.getElementById("hoja"); h.querySelectorAll("[data-op]").forEach((i) => (i.onchange = () => cambiar((x) => { x.op[i.dataset.op] = i.checked; }))); h.querySelectorAll("[data-mt]").forEach((b) => (b.onclick = () => { cambiar((x) => { x.meta = +b.dataset.mt; }); h.querySelectorAll("[data-mt]").forEach((y) => y.setAttribute("aria-pressed", String(y === b))); son("toca"); if (!ses) camino(); }));
       h.querySelector("[data-nivel]").onclick = () => { J().cerrarHoja(); bienvenida(); }; const z = h.querySelector("[data-cero]"); z.onclick = () => { if (!z.dataset.si) { z.dataset.si = 1; z.textContent = L("¿Seguro? Se borra todo tu progreso. Tocá de nuevo", "Sure? This erases your progress. Tap again", "בטוח? הכול יימחק. לחצו שוב"); z.classList.add("rojo"); return; } guardar(VACIO()); vista = ""; J().cerrarHoja(); bienvenida(); };
@@ -619,14 +723,16 @@
   }
   function pantalla(sub) {
     cargar().then(() => {
-      sub = sub || ""; const c = C(), x = /^([xs])-([a-z0-9]+)(?:-(\d))?$/.exec(sub), sesion = x || sub === "repaso" || sub === "prueba";
+      sub = sub || ""; const c = C(), x = /^([xsc])-([a-z0-9]+)(?:-(\d))?$/.exec(sub), sesion = x || sub === "repaso" || sub === "prueba";
       if (!sesion) cerrarSes();
       if (sub === "palabras") return pantallaPalabras();
+      if (sub === "charlas") return pantallaCharlas();
       if (!sesion) return c.niv ? camino() : bienvenida();
       if (ses && ses.clave === sub) return; // la app repintó sola: la lección sigue
       if (!document.querySelector(".cu, .cu-bien")) { if (c.niv) camino(); else bienvenida(); }
       if (sub === "prueba") return empezar({ clave: sub, tipo: "pru", tit: L("Prueba de nivel", "Level test", "מבחן רמה"), ejs: armarPrueba() });
       if (sub === "repaso") { const e = armarRepaso(); if (!e.length) { J().aviso(L("Todavía no hay palabras para repasar. Hacé una lección primero.", "Nothing to review yet. Do a lesson first.", "עוד אין מה לחזור.")); return irCurso(); } return empezar({ clave: sub, tipo: "rep", tit: L("Repaso", "Review", "חזרה"), ejs: e }); }
+      if (x[1] === "c") { const h = CH.find((z) => z.id === x[2]); return h ? empezar({ clave: sub, tipo: "cha", tit: h.tit, ch: h, ejs: armarCharla(h) }) : irCurso(); }
       const u = porId(x[2]), i = +(x[3] || 0); if (!u || i >= NLEC || (x[1] === "x" && !libre(c, u, i))) return irCurso(); vista = u.n;
       empezar(x[1] === "s" ? { clave: sub, tipo: "sal", tit: u.tit, u, ejs: armarSalto(u) } : { clave: sub, tipo: i === NLEC - 1 ? "exa" : "lec", tit: u.tit, u, i, ejs: armarLeccion(u, i) });
     }).catch((e) => { console.error(e); J().aviso(L("No se pudo cargar. Probá de nuevo.", "Couldn't load. Try again.", "הטעינה נכשלה.")); });
@@ -634,5 +740,5 @@
   window.addEventListener("hashchange", () => { if (ses && !location.hash.startsWith("#/hebreo/")) cerrarSes(); });
   // Una palabra para el destacado del día
   const palabraDelDia = (n) => cargar().then(() => { const l = U.filter((u) => u.let == null && "AB".includes(u.n)).flatMap((u) => u.w), w = l[(n * 11) % l.length]; return { t: w.t, n: w.n, f: fon(w) }; });
-  window.Curso = { pantalla, unir, palabraDelDia, _: { cargar, U: () => U, armarLeccion, armarSalto, armarPrueba, C, cambiar, ses: () => ses, empezar, mostrar, fichas, plano, enHebreo, NLEC, corregir, corregirFrase, suena, fon, armarRepaso } };
+  window.Curso = { pantalla, unir, palabraDelDia, _: { cargar, CH: () => CH, juzgar, prepararOido, juzgarTxt, U: () => U, armarLeccion, armarSalto, armarPrueba, C, cambiar, ses: () => ses, empezar, mostrar, fichas, plano, enHebreo, NLEC, corregir, corregirFrase, suena, fon, armarRepaso } };
 })();

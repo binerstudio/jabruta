@@ -4,11 +4,13 @@ importScripts("../assets/voz/ort.wasm.min.js");
 const BASE = new URL("../assets/voz/", self.location).href, CAJA = "jabruta-voz-1";
 ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = BASE;
 // Cuánto pesa cada archivo (el servidor los manda comprimidos y no lo dice)
-const PESO = {"b3-dur-0.bin": 1524267, "b3-forma-0.bin": 16520018, "b3-forma-1.bin": 16520018, "b3-forma-2.bin": 16520018, "b3-forma-3.bin": 16520018, "b3-son-0.bin": 16975652, "b3-son-1.bin": 16975652, "b3-son-2.bin": 16975652, "b3-texto-0.bin": 7390906, "b3-voces.bin": 361984, "zevulun.onnx": 16647888, "ort-wasm-simd-threaded.wasm": 14848852, "reuben2.onnx": 16647888};
+const PESO = {"b3-dur-0.bin": 1524267, "b3-forma-0.bin": 16520018, "b3-forma-1.bin": 16520018, "b3-forma-2.bin": 16520018, "b3-forma-3.bin": 16520018, "b3-son-0.bin": 16975652, "b3-son-1.bin": 16975652, "b3-son-2.bin": 16975652, "b3-texto-0.bin": 7390906, "b3-voces.bin": 361984, "oido-d-0.bin": 15230536, "oido-d-1.bin": 15230535, "oido-e-0.bin": 16529900, "ort-wasm-simd-threaded.wasm": 14848852, "reuben2.onnx": 16647888, "zevulun.onnx": 16647888};
 const MOTOR = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
 const B3 = {"dur": ["b3-dur-0.bin"], "texto": ["b3-texto-0.bin"], "forma": ["b3-forma-0.bin", "b3-forma-1.bin", "b3-forma-2.bin", "b3-forma-3.bin"], "onda": ["b3-son-0.bin", "b3-son-1.bin", "b3-son-2.bin"]}, B3V = "b3-voces.bin";
 const B3ID = {"_": 0, "^": 1, "$": 2, " ": 3, "!": 4, "'": 5, "(": 6, ")": 7, ",": 8, "-": 9, ".": 10, ":": 11, ";": 12, "?": 13, "a": 14, "b": 15, "c": 16, "d": 17, "e": 18, "f": 19, "h": 20, "i": 21, "j": 22, "k": 23, "l": 24, "m": 25, "n": 26, "o": 27, "p": 28, "q": 29, "r": 30, "s": 31, "t": 32, "u": 33, "v": 34, "w": 35, "x": 36, "y": 37, "z": 38, "æ": 39, "ç": 40, "ð": 41, "ø": 42, "ħ": 43, "ŋ": 44, "œ": 45, "ǀ": 46, "ǁ": 47, "ǃ": 49, "ɐ": 50, "ɑ": 51, "ɒ": 52, "ɓ": 53, "ɔ": 54, "ɕ": 55, "ɖ": 56, "ɗ": 57, "ɘ": 58, "ə": 59, "ɚ": 60, "ɛ": 61, "ɜ": 62, "ɞ": 63, "ɟ": 64, "ɠ": 65, "ɡ": 66, "ɢ": 67, "ɣ": 68, "ɤ": 69, "ɥ": 70, "ɦ": 71, "ɧ": 72, "ɨ": 73, "ɪ": 74, "ɫ": 75, "ɬ": 76, "ɭ": 77, "ɮ": 78, "ɯ": 79, "ɰ": 80, "ɱ": 81, "ɲ": 82, "ɳ": 83, "ɴ": 84, "ɵ": 85, "ɶ": 86, "ɸ": 87, "ɹ": 88, "ɺ": 89, "ɻ": 90, "ɽ": 91, "ɾ": 92, "ʀ": 93, "ʁ": 94, "ʂ": 95, "ʃ": 96, "ʄ": 97, "ʈ": 98, "ʉ": 99, "ʊ": 100, "ʋ": 101, "ʌ": 102, "ʍ": 103, "ʎ": 104, "ʏ": 105, "ʐ": 106, "ʑ": 107, "ʒ": 108, "ʔ": 109, "ʕ": 110, "ʘ": 111, "ʙ": 112, "ʛ": 113, "ʜ": 114, "ʝ": 115, "ʟ": 116, "ʡ": 117, "ʢ": 118, "ʲ": 119, "ˈ": 120, "ˌ": 121, "ː": 122, "ˑ": 123, "˞": 124, "β": 125, "θ": 126, "χ": 127, "ᵻ": 128, "ⱱ": 129, "0": 130, "1": 131, "2": 132, "3": 133, "4": 134, "5": 135, "6": 136, "7": 137, "8": 138, "9": 139, "̧": 140, "̃": 141, "̪": 142, "̯": 143, "̩": 144, "ʰ": 145, "ˤ": 146, "ε": 147, "↓": 148, "#": 149, "\"": 150, "↑": 151, "̺": 152, "̻": 153, "g": 154, "ʦ": 155, "X": 156, "A": 157, "B": 158, "C": 159, "D": 160, "E": 161, "F": 162, "G": 163, "H": 164, "I": 165, "J": 166, "K": 167, "L": 168, "M": 169, "N": 170, "O": 171, "P": 172, "Q": 173, "R": 174, "S": 175, "T": 176, "U": 177, "V": 178, "W": 179, "Y": 180, "Z": 181, "ʤ": 182, "ɝ": 183, "ʧ": 184, "ʼ": 185, "ʴ": 186, "ʱ": 187, "ʷ": 188, "ˠ": 189, "→": 190, "↗": 191, "↘": 192, "¡": 193, "¿": 194, "…": 195, "«": 196, "»": 197, "*": 198, "~": 199, "/": 200, "\\": 201, "&": 202, "͡": 203, "͜": 204, "̥": 205, "̬": 206, "̹": 207, "̜": 208, "̝": 209, "̞": 210, "̟": 211, "̠": 212, "̰": 213, "̴": 214, "̚": 215, "̘": 216, "̙": 217, "͈": 218, "̆": 219, "̈": 220, "̛": 221, "̤": 222, "̼": 223, "ˀ": 224, "ˁ": 225, "ʾ": 226, "ʿ": 227, "ʻ": 228, "ˉ": 229, "ˊ": 230, "ˋ": 231, "ˆ": 232, "˥": 233, "˦": 234, "˧": 235, "˨": 236, "˩": 237, "̀": 238, "́": 239, "̂": 240, "̄": 241, "̌": 242, "̇": 243, "ʣ": 244, "": 245, "": 246, "": 247, "": 248, "": 249, "": 250, "": 251, "": 252, "": 253, "": 254, "<": 255, ">": 48};
-const archivosDe = (d) => MOTOR.concat(d.b3 ? Object.values(B3).flat().concat(B3V) : [d.archivo]);
+// El oído: reconoce si dijiste bien una frase que la app ya conoce (Whisper tiny, licencia MIT). La voz no sale del teléfono
+const OIDO = { e: ["oido-e-0.bin"], d: ["oido-d-0.bin", "oido-d-1.bin"] };
+const archivosDe = (d) => MOTOR.concat(d.oido ? Object.values(OIDO).flat() : d.b3 ? Object.values(B3).flat().concat(B3V) : [d.archivo]);
 async function guardado(nombre) { try { const g = await (await caches.open(CAJA)).match(BASE + nombre); return g || null; } catch (e) { return null; } }
 // Si la red falla, prueba dos veces más antes de darse por vencida
 async function traer(nombre, aviso) { for (let i = 0; ; i++) { try { return await traerUna(nombre, aviso); } catch (e) { if (i > 1 || navigator.onLine === false) throw e; await new Promise((r) => setTimeout(r, 900 * (i + 1))); } } }
@@ -32,12 +34,13 @@ async function juntar(d) {
   return (a) => (sueltos[a] ? Promise.resolve(sueltos[a]) : traer(a));
 }
 const OP = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
-let piper = null, piperId = "", b3 = null;
+let piper = null, piperId = "", b3 = null, oido = null;
 async function base(leer) { if (!ort.env.wasm.wasmBinary) ort.env.wasm.wasmBinary = await leer(MOTOR[1]); }
 async function pegar(leer, l) { if (l.length === 1) return leer(l[0]); const t = new Uint8Array(l.reduce((n, a) => n + PESO[a], 0)); let o = 0; for (const a of l) { const b = new Uint8Array(await leer(a)); t.set(b, o); o += b.length; } return t; }
 async function preparar(d) {
-  if (d.b3 ? b3 : piper && piperId === d.id) return;
+  if (d.oido ? oido : d.b3 ? b3 : piper && piperId === d.id) return;
   const leer = await juntar(d); await base(leer);
+  if (d.oido) { const m = {}; for (const k of ["e", "d"]) m[k] = await ort.InferenceSession.create(await pegar(leer, OIDO[k]), OP); oido = m; return; }
   if (d.b3) {
     const m = {}; for (const k of Object.keys(B3)) m[k] = await ort.InferenceSession.create(await pegar(leer, B3[k]), OP);
     m.voces = new Float32Array(await leer(B3V)); b3 = m; return;
@@ -77,6 +80,35 @@ function limpiar(a, hz) {
 // Archivos viejos que ya no se usan
 const VIEJOS = ["b3-onda-0.bin", "b3-onda-1.bin", "shimon.onnx", "iosef.onnx", "david.onnx", "reuben.onnx"];
 caches.open(CAJA).then((c) => VIEJOS.forEach((v) => c.delete(BASE + v))).catch(() => {});
+// Espectro del audio (80 bandas, 100 cuadros por segundo), como lo espera el reconocedor
+let MF = null, COS = null, SEN = null, VEN = null;
+function bandas(y, seg) {
+  const N = 400, K = 201, B = 80;
+  if (!MF) {
+    const hz = (m) => (m < 15 ? 200 / 3 * m : 1000 * Math.exp(Math.log(6.4) / 27 * (m - 15))), top = 15 + Math.log(8) * 27 / Math.log(6.4), P = Array.from({ length: B + 2 }, (_, i) => hz(top * i / (B + 1)));
+    MF = []; for (let b = 0; b < B; b++) { const r = []; for (let k = 0; k < K; k++) { const f = k * 40, v = Math.max(0, Math.min((f - P[b]) / (P[b + 1] - P[b]), (P[b + 2] - f) / (P[b + 2] - P[b + 1]))) * 2 / (P[b + 2] - P[b]); if (v > 0) r.push([k, v]); } MF.push(r); }
+    COS = new Float32Array(N); SEN = new Float32Array(N); VEN = new Float32Array(N); for (let i = 0; i < N; i++) { COS[i] = Math.cos(2 * Math.PI * i / N); SEN[i] = Math.sin(2 * Math.PI * i / N); VEN[i] = .5 - .5 * COS[i]; }
+  }
+  const T = Math.round(seg * 100), n = T * 160, x = new Float32Array(n + N); x.set(y.subarray(0, n), 200); for (let i = 1; i <= 200; i++) x[200 - i] = y[i] || 0;
+  const o = new Float32Array(B * T), pw = new Float32Array(K), v = new Float32Array(N); let mx = -99;
+  for (let t = 0; t < T; t++) {
+    let hay = 0; for (let i = 0; i < N; i++) { v[i] = x[t * 160 + i] * VEN[i]; hay += v[i] * v[i]; }
+    if (hay < 1e-12) pw.fill(0); else for (let k = 0; k < K; k++) { let a = 0, b = 0, j = 0; for (let i = 0; i < N; i++) { a += v[i] * COS[j]; b += v[i] * SEN[j]; j += k; if (j >= N) j -= N; } pw[k] = a * a + b * b; }
+    for (let b = 0; b < B; b++) { let q = 0; for (const [k, w] of MF[b]) q += pw[k] * w; const l = Math.log10(Math.max(q, 1e-10)); o[b * T + t] = l; if (l > mx) mx = l; }
+  }
+  for (let i = 0; i < o.length; i++) o[i] = (Math.max(o[i], mx - 8) + 4) / 4; return { o, T };
+}
+// Para cada frase candidata, cuánto se parece lo que se oyó, palabra por palabra (0 es perfecto; más negativo, peor)
+async function escuchar(d) {
+  const seg = Math.min(28, Math.ceil((d.pcm.length / 16000 + 1.2) * 50) / 50), { o, T } = bandas(d.pcm, seg);
+  const h = (await oido.e.run({ [oido.e.inputNames[0]]: F(o, [1, 80, T]) }))[oido.e.outputNames[0]], r = [];
+  for (const c of d.frases) {
+    const pl = c.flat(), ids = d.ini.concat(pl), g = (await oido.d.run({ input_ids: L(ids, [1, ids.length]), encoder_hidden_states: h })).logits, V = g.dims[2], z = g.data, lp = [];
+    pl.forEach((id, k) => { const a = (d.ini.length - 1 + k) * V; let m = -1e9; for (let i = 0; i < V; i++) if (z[a + i] > m) m = z[a + i]; let q = 0; for (let i = 0; i < V; i++) q += Math.exp(z[a + i] - m); lp.push(z[a + id] - m - Math.log(q)); });
+    let k = 0; r.push({ m: lp.reduce((a, b) => a + b, 0) / Math.max(1, lp.length), w: c.map((w) => { let q = 0; w.forEach(() => { q += lp[k++]; }); return q / Math.max(1, w.length); }) });
+  }
+  return r;
+}
 let cola = Promise.resolve();
 self.onmessage = (e) => {
   const d = e.data, mal = (err) => postMessage({ t: "error", n: d.n, e: String((err && err.message) || err) });
@@ -85,7 +117,8 @@ self.onmessage = (e) => {
   if (d.t === "bajar") { juntar(d).then(() => postMessage({ t: "listo", n: d.n })).catch(mal); return; }
   cola = cola.then(async () => {
     try {
-      await preparar(d); const { a, dur } = await (d.b3 ? decirB3(d) : decirPiper(d));
+      await preparar(d); if (d.t === "preparar") return postMessage({ t: "listo", n: d.n }); if (d.oido) return postMessage({ t: "oido", n: d.n, r: await escuchar(d) });
+      const { a, dur } = await (d.b3 ? decirB3(d) : decirPiper(d));
       limpiar(a, d.b3 ? 44100 : 22050);
       // Volumen parejo y con aire: ninguna frase llega al tope, así el parlante del teléfono no satura
       const pcm = new Int16Array(a.length); let mx = .02, sq = 0, nq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > mx) mx = v; if (v > .01) { sq += v * v; nq++; } }

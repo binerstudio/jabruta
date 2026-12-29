@@ -1,0 +1,363 @@
+# ropa|A|La ropa|Clothes|בגדים
+חולצה=camisa=shirt;מכנסיים=pantalón=pants;נעליים=zapatos=shoes;כובע=sombrero=hat;כיפה=kipá=kippah;מעיל=abrigo=coat;חליפה=traje=suit;שמלה=vestido=dress;גרביים=medias=socks;חגורה=cinturón=belt;משקפיים=anteojos=glasses;בגד=prenda=garment
+> אני לובש חולצה לבנה=Me pongo una camisa blanca=I am wearing a white shirt
+> איפה הנעליים שלי?=¿Dónde están mis zapatos?=Where are my shoes?
+> הכובע שלו שחור=Su sombrero es negro=His hat is black
+> קר היום, קח מעיל=Hoy hace frío, llevá un abrigo=It's cold today, take a coat
+> הכיפה על השולחן=La kipá está sobre la mesa=The kippah is on the table
+> יש לי חליפה חדשה לשבת=Tengo un traje nuevo para Shabat=I have a new suit for Shabbat
+> הגרביים רטובים=Las medias están mojadas=The socks are wet
+> אני לא רואה בלי משקפיים=No veo sin anteojos=I can't see without glasses
+? Ponerse ropa es לובש, pero cada cosa tiene su verbo: נועל נעליים (zapatos) y חובש כובע (sombrero). | Las cosas que van de a dos terminan en -áim: נעליים, גרביים, מכנסיים.
+¿ בספרדית אומרים ponerse לכל בגד: me pongo la camisa, me pongo los zapatos.
+@ Llegamos tarde|We're late|אנחנו מאחרים
+- למה אתה לא מוכן?=¿Por qué no estás listo?=Why aren't you ready?
+- אני לא מוצא את הנעליים=No encuentro los zapatos=I can't find my shoes
+- הן ליד הדלת=Están al lado de la puerta=They are by the door
+- תודה, אני בא עכשיו=Gracias, ya voy=Thanks, I'm coming now
+Q ¿Qué no encuentra?=Los zapatos*El abrigo|What can't he find?=The shoes*The coat|מה הוא לא מוצא?=את הנעליים*את המעיל
+
+# animales|A|Los animales|Animals|בעלי חיים
+כלב=perro=dog;חתול=gato=cat;פרה=vaca=cow;כבש=oveja=sheep;עז=cabra=goat;סוס=caballo=horse;חמור=burro=donkey;ציפור=pájaro=bird;אריה=león=lion;נחש=serpiente=snake;יונה=paloma=dove;תרנגול=gallo=rooster
+> הכלב של השכן גדול=El perro del vecino es grande=The neighbor's dog is big
+> החתול ישן על הכיסא=El gato duerme sobre la silla=The cat is sleeping on the chair
+> הפרה נותנת חלב=La vaca da leche=The cow gives milk
+> הציפור שרה בבוקר=El pájaro canta a la mañana=The bird sings in the morning
+> האריה הוא מלך החיות=El león es el rey de los animales=The lion is the king of the animals
+> נח שלח את היונה=Nóaj mandó a la paloma=Noah sent the dove
+> לסבא יש חמור זקן=El abuelo tiene un burro viejo=Grandpa has an old donkey
+> אני מפחד מנחשים=Les tengo miedo a las serpientes=I am afraid of snakes
+? Muchos animales están en el Jumash: la paloma de Nóaj, el burro de Bilam, la serpiente del Gan Eden. | Para la hembra casi siempre se agrega ה: כלב, כלבה.
+¿ רוב החיות בספרדית: o בסוף לזכר, a לנקבה: perro, perra.
+@ En la granja|On the farm|בחווה
+- אבא, מה זה?=Papá, ¿qué es esto?=Dad, what is this?
+- זאת עז=Es una cabra=It's a goat
+- היא נותנת חלב?=¿Da leche?=Does it give milk?
+- כן, כמו פרה=Sí, como una vaca=Yes, like a cow
+Q ¿Qué animal vieron?=Una cabra*Un caballo|What animal did they see?=A goat*A horse|איזו חיה הם ראו?=עז*סוס
+
+# preguntas|A|Las preguntas|Question words|מילות שאלה
+איפה=dónde=where;מתי=cuándo=when;למה=por qué=why;איך=cómo=how;איזה=cuál=which;לאן=adónde=where to;מאיפה=de dónde=from where;כמה זה=cuánto es=how much is it;בשביל מה=para qué=what for;עם מי=con quién=with whom;של מי=de quién=whose;האם=acaso=is it that
+> מאיפה אתה?=¿De dónde sos?=Where are you from?
+> לאן אתה הולך?=¿Adónde vas?=Where are you going?
+> מתי מתחילה התפילה?=¿Cuándo empieza la tefilá?=When does the prayer start?
+> למה אתה עצוב?=¿Por qué estás triste?=Why are you sad?
+> איך אומרים את זה בעברית?=¿Cómo se dice esto en hebreo?=How do you say this in Hebrew?
+> של מי הספר הזה?=¿De quién es este libro?=Whose book is this?
+> עם מי אתה לומד?=¿Con quién estudiás?=Who do you study with?
+> איזה יום היום?=¿Qué día es hoy?=What day is it today?
+? Con una pregunta y una palabra ya te entienden: איפה בית הכנסת? | Para preguntar por sí o por no alcanza con el tono: אתה בא? En los libros se agrega האם.
+¿ בספרדית שמים סימן שאלה גם בהתחלה: ¿Dónde? וכל מילות השאלה כתובות עם הטעמה: qué, cómo, cuándo.
+@ Un turista en Ierushalaim|A tourist in Jerusalem|תייר בירושלים
+- סליחה, איפה הכותל?=Disculpe, ¿dónde está el Kotel?=Excuse me, where is the Western Wall?
+- לך ישר ואז שמאלה=Andá derecho y después a la izquierda=Go straight and then left
+- מאיפה אתה?=¿De dónde sos?=Where are you from?
+- אני מארגנטינה=Soy de Argentina=I'm from Argentina
+Q ¿Adónde quiere ir?=Al Kotel*A Argentina|Where does he want to go?=To the Western Wall*To Argentina|לאן הוא רוצה להגיע?=לכותל*לארגנטינה
+
+# contrarios|A|Los contrarios|Opposites|הפכים
+ארוך=largo=long;קצר=corto=short;כבד=pesado=heavy;קל=liviano=light;מהיר=rápido=fast;איטי=lento=slow;חזק=fuerte=strong;חלש=débil=weak;נקי=limpio=clean;מלוכלך=sucio=dirty;מלא=lleno=full;ריק=vacío=empty
+> הדרך ארוכה אבל יפה=El camino es largo pero lindo=The road is long but beautiful
+> התיק הזה כבד מאוד=Este bolso es muy pesado=This bag is very heavy
+> הכוס ריקה=El vaso está vacío=The cup is empty
+> האוטובוס היה מלא=El colectivo estaba lleno=The bus was full
+> הידיים שלי נקיות=Mis manos están limpias=My hands are clean
+> אני חלש היום, אני בצום=Hoy estoy débil, estoy ayunando=I'm weak today, I'm fasting
+> הוא רץ מהר והיא הולכת לאט=Él corre rápido y ella camina despacio=He runs fast and she walks slowly
+> השאלה קלה והתשובה קצרה=La pregunta es fácil y la respuesta corta=The question is easy and the answer is short
+? Aprendelos de a pares: כבד y קל, מלא y ריק. | קל quiere decir liviano y también fácil. Lo contrario de fácil es קשה.
+¿ גם בספרדית התואר בא אחרי השם: camino largo, mesa limpia.
+@ La valija|The suitcase|המזוודה
+- המזוודה הזאת כבדה=Esta valija es pesada=This suitcase is heavy
+- מה יש בפנים?=¿Qué hay adentro?=What's inside?
+- ספרים, הרבה ספרים=Libros, muchos libros=Books, lots of books
+- עכשיו אני מבין=Ahora entiendo=Now I understand
+Q ¿Por qué pesa tanto?=Por los libros*Por la ropa|Why is it so heavy?=Because of the books*Because of the clothes|למה היא כבדה?=בגלל הספרים*בגלל הבגדים
+
+# jugar|A|A jugar|Let's play|משחקים
+משחק=juego=game;כדור=pelota=ball;לשחק=jugar=to play;לרוץ=correr=to run;לקפוץ=saltar=to jump;לשיר=cantar=to sing;לצייר=dibujar=to draw;גינה=plaza=park;אופניים=bicicleta=bicycle;בובה=muñeca=doll;ניצחון=victoria=victory;קבוצה=equipo=team
+> הילדים משחקים בכדור=Los nenes juegan a la pelota=The children are playing ball
+> בוא נלך לגינה=Vamos a la plaza=Let's go to the park
+> הקבוצה שלנו ניצחה=Ganó nuestro equipo=Our team won
+> היא אוהבת לצייר=A ella le gusta dibujar=She likes to draw
+> אפשר לשחק איתכם?=¿Puedo jugar con ustedes?=Can I play with you?
+> למדתי לרכב על אופניים=Aprendí a andar en bicicleta=I learned to ride a bike
+> אל תרוץ בכביש=No corras en la calle=Don't run in the road
+> אנחנו שרים ביחד=Cantamos juntos=We sing together
+? בוא (vení) con otro verbo quiere decir «dale, vamos»: בוא נשחק, dale, juguemos. | Para decir que no hagan algo se usa אל: אל תרוץ, no corras.
+¿ jugar a: בספרדית משחקים «ל» משהו: jugar a la pelota.
+@ ¿Jugás?|Want to play?|בא לך לשחק?
+- בוא נשחק בכדור=Dale, juguemos a la pelota=Let's play ball
+- אין לי כוח עכשיו=Ahora no tengo ganas=I don't feel like it now
+- רק חמש דקות!=¡Solo cinco minutos!=Just five minutes!
+- טוב, אבל אני השוער=Bueno, pero yo soy el arquero=Fine, but I'm the goalkeeper
+Q ¿Qué deciden?=Jugar cinco minutos*No jugar|What do they decide?=To play for five minutes*Not to play|מה הם מחליטים?=לשחק חמש דקות*לא לשחק
+
+# barmitzva|A|Bar mitzvá y cumpleaños|Bar mitzvah and birthdays|בר מצווה ויום הולדת
+יום הולדת=cumpleaños=birthday;בר מצווה=bar mitzvá=bar mitzvah;תפילין=tefilín=tefillin;עוגה=torta=cake;הזמנה=invitación=invitation;אולם=salón=hall;לרקוד=bailar=to dance;דרשה=discurso=speech;גיל=edad=age;בן כמה=cuántos años=how old;להתרגש=emocionarse=to be moved;צלם=fotógrafo=photographer
+> בן כמה אתה?=¿Cuántos años tenés?=How old are you?
+> אני בן שלוש עשרה=Tengo trece años=I am thirteen
+> הוא מניח תפילין בפעם הראשונה=Se pone los tefilín por primera vez=He puts on tefillin for the first time
+> קיבלתי הזמנה לבר מצווה=Recibí una invitación a un bar mitzvá=I got an invitation to a bar mitzvah
+> כולם רקדו באולם=Todos bailaron en el salón=Everyone danced in the hall
+> הדרשה שלו הייתה יפה=Su discurso fue lindo=His speech was beautiful
+> העוגה טעימה מאוד=La torta es muy rica=The cake is very tasty
+> אמא התרגשה ובכתה=Mamá se emocionó y lloró=Mom was moved and cried
+? La edad se dice con בן (hijo de) para el hombre y בת para la mujer: אני בן עשרים. | Al cumpleañero se le desea עד מאה ועשרים, hasta los ciento veinte.
+¿ בספרדית הגיל הוא דבר ש«יש» לך: tengo trece años.
+@ La invitación|The invitation|ההזמנה
+- מתי הבר מצווה שלך?=¿Cuándo es tu bar mitzvá?=When is your bar mitzvah?
+- ביום חמישי הבא=El jueves que viene=Next Thursday
+- כבר למדת את הדרשה?=¿Ya estudiaste el discurso?=Did you learn the speech yet?
+- כמעט, אני קצת מתרגש=Casi, estoy un poco nervioso=Almost, I'm a bit nervous
+Q ¿Cuándo es?=El jueves*El domingo|When is it?=Thursday*Sunday|מתי זה?=ביום חמישי*ביום ראשון
+
+# restaurante|B|En el restaurante|At the restaurant|במסעדה
+מסעדה=restaurante=restaurant;תפריט=menú=menu;מלצר=mozo=waiter;כשר=kasher=kosher;בשרי=de carne=meat;חלבי=de leche=dairy;צמחוני=vegetariano=vegetarian;חריף=picante=spicy;מלוח=salado=salty;מנה=plato=dish;קינוח=postre=dessert;חשבון בבקשה=la cuenta por favor=the bill please
+> אפשר לראות את התפריט?=¿Puedo ver el menú?=Can I see the menu?
+> המסעדה הזאת כשרה למהדרין=Este restaurante es kasher lemehadrín=This restaurant is strictly kosher
+> אני רוצה משהו לא חריף=Quiero algo que no sea picante=I want something not spicy
+> יש לכם מנה צמחונית?=¿Tienen un plato vegetariano?=Do you have a vegetarian dish?
+> המרק קצת מלוח=La sopa está un poco salada=The soup is a bit salty
+> אכלתי בשרי, אני לא יכול גלידה=Comí carne, no puedo comer helado=I ate meat, I can't have ice cream
+> המלצר שכח אותנו=El mozo se olvidó de nosotros=The waiter forgot us
+> היה טעים מאוד, תודה=Estuvo muy rico, gracias=It was delicious, thank you
+? Para pedir queda bien אפשר (¿se puede?): אפשר מים? | בשרי y חלבי hablan de la comida y también de vos: אני בשרי quiere decir que comí carne y estoy esperando.
+¿ para מבקשים בנימוס: ¿me trae…? או quisiera…
+@ ¿Qué van a pedir?|Ready to order?|מה תרצו להזמין?
+- ערב טוב, מה תרצו להזמין?=Buenas noches, ¿qué van a pedir?=Good evening, what would you like to order?
+- אני אקח דג וסלט=Yo voy a llevar pescado y ensalada=I'll have fish and salad
+- ומה לשתות?=¿Y para tomar?=And to drink?
+- רק מים, בבקשה=Solo agua, por favor=Just water, please
+Q ¿Qué pidió para comer?=Pescado*Carne|What did he order to eat?=Fish*Meat|מה הוא הזמין לאכול?=דג*בשר
+
+# telefono|B|Por teléfono|On the phone|בטלפון
+לחייג=marcar=to dial;שיחה=llamada=call;להתקשר=llamar=to call;תפוס=ocupado=busy;לחכות=esperar=to wait;הודעה קולית=mensaje de voz=voice message;מספר=número=number;קליטה=señal=reception;לנתק=cortar=to hang up;להקשיב=escuchar=to listen;לענות=contestar=to answer;דחוף=urgente=urgent
+> אפשר לדבר עם הרב?=¿Puedo hablar con el rab?=May I speak with the rabbi?
+> הוא לא עונה לי=No me contesta=He is not answering me
+> תתקשר אליי אחרי ערבית=Llamame después de arvit=Call me after evening prayers
+> אין לי קליטה כאן=Acá no tengo señal=I have no reception here
+> השארתי לך הודעה=Te dejé un mensaje=I left you a message
+> מה המספר שלך?=¿Cuál es tu número?=What is your number?
+> זה דחוף, אל תנתק=Es urgente, no cortes=It's urgent, don't hang up
+> חכה רגע, בבקשה=Esperá un momento, por favor=Wait a moment, please
+? El teléfono se atiende con הלו? o כן?. Para presentarte: מדבר יוסף, habla Iosef. | להתקשר va con אל: התקשרתי אליך, te llamé.
+¿ בארגנטינה עונים לטלפון ¿Hola? ושואלים ¿Quién habla?
+@ Número equivocado|Wrong number|טעות במספר
+- הלו, אפשר לדבר עם דוד?=Hola, ¿puedo hablar con David?=Hello, may I speak with David?
+- אין כאן דוד, זאת טעות=Acá no hay ningún David, está equivocado=There's no David here, wrong number
+- סליחה על ההפרעה=Perdón por la molestia=Sorry to bother you
+- אין בעיה, יום טוב=No hay problema, buen día=No problem, have a good day
+Q ¿Qué pasó?=Marcó mal*David no quiso hablar|What happened?=Wrong number*David didn't want to talk|מה קרה?=הוא טעה במספר*דוד לא רצה לדבר
+
+# ierushalaim|B|Ierushalaim|Jerusalem|ירושלים
+כותל=Kotel=Western Wall;חומה=muralla=city wall;שער=puerta de la ciudad=gate;אבן=piedra=stone;קדוש=santo=holy;פתק=papelito=note;להתפלל=rezar=to pray;קבר=tumba=grave;מדרגות=escaleras=stairs;סמטה=callejón=alley;עתיק=antiguo=ancient;מניין=minián=minyan
+> שמתי פתק בכותל=Puse un papelito en el Kotel=I put a note in the Western Wall
+> העיר העתיקה מוקפת חומה=La ciudad vieja está rodeada por una muralla=The Old City is surrounded by a wall
+> חסר לנו עשירי למניין=Nos falta el décimo para el minián=We need a tenth for the minyan
+> נכנסנו דרך שער יפו=Entramos por la puerta de Iafo=We entered through Jaffa Gate
+> האבנים של ירושלים לבנות=Las piedras de Ierushalaim son blancas=The stones of Jerusalem are white
+> התפללנו שחרית עם הזריחה=Rezamos shajarit con la salida del sol=We prayed the morning prayer at sunrise
+> יש הרבה מדרגות עד הכותל=Hay muchas escaleras hasta el Kotel=There are many stairs to the Western Wall
+> לשנה הבאה בירושלים=El año que viene en Ierushalaim=Next year in Jerusalem
+? Las puertas de la muralla se dicen שער y el nombre: שער יפו, שער שכם. | A la ciudad se «sube»: עולים לירושלים.
+¿ puerta היא גם דלת וגם שער. לשער של עיר אומרים לפעמים portón.
+@ Falta uno|One more|חסר אחד
+- סליחה, אתה יכול להשלים מניין?=Disculpe, ¿puede completar el minián?=Excuse me, can you complete a minyan?
+- בשמחה, איזו תפילה?=Con gusto, ¿qué tefilá?=Gladly, which prayer?
+- מנחה, זה לוקח עשר דקות=Minjá, son diez minutos=The afternoon prayer, it takes ten minutes
+- אני בא=Voy=I'm coming
+Q ¿Qué van a rezar?=Minjá*Shajarit|What are they going to pray?=The afternoon prayer*The morning prayer|איזו תפילה הם מתפללים?=מנחה*שחרית
+
+# amigos|B|Entre amigos|Among friends|בין חברים
+להיפגש=encontrarse=to meet;להזמין אורחים=invitar gente=to have guests over;לספר=contar=to tell;להקניט=cargar a alguien=to tease;להתנצל=pedir perdón=to apologize;לסלוח=perdonar=to forgive;לריב=pelearse=to quarrel;להשלים=hacer las paces=to make up;נאמן=leal=loyal;מצחיק=gracioso=funny;להסתדר=arreglarse=to manage;לסמוך=confiar=to trust
+> ניפגש בשמונה ליד הישיבה=Nos encontramos a las ocho al lado de la ieshivá=We'll meet at eight by the yeshiva
+> סליחה, לא התכוונתי=Perdón, no fue a propósito=Sorry, I didn't mean it
+> סלחתי לו מזמן=Lo perdoné hace rato=I forgave him long ago
+> אפשר לסמוך עליו=Se puede confiar en él=You can trust him
+> רבנו והשלמנו באותו יום=Nos peleamos e hicimos las paces el mismo día=We fought and made up the same day
+> ספר לי מה קרה=Contame qué pasó=Tell me what happened
+> הוא תמיד מצחיק אותי=Siempre me hace reír=He always makes me laugh
+> אל תדאג, נסתדר=No te preocupes, nos arreglamos=Don't worry, we'll manage
+? לסמוך va con על: אני סומך עליך, confío en vos. | לא התכוונתי (no quise) arregla casi cualquier lío.
+¿ confiar en: בספרדית סומכים «ב» מישהו: confío en vos.
+@ Perdón por ayer|Sorry about yesterday|סליחה על אתמול
+- אני רוצה להתנצל על אתמול=Quiero pedirte perdón por lo de ayer=I want to apologize for yesterday
+- עזוב, כבר שכחתי=Dejalo, ya me olvidé=Forget it, I already forgot
+- בטוח? אתה לא כועס?=¿Seguro? ¿No estás enojado?=Sure? You're not angry?
+- בטוח, בוא נלך לאכול=Seguro, dale, vamos a comer=Sure, let's go eat
+Q ¿Está enojado?=No, ya se olvidó*Sí, mucho|Is he angry?=No, he already forgot*Yes, very|הוא כועס?=לא, הוא כבר שכח*כן, מאוד
+
+# casamiento|B|El casamiento|The wedding|החתונה
+חתונה=casamiento=wedding;חתן=novio=groom;כלה=novia=bride;חופה=jupá=wedding canopy;טבעת=anillo=ring;כתובה=ketubá=marriage contract;עדים=testigos=witnesses;להתחתן=casarse=to get married;לברך=bendecir=to bless;ריקוד=baile=dance;שדכן=casamentero=matchmaker;אירוסין=compromiso=engagement
+> מזל טוב לחתן ולכלה=Mazal tov al novio y a la novia=Congratulations to the groom and bride
+> החתן שבר את הכוס=El novio rompió la copa=The groom broke the glass
+> החופה הייתה בחוץ, תחת הכוכבים=La jupá fue afuera, bajo las estrellas=The canopy was outside, under the stars
+> העדים חתמו על הכתובה=Los testigos firmaron la ketubá=The witnesses signed the marriage contract
+> אחותי מתחתנת בעזרת השם בקיץ=Mi hermana se casa, si Hashem quiere, en verano=My sister is getting married in the summer, G-d willing
+> רקדנו עד חצות=Bailamos hasta la medianoche=We danced until midnight
+> הרב בירך את הזוג=El rab bendijo a la pareja=The rabbi blessed the couple
+> איפה תגורו אחרי החתונה?=¿Dónde van a vivir después del casamiento?=Where will you live after the wedding?
+? Al soltero se le desea בקרוב אצלך, pronto te toque a vos. | חתן es novio y también yerno.
+¿ novio הוא גם חתן וגם חבר לפני החתונה. בחתונה ברור על מי מדברים.
+@ ¡Se comprometió!|He got engaged!|הוא התארס!
+- שמעת? יוסף התארס!=¿Te enteraste? ¡Iosef se comprometió!=Did you hear? Yosef got engaged!
+- מזל טוב! עם מי?=¡Mazal tov! ¿Con quién?=Congratulations! With whom?
+- עם הבת של הרב כהן=Con la hija del rab Cohen=With Rabbi Cohen's daughter
+- איזה יופי, מתי החתונה?=Qué lindo, ¿cuándo es el casamiento?=How lovely, when is the wedding?
+Q ¿Quién se comprometió?=Iosef*El rab Cohen|Who got engaged?=Yosef*Rabbi Cohen|מי התארס?=יוסף*הרב כהן
+
+# deporte|B|Deporte y energía|Sports and energy|ספורט ומרץ
+ספורט=deporte=sport;כדורגל=fútbol=soccer;כדורסל=básquet=basketball;להתאמן=entrenar=to train;לנצח=ganar=to win;מגרש=cancha=field;שופט=juez=referee;שער בכדורגל=gol=goal;כוח=fuerza=strength;לשחות=nadar=to swim;להזיע=transpirar=to sweat;מאמן=entrenador=coach
+> שיחקנו כדורגל אחרי הסדר=Jugamos al fútbol después del séder=We played soccer after study
+> ניצחנו שלוש אחת=Ganamos tres a uno=We won three to one
+> אני הולך ברגל כל יום=Camino todos los días=I walk every day
+> המאמן צועק הרבה=El entrenador grita mucho=The coach shouts a lot
+> השופט טעה=El juez se equivocó=The referee made a mistake
+> אין לי כוח לרוץ=No tengo fuerza para correr=I have no strength to run
+> צריך לשתות מים כשמתאמנים=Hay que tomar agua cuando se entrena=You need to drink water when training
+> הרמב״ם כתב שצריך לזוז=El Rambam escribió que hay que moverse=The Rambam wrote that one must move
+? אין לי כוח es «no tengo fuerza» y en la calle también «no tengo ganas». | שופט es el juez de la cancha y el de la corte.
+¿ jugar al fútbol: בספרדית יש al לפני שם הספורט.
+@ ¿Quién ganó?|Who won?|מי ניצח?
+- איך היה המשחק?=¿Cómo estuvo el partido?=How was the game?
+- הפסדנו בדקה האחרונה=Perdimos en el último minuto=We lost in the last minute
+- לא נורא, פעם הבאה=No pasa nada, la próxima=Never mind, next time
+- נתאמן יותר=Vamos a entrenar más=We'll train more
+Q ¿Cómo les fue?=Perdieron*Ganaron|How did it go?=They lost*They won|מה הייתה התוצאה?=הם הפסידו*הם ניצחו
+
+# emergencia|B|Una emergencia|An emergency|מקרה חירום
+הצילו=auxilio=help;משטרה=policía=police;אמבולנס=ambulancia=ambulance;שריפה=incendio=fire;זהירות=cuidado=careful;סכנה=peligro=danger;פצוע=herido=injured;ללכת לאיבוד=perderse=to get lost;ארנק=billetera=wallet;גנב=ladrón=thief;מיד=enseguida=immediately;לעזור=ayudar=to help
+> תתקשר למשטרה מיד=Llamá a la policía enseguida=Call the police immediately
+> איבדתי את הארנק שלי=Perdí mi billetera=I lost my wallet
+> זהירות, יש מכונית=Cuidado, viene un auto=Careful, there's a car
+> הלכתי לאיבוד=Me perdí=I got lost
+> אתה צריך עזרה?=¿Necesitás ayuda?=Do you need help?
+> האמבולנס מגיע=Está llegando la ambulancia=The ambulance is arriving
+> יש כאן מישהו פצוע=Hay un herido acá=Someone is injured here
+> פיקוח נפש דוחה שבת=Salvar una vida está por encima de Shabat=Saving a life overrides Shabbat
+? En Israel la ambulancia es el 101, la policía el 100 y los bomberos el 102. | Para salvar una vida se hace todo lo necesario, también en Shabat: פיקוח נפש.
+¿ בארגנטינה מספר החירום הוא 911, ולצעוק לעזרה אומרים ¡Ayuda!
+@ La billetera perdida|The lost wallet|הארנק האבוד
+- סליחה, מצאת ארנק שחור?=Disculpe, ¿encontró una billetera negra?=Excuse me, did you find a black wallet?
+- אולי. מה היה בפנים?=Puede ser. ¿Qué tenía adentro?=Maybe. What was inside?
+- מאה שקלים ותמונה של סבא=Cien shekels y una foto de mi abuelo=A hundred shekels and a photo of my grandfather
+- זה שלך, הנה=Es tuya, acá está=It's yours, here you go
+Q ¿Cómo prueba que es suya?=Dice qué había adentro*Muestra el documento|How does he prove it's his?=He says what was inside*He shows his ID|איך הוא מוכיח שזה שלו?=הוא אומר מה היה בפנים*הוא מראה תעודה
+
+# entrevista|C|Una entrevista de trabajo|A job interview|ראיון עבודה
+ראיון=entrevista=interview;ניסיון=experiencia=experience;מועמד=candidato=candidate;יתרון=ventaja=advantage;חיסרון=desventaja=disadvantage;משכורת=sueldo=salary;משמרת=turno=shift;אחראי=responsable=responsible;חרוץ=trabajador=hardworking;להתקדם=progresar=to advance;קורות חיים=currículum=résumé;להתאים=encajar=to suit
+> יש לי ניסיון של שלוש שנים=Tengo tres años de experiencia=I have three years of experience
+> אני לומד מהר ועובד קשה=Aprendo rápido y trabajo duro=I learn fast and work hard
+> מה היתרונות של העבודה?=¿Qué ventajas tiene el trabajo?=What are the advantages of the job?
+> אני שומר שבת, זה בסדר?=Cuido Shabat, ¿está bien?=I keep Shabbat, is that okay?
+> שלחתי קורות חיים אתמול=Mandé el currículum ayer=I sent my résumé yesterday
+> המשרה מתאימה לי=El puesto me viene bien=The position suits me
+> אני מעדיף משמרת בוקר=Prefiero el turno mañana=I prefer the morning shift
+> נחזור אליך עד סוף השבוע=Te avisamos antes del fin de semana=We'll get back to you by the end of the week
+? Aclarar de entrada אני שומר שבת es normal en Israel y la ley lo respalda. | להתאים va con ל: זה מתאים לי, me viene bien.
+¿ me viene bien: ביטוי יומיומי בארגנטינה במקום «זה מתאים לי».
+@ Contame de vos|Tell me about yourself|ספר לי על עצמך
+- למה אתה רוצה לעבוד אצלנו?=¿Por qué querés trabajar con nosotros?=Why do you want to work with us?
+- אני מחפש מקום להתקדם בו=Busco un lugar donde progresar=I'm looking for a place to grow
+- מה החיסרון שלך?=¿Cuál es tu punto débil?=What is your weakness?
+- לפעמים אני עובד יותר מדי=A veces trabajo demasiado=Sometimes I work too much
+Q ¿Qué busca?=Un lugar para progresar*Un sueldo alto|What is he looking for?=A place to grow*A high salary|מה הוא מחפש?=מקום להתקדם*משכורת גבוהה
+
+# plata|C|La plata|Money matters|ענייני כספים
+חיסכון=ahorro=savings;חוב=deuda=debt;תקציב=presupuesto=budget;הוצאה=gasto=expense;הכנסה=ingreso=income;ריבית=interés=interest;מעשר=diezmo=tithe;צדקה=tzedaká=charity;לחסוך=ahorrar=to save;לבזבז=malgastar=to waste;להלוות=prestar=to lend;להשקיע=invertir=to invest
+> אנחנו חוסכים לדירה=Estamos ahorrando para un departamento=We are saving for an apartment
+> אסור לקחת ריבית מיהודי=Está prohibido cobrarle interés a un iehudí=It is forbidden to take interest from a Jew
+> הוא החזיר את החוב בזמן=Devolvió la deuda a tiempo=He repaid the debt on time
+> אני נותן מעשר מכל משכורת=Doy el diezmo de cada sueldo=I give a tithe from every salary
+> אל תבזבז כסף על שטויות=No malgastes plata en pavadas=Don't waste money on nonsense
+> ההוצאות גדולות מההכנסות=Los gastos son más que los ingresos=The expenses are greater than the income
+> תוכל להלוות לי מאה שקלים?=¿Me podés prestar cien shekels?=Could you lend me a hundred shekels?
+> איזהו עשיר? השמח בחלקו=¿Quién es rico? El que está contento con lo suyo=Who is rich? One who is happy with his lot
+? להלוות es prestar plata; para un objeto se dice להשאיל. | La última frase es de Pirkei Avot, 4:1.
+¿ prestar מתאים גם לכסף וגם לחפץ. pedir prestado הוא ללוות.
+@ El presupuesto|The budget|התקציב
+- החודש הוצאנו יותר מדי=Este mes gastamos demasiado=We spent too much this month
+- על מה?=¿En qué?=On what?
+- בעיקר על אוכל לחגים=Sobre todo en comida para las fiestas=Mostly on food for the holidays
+- זאת הוצאה טובה=Ese es un buen gasto=That's a good expense
+Q ¿En qué gastaron?=En comida para las fiestas*En ropa|What did they spend on?=Food for the holidays*Clothes|על מה הם הוציאו?=על אוכל לחגים*על בגדים
+
+# consejos|C|Dar un consejo|Giving advice|לתת עצה
+כדאי=conviene=it's worth it;להמליץ=recomendar=to recommend;במקום=en lugar de=instead of;להימנע=evitar=to avoid;להתאזר בסבלנות=tener paciencia=to be patient;להתייעץ=pedir consejo=to consult;להקדים=adelantarse=to be early;לדחות=postergar=to postpone;ניסיון חיים=experiencia de vida=life experience;שיקול=consideración=consideration;להתעקש=insistir=to insist;לוותר=ceder=to give in
+> כדאי לך לישון על זה=Te conviene consultarlo con la almohada=You should sleep on it
+> במקומך הייתי מדבר איתו=En tu lugar hablaría con él=In your place I would talk to him
+> אל תדחה למחר=No lo dejes para mañana=Don't put it off until tomorrow
+> התייעצתי עם המשפיע שלי=Le pedí consejo a mi mashpía=I consulted my mentor
+> לפעמים עדיף לוותר=A veces es mejor ceder=Sometimes it's better to give in
+> אני ממליץ על הספר הזה=Recomiendo este libro=I recommend this book
+> תנסה להימנע מוויכוחים=Tratá de evitar las discusiones=Try to avoid arguments
+> עשה לך רב=Hacete de un rab=Make yourself a rabbi
+? כדאי ל va con el infinitivo: כדאי לך ללכת, te conviene ir. | במקומך הייתי… es «yo en tu lugar…».
+¿ te conviene + infinitivo: te conviene ir. גם yo que vos נפוץ מאוד בארגנטינה.
+@ ¿Qué hago?|What should I do?|מה לעשות?
+- קיבלתי שתי הצעות עבודה=Me ofrecieron dos trabajos=I got two job offers
+- מה חשוב לך יותר?=¿Qué te importa más?=What matters more to you?
+- שיהיה לי זמן ללמוד=Que me quede tiempo para estudiar=Having time to study
+- אז התשובה ברורה=Entonces la respuesta es clara=Then the answer is clear
+Q ¿Qué le importa más?=Tener tiempo para estudiar*Ganar más|What matters most to him?=Time to study*Earning more|מה הכי חשוב לו?=זמן ללמוד*להרוויח יותר
+
+# educar|C|Educar a los chicos|Raising children|חינוך ילדים
+חינוך=educación=education;דוגמה אישית=ejemplo personal=personal example;להקשיב לילד=escuchar al chico=to listen to the child;גבול=límite=limit;עידוד=aliento=encouragement;עונש=castigo=punishment;פרס=premio=prize;להתנהג=portarse=to behave;ביטחון עצמי=confianza en uno mismo=self-confidence;לשבח=elogiar=to praise;סקרן=curioso=curious;אופי=carácter=character
+> חנוך לנער על פי דרכו=Educá al joven según su camino=Educate a child according to his way
+> ילדים לומדים מדוגמה אישית=Los chicos aprenden del ejemplo personal=Children learn from personal example
+> אל תשכח לשבח אותו=No te olvides de elogiarlo=Don't forget to praise him
+> צריך להציב גבולות באהבה=Hay que poner límites con amor=You need to set limits with love
+> הוא ילד סקרן ששואל הכול=Es un chico curioso que pregunta todo=He is a curious boy who asks everything
+> העידוד עוזר יותר מהעונש=El aliento ayuda más que el castigo=Encouragement helps more than punishment
+> כל ילד הוא עולם מלא=Cada chico es un mundo entero=Every child is a whole world
+> תתנהג יפה אצל סבתא=Portate bien en lo de la abuela=Behave nicely at Grandma's
+? La primera frase es de Mishlé, 22:6. | לשבח lleva את: שיבחתי את הילד, elogié al chico.
+¿ portarse bien / mal: להתנהג יפה או לא יפה.
+@ La reunión de padres|Parents' meeting|אסיפת הורים
+- איך הבן שלי בכיתה?=¿Cómo anda mi hijo en la clase?=How is my son doing in class?
+- הוא חכם, אבל מדבר הרבה=Es inteligente, pero habla mucho=He's smart, but he talks a lot
+- גם אני הייתי ככה=Yo también era así=I was like that too
+- אז אתה מבין אותו=Entonces lo entendés=Then you understand him
+Q ¿Qué dice el maestro?=Que habla mucho*Que no estudia|What does the teacher say?=He talks a lot*He doesn't study|מה אומר המורה?=שהוא מדבר הרבה*שהוא לא לומד
+
+# negociar|C|Negociar y acordar|Making a deal|משא ומתן
+הצעה=oferta=offer;הסכם=acuerdo=agreement;פשרה=punto medio=compromise;הנחה=descuento=discount;לשכנע=convencer=to convince;להתמקח=regatear=to haggle;לסרב=negarse=to refuse;הוגן=justo=fair;מקדמה=adelanto=down payment;לקיים=cumplir=to keep one's word;תשלומים=cuotas=installments;אחריות על מוצר=garantía=warranty
+> זאת ההצעה האחרונה שלי=Es mi última oferta=This is my final offer
+> אפשר לקבל הנחה?=¿Me hacés un descuento?=Can I get a discount?
+> בוא נתפשר באמצע=Arreglemos en el medio=Let's meet in the middle
+> צריך לקיים מה שמבטיחים=Hay que cumplir lo que se promete=One must keep one's promises
+> אפשר לשלם בשלושה תשלומים?=¿Se puede pagar en tres cuotas?=Can I pay in three installments?
+> המחיר הזה לא הוגן=Este precio no es justo=This price isn't fair
+> יש אחריות לשנה=Tiene un año de garantía=It has a one-year warranty
+> סגרנו!=¡Trato hecho!=It's a deal!
+? סגרנו (cerramos) es «trato hecho». | En la halajá también cuenta la palabra: מי שפרע, para el que se echa atrás.
+¿ trato hecho הוא «סגרנו». cuota הוא תשלום אחד מתוך כמה.
+@ En la feria|At the flea market|בשוק הפשפשים
+- כמה עולה המנורה הזאת?=¿Cuánto sale esta menorá?=How much is this menorah?
+- מאתיים שקל, היא עתיקה=Doscientos shekels, es antigua=Two hundred shekels, it's an antique
+- מאה וחמישים, ואני לוקח עכשיו=Ciento cincuenta, y me la llevo ahora=One fifty, and I'll take it now
+- סגרנו, תתחדש=Trato hecho, que la disfrutes=Deal, enjoy it
+Q ¿A cuánto la compró?=A ciento cincuenta*A doscientos|How much did he pay?=One hundred fifty*Two hundred|בכמה הוא קנה?=במאה וחמישים*במאתיים
+
+# tehilim|T|El idioma de Tehilim|The language of Psalms|לשון תהילים
+אשרי=dichoso=happy is;מזמור=salmo=psalm;חסד=bondad=kindness;צור=roca=rock;מעוז=fortaleza=stronghold;לעולם=para siempre=forever;נפשי=mi alma=my soul;הללו=alaben=praise;גאולה=redención=redemption;ישועה=salvación=salvation;מצרים=estrechez=straits;יראה=temor reverente=awe
+> אשרי יושבי ביתך=Dichosos los que habitan en Tu casa=Happy are those who dwell in Your house
+> כי לעולם חסדו=Porque es eterna Su bondad=For His kindness is forever
+> אשא עיני אל ההרים=Alzo mis ojos a los montes=I lift my eyes to the mountains
+> סור מרע ועשה טוב=Apartate del mal y hacé el bien=Turn from evil and do good
+> הזורעים בדמעה ברינה יקצרו=Los que siembran con lágrimas cosecharán con alegría=Those who sow in tears will reap in joy
+> עולם חסד יבנה=El mundo se construye con bondad=The world is built with kindness
+? Tehilim dice cada idea dos veces con otras palabras: si no entendés una mitad, mirá la otra. | El final ־י es «mi»: נפשי, mi alma; עיני, mis ojos.
+¿ לשון התהילים בספרדית גבוהה: dichoso, alabar, morada.
+
+# avot|T|Frases de Pirkei Avot|Sayings of the Fathers|פרקי אבות
+אבות=padres=fathers;סייג=cerco=fence;עמוד=pilar=pillar;זכות אבות=mérito de los padres=merit of the fathers;שכר=recompensa=reward;מידה=cualidad=trait;ענווה=humildad=humility;פרקמטיא=comercio=commerce;בטלה=ociosidad=idleness;הוי=sé=be;איזהו=quién es=who is;לפנים משורת הדין=más allá de lo exigido=beyond the letter of the law
+> איזהו חכם? הלומד מכל אדם=¿Quién es sabio? El que aprende de cada persona=Who is wise? One who learns from everyone
+> אם אין אני לי, מי לי?=Si yo no estoy para mí, ¿quién lo estará?=If I am not for myself, who will be?
+> ואם לא עכשיו, אימתי?=Y si no es ahora, ¿cuándo?=And if not now, when?
+> על שלושה דברים העולם עומד=Sobre tres cosas se sostiene el mundo=The world stands on three things
+> הוי דן את כל האדם לכף זכות=Juzgá a cada persona para bien=Judge every person favorably
+> לא עליך המלאכה לגמור=No te toca a vos terminar la obra=It is not up to you to finish the work
+? הוי es la forma de la Mishná de decir «sé»: הוי זהיר, sé cuidadoso. | איזהו se pregunta y se contesta en la misma frase: חכם, גיבור, עשיר, מכובד.
+¿ פתגמי אבות מתורגמים לרוב בגוף שני: juzgá, hacete, sé.
