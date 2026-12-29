@@ -448,7 +448,7 @@
       foto: "reza", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, ruta: "#/brajot", listo: ".lista",
       pasos: [
         ["reza", { es: "¿No sabés qué brajá se dice? Buscala acá: comidas, bebidas, mitzvot, truenos, un arcoíris y más.", en: "Not sure which blessing to say? Find it here: food, drinks, mitzvot, thunder, a rainbow and more.", he: "לא בטוחים איזו ברכה אומרים? חפשו כאן." }, ".sx-buscar"],
-        ["lee", { es: "Tocás una y tenés el texto en hebreo, qué quiere decir y cuándo se dice.", en: "Tap one for the Hebrew text, what it means and when to say it.", he: "נוגעים בברכה ומקבלים את הנוסח ומתי אומרים אותה." }, ".lista"],
+        ["lee", { es: "Tocás una y tenés el texto en hebreo, cómo se pronuncia, qué quiere decir y cuándo se dice.", en: "Tap one for the Hebrew text, how to say it, what it means and when.", he: "נוגעים בברכה ומקבלים את הנוסח ומתי אומרים אותה." }, ".lista"],
       ] },
     ensenanzas: {
       foto: "celular", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, ruta: "#/ensenanzas", listo: ".en-card",

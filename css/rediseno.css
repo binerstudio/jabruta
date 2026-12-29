@@ -2048,3 +2048,4 @@ html:not([lang="he"]) .ms-hist > p.ms-enes { font-family: "Instrument Sans", san
 [data-tema="oscuro"] .ap-ops.varias button.falto { background: #173623; color: #C5EBD1; }
 .sm-rev { display: flex; justify-content: center; width: 100%; min-height: 52px; margin-top: 14px; } .sm-rev:disabled { opacity: .45; }
 .sm-okv { margin: 6px 0; padding-inline-start: 20px; } .sm-okv li { list-style: disc; margin: 4px 0; font-weight: 600; }
+[dir="rtl"] .tut-globo::before { left: auto; right: -7px; }
