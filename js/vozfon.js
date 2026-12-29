@@ -135,17 +135,25 @@
   }
 
   /* ---------- Hebreo ---------- */
-  const CONS = { א: "", ב: "b", ג: "ɡ", ד: "d", ה: "h", ו: "b", ז: "s", ח: "x", ט: "t", י: "ʝ", כ: "k", ך: "x", ל: "l", מ: "m", ם: "m", נ: "n", ן: "n", ס: "s", ע: "", פ: "p", ף: "f", צ: "ts", ץ: "ts", ק: "k", ר: "ɾ", ש: "ʃ", ת: "t" };
+  const CONS = { א: "ʔ", ב: "b", ג: "ɡ", ד: "d", ה: "h", ו: "v", ז: "z", ח: "χ", ט: "t", י: "j", כ: "k", ך: "χ", ל: "l", מ: "m", ם: "m", נ: "n", ן: "n", ס: "s", ע: "ʔ", פ: "p", ף: "f", צ: "ts", ץ: "ts", ק: "k", ר: "ʁ", ש: "ʃ", ת: "t" };
   const VOCH = { "\u05B1": "e", "\u05B2": "a", "\u05B3": "o", "\u05B4": "i", "\u05B5": "e", "\u05B6": "e", "\u05B7": "a", "\u05B8": "a", "\u05B9": "o", "\u05BA": "o", "\u05BB": "u", "\u05C7": "o" };
   const pelar = (w) => w.replace(/[^א-ת]/g, "");
   // Siglas de siempre: así se dicen
-  const SIGLAS = { רמבם: "ramˈbam", רשי: "ˈraʃi", רמבן: "ramˈban", רשבא: "raʃˈba", ריף: "ˈrif", ראש: "ˈroʃ", רמא: "ramˈa", שך: "ˈʃax", טז: "ˈtas", תנך: "taˈnax", חזל: "xaˈsal", חבד: "xaˈbad", אריזל: "aɾiˈsal", אדהז: "admoɾ hasaˈken", מהרל: "mahaˈral", שס: "ˈʃas", תוס: "tosaˈfot",
-    שוע: "ʃulˈxan aˈɾux", בהמק: "bet hamikˈdaʃ", ביהמק: "bet hamikˈdaʃ", בהכנ: "bet haˈkneset", ביהכנ: "bet haˈkneset", הקבה: "hakaˈdoʃ baˈrux ˈhu", קבה: "kudˈʃa ˈbrix ˈhu", עה: "aˈlab haʃaˈlom", זל: "sixroˈno libraˈxa", עפ: "al ˈpi", אעפ: "af al ˈpi", אעפכ: "af al ˈpi ˈxen", עכ: "al ˈken", כמש: "kemo ʃekaˈtub", וכו: "bexuˈle", וגו: "beɡoˈmer", כו: "xuˈle", ר: "ˈrabi", סי: "siˈman", ס: "seˈif", סק: "seˈif kaˈtan", עא: "aˈmud ˈalef", עב: "aˈmud ˈbet", ד: "ˈdalet", ה: "haˈʃem", פי: "peˈruʃ", אעג: "af al ˈɡab", חו: "xas beʃaˈlom", אכ: "im ˈken", אא: "i efˈʃar", מ: "ˈmem", עד: "al ˈdeɾex", צל: "tsaˈrix loˈmar", כל: "ˈklomar", נל: "niɾˈe ˈli", כנל: "kaniˈskaɾ leˈel", וכנל: "bekaniˈskaɾ leˈel", בש: "bet ʃamˈaɪ", בה: "bet hiˈlel", שליטא: "ʃliˈta", יוט: "ˈʝom ˈtob", עז: "abodˈa saˈra", מצ: "matsˈot" };
-  const NOMBRES = { יהוה: "haˈʃem", יקוק: "haˈʃem", יי: "haˈʃem", ה: "haˈʃem", אלהים: "eloˈkim", אלקים: "eloˈkim", אלהי: "eloˈke", אלקי: "eloˈke", אלהינו: "eloˈkenu", אלקינו: "eloˈkenu", אלהיכם: "elokeˈxem", אלהיך: "eloˈkexa", אלהיו: "eloˈkab", כל: "ˈkol", ככל: "keˈkol", בכל: "beˈxol", לכל: "leˈxol", וכל: "beˈxol", מכל: "miˈkol", שכל: null, ירושלם: "ʝeɾuʃaˈlaɪm", הוא: "ˈhu", היא: "ˈhi", אדני: "haˈʃem", שדי: "ʃaˈkaɪ" };
-  const NUM_LETRA = { א: "ˈalef", ב: "ˈbet", ג: "ˈɡimel", ד: "ˈdalet", ה: "ˈhe", ו: "ˈbab", ז: "ˈsaɪn", ח: "ˈxet", ט: "ˈtet", י: "ˈʝud", כ: "ˈkaf", ל: "ˈlamed", מ: "ˈmem", נ: "ˈnun", ס: "ˈsamex", ע: "ˈaɪn", פ: "ˈpe", צ: "ˈtsadik", ק: "ˈkuf", ר: "ˈreʃ", ש: "ˈʃin", ת: "ˈtaf" };
-  const partir = (t) => { const r = []; for (let i = 0; i < t.length; i++) { const d = t.slice(i, i + 2); if (d === "aɪ" || d === "eɪ" || d === "aʊ") { r.push(d); i++; } else r.push(t[i]); } return r; };
-  // La marca de acento va pegada a la vocal
-  const acomodar = (r) => { const s = []; let a = ""; r.forEach((c) => { if (c === "ˈ") { a = c; return; } if (a && /^[aeiouɛ]/.test(c)) { s.push(a); a = ""; } s.push(c); }); return s; };
+  const SIGLAS = { ה: "haʃˈem", רמבם: "ʁambˈam", רשי: "ʁˈaʃi", רמבן: "ʁambˈan", רשבא: "ʁaʃbˈa", ריף: "ʁˈif", ראש: "ʁˈoʃ", רמא: "ʁamˈa", שך: "ʃˈaχ", טז: "tˈaz", תנך: "tanˈaχ", חזל: "χazˈal", חבד: "χabˈad", אריזל: "ʔaʁizˈal", אדהז: "ʔadmˈoʁ hazakˈen", מהרל: "mahaʁˈal", שס: "ʃˈas", תוס: "tosafˈot",
+    שוע: "ʃulχˈan ʔaʁˈuχ", בהמק: "bˈet hamikdˈaʃ", ביהמק: "bˈet hamikdˈaʃ", בהכנ: "bˈet haknˈeset", ביהכנ: "bˈet haknˈeset", הקבה: "hakadˈoʃ baʁˈuχ hˈu", קבה: "kudʃˈa bʁˈiχ hˈu", עה: "ʔalˈav haʃalˈom", זל: "ziχʁonˈo livʁaχˈa", עפ: "ʔˈal pˈi", אעפ: "ʔˈaf ʔˈal pˈi", אעפכ: "ʔˈaf ʔˈal pˈi χˈen", עכ: "ʔˈal kˈen", כמש: "kmˈo ʃekatˈuv", וכו: "veχulˈe", וגו: "veɡomˈeʁ", כו: "χulˈe", ר: "ʁˈabi", סי: "simˈan", ס: "seʔˈif", סק: "seʔˈif katˈan", עא: "ʔamˈud ʔˈalef", עב: "ʔamˈud bˈet", פי: "peʁˈuʃ", אעג: "ʔˈaf ʔˈal ɡˈav", חו: "χˈas veʃalˈom", אכ: "ʔˈim kˈen", אא: "ʔˈi ʔefʃˈaʁ", עד: "ʔˈal dˈeʁeχ", צל: "tsaʁˈiχ lomˈaʁ", כל: "klomˈaʁ", נל: "niʁʔˈe lˈi", כנל: "kanizkˈaʁ leʔˈel", וכנל: "vekanizkˈaʁ leʔˈel", בש: "bˈet ʃamˈaj", בה: "bˈet hilˈel", שליטא: "ʃlˈita", יוט: "jˈom tˈov", עז: "ʔavodˈa zaʁˈa", שנ: "ʃeneʔemˈaʁ", תר: "tanˈu ʁabanˈan", קשיא: "kaʃjˈa" };
+  // El Nombre no se dice: se lee «Hashem» y «Elokim»
+  const NOMBRES = { יהוה: "haʃˈem", יקוק: "haʃˈem", יי: "haʃˈem", ה: "haʃˈem", אלהים: "ʔelokˈim", אלקים: "ʔelokˈim", אלהי: "ʔelokˈej", אלקי: "ʔelokˈej", אלהינו: "ʔelokˈejnu", אלקינו: "ʔelokˈejnu", אלהיכם: "ʔelokejχˈem", אלהיך: "ʔelokˈeχa", אלהיו: "ʔelokˈav", כל: "kˈol", ככל: "keχˈol", בכל: "beχˈol", לכל: "leχˈol", וכל: "veχˈol", מכל: "mikˈol", ירושלם: "jeʁuʃalˈajim", הוא: "hˈu", היא: "hˈi", אדני: "haʃˈem", שדי: "ʃakˈaj" };
+  const NUM_LETRA = { א: "ʔˈalef", ב: "bˈet", ג: "ɡˈimel", ד: "dˈalet", ה: "hˈej", ו: "vˈav", ז: "zˈajin", ח: "χˈet", ט: "tˈet", י: "jˈud", כ: "kˈaf", ל: "lˈamed", מ: "mˈem", נ: "nˈun", ס: "sˈameχ", ע: "ʔˈajin", פ: "pˈej", צ: "tsˈadik", ק: "kˈuf", ר: "ʁˈejʃ", ש: "ʃˈin", ת: "tˈav" };
+  const partir = (t) => [...t], acomodar = (r) => r;
+  const HU = ["ʔˈefes", "ʔaχˈat", "ʃtˈajim", "ʃalˈoʃ", "ʔaʁbˈa", "χamˈeʃ", "ʃˈeʃ", "ʃˈeva", "ʃmˈone", "tˈeʃa", "ʔˈeseʁ"], HD = ["", "", "ʔesʁˈim", "ʃloʃˈim", "ʔaʁbaʔˈim", "χamiʃˈim", "ʃiʃˈim", "ʃivʔˈim", "ʃmonˈim", "tiʃʔˈim"];
+  const H10 = ["", "ʔaχˈat ʔesʁˈe", "ʃtˈem ʔesʁˈe", "ʃlˈoʃ ʔesʁˈe", "ʔaʁbˈa ʔesʁˈe", "χamˈeʃ ʔesʁˈe", "ʃˈeʃ ʔesʁˈe", "ʃvˈa ʔesʁˈe", "ʃmonˈe ʔesʁˈe", "tʃˈa ʔesʁˈe"];
+  function numHe(n) {
+    if (n <= 10) return HU[n]; if (n < 20) return H10[n - 10];
+    if (n < 100) return HD[Math.floor(n / 10)] + (n % 10 ? " ve" + HU[n % 10] : "");
+    if (n < 1000) { const c = Math.floor(n / 100), r = n % 100; return (c === 1 ? "meʔˈa" : c === 2 ? "matˈajim" : HU[c] + " meʔˈot") + (r ? (r <= 20 || r % 10 === 0 ? " ve" : " ") + numHe(r) : ""); }
+    if (n < 10000) { const c = Math.floor(n / 1000), r = n % 1000; return (c === 1 ? "ʔˈelef" : c === 2 ? "ʔalpˈajim" : HU[c] + " ʔalafˈim") + (r ? " " + numHe(r) : ""); }
+    return String(n).split("").map((d) => HU[+d]).join(" ");
+  }
 
   const KATAN = /^[ובכלמשהד]?(חכמ|קדש|אמנ|ערל|קרב|צהר|גדל|תכנ|אכל|אהל|כתל|קדק|חפנ|עמק|אזנ|רחב|ארכ)/;
   function palabraHe(w) {
@@ -172,16 +180,16 @@
         if (!m && !v && ult && ant && ant.f === "i" && !ant.v) { continue; }
       }
       if (c === "י" && !v && !shva && !dag) {
-        if (ant && ant.v && (ant.f === "a" || ant.f === "o" || ant.f === "u")) { if (L[i + 1] && L[i + 1].c === "ו" && i + 2 === n) continue; s.push({ f: "ɪ" }); continue; }
+        if (ant && ant.v && i > 1 && L[i - 1].c === "י") continue; // חייב
+        if (ant && ant.v && (ant.f === "a" || ant.f === "o" || ant.f === "u")) { if (L[i + 1] && L[i + 1].c === "ו" && i + 2 === n) continue; s.push({ f: "j" }); continue; }
         if (ant && ant.v) continue; // hirik o tzere + iud
       }
-      if ((c === "א" || c === "ה") && !v && !shva && !dag) { if (c === "ה" && !ult && (!(ant && ant.v) || (L[i + 1].c === "ו" && /[\u05BC\u05B9]/.test(L[i + 1].m)))) s.push({ f: "x" }); continue; }
+      if ((c === "א" || c === "ה") && !v && !shva && !dag) { if (c === "ה" && !ult && (!(ant && ant.v) || (L[i + 1].c === "ו" && /[\u05BC\u05B9]/.test(L[i + 1].m)))) s.push({ f: "h" }); continue; }
       let f = CONS[c];
-      if (c === "ב") f = dag ? "b" : "β"; else if (c === "ו") f = "β"; else if (c === "כ") f = dag ? "k" : "x"; else if (c === "ך") f = dag ? "k" : "x"; else if (c === "פ") f = dag ? "p" : "f"; else if (c === "ש" && m.includes("\u05C2")) f = "s";
-      if (c === "ר") f = !s.length || dag ? "r" : "ɾ";
-      if (f === "h") f = "x";
+      if (c === "ב") f = dag ? "b" : "v"; else if (c === "כ" || c === "ך") f = dag ? "k" : "χ"; else if (c === "פ") f = dag ? "p" : "f"; else if (c === "ש" && m.includes("\u05C2")) f = "s";
+      if ((c === "א" || c === "ע") && (ult || (!v && !shva && !(L[i + 1].c === "ו" && /[\u05BC\u05B9]/.test(L[i + 1].m))))) f = "";
       // Pataj robado: rúaj, shomea
-      if (ult && n > 1 && m.includes("\u05B7") && (c === "ח" || c === "ע" || (c === "ה" && dag)) && ant) { s.push({ f: "a", v: 1, robado: 1 }); if (f && c !== "ה") s.push({ f }); continue; }
+      if (ult && n > 1 && m.includes("\u05B7") && (c === "ח" || c === "ע" || (c === "ה" && dag)) && ant) { if (c === "ע") s.push({ f: "ʔ" }); s.push({ f: "a", v: 1, robado: 1 }); if (c === "ח") s.push({ f }); continue; }
       if (f) s.push({ f });
       if (v) { s.push({ f: v, v: 1, seg: m.includes("\u05B6") || m.includes("\u05B1"), hat: /[\u05B1-\u05B3]/.test(m) }); shvaAntes = false; continue; }
       if (shva && !ult) {
@@ -211,17 +219,17 @@
     let r = ""; const n = k.length;
     for (let i = 0; i < n; i++) {
       const c = k[i], q = r.slice(-1), vocal = /[aeiou]/.test(q);
-      if (c === "ו") { r += i && !vocal && i < n - 1 ? "o" : i ? (vocal ? "β" : "u") : "βe"; continue; }
-      if (c === "י") { r += !i ? "ʝ" : vocal ? "ʝ" : "i"; continue; }
+      if (c === "ו") { r += i && !vocal && i < n - 1 ? "o" : i ? (vocal ? "v" : "u") : "ve"; continue; }
+      if (c === "י") { r += !i ? "j" : vocal ? "j" : "i"; continue; }
       if (c === "א" || c === "ע" || (c === "ה" && i === n - 1)) { if (!vocal) r += "a"; continue; }
-      const f = c === "ה" ? "x" : c === "ב" && i ? "β" : c === "כ" && i ? "x" : c === "פ" && i === n - 1 ? "f" : CONS[c];
+      const f = c === "ב" && i ? "v" : c === "כ" && i ? "χ" : c === "פ" && i === n - 1 ? "f" : CONS[c];
       if (r && !vocal) r += i === 1 ? "e" : "a";
       r += f;
     }
     let v = -1; for (let i = 0; i < r.length; i++) if (/[aeiou]/.test(r[i])) v = i;
     return v < 0 ? r + "ˈa" : r.slice(0, v) + "ˈ" + r.slice(v);
   }
-  const PREF = { "ו": "βe", "ה": "xa", "ב": "be", "כ": "ke", "ל": "le", "מ": "mi", "ש": "ʃe", "ד": "de" };
+  const PREF = { "ו": "ve", "ה": "ha", "ב": "be", "כ": "ke", "ל": "le", "מ": "mi", "ש": "ʃe", "ד": "de" };
   // ayuda: Map «palabra sin nekudot» → «con nekudot»
   function he(txt, ayuda) {
     const pals = [];
@@ -229,9 +237,10 @@
       const o = m.index, cruda = m[0].normalize("NFD").replace(/[\u0591-\u05AF\u05BD\u05BF\u05C0\u05C3\u05C4\u05C5]/g, (c) => (c === "\u05C3" ? "." : ""));
       const fin = (/[.!?;:,]["'»”)\]]*$/.exec(cruda) || [""])[0].slice(0, 1);
       cruda.split(/[־\-–—\/()\[\]{}]+/).filter((x) => /[א-ת\d]/.test(x) || /[a-záéíóú]/i.test(x)).forEach((q) => {
+        if (/^\D*\d+\D*$/.test(q) && !/[א-ת]/.test(q)) { numHe(+q.replace(/\D/g, "")).split(" ").forEach((z) => pals.push({ o, f: [...z], fin: "" })); return; }
         if (!/[א-ת]/.test(q)) { es(q).forEach((x) => pals.push({ o, f: x.f, fin: "" })); return; }
         const k = pelar(q), sigla = /[א-ת][\u05B0-\u05C7]*["״”][א-ת]/.test(q) || /[א-ת][\u05B0-\u05C7]*['׳’]$/.test(q.replace(/[.,:;]+$/, ""));
-        const di = (t) => t.split(" ").forEach((z) => pals.push({ o, f: acomodar(partir(z.replace(/h/g, "x").replace(/z/g, "s").replace(/^(ˈ?)ɾ/, "$1r"))), fin: "" }));
+        const di = (t) => t.split(" ").forEach((z) => pals.push({ o, f: acomodar(partir(z)), fin: "" }));
         if (sigla) {
           let b = k, pre = ""; if (!SIGLAS[b] && b.length > 2 && PREF[b[0]] && SIGLAS[b.slice(1)]) { pre = PREF[b[0]]; b = b.slice(1); }
           if (SIGLAS[b]) return di(pre + SIGLAS[b]);
@@ -239,7 +248,7 @@
           return di(adivinar(k));
         }
         if (NOMBRES[k]) return di(NOMBRES[k]);
-        if (k.length > 3 && PREF[k[0]] && /^(יהוה|יקוק|אלהים|אלקים|אלהינו|אלקינו)$/.test(k.slice(1))) return di(PREF[k[0]].replace("βe", "βa").replace("be", "ba").replace("le", "la") + NOMBRES[k.slice(1)]);
+        if (k.length > 3 && PREF[k[0]] && /^(יהוה|יקוק|אלהים|אלקים|אלהינו|אלקינו)$/.test(k.slice(1))) return di(PREF[k[0]].replace("ve", "va").replace("be", "ba").replace("le", "la") + NOMBRES[k.slice(1)]);
         let w = q, pre = "";
         if (!/[\u05B0-\u05BB\u05C7]/.test(q)) {
           if (k.length === 1) return di(NUM_LETRA[k] || "");

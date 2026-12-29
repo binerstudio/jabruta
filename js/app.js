@@ -1150,7 +1150,7 @@
     ["Sidurim", "Sidur Metsudá (1981) · Torat Emet · Edición Shaliehsaboo · Open Siddur Project (transcripción de Shmuel Gonzales)"],
     ["Diccionario", "Klein (CC BY-NC) y Jastrow"],
     ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
-    ["Voz", "ElevenLabs · Voces libres del proyecto Piper: davefx (CC0), ald (Unlicense), sharvard, Universidad de Edimburgo (CC BY) y carlfm, dominio público"]
+    ["Voz", "ElevenLabs · BlueTTS, de Maxim Melichov (MIT; decodificador basado en Supertonic, OpenRAIL-M; condiciones en jabruta.com/assets/voz/LICENCIAS.txt) · Voces de LibriTTS-R (CC BY 4.0) · Voces libres del proyecto Piper: davefx (CC0), ald (Unlicense), sharvard, Universidad de Edimburgo (CC BY) y carlfm, dominio público"]
   ];
   const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores.",
     en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors.",
@@ -2260,7 +2260,7 @@
   function vocesDe(l) {
     const pref = l === "he" ? ["he", "iw"] : [l];
     const calidad = (v) => (/natural|neural|premium|enhanced|mejorad|siri/i.test(v.name) ? 2 : 0) + (/google/i.test(v.name) ? 1 : 0) - (/reed|rocko|eddy|grandpa/i.test(v.name) ? 1 : 0);
-    const propias = VP() && (l === "es" || l === "he") ? VP().VOCES : [];
+    const propias = VP() ? VP().VOCES.filter((v) => v.lenguas.includes(l)) : [];
     return propias.concat(cargarVoces()
       .filter((v) => pref.some((p) => v.lang.toLowerCase().replace("_", "-").startsWith(p)) && esHombre(v))
       .sort((a, b) => calidad(b) - calidad(a)));
@@ -2270,13 +2270,14 @@
     return (elegida && lista.find((v) => v.name === elegida)) || lista[0] || null;
   }
   // Partes de ~200 letras, cortando en signos de puntuación; cada una sabe dónde empieza
-  function trozos(txt) {
+  function trozos(txt, v) {
+    const tope = v && v.b3 ? 140 : 200; // frases más cortas: la voz propia arranca antes
     const res = [], re = /[^.;!?׃]+[.;!?׃]*\s*/g;
     let m;
     while ((m = re.exec(txt))) {
       let f = m[0], base = m.index;
-      while (f.length > 220) {
-        let corte = f.lastIndexOf(" ", 200); if (corte < 60) corte = 200;
+      while (f.length > tope + 20) {
+        let corte = Math.max(f.lastIndexOf(", ", tope) + 1, 0); if (corte < tope / 2) corte = f.lastIndexOf(" ", tope); if (corte < 40) corte = tope;
         res.push({ txt: f.slice(0, corte), base }); base += corte; f = f.slice(corte);
       }
       if (f.trim()) res.push({ txt: f, base });
@@ -2295,7 +2296,7 @@
         if (b.falta || !b.txt) return;
         const v = vozPara(b.lang);
         if (!v) { if (b.lang === "he") sinHebreo = true; else sinHombre = true; return; }
-        trozos(b.txt).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
+        trozos(b.txt, v).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
       });
     });
     if (!items.length && (sinHebreo || sinHombre)) faltaVoz(sinHombre ? "es" : "he"); else if (sinHebreo) aviso(t("sinVozHe"));
@@ -2378,12 +2379,12 @@
   const sonidoDe = async (it) => window.VozPropia.decir(it.txt, it.lang, it.v, it.lang === "he" ? await ayudaHe(it.txt, it.ref) : null);
   const TXV = { baja: { es: "Bajando la voz (una sola vez)…", en: "Downloading the voice (just once)…", he: "מוריד את הקול (פעם אחת)…" }, falla: { es: "No se pudo preparar la voz. Probá otra vez.", en: "The voice couldn't be prepared. Try again.", he: "הכנת הקול נכשלה. נסו שוב." },
     propias: { es: "Voces de Jabruta · gratis y sin internet", en: "Jabruta voices · free and offline", he: "קולות חברותא · חינם ובלי אינטרנט" }, tel: { es: "De este teléfono", en: "This device", he: "של המכשיר" },
-    nota: { es: "La voz se baja la primera vez que la usás y queda guardada para escuchar sin internet.", en: "The voice downloads the first time you use it and stays saved for offline listening.", he: "הקול יורד בשימוש הראשון ונשמר להאזנה בלי אינטרנט." },
+    nota: { es: "La voz se baja la primera vez que la usás (mejor con wifi) y queda guardada para escuchar sin internet.", en: "The voice downloads the first time you use it (Wi-Fi is best) and stays saved for offline listening.", he: "הקול יורד בשימוש הראשון (עדיף ב-Wi-Fi) ונשמר להאזנה בלי אינטרנט." },
     todas: { es: "Bajar todas las voces", en: "Download all voices", he: "להוריד את כל הקולות" }, ya: { es: "Todas las voces guardadas", en: "All voices saved", he: "כל הקולות נשמרו" }, gratis: { es: "Gratis, sin internet", en: "Free, offline", he: "חינם, בלי אינטרנט" } };
   const tv = (k) => TXV[k][prefs.idiomaApp] || TXV[k].es;
   if (window.VozPropia) window.VozPropia.alBajar((d) => {
     const e = document.querySelector("#reproductor .repro-info small"); if (!e || !voz.activa || !voz.cargando || !d.total) return;
-    const pc = Math.min(99, Math.floor((d.parte ? 40 + 60 * d.van / d.total : 40 * d.van / d.total))); e.textContent = tv("baja") + " " + pc + "%";
+    e.textContent = tv("baja") + " " + window.VozPropia.pct(d) + "%";
   });
   async function hablarPropia(it, turno) {
     cancelAnimationFrame(voz.raf); voz.cargando = true; pintarReproductor(); iluminar(it, voz.pos);
@@ -2806,7 +2807,7 @@
         const l = b.dataset.probar, v = vozPara(l); if (!v) return;
         if (voz.activa && !voz.pausado) pausarVoz();
         if (v.propia) {
-          const era = b.innerHTML, no = VP().alBajar((d) => { if (d.total) b.textContent = Math.min(99, Math.floor(d.parte ? 40 + 60 * d.van / d.total : 40 * d.van / d.total)) + "%"; });
+          const era = b.innerHTML, no = VP().alBajar((d) => { if (d.total) b.textContent = VP().pct(d) + "%"; });
           b.disabled = true; b.textContent = "…"; desbloquearAudio();
           VP().decir(muestra[l], l, v).then((d) => { audioEl.onended = audioEl.onerror = null; audioEl.src = d.url; audioEl.playbackRate = prefs.velocidad || 1; return audioEl.play(); }).catch(() => { if (window.Red.sin()) window.Red.cartel("voz"); else aviso(tv("falla")); }).finally(() => { no(); b.disabled = false; b.innerHTML = era; });
           return;
@@ -2823,8 +2824,8 @@
         ver();
         vt.onclick = async () => {
           if (window.Red.sin()) return window.Red.cartel("voz");
-          vt.disabled = true; const bs = VP().VOCES.filter((v) => v.id === v.base); let k = 0;
-          const no = VP().alBajar((d) => { if (d.total && d.parte) vt.textContent = `${Math.min(99, Math.floor((k + d.van / d.total) / bs.length * 100))}%`; });
+          vt.disabled = true; const bs = VP().PACKS; let k = 0;
+          const no = VP().alBajar((d) => { if (d.total) vt.textContent = `${Math.min(99, Math.floor((k + d.van / d.total) / bs.length * 100))}%`; });
           try { for (; k < bs.length; k++) await VP().bajar(bs[k]); if (window.Jabruta.mapaNik) await window.Jabruta.mapaNik(); } catch (e) { aviso(tv("falla")); }
           no(); vt.disabled = false; vt.textContent = tv("todas"); ver();
         };
@@ -4080,7 +4081,7 @@
     partes.forEach((x, i) => {
       const lang = x.lang || extra.lang || "es", ref = `x:${extra.tipo}:${extra.id}:${i}`;
       if (motor === "ia") items.push({ ref, extra: { tipo: extra.tipo, id: extra.id, parte: i }, lang, txt: x.txt, el: null, base: 0 });
-      else { const v = vozPara(lang); if (!v) return; trozos(x.txt).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
+      else { const v = vozPara(lang); if (!v) return; trozos(x.txt, v).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
     });
     if (!items.length) { destrabarAudio(false); faltaVoz(partes.every((x) => (x.lang || extra.lang) === "he") ? "he" : "es"); return false; }
     Object.assign(voz, { activa: true, pausado: false, todo: true, items, i: 0, pos: 0, tiempo: 0, ref: items[0].ref, motor, extra: { btn, n: items.length, partes, def: extra } });
