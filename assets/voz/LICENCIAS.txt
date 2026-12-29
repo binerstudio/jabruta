@@ -1,14 +1,16 @@
+RECONOCIMIENTO DE VOZ (oido-*.bin): Whisper tiny, Copyright (c) 2022 OpenAI, licencia MIT; conversión a ONNX de onnx-community, adaptada para audios cortos.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 VOCES DE JABRUTA — origen y licencias
 
 b3-*.bin: BlueTTS / BlueV3 (Maxim Melichov), https://huggingface.co/notmax123/BlueV3-onnx — licencia MIT.
-  b3-onda-*.bin (decodificador) deriva del vocoder Supertonic-3 (Supertone Inc.) — BigScience OpenRAIL-M, texto completo abajo.
-  Cambios hechos por Jabruta: text_encoder y decodificador pasados a 8 bits; archivos partidos en pedazos.
+  b3-son-*.bin (decodificador) deriva del vocoder Supertonic-3 (Supertone Inc.) — BigScience OpenRAIL-M, texto completo abajo.
+  Cambios hechos por Jabruta: text_encoder a 8 bits y el decodificador a 16 bits; archivos partidos en pedazos.
 b3-voces.bin: voces calculadas de LibriTTS-R (Y. Koizumi et al., Interspeech 2023) — CC BY 4.0. Algunas voces de la app son mezclas de dos.
-david.onnx (davefx, CC0), shimon.onnx (ald, Unlicense), reuben.onnx (carlfm, dominio público),
-iosef.onnx (Sharvard corpus, Universidad de Edimburgo, CC BY 3.0): voces del proyecto Piper, pasadas a 8 bits.
+zevulun.onnx (davefx, CC0), reuben2.onnx (carlfm, dominio público): voces del proyecto Piper, pasadas a 8 bits.
 ort*: ONNX Runtime Web (Microsoft) — MIT.
 
-El uso de b3-onda-*.bin está sujeto a las restricciones de uso del Anexo A de la licencia OpenRAIL-M:
+El uso de b3-son-*.bin está sujeto a las restricciones de uso del Anexo A de la licencia OpenRAIL-M:
 
 BigScience Open RAIL-M License
 dated August 18, 2022

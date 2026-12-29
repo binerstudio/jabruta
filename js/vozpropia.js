@@ -1,6 +1,6 @@
 // Jabruta · voces propias: todas de hombre, gratis y sin internet. El audio se arma en el teléfono.
 // BlueTTS de Maxim Melichov (MIT; el decodificador, OpenRAIL-M: ver assets/voz/LICENCIAS.txt), voces de LibriTTS-R (CC BY 4.0).
-// Voces libres del proyecto Piper: davefx (CC0), ald (Unlicense), sharvard (CC BY 3.0, Univ. de Edimburgo), carlfm (dominio público).
+// Voces libres del proyecto Piper: davefx (CC0), carlfm (dominio público).
 (function () {
   const ID = { "^": 1, "$": 2, "_": 0, " ": 3, "!": 4, ",": 8, "-": 9, ".": 10, ":": 11, ";": 12, "?": 13, a: 14, b: 15, c: 16, d: 17, e: 18, f: 19, h: 20, i: 21, j: 22, k: 23, l: 24, m: 25, n: 26, o: 27, p: 28, r: 30, s: 31, t: 32, u: 33, v: 34, w: 35, x: 36, z: 38, "ð": 41, "ŋ": 44, "ɛ": 61, "ɡ": 66, "ɣ": 68, "ɪ": 74, "ɲ": 82, "ɾ": 92, "ʃ": 96, "ʊ": 100, "ʝ": 115, "ˈ": 120, "ˌ": 121, "β": 125, "aɪ": 161, "aʊ": 162, "ɔɪ": 163, "eɪ": 164, "oʊ": 165 };
   // Voces «b3»: siete hombres y mezclas de a dos (cada mezcla suena como otra persona). Hablan hebreo y español con una sola bajada.
@@ -11,8 +11,8 @@
     ["m24", "Natán", "נתן", [2, 4]], ["m34", "Asher", "אשר", [3, 4]], ["m36", "Gad", "גד", [3, 6]], ["m45", "Levi", "לוי", [4, 5]], ["m46", "Iehudá", "יהודה", [4, 6]], ["m56", "Naftalí", "נפתלי", [5, 6]]];
   const VOCES = GENTE.map(([id, es, he, q]) => ({ propia: true, b3: true, id: "b3-" + id, base: "b3", tono: 1, nombre: es, he, mezcla: q.map((k) => [k, 1 / q.length]), lenguas: ["he", "es"], name: "Jabruta b3-" + id, voiceURI: "jabruta:b3-" + id }));
   // Voces de Piper: sólo español, más livianas. «g» es la misma voz más grave.
-  const PIPER = { shimon: ["Shimón", "שמעון"], david: ["Zevulún", "זבולון"], iosef: ["Biniamín", "בנימין"], reuben: ["Reubén", "ראובן"] };
-  [["", 1], ["-g", .9]].forEach(([s, tono]) => Object.keys(PIPER).forEach((b) => VOCES.push({ propia: true, id: b + s, base: b, archivo: b + ".onnx", nombre: PIPER[b][0], he: PIPER[b][1], grave: !!s, tono, lenguas: ["es"], name: "Jabruta " + b + s, voiceURI: "jabruta:" + b + s })));
+  const PIPER = { david: ["Zevulún", "זבולון", "zevulun.onnx"], reuben: ["Reubén", "ראובן", "reuben2.onnx"] };
+  [["", 1], ["-g", .9]].forEach(([s, tono]) => Object.keys(PIPER).forEach((b) => VOCES.push({ propia: true, id: b + s, base: b, archivo: PIPER[b][2], nombre: PIPER[b][0], he: PIPER[b][1], grave: !!s, tono, lenguas: ["es"], name: "Jabruta " + b + s, voiceURI: "jabruta:" + b + s })));
   const etiqueta = (v, l) => (l === "he" ? v.he : v.nombre) + (v.grave ? { es: " · grave", en: " · deep", he: " · עמוק" }[l] || " · grave" : "");
   const hay = () => typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof BigInt64Array !== "undefined";
   let obrero = null, n = 0; const espera = new Map(), oyentes = new Set(), audios = new Map();
@@ -96,5 +96,9 @@
   const bajar = (v) => pedir({ t: "bajar", id: v.base, b3: v.b3, archivo: v.archivo });
   const PACKS = VOCES.filter((v, i) => VOCES.findIndex((x) => x.base === v.base) === i), pct = (d) => Math.min(99, Math.floor(100 * d.van / (d.total || 1)));
   const guardadas = () => pedir({ t: "probar", que: PACKS.map((v) => ({ b3: v.b3, archivo: v.archivo })) }).then((d) => { const r = {}; PACKS.forEach((v, i) => { r[v.base] = d.si[i]; }); return r; });
-  window.VozPropia = { hay, VOCES, PACKS, pct, etiqueta, decir, bajar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
+  // El oído: compara lo grabado (16 kHz) con frases que ya se conocen
+  const oidoListo = () => pedir({ t: "probar", que: [{ oido: true }] }).then((d) => d.si[0]);
+  const prepararOido = () => pedir({ t: "preparar", id: "oido", oido: true });
+  const oir = (pcm, ini, frases) => pedir({ t: "oir", id: "oido", oido: true, pcm, ini, frases }).then((d) => d.r);
+  window.VozPropia = { oidoListo, prepararOido, oir, hay, VOCES, PACKS, pct, etiqueta, decir, bajar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
 })();

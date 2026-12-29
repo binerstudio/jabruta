@@ -1150,7 +1150,7 @@
     ["Sidurim", "Sidur Metsudá (1981) · Torat Emet · Edición Shaliehsaboo · Open Siddur Project (transcripción de Shmuel Gonzales)"],
     ["Diccionario", "Klein (CC BY-NC) y Jastrow"],
     ["Calendario de estudio diario", "Hebcal (CC BY 4.0)"],
-    ["Voz", "ElevenLabs · BlueTTS, de Maxim Melichov (MIT; decodificador basado en Supertonic, OpenRAIL-M; condiciones en jabruta.com/assets/voz/LICENCIAS.txt) · Voces de LibriTTS-R (CC BY 4.0) · Voces libres del proyecto Piper: davefx (CC0), ald (Unlicense), sharvard, Universidad de Edimburgo (CC BY) y carlfm, dominio público"]
+    ["Voz", "ElevenLabs · BlueTTS, de Maxim Melichov (MIT; decodificador basado en Supertonic, OpenRAIL-M; condiciones en jabruta.com/assets/voz/LICENCIAS.txt) · Voces de LibriTTS-R (CC BY 4.0) · Voces libres del proyecto Piper: davefx (CC0) y carlfm, dominio público · Para escucharte en las charlas: Whisper, de OpenAI (MIT)"]
   ];
   const txDerechos = () => ({ es: "El diseño, el código y los contenidos propios son de Jabruta. Los textos originales y las traducciones de terceros pertenecen a sus autores.",
     en: "The design, code and original content belong to Jabruta. Original texts and third-party translations belong to their authors.",

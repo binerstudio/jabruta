@@ -38,3 +38,23 @@ guemara1|Aramaic is a cousin of Hebrew. Where Hebrew puts ה in front, Aramaic p
 guemara2|Watch the order: question (קשיא), answer (לא קשיא), proof (תא שמע) and, with no way out, תיקו.|Know the signpost words and you always know where you are in the discussion.
 halaja|לכתחילה is how to do it ideally; בדיעבד is what happens if it was already done otherwise.|For practical halachah always ask a rabbi.
 jasidut|Chabad stands for חכמה, בינה, דעת: having the idea, understanding it and making it yours.|Many Chassidic words are images: אור (light) is what is given and כלי (vessel) is what receives it.
+ropa|To wear is לובש, but some items have their own verb: נועל נעליים (shoes) and חובש כובע (hat).|Things that come in pairs end in -ayim: נעליים, גרביים, מכנסיים.
+animales|Many animals appear in the Chumash: Noah's dove, Bilam's donkey, the serpent in the Garden.|The female usually adds ה: כלב, כלבה.
+preguntas|One question word and a noun is enough: איפה בית הכנסת?|A yes or no question only needs the tone: אתה בא? In books you add האם.
+contrarios|Learn them in pairs: כבד and קל, מלא and ריק.|קל means light and also easy. The opposite of easy is קשה.
+jugar|בוא (come) plus a verb means let's: בוא נשחק, let's play.|To tell someone not to do something use אל: אל תרוץ, don't run.
+barmitzva|Age is said with בן (son of) for a man and בת for a woman: אני בן עשרים.|The birthday wish is עד מאה ועשרים, until a hundred and twenty.
+restaurante|To order politely use אפשר (is it possible): אפשר מים?|בשרי and חלבי describe the food and also you: אני בשרי means I ate meat and I'm waiting.
+telefono|You answer with הלו? or כן?. To introduce yourself: מדבר יוסף, this is Yosef.|להתקשר takes אל: התקשרתי אליך, I called you.
+ierushalaim|The gates of the wall are שער plus a name: שער יפו, שער שכם.|You go up to the city: עולים לירושלים.
+amigos|לסמוך takes על: אני סומך עליך, I trust you.|לא התכוונתי (I didn't mean it) fixes almost anything.
+casamiento|Single people are wished בקרוב אצלך, may it be you soon.|חתן is groom and also son-in-law.
+deporte|אין לי כוח means I have no strength and, on the street, I don't feel like it.|שופט is a referee and also a judge.
+emergencia|In Israel dial 101 for an ambulance, 100 for police and 102 for fire.|To save a life you do whatever is needed, also on Shabbat: פיקוח נפש.
+entrevista|Saying אני שומר שבת up front is normal in Israel and protected by law.|להתאים takes ל: זה מתאים לי, it suits me.
+plata|להלוות is to lend money; for an object say להשאיל.|The last sentence is from Pirkei Avot 4:1.
+consejos|כדאי ל comes with the infinitive: כדאי לך ללכת, you should go.|במקומך הייתי… is in your place I would…
+educar|The first sentence is from Mishlei 22:6.|לשבח takes את: שיבחתי את הילד, I praised the boy.
+negociar|סגרנו (we closed) means it's a deal.|In halachah your word counts too: מי שפרע, for one who backs out.
+tehilim|Psalms say each idea twice in other words: if one half is unclear, look at the other.|The ending ־י means my: נפשי, my soul; עיני, my eyes.
+avot|הוי is how the Mishnah says be: הוי זהיר, be careful.|איזהו asks and answers in the same sentence: חכם, גיבור, עשיר, מכובד.
