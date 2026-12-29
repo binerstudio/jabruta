@@ -64,7 +64,9 @@
     return null;
   }
   // Pronunciación con la voz en hebreo del teléfono (funciona sin internet si el teléfono la tiene)
+  J.mapaNik = mapaNik;
   function pronunciar(txt) {
+    const vp = X.vozPara("he"); if (vp && vp.propia) { X.leerEnVoz([{ txt, lang: "he" }], null); return; }
     if (!window.speechSynthesis) { J.aviso(tx("sinVoz")); return; }
     const v = J.x.vozPara("he"); // sólo voz de hombre
     if (!v) { J.aviso(tx("sinVoz")); return; }

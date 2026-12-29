@@ -21,7 +21,15 @@
   const cargarHe = () => (lg() !== "he" || heb ? Promise.resolve() : fetch("data/smija/he.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { heb = d; }).catch(() => {}));
   const cargarAmpHe = (n) => (lg() !== "he" ? Promise.resolve({}) : ampHe[n] ? Promise.resolve(ampHe[n]) : !enHe(n).a ? Promise.resolve({}) : fetch(`data/smija/he-${n}.json`).then((r) => (r.ok ? r.json() : {})).then((d) => (ampHe[n] = d)).catch(() => ({})));
   const enHe = (n) => (lg() === "he" && heb && heb[n]) || {};
-  const total = (s) => s.p.length + (s.w || []).length;
+  // Las preguntas de un siman: [id, seif, tipo, datos, idioma]. En hebreo, solo las que ya están en hebreo (o todas en castellano si no hay ninguna)
+  function pregs(s) {
+    const h = enHe(s.n), r = [], he = !!h.p, sale = new Set(he ? [] : s.q || []);
+    const de = (k, l, q) => (l || []).forEach((x, i) => { if (he ? (q || [])[i] : !(k === "" && sale.has(i))) r.push([s.n + "." + k + i, x[0], k, he ? q[i] : x.slice(1), he ? "he" : "es"]); });
+    de("", s.p, h.p); de("m", s.m, h.m); de("e", s.e, h.e);
+    if (he) (h.w || []).forEach((x, i) => r.push([s.n + ".w" + i, x[4], "w", x, "he"]));
+    return r;
+  }
+  const total = (s) => pregs(s).length;
   const cargar = () => cargarHe().then(() => cargarIdx());
   const cargarIdx = () => (idx ? Promise.resolve(idx) : fetch("data/smija.json").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => (idx = d)));
   const cargarAmp = (s) => (!s.a ? Promise.resolve({ x: {}, t: {} }) : amp[s.n] ? Promise.resolve(amp[s.n]) : fetch(`data/smija/${s.n}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => (amp[s.n] = d)));
@@ -36,7 +44,7 @@
   const KS = ["sa", "shaj", "taz"];
   const av = (s, h) => { const n = s.c.reduce((a, b) => a + b, 0), y = KS.reduce((a, k, i) => a + Math.min(s.c[i], h[k + s.n] || 0), 0); return { n, y, p: Math.round((y / n) * 100) }; };
   const Q = () => alm().get("smijaQ", { v: {}, rec: {} });
-  const sabe = (s, S) => s.p.filter((_, i) => (S.v[s.n + "." + i] || 0) > 0).length + (s.w || []).filter((_, i) => (S.v[s.n + ".w" + i] || 0) > 0).length;
+  const sabe = (s, S) => pregs(s).filter((q) => (S.v[q[0]] || 0) > 0).length;
 
   const aviso = () => `<p class="sm-aviso">${esc(L("Esto te ayuda a prepararte. La smijá la da un rav después de tomarte examen, y en la práctica siempre se le pregunta a un rav. Las explicaciones están en revisión: si algo no te cierra, fijate en el hebreo.", "This helps you prepare. Semichah is given by a rav after an exam, and for practice always ask a rav. The explanations are under review: if something seems off, check the Hebrew.", "הלימוד כאן הוא הכנה בלבד. הסמיכה ניתנת על ידי רב אחרי מבחן, ולמעשה יש לשאול רב."))}</p>`;
   const soloEs = (ok) => (lg() === "es" || ok ? "" : `<p class="ms-enes">${esc(L("", "The explanations and questions are only in Spanish for now.", "הביאורים והשאלות מופיעים בינתיים בספרדית בלבד."))}</p>`);
@@ -84,7 +92,7 @@
     const sig = idx[i + 1], ant = idx[i - 1];
     const otra = { sa: "shaj", shaj: "taz", taz: "preguntas" }[k];
     const pie = `<div class="sm-pie">${otra ? `<a class="btn pri" href="#/smija/${n}-${otra}">${esc(L("Seguir con ", "Continue: ", "המשך: ") + ({ shaj: L("el Shaj", "Shach", "ש״ך"), taz: L("el Taz", "Taz", "ט״ז"), preguntas: L("las preguntas", "questions", "שאלות") })[otra])}</a>` : ""}<div>${ant ? `<a class="btn" href="#/smija/${ant.n}">${esc(L("Siman ", "Siman ", "סימן ") + num(ant.n))}</a>` : ""}${sig ? `<a class="btn" href="#/smija/${sig.n}">${esc(L("Siman ", "Siman ", "סימן ") + num(sig.n))}</a>` : ""}</div></div>`;
-    if (k === "preguntas") return pintar(cab + `<div class="sm-qs"><p>${esc(L(`${total(s)} preguntas sobre este siman, para elegir y para escribir con tus palabras. Si errás una, te explica por qué y vuelve a salir.`, `${total(s)} questions on this siman. If you miss one, it explains why and comes back.`, `${total(s)} שאלות על הסימן: לבחירה, ולכתיבה במילים שלכם. אם טעיתם, תקבלו הסבר והשאלה תחזור.`))}</p><a class="btn pri" href="#/smija/${n}-jugar">${esc(L("Empezar", "Start", "להתחיל"))}</a></div>` + pie + aviso());
+    if (k === "preguntas") return pintar(cab + `<div class="sm-qs"><p>${esc(L(`${total(s)} preguntas sobre este siman, para elegir, para marcar varias y para escribir con tus palabras. Si errás una, te explica por qué y vuelve a salir.`, `${total(s)} questions on this siman. If you miss one, it explains why and comes back.`, `${total(s)} שאלות על הסימן: לבחירה, לסימון כמה תשובות, ולכתיבה במילים שלכם. אם טעיתם, תקבלו הסבר והשאלה תחזור.`))}</p><a class="btn pri" href="#/smija/${n}-jugar">${esc(L("Empezar", "Start", "להתחיל"))}</a></div>` + pie + aviso());
     pintar(cab + `<div class="sm-carga" role="status">${esc(L("Abriendo el texto…", "Opening the text…", "הטקסט נפתח…"))}</div>`);
     Promise.all([window.cargarSeccion(OBRA[k], String(n)), cargarAmp(s).catch(() => ({ x: {}, t: {} })), cargarAmpHe(n)]).then(([d, a, aH]) => {
       if (location.hash !== aqui) return;
@@ -196,12 +204,16 @@
   const mezclar = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function jugar(lista, op) {
     const { barra, pintar } = J(), aqui = location.hash; barra({ titulo: op.t, atras: op.atras });
-    const S = Q(), elegir = lista.flatMap((s) => s.p.map((p, i) => { const h = (enHe(s.n).p || [])[i]; return { id: s.n + "." + i, s, f: p[0], q: h ? h[0] : p[1], ops: mezclar((h ? h[1] : p[2]).map((o, j) => ({ o, ok: j === 0 }))), x: h ? h[2] : p[3], l: h ? "he" : "es" }; }));
-    const escribir = lista.flatMap((s) => (s.w || []).map((p, i) => { const h = (enHe(s.n).w || [])[i]; return { id: s.n + ".w" + i, s, f: p[0], q: h ? h[0] : p[1], r: h ? h[1] : p[2], k: h ? h[2] : p[3], x: h ? h[3] : p[4], l: h ? "he" : "es" }; }));
-    const todas = elegir.concat(escribir);
+    const S = Q(), todas = lista.flatMap((s) => pregs(s).map(([id, f, k, d, l]) => {
+      const q = { id, s, f, l, q: d[0], x: d[d.length - 1] };
+      if (k === "") q.ops = mezclar(d[1].map((o, j) => ({ o, ok: j === 0 })));
+      else if (k === "m") { q.v = 1; q.ops = mezclar(d[1].map((o) => ({ o, ok: true })).concat(d[2].map((o) => ({ o, ok: false })))); }
+      else { q.r = d[1]; q.k = d[2]; q.x = d[3]; }
+      return q;
+    }));
     // Primero las erradas y las nuevas; las que ya sabe, al final. En el examen, repartidas al azar.
-    const tomar = (a, n) => mezclar(a).sort((a, b) => (S.v[a.id] > 0) - (S.v[b.id] > 0)).slice(0, n);
-    const qs = op.max ? tomar(elegir, op.max - 6).concat(tomar(escribir, 6)) : todas.sort((a, b) => a.f - b.f).sort((a, b) => Math.sign(S.v[a.id] || 0) - Math.sign(S.v[b.id] || 0));
+    const tomar = (a, n) => mezclar(a).sort((a, b) => (S.v[a.id] > 0) - (S.v[b.id] > 0)).slice(0, n), esc6 = tomar(todas.filter((q) => q.r), 6), var6 = tomar(todas.filter((q) => q.v), 6);
+    const qs = op.max ? tomar(todas.filter((q) => !q.r && !q.v), op.max - esc6.length - var6.length).concat(esc6, var6) : todas.sort((a, b) => a.f - b.f).sort((a, b) => Math.sign(S.v[a.id] || 0) - Math.sign(S.v[b.id] || 0));
     if (op.max) qs.sort((a, b) => a.s.n - b.s.n || a.f - b.f);
     let i = 0, bien = 0; const mal = [];
     const donde = (q) => L("Siman ", "Siman ", "סימן ") + num(q.s.n) + ", " + L("seif ", "seif ", "סעיף ") + num(q.f);
@@ -210,7 +222,7 @@
       const dir = q.l === "he" ? "rtl" : "ltr";
       pintar(`<div class="ap-juego"><div class="ap-prog"><i style="width:${(i / qs.length) * 100}%"></i></div><p class="ap-num"><span>${esc(donde(q))}</span><b>${i + 1}/${qs.length}</b></p>${i ? "" : soloEs(q.l === "he")}<h2 class="ap-preg sm-preg" lang="${q.l}" dir="${dir}">${esc(q.q)}</h2>${q.r
         ? `<form class="sm-esc" lang="${q.l}" dir="${dir}"><textarea rows="3" maxlength="600" enterkeyhint="done" aria-label="${esc(L("Tu respuesta", "Your answer", "התשובה שלכם"))}" placeholder="${esc(L("Contestá con tus palabras", "Answer in your own words (Spanish)", q.l === "he" ? "כתבו במילים שלכם" : "כתבו במילים שלכם (בספרדית)"))}"></textarea><button class="btn pri" type="submit" disabled>${esc(L("Revisar", "Check", "בדיקה"))}</button><button class="btn sm-nose" type="button">${esc(L("No sé", "I don't know", "לא יודע"))}</button></form>`
-        : `<div class="ap-ops" lang="${q.l}" dir="${dir}">${q.ops.map((o, k) => `<button data-op="${k}" style="--i:${k}"><i>${(q.l === "he" ? "אבג" : "ABC")[k]}</i><span>${esc(o.o)}</span></button>`).join("")}</div>`}<div class="ap-pie" aria-live="polite" hidden></div></div>`);
+        : `${q.v ? `<p class="sm-var">${esc(L("Marcá todas las correctas. Puede ser una sola o varias.", "Mark every correct one. There may be one or several.", "סמנו את כל התשובות הנכונות. ייתכן שיש אחת או כמה."))}</p>` : ""}<div class="ap-ops${q.v ? " varias" : ""}" lang="${q.l}" dir="${dir}">${q.ops.map((o, k) => `<button data-op="${k}" style="--i:${k}"${q.v ? ' role="checkbox" aria-checked="false"' : ""}><i>${q.v ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.200 4.200L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (q.l === "he" ? "אבג" : "ABC")[k]}</i><span>${esc(o.o)}</span></button>`).join("")}</div>${q.v ? `<button class="btn pri sm-rev" disabled>${esc(L("Revisar", "Check", "בדיקה"))}</button>` : ""}`}<div class="ap-pie" aria-live="polite" hidden></div></div>`);
       scrollTo(0, 0);
       const anotar = (ok) => { const Z = Q(); Z.v[q.id] = ok ? Math.min(9, Math.max(0, Z.v[q.id] || 0) + 1) : -1; alm().set("smijaQ", Z); };
       const pieDe = (ok, tit, cuerpo) => {
@@ -242,6 +254,18 @@
         return;
       }
       const bs = [...document.querySelectorAll("[data-op]")];
+      if (q.v) {
+        const rev = document.querySelector(".sm-rev"), marc = (b) => b.getAttribute("aria-checked") === "true";
+        bs.forEach((b) => (b.onclick = () => { if (ya) return; b.setAttribute("aria-checked", String(!marc(b))); rev.disabled = !bs.some(marc); }));
+        rev.onclick = () => {
+          if (ya) return; ya = true; rev.remove(); let falto = 0, sobro = 0, bienM = 0;
+          bs.forEach((b) => { const o = q.ops[+b.dataset.op], m = marc(b); b.disabled = true; if (o.ok) { if (m) bienM++; else falto++; } else if (m) sobro++; b.classList.add(o.ok ? (m ? "si" : "falto") : m ? "no" : "ap"); });
+          const ok = !falto && !sobro; anotar(ok); if (ok) bien++; else mal.push(q);
+          const n = (x, u, v) => (x === 1 ? u : v.replace("#", x)), que = [falto && n(falto, L("Te faltó una correcta", "You missed one", "חסרה תשובה נכונה אחת"), L("Te faltaron # correctas", "You missed #", "חסרות # תשובות נכונות")), sobro && n(sobro, L("marcaste una que no era", "one you marked was wrong", "אחת שסימנתם אינה נכונה"), L("marcaste # que no eran", "# you marked were wrong", "# שסימנתם אינן נכונות"))].filter(Boolean).join(L(" y ", " and ", " · "));
+          pieDe(ok, ok ? L("¡Bien!", "Right!", "נכון!") : bienM ? L("Casi", "Almost", "כמעט") : L("No era así", "Not quite", "לא מדויק"), ok ? "" : `<p>${esc(que[0].toUpperCase() + que.slice(1))}.</p>`);
+        };
+        return;
+      }
       bs.forEach((b) => (b.onclick = () => {
         if (ya) return; ya = true; const ok = q.ops[+b.dataset.op].ok;
         bs.forEach((y) => { y.disabled = true; y.classList.add(q.ops[+y.dataset.op].ok ? "si" : y === b ? "no" : "ap"); });
@@ -254,7 +278,7 @@
       const fr = p === 100 ? L("Perfecto. No erraste ni una.", "Perfect. Not one mistake.", "מושלם. בלי אף טעות.") : p >= 75 ? L("Muy bien. Repasá las que erraste.", "Very good. Review the ones you missed.", "יפה מאוד. חזרו על מה שטעיתם.") : p >= 50 ? L("Vas bien. Leé de nuevo esos seifim.", "Getting there. Reread those seifim.", "בדרך הנכונה. קראו שוב את הסעיפים.") : L("Volvé al texto con calma y probá otra vez.", "Go back to the text and try again.", "חזרו לטקסט בנחת ונסו שוב.");
       pintar(`<div class="ap-juego ap-fin"><div class="ap-aro"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-a="${C * (1 - bien / qs.length)}"/></svg><b>${bien}<small>/${qs.length}</small></b></div><h1>${esc(fr)}</h1>
         <button class="btn pri" id="sm-otra">${esc(L("Otra vuelta", "Another round", "עוד סיבוב"))}</button><a class="btn" href="${op.atras}">${esc(L("Volver", "Back", "חזרה"))}</a>
-        ${mal.length ? `<h2 class="bj-cat">${esc(L("Para repasar", "To review", "לחזרה"))}</h2><ul class="ap-rep">${mal.map((q) => `<li lang="${q.l}" dir="${q.l === "he" ? "rtl" : "ltr"}"><small>${esc(donde(q))} · ${esc(q.q)}</small><b>${esc(q.r || q.ops.find((o) => o.ok).o)}</b><p>${esc(q.x)}</p><a href="#/smija/${q.s.n}">${esc(L("Ver el siman", "Open the siman", "לסימן"))} ›</a></li>`).join("")}</ul>` : ""}</div>`);
+        ${mal.length ? `<h2 class="bj-cat">${esc(L("Para repasar", "To review", "לחזרה"))}</h2><ul class="ap-rep">${mal.map((q) => `<li lang="${q.l}" dir="${q.l === "he" ? "rtl" : "ltr"}"><small>${esc(donde(q))} · ${esc(q.q)}</small>${q.v ? `<ul class="sm-okv">${q.ops.filter((o) => o.ok).map((o) => `<li>${esc(o.o)}</li>`).join("")}</ul>` : `<b>${esc(q.r || q.ops.find((o) => o.ok).o)}</b>`}<p>${esc(q.x)}</p><a href="#/smija/${q.s.n}">${esc(L("Ver el siman", "Open the siman", "לסימן"))} ›</a></li>`).join("")}</ul>` : ""}</div>`);
       scrollTo(0, 0); document.getElementById("sm-otra").onclick = () => jugar(lista, op);
       setTimeout(() => { const v = document.querySelector(".ap-aro .v"); if (v) v.style.strokeDashoffset = v.dataset.a; }, 80);
     };

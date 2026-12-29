@@ -24,8 +24,11 @@ PROHIBIDO usar cualquier API, script o servicio automático para traducir. Lo es
 3. `node tools/smija/he.mjs <siman>` tiene que dar 0 errores. Crea `data/smija/he-<siman>.json`.
 4. **Preguntas**: escribís `tools/smija/he-<siman>.txt`:
    - Primera línea: `@<siman>|de qué trata`.
-   - Una línea por cada pregunta de opciones, en el MISMO orden que en `tools/smija/preguntas-*.txt`: `pregunta|correcta|mal|mal|por qué`.
-   - Una línea por cada pregunta para escribir, en el mismo orden que en `tools/smija/escritas.txt`: `+ pregunta|respuesta modelo|claves|por qué`.
+   - Una línea por cada pregunta de elegir una, en el MISMO orden: primero las de `preguntas-*.txt` de ese siman y después las `E` de `nuevas-*.txt`: `pregunta|correcta|mal|mal|por qué`. También las que figuran en `sacadas.txt` (así no se corre el orden).
+   - Las `V` de `nuevas-*.txt` (varias correctas), en el mismo orden y con la misma cantidad de opciones: `V <siman>.<seif>|pregunta|correcta;;correcta|mal;;mal|por qué`.
+   - Las `T` de `nuevas-*.txt` (para escribir), en el mismo orden: `T <siman>.<seif>|pregunta|respuesta modelo|claves|por qué`.
+   - Las líneas que empiezan con `+` son de antes (69 a 77 y 87). Dejalas como están y no hagas nuevas.
+   - En 69, 70, 71, 72, 73, 74, 75, 76, 77 y 87 solo falta agregar lo de `nuevas-*.txt`. `armar.mjs` dice cuánto falta en cada uno.
    - Claves: grupos separados por `;` (tienen que estar todos) y, dentro de cada grupo, muchas formas de decirlo en hebreo separadas por `/`. Pensá cómo lo escribiría un bajur: con y sin prefijos, abreviado, con números y con letras.
    - La correcta no puede ser siempre la más larga: en la mayoría tiene que haber una opción mala más larga o parecida.
 5. `node tools/smija/armar.mjs` sin errores.
