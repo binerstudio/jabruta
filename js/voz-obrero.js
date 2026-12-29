@@ -2,18 +2,20 @@
 importScripts("../assets/voz/ort.wasm.min.js");
 const BASE = new URL("../assets/voz/", self.location).href, CAJA = "jabruta-voz-1";
 ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = BASE;
+// Cuánto pesa cada archivo (el servidor los manda comprimidos y no lo dice)
+const PESO = {"shimon.onnx": 18652687, "david.onnx": 18652683, "reuben.onnx": 18652684, "ort-wasm-simd-threaded.wasm": 14848852, "iosef.onnx": 22063711};
 let sesion = null, cual = "", cargando = null;
 // Baja el archivo una sola vez y lo guarda; avisa cuánto falta
 async function traer(nombre, aviso) {
   const url = BASE + nombre; let c = null;
   try { c = await caches.open(CAJA); const g = await c.match(url); if (g) return await g.arrayBuffer(); } catch (e) { /* sin guardado (modo privado) */ }
   const r = await fetch(url); if (!r.ok) throw new Error("voz " + r.status);
-  const total = +r.headers.get("content-length") || 0, partes = []; let van = 0;
+  const total = PESO[nombre] || 0, partes = []; let van = 0;
   if (r.body && r.body.getReader) { const l = r.body.getReader(); for (;;) { const { done, value } = await l.read(); if (done) break; partes.push(value); van += value.length; if (aviso) aviso(van, total); } }
   else partes.push(new Uint8Array(await r.arrayBuffer()));
   const b = new Blob(partes);
   // Si llegó una página de error en vez de la voz, no se guarda
-  if (b.size < 10000) throw new Error("voz incompleta");
+  if (b.size < 10000 || (total && b.size !== total)) throw new Error("voz incompleta");
   if (c) try { await c.put(url, new Response(b, { headers: { "content-type": /\.mjs$/.test(nombre) ? "text/javascript" : /\.wasm$/.test(nombre) ? "application/wasm" : "application/octet-stream" } })); } catch (e) { /* sin lugar: se usa igual */ }
   return b.arrayBuffer();
 }
