@@ -87,8 +87,9 @@ self.onmessage = (e) => {
     try {
       await preparar(d); const { a, dur } = await (d.b3 ? decirB3(d) : decirPiper(d));
       limpiar(a, d.b3 ? 44100 : 22050);
-      const pcm = new Int16Array(a.length); let mx = .05; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > mx) mx = v; }
-      const g = 30000 / mx; for (let i = 0; i < a.length; i++) pcm[i] = a[i] * g;
+      // Volumen parejo y con aire: ninguna frase llega al tope, así el parlante del teléfono no satura
+      const pcm = new Int16Array(a.length); let mx = .02, sq = 0, nq = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > mx) mx = v; if (v > .01) { sq += v * v; nq++; } }
+      const g = Math.min(.1 / Math.max(.005, Math.sqrt(sq / Math.max(1, nq))), .6 / mx) * 32767; for (let i = 0; i < a.length; i++) pcm[i] = a[i] * g;
       postMessage({ t: "audio", n: d.n, pcm, dur }, [pcm.buffer, dur.buffer]);
     } catch (err) { mal(err); }
   });

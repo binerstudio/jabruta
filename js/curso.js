@@ -298,17 +298,19 @@
   const vigilar = () => { if (ses && !ses.fin && !$("main").children.length) mostrar(); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) vigilar(); }); addEventListener("pageshow", vigilar);
   let ultAv = 0; const avanzar = () => { const t = Date.now(); if (!ses || t - ultAv < 30) return; ultAv = t; ses.n++; mostrar(); };
+  // casi === "ver": acertó, pero igual se muestra la palabra entera con cómo se lee
   function resolver(e, ok, sol, casi) {
+    const ver = casi === "ver"; if (ver) casi = 0;
     if (!ses) return; const w = e.w; son(ok ? "ok" : "no"); if (!(e.o in ses.prim)) ses.prim[e.o] = ok;
     if (ses.tipo !== "pru") cambiar((c) => anotar(c, w, ok));
     if (ok) { ses.bien++; ses.seg++; ses.segM = Math.max(ses.segM, ses.seg); ses.hechos++; } else { ses.mal++; ses.seg = 0; if (["lec", "rep"].includes(ses.tipo) && (e.rep || 0) < 2) { ses.cola.push(Object.assign({}, e, { rep: (e.rep || 0) + 1, ops: e.ops && mezcla(e.ops), pool: e.pool && mezcla(e.pool) })); } else ses.hechos++; }
     if (ses.tipo === "pru") { ses.niv = ses.niv || {}; ses.niv[e.niv] = (ses.niv[e.niv] || 0) + (ok ? 1 : 0); }
     barraP(); const f = $("footer"), d = document.createElement("div"); f.className = ok ? "bien" : "mal"; $("main").classList.add(ok ? "bien" : "mal"); if (navigator.vibrate) try { navigator.vibrate(ok ? 12 : [18, 50, 18]); } catch (er) { /* nada */ } d.className = "cu-res"; d.setAttribute("role", "status");
     const lin = uno([L("¡Bien!", "Nice!", "יפה!"), L("¡Eso!", "That's it!", "בדיוק!"), L("¡Joya!", "Great!", "מצוין!"), L("¡Muy bien!", "Very good!", "טוב מאוד!")]);
-    d.innerHTML = `<span class="cu-res-ic">${ic(ok ? "ok" : "x")}</span><div><b>${esc(ok ? (typeof casi === "string" && casi ? casi : casi ? L("¡Vale! Lo más común es:", "OK! More common:", "נכון! נפוץ יותר:") : ses.seg >= 5 && ses.seg % 5 === 0 ? L(`¡${ses.seg} seguidas!`, `${ses.seg} in a row!`, `${ses.seg} ברצף!`) : lin) : L("La respuesta es:", "The answer is:", "התשובה:"))}</b>${sol && (!ok || casi || e.audio) ? `<p>${sol}</p>` : ""}</div>`;
+    d.innerHTML = `<span class="cu-res-ic">${ic(ok ? "ok" : "x")}</span><div><b>${esc(ok ? (typeof casi === "string" && casi ? casi : casi ? L("¡Vale! Lo más común es:", "OK! More common:", "נכון! נפוץ יותר:") : ses.seg >= 5 && ses.seg % 5 === 0 ? L(`¡${ses.seg} seguidas!`, `${ses.seg} in a row!`, `${ses.seg} ברצף!`) : lin) : L("La respuesta es:", "The answer is:", "התשובה:"))}</b>${sol && (!ok || casi || ver || e.audio) ? `<p>${sol}</p>` : ""}</div>`;
     f.insertBefore(d, f.firstChild); pie(SIG(), true, avanzar); $(".cu-ok").focus({ preventScroll: true });
   }
-  const sol = (w) => `<span ${atrT()}>${esc(verT(w))}</span> · ${esc(w.n)}`;
+  const sol = (w) => `<span ${atrT()}>${esc(verT(w))}</span>${C().op.fon ? ` · <i class="cu-fon-r">${esc(fon(w))}</i>` : ""} · ${esc(w.n)}`;
 
   function pNueva(e, m) {
     const w = e.w; e.auto = 1;
@@ -330,9 +332,8 @@
   function pElegir(e, m) {
     const w = e.w, tt = e.campo === "t"; if (e.q === "t") e.auto = 1;
     m.innerHTML = `<h2>${esc(e.tit)}</h2>${e.q === "t" ? tarj(w) : e.q === "a" ? `<div class="cu-solo">${btnAlt(1)}</div>` : `<div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div></div>`}
-      <div class="cu-ops${e.ops.some((o) => o[e.campo].length > 20) ? " una" : ""}">${e.ops.map((o, i) => `<button data-o="${i}" ${tt ? atrT() : atrN()} class="${tt ? "t" : ""}">${esc(tt ? verT(o) : o.n)}${tt && C().op.fon ? `<small>${esc(fon(o))}</small>` : ""}</button>`).join("")}</div>${e.q === "a" ? noPuedo() : ses.tipo !== "pru" && w.k && limpio(w.n).length < 26 ? btnEsc() : ""}`; atarEsc(e, m, () => F.escribir(w, tt));
-    botones(m, "[data-o]", (i, bs) => { const ok = e.ops[i] === w; bs[e.ops.indexOf(w)].classList.add("ok"); if (!ok) bs[i].classList.add("no"); if (tt && ok) decir(w.t); resolver(e, ok, sol(w)); }); atarNo(m);
-    if (tt) m.querySelectorAll("[data-o]").forEach((b, i) => b.addEventListener("click", () => { if (C().op.aud) decir(e.ops[i].t); }));
+      <div class="cu-ops${e.ops.some((o) => o[e.campo].length > 20) ? " una" : ""}">${e.ops.map((o, i) => `<button data-o="${i}" ${tt ? atrT() : atrN()} class="${tt ? "t" : ""}">${esc(tt ? verT(o) : o.n)}</button>`).join("")}</div>${e.q === "a" ? noPuedo() : ses.tipo !== "pru" && w.k && limpio(w.n).length < 26 ? btnEsc() : ""}`; atarEsc(e, m, () => F.escribir(w, tt));
+    botones(m, "[data-o]", (i, bs) => { const ok = e.ops[i] === w; bs[e.ops.indexOf(w)].classList.add("ok"); if (!ok) bs[i].classList.add("no"); if (tt && ok) decir(w.t); resolver(e, ok, sol(w), tt ? "ver" : 0); }); atarNo(m);
   }
   function pSel(e, m) {
     m.innerHTML = `<h2>${esc(e.tit)}</h2><div class="cu-q"><div class="${e.qHe ? "cu-gr let" : "cu-q-n"}" ${e.qHe ? 'lang="he" dir="rtl"' : ""}>${esc(e.q)}</div></div><div class="cu-ops">${e.ops.map((o, i) => `<button data-o="${i}" class="${o.he ? "t let" : ""}" ${o.he ? 'lang="he" dir="rtl"' : ""}>${esc(o.x)}</button>`).join("")}</div>`;
@@ -375,10 +376,20 @@
     })); pie(COMP(), false); atarNo(m); atarEsc(e, m, () => F.frase(s, t));
   }
   const atarEsc = (e, m, f) => { const b = m.querySelector("[data-aesc]"); if (b) b.onclick = () => cambiarPor(e, f()); };
+  // Letras que se confunden entre sí: son las mejores para distraer
+  const PARECE = { "ב": "כפ", "כ": "בק", "ד": "רך", "ר": "דו", "ה": "חת", "ח": "הכ", "ו": "יז", "ז": "וס", "ט": "תמ", "ת": "טח", "ק": "כה", "א": "עה", "ע": "אצ", "ס": "שם", "ש": "סצ", "צ": "סע", "נ": "גכ", "ג": "נז", "י": "ונ", "ל": "כר", "מ": "טס", "פ": "בכ" };
+  const FINAL = { "כ": "ך", "מ": "ם", "נ": "ן", "פ": "ף", "צ": "ץ" };
   function pLetras(e, m) {
-    const w = e.w, he = dir() === "he", b = he ? w.t.match(/[\u05D0-\u05EA][\u05B0-\u05C7]*/g) : [...w.t.toLowerCase().replace(/[^a-záéíóúñü]/g, "")], ex = he ? "בלמנרשתדק" : "aeosrlnt", extra = mezcla([...ex].filter((c) => !b.some((x) => x.startsWith(c)))).slice(0, 2), pool = mezcla(b.concat(extra));
-    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div>${C().op.fon && he ? `<i class="cu-fon">${esc(fon(w))}</i>` : ""}</div><div class="cu-resp lt${b.length > 9 ? " muchas" : ""}" style="--n:${b.length}" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>${btnEsc()}`;
-    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w)); }), b.length); pie(COMP(), false); atarEsc(e, m, () => F.escribir(w, true));
+    // Las fichas van sin nekudot: con los puntitos se adivinaba el orden y cuáles sobraban
+    const w = e.w, he = dir() === "he", b = he ? [...sinN(w.t)].filter((c) => /[\u05D0-\u05EA]/.test(c)) : [...w.t.toLowerCase().replace(/[^a-záéíóúñü]/g, "")];
+    let ex = [];
+    if (he) {
+      const fin = b[b.length - 1], raiz = FIN_HE[fin]; if (raiz && !b.includes(raiz)) ex.push(raiz); else if (FINAL[fin] && !b.includes(FINAL[fin])) ex.push(FINAL[fin]);
+      ex = ex.concat(mezcla(b.flatMap((c) => [...(PARECE[FIN_HE[c] || c] || "")])), mezcla([..."בלמנרשתדק"]));
+    } else ex = mezcla([..."aeosrlnt"]);
+    const extra = [...new Set(ex)].filter((c) => !b.includes(c)).slice(0, he ? 3 : 2), pool = mezcla(b.concat(extra));
+    m.innerHTML = `<h2>${esc(L("Armá la palabra", "Build the word", "הרכיבו את המילה"))}</h2><div class="cu-q"><div class="cu-q-n" ${atrN()}>${esc(w.n)}</div></div><div class="cu-resp lt${b.length > 9 ? " muchas" : ""}" style="--n:${b.length}" ${atrT()}></div><div class="cu-banco lt" ${atrT()}></div>${btnEsc()}`;
+    const tb = tablero(m, pool, "", "t", (r) => pie(COMP(), r.length > 0, () => { tb.fin(); const ok = r.map((i) => pool[i]).join("") === b.join(""); if (C().op.aud) decir(w.t); resolver(e, ok, sol(w), "ver"); }), b.length); pie(COMP(), false); atarEsc(e, m, () => F.escribir(w, true));
   }
   function pCompletar(e, m) {
     const tk = e.s.t.split(/\s+/), v = (x) => (dir() === "he" && !C().op.nik ? sinN(x) : x);
