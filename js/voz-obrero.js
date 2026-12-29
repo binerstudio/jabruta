@@ -4,9 +4,9 @@ importScripts("../assets/voz/ort.wasm.min.js");
 const BASE = new URL("../assets/voz/", self.location).href, CAJA = "jabruta-voz-1";
 ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = BASE;
 // Cuánto pesa cada archivo (el servidor los manda comprimidos y no lo dice)
-const PESO = {"b3-dur-0.bin": 1524267, "b3-forma-0.bin": 16520018, "b3-forma-1.bin": 16520018, "b3-forma-2.bin": 16520018, "b3-forma-3.bin": 16520018, "b3-onda-0.bin": 12819903, "b3-onda-1.bin": 12819903, "b3-texto-0.bin": 7390906, "b3-voces.bin": 361984, "david.onnx": 18652683, "iosef.onnx": 22063711, "ort-wasm-simd-threaded.wasm": 14848852, "reuben.onnx": 18652684, "shimon.onnx": 18652687};
+const PESO = {"b3-dur-0.bin": 1524267, "b3-forma-0.bin": 16520018, "b3-forma-1.bin": 16520018, "b3-forma-2.bin": 16520018, "b3-forma-3.bin": 16520018, "b3-son-0.bin": 16975652, "b3-son-1.bin": 16975652, "b3-son-2.bin": 16975652, "b3-texto-0.bin": 7390906, "b3-voces.bin": 361984, "zevulun.onnx": 16647888, "ort-wasm-simd-threaded.wasm": 14848852, "reuben2.onnx": 16647888};
 const MOTOR = ["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
-const B3 = {"dur": ["b3-dur-0.bin"], "texto": ["b3-texto-0.bin"], "forma": ["b3-forma-0.bin", "b3-forma-1.bin", "b3-forma-2.bin", "b3-forma-3.bin"], "onda": ["b3-onda-0.bin", "b3-onda-1.bin"]}, B3V = "b3-voces.bin";
+const B3 = {"dur": ["b3-dur-0.bin"], "texto": ["b3-texto-0.bin"], "forma": ["b3-forma-0.bin", "b3-forma-1.bin", "b3-forma-2.bin", "b3-forma-3.bin"], "onda": ["b3-son-0.bin", "b3-son-1.bin", "b3-son-2.bin"]}, B3V = "b3-voces.bin";
 const B3ID = {"_": 0, "^": 1, "$": 2, " ": 3, "!": 4, "'": 5, "(": 6, ")": 7, ",": 8, "-": 9, ".": 10, ":": 11, ";": 12, "?": 13, "a": 14, "b": 15, "c": 16, "d": 17, "e": 18, "f": 19, "h": 20, "i": 21, "j": 22, "k": 23, "l": 24, "m": 25, "n": 26, "o": 27, "p": 28, "q": 29, "r": 30, "s": 31, "t": 32, "u": 33, "v": 34, "w": 35, "x": 36, "y": 37, "z": 38, "æ": 39, "ç": 40, "ð": 41, "ø": 42, "ħ": 43, "ŋ": 44, "œ": 45, "ǀ": 46, "ǁ": 47, "ǃ": 49, "ɐ": 50, "ɑ": 51, "ɒ": 52, "ɓ": 53, "ɔ": 54, "ɕ": 55, "ɖ": 56, "ɗ": 57, "ɘ": 58, "ə": 59, "ɚ": 60, "ɛ": 61, "ɜ": 62, "ɞ": 63, "ɟ": 64, "ɠ": 65, "ɡ": 66, "ɢ": 67, "ɣ": 68, "ɤ": 69, "ɥ": 70, "ɦ": 71, "ɧ": 72, "ɨ": 73, "ɪ": 74, "ɫ": 75, "ɬ": 76, "ɭ": 77, "ɮ": 78, "ɯ": 79, "ɰ": 80, "ɱ": 81, "ɲ": 82, "ɳ": 83, "ɴ": 84, "ɵ": 85, "ɶ": 86, "ɸ": 87, "ɹ": 88, "ɺ": 89, "ɻ": 90, "ɽ": 91, "ɾ": 92, "ʀ": 93, "ʁ": 94, "ʂ": 95, "ʃ": 96, "ʄ": 97, "ʈ": 98, "ʉ": 99, "ʊ": 100, "ʋ": 101, "ʌ": 102, "ʍ": 103, "ʎ": 104, "ʏ": 105, "ʐ": 106, "ʑ": 107, "ʒ": 108, "ʔ": 109, "ʕ": 110, "ʘ": 111, "ʙ": 112, "ʛ": 113, "ʜ": 114, "ʝ": 115, "ʟ": 116, "ʡ": 117, "ʢ": 118, "ʲ": 119, "ˈ": 120, "ˌ": 121, "ː": 122, "ˑ": 123, "˞": 124, "β": 125, "θ": 126, "χ": 127, "ᵻ": 128, "ⱱ": 129, "0": 130, "1": 131, "2": 132, "3": 133, "4": 134, "5": 135, "6": 136, "7": 137, "8": 138, "9": 139, "̧": 140, "̃": 141, "̪": 142, "̯": 143, "̩": 144, "ʰ": 145, "ˤ": 146, "ε": 147, "↓": 148, "#": 149, "\"": 150, "↑": 151, "̺": 152, "̻": 153, "g": 154, "ʦ": 155, "X": 156, "A": 157, "B": 158, "C": 159, "D": 160, "E": 161, "F": 162, "G": 163, "H": 164, "I": 165, "J": 166, "K": 167, "L": 168, "M": 169, "N": 170, "O": 171, "P": 172, "Q": 173, "R": 174, "S": 175, "T": 176, "U": 177, "V": 178, "W": 179, "Y": 180, "Z": 181, "ʤ": 182, "ɝ": 183, "ʧ": 184, "ʼ": 185, "ʴ": 186, "ʱ": 187, "ʷ": 188, "ˠ": 189, "→": 190, "↗": 191, "↘": 192, "¡": 193, "¿": 194, "…": 195, "«": 196, "»": 197, "*": 198, "~": 199, "/": 200, "\\": 201, "&": 202, "͡": 203, "͜": 204, "̥": 205, "̬": 206, "̹": 207, "̜": 208, "̝": 209, "̞": 210, "̟": 211, "̠": 212, "̰": 213, "̴": 214, "̚": 215, "̘": 216, "̙": 217, "͈": 218, "̆": 219, "̈": 220, "̛": 221, "̤": 222, "̼": 223, "ˀ": 224, "ˁ": 225, "ʾ": 226, "ʿ": 227, "ʻ": 228, "ˉ": 229, "ˊ": 230, "ˋ": 231, "ˆ": 232, "˥": 233, "˦": 234, "˧": 235, "˨": 236, "˩": 237, "̀": 238, "́": 239, "̂": 240, "̄": 241, "̌": 242, "̇": 243, "ʣ": 244, "": 245, "": 246, "": 247, "": 248, "": 249, "": 250, "": 251, "": 252, "": 253, "": 254, "<": 255, ">": 48};
 const archivosDe = (d) => MOTOR.concat(d.b3 ? Object.values(B3).flat().concat(B3V) : [d.archivo]);
 async function guardado(nombre) { try { const g = await (await caches.open(CAJA)).match(BASE + nombre); return g || null; } catch (e) { return null; } }
@@ -65,6 +65,18 @@ async function decirB3(d) {
   for (let i = 0; i < d.pasos; i++) x = (await b3.forma.run({ noisy_latent: x, text_emb: te, style_ttl: ttl, latent_mask: lm, text_mask: tm, current_step: F(Float32Array.of(i), [1]), total_step: F(Float32Array.of(d.pasos), [1]), cfg_scale: F(Float32Array.of(4), [1]) })).denoised_latent;
   return { a: (await b3.onda.run({ latent: x })).waveform.data, dur: new Float32Array(0) };
 }
+// Baja el soplido de la grabación en las pausas entre palabras, sin tocar la voz
+function limpiar(a, hz) {
+  const m = Math.round(hz * .01), n = Math.floor(a.length / m); if (n < 10) return;
+  const e = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = i * m; j < (i + 1) * m; j++) q += a[j] * a[j]; e[i] = Math.sqrt(q / m); }
+  const o = Float32Array.from(e).sort(), corte = o[Math.floor(n * .8)] * .022, g = new Float32Array(n);
+  // Se abre un poquito antes de cada palabra y se cierra despacio después
+  for (let i = 0; i < n; i++) { const v = Math.max(e[i], i ? e[i - 1] : 0, i > 1 ? e[i - 2] : 0, i > 2 ? e[i - 3] * .8 : 0, i + 1 < n ? e[i + 1] : 0, i + 2 < n ? e[i + 2] : 0); g[i] = v >= corte ? 1 : Math.pow(v / corte, 2); }
+  for (let i = 0; i < a.length; i++) { const x = i / m - .5, k = Math.max(0, Math.min(n - 1, Math.floor(x))), k2 = Math.min(n - 1, k + 1), f = Math.max(0, Math.min(1, x - k)); a[i] *= g[k] * (1 - f) + g[k2] * f; }
+}
+// Archivos viejos que ya no se usan
+const VIEJOS = ["b3-onda-0.bin", "b3-onda-1.bin", "shimon.onnx", "iosef.onnx", "david.onnx", "reuben.onnx"];
+caches.open(CAJA).then((c) => VIEJOS.forEach((v) => c.delete(BASE + v))).catch(() => {});
 let cola = Promise.resolve();
 self.onmessage = (e) => {
   const d = e.data, mal = (err) => postMessage({ t: "error", n: d.n, e: String((err && err.message) || err) });
@@ -74,6 +86,7 @@ self.onmessage = (e) => {
   cola = cola.then(async () => {
     try {
       await preparar(d); const { a, dur } = await (d.b3 ? decirB3(d) : decirPiper(d));
+      limpiar(a, d.b3 ? 44100 : 22050);
       const pcm = new Int16Array(a.length); let mx = .05; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > mx) mx = v; }
       const g = 30000 / mx; for (let i = 0; i < a.length; i++) pcm[i] = a[i] * g;
       postMessage({ t: "audio", n: d.n, pcm, dur }, [pcm.buffer, dur.buffer]);
