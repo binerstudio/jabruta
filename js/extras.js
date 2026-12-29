@@ -352,7 +352,7 @@
         ["lee", { es: "Acá seguís leyendo justo donde quedaste la última vez.", en: "Here you continue exactly where you left off.", he: "כאן ממשיכים מהמקום שבו עצרתם." }, ".mesa"],
         ["reloj", { es: "El Jitas y el Rambam de hoy, y la tefilá que corresponde ahora con sus horarios.", en: "Today's Chitas and Rambam, and the prayer for now with its times.", he: "החת״ת והרמב״ם של היום, והתפילה של עכשיו." }, ".jitas-hoy"],
         ["abajo", { es: "Abajo está el menú: Inicio, Biblioteca, Buscar, Mi estudio y más.", en: "Down here is the menu: Home, Library, Search, My study.", he: "למטה התפריט." }, "#nav"],
-        ["gracias", { es: "Jabruta es gratis y sin publicidad. ¡Que te sea de mucho provecho! Podés volver a ver esto en Ajustes → Tutoriales.", en: "Jabruta is free and ad-free. You can see this again in Settings → Tutorials.", he: "חברותא חינמית וללא פרסומות. אפשר לראות שוב בהגדרות." }],
+        ["gracias", { es: "Jabruta es gratis y sin publicidad. ¡Que te sea de mucho provecho! Podés volver a ver esto en Ajustes → Ayuda.", en: "Jabruta is free and ad-free. You can see this again in Settings → Help.", he: "חברותא חינמית וללא פרסומות. אפשר לראות שוב בהגדרות." }],
       ] },
     lector: {
       t: { es: "Leer un libro", en: "Reading", he: "קריאה" },
@@ -363,7 +363,7 @@
         ["arriba", { es: "Arriba: las tres rayitas abren el índice del libro, y «Aa» cambia la letra y los colores.", en: "Up top: the three lines open the index; «Aa» changes font and colors.", he: "למעלה: האינדקס והגדרות הקריאה." }, "#barra"],
       ] },
     biblioteca: {
-      t: { es: "La biblioteca", en: "The library", he: "הספרייה" },
+      foto: "celular", t: { es: "La biblioteca", en: "The library", he: "הספרייה" },
       pasos: [
         ["lee", { es: "Todos los libros, ordenados por estante: Tanaj, Guemará, halajá, Jasidut y más.", en: "All the books, by shelf.", he: "כל הספרים, לפי מדפים." }],
         ["celular", { es: "Cada libro se puede descargar para leer sin internet, y bajar en PDF para imprimir.", en: "Every book can be downloaded for offline use or as a PDF.", he: "אפשר להוריד כל ספר לשימוש ללא אינטרנט או כ-PDF." }],
@@ -372,7 +372,7 @@
       t: { es: "Buscar", en: "Search", he: "חיפוש" },
       pasos: [["lupa", { es: "Buscá una palabra en hebreo o en español, o un lugar exacto: «Brajot 2a», «Bereshit 1:1».", en: "Search a word, or an exact place like «Berakhot 2a».", he: "חפשו מילה או מקום מדויק." }, ".buscador, input[type=search]"]] },
     estudio: {
-      t: { es: "Mi estudio", en: "My study", he: "הלימוד שלי" },
+      foto: "escribe", t: { es: "Mi estudio", en: "My study", he: "הלימוד שלי" },
       pasos: [
         ["escribe", { es: "Acá está todo lo tuyo: lo que guardaste, tus notas, tus colecciones y el historial.", en: "Everything of yours: saved, notes, collections and history.", he: "כאן נמצא כל מה ששמרתם." }, ".numeros"],
         ["pulgar", { es: "Y los libros que fuiste marcando como estudiados, con su progreso.", en: "And the books you marked as studied.", he: "וגם הספרים שסימנתם שנלמדו." }],
@@ -384,7 +384,120 @@
         ["arriba", { es: "El botón verde de arriba abre todas las partes para saltar directo, y la pronunciación de la fonética.", en: "The green button lists every part to jump to.", he: "הכפתור הירוק פותח את כל חלקי התפילה." }, "#tef-sigue"],
         ["reloj", { es: "Las etiquetas del día te llevan a lo que cambia hoy, por ejemplo la lectura de la Torá.", en: "Today's tags take you to what changes today.", he: "התגיות של היום מובילות למה שמשתנה היום." }, ".tef-dia"],
       ] },
+    comentarios: {
+      foto: "pulgar", t: { es: "Rashi y los comentarios", en: "Rashi and commentaries", he: "רש״י ומפרשים" }, ruta: "#/leer/tanaj-01/1", listo: ".coment-btns",
+      pasos: [
+        ["lee", { es: "Muchos párrafos tienen comentarios: Rashi, Tosafot, el Shaj, el Taz y otros. El número dice cuántos hay.", en: "Many paragraphs have commentaries: Rashi, Tosafot, Shach, Taz and more. The number tells you how many.", he: "להרבה קטעים יש מפרשים: רש״י, תוספות, ש״ך, ט״ז ועוד. המספר אומר כמה יש." }, ".coment-btns"],
+        ["pulgar", { es: "Tocás el nombre y se abre ahí mismo, con su traducción. Cerrás y seguís leyendo donde estabas.", en: "Tap a name and it opens right there, with its translation. Close it and keep reading.", he: "נוגעים בשם והמפרש נפתח במקום. סוגרים וממשיכים לקרוא." }, ".coment-btns"],
+        ["arriba", { es: "Si te molestan tantas etiquetas, en Ajustes → Lectura las podés juntar en un solo botón.", en: "Too many tags? In Settings → Reading you can join them into one button.", he: "יותר מדי תגיות? בהגדרות אפשר לאחד אותן לכפתור אחד." }, "#b-ajustes"],
+      ] },
+    descargar: {
+      t: { es: "Descargar y PDF", en: "Download and PDF", he: "הורדה ו-PDF" }, ruta: "#/obra/tanaj-01", listo: ".portada-iconos",
+      pasos: [
+        ["celular", { es: "Esta es la portada de un libro. Desde acá lo bajás al teléfono y lo leés sin internet: en el avión, en el campo o donde sea.", en: "This is a book's cover page. Download it here and read it with no internet.", he: "זה שער הספר. מכאן מורידים אותו לטלפון וקוראים בלי אינטרנט." }, ".portada-iconos"],
+        ["escribe", { es: "«Descargar PDF» arma un archivo para imprimir o mandar. Vos elegís si va con traducción y con comentarios.", en: "«Download PDF» makes a file to print or send. You choose what goes in it.", he: "«הורדת PDF» מכינה קובץ להדפסה או לשליחה. אתם בוחרים מה ייכנס." }, ".portada-iconos"],
+        ["abajo", { es: "Más abajo está el contenido: tocás un capítulo y empezás a leer.", en: "Below are the contents: tap a chapter to start reading.", he: "למטה תוכן העניינים: נוגעים בפרק ומתחילים לקרוא." }, ".ind"],
+      ] },
+    jitas: {
+      foto: "reza", t: { es: "Jitas y Rambam", en: "Chitas and Rambam", he: "חת״ת ורמב״ם" }, ruta: "#/", listo: ".jitas-est",
+      pasos: [
+        ["lee", { es: "El estudio de cada día: Jumash con Rashi, Tehilim, Tania, Rambam y Sefer HaMitzvot. Cambia solo, no tenés que buscar nada.", en: "Each day's study: Chumash with Rashi, Tehillim, Tanya, Rambam and Sefer HaMitzvot. It changes by itself.", he: "הלימוד היומי: חומש עם רש״י, תהילים, תניא, רמב״ם וספר המצוות. הוא מתחלף לבד." }, ".jitas-est"],
+        ["pulgar", { es: "Tocás un libro y se abre justo en la parte de hoy. Al terminar lo marcás, y arriba ves cuántos llevás.", en: "Tap a book and it opens at today's portion. Mark it when you finish.", he: "נוגעים בספר והוא נפתח בחלק של היום. בסוף מסמנים, ולמעלה רואים כמה סיימתם." }, ".jitas-est"],
+      ] },
+    explorar: {
+      foto: "arriba", t: { es: "Explorar", en: "Explore", he: "גילוי" }, ruta: "#/explorar", listo: ".exp-grilla",
+      pasos: [
+        ["saluda", { es: "Acá está todo lo que hay además de los libros: historias, brajot, fiestas, hebreo, Daf Iomi, trivia y más.", en: "Everything besides the books: stories, blessings, festivals, Hebrew, Daf Yomi, trivia and more.", he: "כאן כל מה שיש מלבד הספרים: סיפורים, ברכות, חגים, הדף היומי, טריוויה ועוד." }],
+        ["pulgar", { es: "Entrá al que quieras. Cada uno tiene su propia guía en Ajustes → Ayuda.", en: "Open any of them. Each has its own guide in Settings → Help.", he: "היכנסו לכל מדור. לכל אחד יש מדריך משלו בהגדרות." }, ".exp-grilla"],
+      ] },
+    daf: {
+      foto: "reloj", t: { es: "Daf Iomi", en: "Daf Yomi", he: "הדף היומי" }, ruta: "#/daf", listo: ".df-hoy",
+      pasos: [
+        ["lee", { es: "Una hoja de Guemará por día, la misma que estudian en todo el mundo. «Lado A» y «Lado B» son las dos caras de la hoja.", en: "One page of Gemara a day, the same one studied all over the world. «Side A» and «Side B» are the two sides of the page.", he: "דף גמרא אחד ביום, אותו דף שלומדים בכל העולם." }, ".df-leer"],
+        ["escribe", { es: "Cuando lo terminás, lo marcás acá. Así se va armando tu racha y tu avance en la masejet.", en: "Mark it here when you finish, to build your streak and progress.", he: "כשסיימתם, מסמנים כאן, וכך נבנים הרצף וההתקדמות במסכת." }, ".df-ok"],
+        ["reloj", { es: "¿Te atrasaste un día? No pasa nada: tocalo en la semana y lo estudiás igual.", en: "Missed a day? Tap it in the week and catch up.", he: "פספסתם יום? נוגעים בו בשבוע ומשלימים." }, ".df-sem"],
+      ] },
+    smija: {
+      foto: "escribe", t: { es: "Smijá", en: "Semichah", he: "סמיכה" }, ruta: "#/smija", listo: ".sm-plan",
+      pasos: [
+        ["lee", { es: "Para prepararte en melijá, carne con leche y taarovot. Cada siman trae el Shulján Aruj, el Shaj y el Taz con traducción y explicación.", en: "To prepare in melichah, meat and milk, and mixtures. Each siman has the Shulchan Aruch, Shach and Taz.", he: "הכנה בהלכות מליחה, בשר בחלב ותערובות. בכל סימן יש שולחן ערוך, ש״ך וט״ז עם ביאור." }],
+        ["reloj", { es: "En «Mi plan» elegís para cuándo querés terminar, y te dice cuántos párrafos son por día.", en: "In «My plan» pick a finish date and it tells you how much to study a day.", he: "ב«התוכנית שלי» בוחרים תאריך סיום ומקבלים כמה קטעים ללמוד בכל יום." }, ".sm-plan"],
+        ["escribe", { es: "Cada siman tiene preguntas: de elegir una, de marcar varias y de escribir con tus palabras. Lo que errás vuelve a salir.", en: "Every siman has questions: pick one, mark several, or write in your own words. What you miss comes back.", he: "בכל סימן יש שאלות: לבחור תשובה, לסמן כמה תשובות או לכתוב במילים שלכם. מה שטעיתם חוזר." }, ".sm-lista, .ms-lista"],
+        ["pulgar", { es: "Y cuando estés listo, tomate un examen del tema o de todo junto.", en: "When you're ready, take an exam on one topic or on everything.", he: "וכשאתם מוכנים, נבחנים על נושא אחד או על הכול." }, ".sm-ex"],
+      ] },
+    hebreo: {
+      foto: "saluda", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, ruta: "#/hebreo", listo: ".vista > *",
+      pasos: [
+        ["saluda", { es: "Lecciones cortas, de unos minutos. Elegís tu nivel y arrancás desde ahí: de cero, para hablar mejor o para entender los textos de Torá.", en: "Short lessons of a few minutes. Pick your level and start from there.", he: "שיעורים קצרים של כמה דקות. בוחרים רמה ומתחילים משם." }],
+        ["escribe", { es: "Hay ejercicios de escuchar, elegir, unir y escribir. Lo que te cuesta vuelve a aparecer hasta que te sale.", en: "You listen, choose, match and write. What's hard comes back until you get it.", he: "מקשיבים, בוחרים, מחברים וכותבים. מה שקשה חוזר עד שמצליחים." }],
+      ] },
+    historias: {
+      foto: "gracias", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, ruta: "#/maasiot", listo: ".lista",
+      pasos: [
+        ["lee", { es: "150 historias de tzadikim, del Talmud hasta nuestros días. Son cortas: ideales para la mesa de Shabat.", en: "150 stories of tzaddikim, from the Talmud to today. Short ones, great for the Shabbat table.", he: "150 סיפורי צדיקים, מחז״ל ועד ימינו. קצרים, ומתאימים לשולחן שבת." }],
+        ["lupa", { es: "Buscá por nombre o por tema, o filtrá con las etiquetas de abajo.", en: "Search by name or topic, or filter with the tags below.", he: "חפשו לפי שם או נושא, או סננו עם התגיות." }, ".sx-buscar"],
+        ["celular", { es: "Dentro de cada una la podés escuchar, o mandársela a alguien por WhatsApp.", en: "Inside each story you can listen to it or send it to someone.", he: "בתוך כל סיפור אפשר להאזין או לשלוח למישהו." }],
+      ] },
+    tzadikim: {
+      foto: "lee", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, ruta: "#/tzadikim", listo: ".lista",
+      pasos: [
+        ["lee", { es: "La vida de los grandes de Israel, ordenados por época. Tocás un nombre y leés su historia.", en: "The lives of the great sages, by era. Tap a name to read.", he: "חייהם של גדולי ישראל, לפי תקופות. נוגעים בשם וקוראים." }],
+        ["reloj", { es: "Arriba te avisa de quién es el iortzait más cercano.", en: "At the top you see whose yahrzeit is next.", he: "למעלה מופיע היארצייט הקרוב." }, ".tz-prox"],
+      ] },
+    brajot: {
+      foto: "reza", t: { es: "Brajot", en: "Blessings", he: "ברכות" }, ruta: "#/brajot", listo: ".lista",
+      pasos: [
+        ["reza", { es: "¿No sabés qué brajá se dice? Buscala acá: comidas, bebidas, mitzvot, truenos, un arcoíris y más.", en: "Not sure which blessing to say? Find it here: food, drinks, mitzvot, thunder, a rainbow and more.", he: "לא בטוחים איזו ברכה אומרים? חפשו כאן." }, ".sx-buscar"],
+        ["lee", { es: "Tocás una y tenés el texto en hebreo, qué quiere decir y cuándo se dice.", en: "Tap one for the Hebrew text, what it means and when to say it.", he: "נוגעים בברכה ומקבלים את הנוסח ומתי אומרים אותה." }, ".lista"],
+      ] },
+    ensenanzas: {
+      foto: "celular", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, ruta: "#/ensenanzas", listo: ".en-card",
+      pasos: [
+        ["lee", { es: "Cada día, una idea corta sobre la parashá de la semana. Se lee en un minuto.", en: "A short idea on the weekly parashah, every day. One minute to read.", he: "בכל יום רעיון קצר על פרשת השבוע. דקה אחת של קריאה." }, ".en-card"],
+        ["celular", { es: "Con «Compartir» la mandás a tu familia o a un grupo.", en: "Use «Share» to send it to your family or a group.", he: "עם «שיתוף» שולחים למשפחה או לקבוצה." }, ".sx-acc"],
+      ] },
+    fiestas: {
+      t: { es: "Fiestas", en: "Festivals", he: "חגים ומועדים" }, ruta: "#/fiestas", listo: ".ap-prox",
+      pasos: [
+        ["reloj", { es: "Acá ves qué fecha viene y cuántos días faltan.", en: "See which date is next and how many days are left.", he: "כאן רואים מה המועד הבא וכמה ימים נשארו." }, ".ap-prox"],
+        ["lee", { es: "Tocás una y te cuenta qué pasó, qué se hace y qué costumbres hay.", en: "Tap one to read what happened, what we do and its customs.", he: "נוגעים במועד וקוראים מה קרה, מה עושים ומהם המנהגים." }, ".lista"],
+      ] },
+    trivia: {
+      foto: "lupa", t: { es: "Trivia", en: "Trivia", he: "טריוויה" }, ruta: "#/trivia", listo: ".ap-jugar",
+      pasos: [
+        ["pulgar", { es: "Un juego de 10 preguntas de Torá. Lindo para jugar con los chicos o para ver cuánto sabés.", en: "A game of 10 Torah questions. Fun with the kids, or to test yourself.", he: "משחק של 10 שאלות בתורה. כיף לשחק עם הילדים." }, ".ap-jugar"],
+        ["lee", { es: "También podés elegir un solo tema. Después de cada respuesta te explica por qué.", en: "You can also pick one topic. After each answer it explains why.", he: "אפשר גם לבחור נושא אחד. אחרי כל תשובה יש הסבר." }, ".ap-temas"],
+      ] },
+    fechas: {
+      t: { es: "Tus fechas", en: "Your dates", he: "התאריכים שלכם" }, ruta: "#/fechas", listo: ".ap-hoy",
+      pasos: [
+        ["escribe", { es: "Anotá el cumpleaños hebreo de tu familia o un iortzait. Ponés la fecha común y la app la pasa a la hebrea.", en: "Save Hebrew birthdays or a yahrzeit. Enter the regular date and the app converts it.", he: "שמרו ימי הולדת עבריים או יארצייט. כותבים תאריך לועזי והאפליקציה ממירה." }],
+        ["reloj", { es: "Después te dice qué día cae este año y cuánto falta. Las fechas quedan solo en tu teléfono.", en: "Then it tells you when it falls this year. Dates stay only on your phone.", he: "ואז רואים מתי זה חל השנה. התאריכים נשארים רק בטלפון שלכם." }],
+      ] },
+    tiempo: {
+      t: { es: "Línea del tiempo", en: "Timeline", he: "ציר הזמן" }, ruta: "#/tiempo", listo: ".aptl",
+      pasos: [
+        ["reloj", { es: "Toda la historia en orden, desde la Creación hasta hoy. A la izquierda va el año hebreo.", en: "All of history in order, from Creation to today, with the Hebrew year.", he: "כל ההיסטוריה לפי הסדר, מבריאת העולם ועד היום." }],
+        ["pulgar", { es: "Con estas etiquetas saltás de una época a otra, y con la flecha leés más.", en: "Jump between eras with these tags, and use the arrow to read more.", he: "עם התגיות קופצים בין תקופות, ועם החץ קוראים עוד." }, ".ms-cats"],
+      ] },
+    dedicar: {
+      t: { es: "Dedicar el estudio", en: "Dedicate the study", he: "הקדשת הלימוד" }, ruta: "#/dedicaciones", listo: ".dd-pag",
+      pasos: [
+        ["reza", { es: "El estudio de Jabruta se puede dedicar: leilui nishmat, por una refuá shlemá, para hatzlajá o en honor de alguien.", en: "Study on Jabruta can be dedicated: in memory of someone, for a recovery, for success or in someone's honor.", he: "אפשר להקדיש את הלימוד: לעילוי נשמה, לרפואה שלמה, להצלחה או לכבוד מישהו." }, ".dn-dd"],
+        ["gracias", { es: "Con una donación, el nombre que elijas aparece acá y también mientras la gente estudia.", en: "With a donation, the name you choose appears here and while people study.", he: "עם תרומה, השם שתבחרו מופיע כאן וגם בזמן שאנשים לומדים." }, ".btn-donar"],
+      ] },
+    ajustes: {
+      t: { es: "Letra y colores", en: "Font and colors", he: "גופן וצבעים" }, ruta: "#/", listo: "#b-ajustes",
+      pasos: [
+        ["arriba", { es: "Este botón abre los Ajustes. En «Lectura» agrandás la letra, cambiás el color de la hoja y elegís la tipografía.", en: "This button opens Settings. In «Reading» you change letter size, page color and font.", he: "הכפתור הזה פותח את ההגדרות. שם משנים גודל אות, צבע דף וגופן." }, "#b-ajustes"],
+        ["celular", { es: "Ahí mismo podés poner la pantalla oscura para la noche, y guardar libros para leer sin internet.", en: "There you can also turn on the dark screen and save books for offline.", he: "שם גם מדליקים מסך כהה לערב ושומרים ספרים לקריאה בלי אינטרנט." }, "#b-ajustes"],
+      ] },
   };
+  const TUT_GRUPOS = [
+    [{ es: "Lo principal", en: "The basics", he: "העיקר" }, ["inicio", "explorar", "biblioteca", "buscar", "estudio", "ajustes"]],
+    [{ es: "Leer y rezar", en: "Reading and praying", he: "לקרוא ולהתפלל" }, ["lector", "comentarios", "descargar", "tefila", "jitas", "daf"]],
+    [{ es: "Aprender más", en: "Learn more", he: "ללמוד עוד" }, ["smija", "hebreo", "historias", "tzadikim", "brajot", "ensenanzas", "fiestas", "trivia", "fechas", "tiempo", "dedicar"]],
+  ];
   const visto = (k) => !!(X().alm.get("tutVistos", {})[k]);
   const marcarVisto = (k) => { const v = X().alm.get("tutVistos", {}); v[k] = Date.now(); X().alm.set("tutVistos", v); };
 
@@ -416,7 +529,7 @@
       let foco = "";
       if (el) {
         const r = el.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) { bloquear("tutorial", false); el.scrollIntoView({ block: "center" }); bloquear("tutorial", true); }
+        if (r.bottom < 0 || r.top > innerHeight - 190 && sel !== "#nav" && sel !== ".capas-flotante") { bloquear("tutorial", false); el.scrollIntoView({ block: r.height > innerHeight * 0.6 ? "start" : "center" }); if (r.height > innerHeight * 0.6) scrollBy(0, -(innerHeight * 0.45)); bloquear("tutorial", true); }
         const q = el.getBoundingClientRect(), m = 6;
         foco = `<div class="tut-foco" style="top:${q.top - m}px;left:${q.left - m}px;width:${q.width + m * 2}px;height:${q.height + m * 2}px"></div>`;
       }
@@ -452,7 +565,8 @@
   }
   function htmlAjustes() {
     const { esc } = J();
-    return `<div class="tut-lista">${Object.entries(TUT).map(([k, v]) => `<button class="btn" data-tut="${k}"><img src="assets/rab/${v.pasos[0][0]}.webp" alt="" width="320" height="480">${esc(L3(v.t))}</button>`).join("")}</div>`;
+    const boton = (k) => { const v = TUT[k]; return `<button class="btn" data-tut="${k}"><img src="assets/rab/${v.foto || v.pasos[0][0]}.webp" alt="" width="320" height="480" loading="lazy">${esc(L3(v.t))}</button>`; };
+    return TUT_GRUPOS.map(([t, ks]) => `<h3 class="tut-gr">${esc(L3(t))}</h3><div class="tut-lista">${ks.map(boton).join("")}</div>`).join("");
   }
   function atarAjustes() {
     document.querySelectorAll("[data-tut]").forEach((b) => (b.onclick = () => {
@@ -462,9 +576,9 @@
       const hr = new Date().getHours(), tef = hr >= 4 && hr < 12 ? "shajarit" : hr >= 12 && hr < 17 ? "minja" : "maariv";
       const ruta = { inicio: "#/", biblioteca: "#/biblioteca", buscar: "#/buscar", estudio: "#/mi-estudio",
         lector: ultimo && ultimo.obra && ultimo.seccion ? `#/leer/${ultimo.obra}/${ultimo.seccion}` : "#/leer/tanaj-01/1",
-        tefila: `#/tefila/${tef}` }[k];
-      const listo = { inicio: ".saludo", biblioteca: ".vista", buscar: "input[type=search]", estudio: ".numeros", lector: "article.seif", tefila: "article.seif" }[k];
-      const esperar = (n) => { if (document.querySelector(listo) || n > 30) mostrar(k); else setTimeout(() => esperar(n + 1), 150); };
+        tefila: `#/tefila/${tef}` }[k] || TUT[k].ruta;
+      const listo = { inicio: ".saludo", biblioteca: ".vista", buscar: "input[type=search]", estudio: ".numeros", lector: "article.seif", tefila: "article.seif" }[k] || TUT[k].listo;
+      const esperar = (n) => { if ((document.querySelector(listo) && !document.querySelector(".abre-libro")) || n > 40) mostrar(k); else setTimeout(() => esperar(n + 1), 150); };
       const aca = location.hash === ruta || (ruta === "#/" && (location.hash === "" || location.hash === "#/"));
       if (!aca) { if (k === "tefila") X().prefs.nusajElegido = X().prefs.nusajElegido || !!X().prefs.nusaj; location.hash = ruta; setTimeout(() => esperar(0), 500); }
       else setTimeout(() => esperar(0), 300);
@@ -472,7 +586,7 @@
   }
 
   // Cada pantalla, la primera vez que se entra
-  const TUT_RUTA = { leer: "lector", tefila: "tefila", biblioteca: "biblioteca", buscar: "buscar", "mi-estudio": "estudio" };
+  const TUT_RUTA = { leer: "lector", tefila: "tefila", biblioteca: "biblioteca", buscar: "buscar", "mi-estudio": "estudio", explorar: "explorar", daf: "daf", smija: "smija" };
   function revisarRuta() {
     const r = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0], k = TUT_RUTA[r];
     if (k && X()) setTimeout(() => { if (!document.querySelector(".tut-capa")) alEntrar(k); }, k === "lector" || k === "tefila" ? 1400 : 300);

@@ -48,4 +48,4 @@ Revisá las que ya están contra el hebreo. Errores que ya aparecieron:
 
 ## Las preguntas
 
-Ya están las 259 en `tools/smija/preguntas-*.txt`, sacadas del Shulján Aruj. Cuando termines un siman, agregá de 4 a 8 preguntas sobre el Shaj y el Taz de ese siman, con el mismo formato: `seif|pregunta|correcta|mal|mal|por qué`. El seif es el del Shulján Aruj. Si alguna de las que ya están contradice el texto, corregila y avisá en el commit.
+Ya están las 259 en `tools/smija/preguntas-*.txt`, sacadas del Shulján Aruj. Cuando termines un siman, agregá de 4 a 8 preguntas sobre el Shaj y el Taz de ese siman, con el mismo formato: `seif|pregunta|correcta|mal|mal|por qué`. El seif es el del Shulján Aruj. Las preguntas nuevas van en `tools/smija/nuevas-*.txt` (el formato está arriba de `nuevas-1.txt`), y no tienen que repetir ninguna que ya esté. Si alguna de las que ya están contradice el texto, corregila y avisá en el commit.
