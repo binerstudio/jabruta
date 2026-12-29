@@ -3964,7 +3964,7 @@
     // Si la app repinta sola la misma pantalla (al cargar o al iniciar sesión), no cierra lo de la cuenta
     if (!($hoja.dataset.en === location.hash && $hoja.querySelector(".form-login, .mira-mail"))) cerrarHoja();
     if (window.Libro) window.Libro.alRutear();
-    if (voz.activa && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
+    if (voz.activa && !repintadoSilencioso && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
     document.body.classList.remove("en-tefila"); lec.tefila = null;
     document.body.classList.remove("ocultar");
