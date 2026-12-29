@@ -6,7 +6,9 @@ ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = BASE;
 const PESO = {"shimon.onnx": 18652687, "david.onnx": 18652683, "reuben.onnx": 18652684, "ort-wasm-simd-threaded.wasm": 14848852, "iosef.onnx": 22063711};
 let sesion = null, cual = "", cargando = null;
 // Baja el archivo una sola vez y lo guarda; avisa cuánto falta
-async function traer(nombre, aviso) {
+// Si la red falla, prueba dos veces más antes de darse por vencida
+async function traer(nombre, aviso) { for (let i = 0; ; i++) { try { return await traerUna(nombre, aviso); } catch (e) { if (i > 1 || navigator.onLine === false) throw e; await new Promise((r) => setTimeout(r, 900 * (i + 1))); } } }
+async function traerUna(nombre, aviso) {
   const url = BASE + nombre; let c = null;
   try { c = await caches.open(CAJA); const g = await c.match(url); if (g) return await g.arrayBuffer(); } catch (e) { /* sin guardado (modo privado) */ }
   const r = await fetch(url); if (!r.ok) throw new Error("voz " + r.status);

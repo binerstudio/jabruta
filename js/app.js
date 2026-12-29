@@ -2460,7 +2460,7 @@
     if (!voz.activa) return;
     voz.pausado = true; voz.turno++; clearInterval(voz.timer);
     if (voz.motor === "ia") { if (audioEl) { audioEl.pause(); voz.tiempo = audioEl.currentTime; } cancelAnimationFrame(voz.raf); }
-    else if (esPropia()) { if (audioEl && !voz.cargando) { audioEl.pause(); if (voz.ultimoIdx > 0) voz.pos = voz.ultimoIdx; } cancelAnimationFrame(voz.raf); }
+    else if (esPropia()) { if (audioEl && !voz.cargando) { audioEl.pause(); if (voz.ultimoIdx > 0) voz.pos = voz.ultimoIdx; } cancelAnimationFrame(voz.raf); voz.cargando = false; }
     else cortarHabla();
     pintarReproductor(); marcarVoz();
   }
