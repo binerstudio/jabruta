@@ -2231,8 +2231,13 @@
   const hayVoz = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   const voz = { activa: false, pausado: false, todo: false, ref: null, items: [], i: 0, pos: 0, turno: 0, timer: null, bordes: false,
     motor: "ia", iaFalla: false, tiempo: 0, inicios: [], raf: 0, cargando: false, ultimoIdx: -1, ritmo: {}, corte: 0, marcas: [], meta: null };
-  // Si ElevenLabs falló, se usa la voz del teléfono solo un rato (2 min) y después se vuelve a probar
-  const usarIA = () => !!sb && navigator.onLine !== false && prefs.motor !== "dispositivo" && !(voz.iaFalla && Date.now() - voz.iaFalla < 120000);
+  // Si ElevenLabs no puede (tope del día o sin créditos), se va directo a la voz propia por una hora, aunque se cierre la app;
+  // si fue un corte suelto, por dos minutos. Así no se espera un error cada vez que se toca «Escuchar».
+  const IA_NO = "jabruta-ia-no";
+  const iaPausada = (hasta) => { try { if (hasta === undefined) return +localStorage.getItem(IA_NO) || 0; localStorage.setItem(IA_NO, hasta); } catch (e) { /* sin guardar */ } return 0; };
+  const usarIA = () => !!sb && navigator.onLine !== false && prefs.motor !== "dispositivo" && Date.now() > Math.max(iaPausada(), voz.iaFalla ? voz.iaFalla + 120000 : 0);
+  // Estos no se arreglan reintentando: 429 tope del día, 502 lo rechazó ElevenLabs, 503 sin clave, 4xx ese texto no va
+  const codigoIA = (e) => (e && e.context && e.context.status) || 0;
   // REGLA DE JABRUTA: siempre voz de hombre, nunca de mujer ni «neutra», ni con IA ni con la del teléfono.
   // Si el teléfono no tiene una voz que sea seguro de hombre, no se lee (nunca se deja que elija él).
   // Voz de ElevenLabs por defecto: Tomás (hombre, argentino)
@@ -2268,22 +2273,42 @@
   }
   function vozPara(l) {
     const lista = vocesDe(l), elegida = (prefs.voces || {})[l];
-    return (elegida && lista.find((v) => v.name === elegida)) || lista[0] || null;
+    // Sin elegir voz y sin la grande bajada, el español arranca con la liviana (baja mucho menos y habla antes)
+    return (elegida && lista.find((v) => v.name === elegida)) || (l === "es" && !b3Baja && lista.find((v) => v.propia && !v.b3 && !v.grave)) || lista[0] || null;
   }
+  let b3Baja = false;
+  const verB3 = () => { try { if (window.caches) caches.open("jabruta-voz-1").then((c) => c.match("assets/voz/b3-son-2.bin")).then((x) => { b3Baja = !!x; }).catch(() => {}); } catch (e) { /* nada */ } };
+  verB3();
+  // A quien escucha seguido se le deja la voz lista al abrir una lectura, así al tocar arranca enseguida (sólo si ya está bajada)
+  const VOZ_USO = "jabruta-voz-uso"; let entibiada = false;
+  const usoVoz = (v) => { try { localStorage.setItem(VOZ_USO, Date.now() + "|" + v.name); } catch (e) { /* nada */ } };
+  function entibiar() {
+    if (entibiada || voz.activa || usarIA() || !VP() || (navigator.deviceMemory || 8) < 4 || !/^#\/(leer|ensenanzas\/|maasiot|estudio)/.test(location.hash)) return;
+    let u; try { u = (localStorage.getItem(VOZ_USO) || "").split("|"); } catch (e) { return; }
+    const v = Date.now() - u[0] < 3 * 864e5 && VP().VOCES.find((x) => x.name === u[1]); if (!v) return;
+    caches.open("jabruta-voz-1").then((c) => c.match("assets/voz/" + (v.b3 ? "b3-son-2.bin" : v.archivo))).then((x) => { if (x && !entibiada && !voz.activa) { entibiada = true; return VP().preparar(v); } }).catch(() => {});
+  }
+  setTimeout(entibiar, 2500); addEventListener("hashchange", () => setTimeout(entibiar, 1500));
   // Partes de ~200 letras, cortando en signos de puntuación; cada una sabe dónde empieza
   function trozos(txt, v) {
-    const tope = v && v.b3 ? 140 : 200; // frases más cortas: la voz propia arranca antes
+    // Frases más cortas, y la primera más todavía: la voz propia arranca antes
     const res = [], re = /[^.;!?׃]+[.;!?׃]*\s*/g;
     let m;
     while ((m = re.exec(txt))) {
       let f = m[0], base = m.index;
-      while (f.length > tope + 20) {
+      for (;;) {
+        const tope = v && v.propia && !res.length ? 70 : v && v.b3 ? 140 : 200; if (f.length <= tope + 20) break;
         let corte = Math.max(f.lastIndexOf(", ", tope) + 1, 0); if (corte < tope / 2) corte = f.lastIndexOf(" ", tope); if (corte < 40) corte = tope;
         res.push({ txt: f.slice(0, corte), base }); base += corte; f = f.slice(corte);
       }
       if (f.trim()) res.push({ txt: f, base });
     }
     return res;
+  }
+  // Si también se lee hebreo hace falta la voz grande igual: que hable una sola en los dos idiomas
+  function unaSola(items) {
+    const g = items.find((x) => x.v && x.v.b3); if (!g || (prefs.voces || {}).es) return;
+    items.forEach((x) => { if (x.lang === "es" && x.v && x.v.propia) x.v = g.v; });
   }
   function itemsDesde(refInicio, todo) {
     if (voz.motor === "ia") return itemsIA(refInicio, todo);
@@ -2300,6 +2325,7 @@
         trozos(b.txt, v).forEach((tz) => items.push({ ref: g.ref, el: b.id, lang: b.lang, v, txt: tz.txt, base: tz.base }));
       });
     });
+    unaSola(items);
     if (!items.length && (sinHebreo || sinHombre)) faltaVoz(sinHombre ? "es" : "he"); else if (sinHebreo) aviso(t("sinVozHe"));
     return items;
   }
@@ -2399,7 +2425,9 @@
     }
     if (turno !== voz.turno || voz.pausado) return;
     const sigue = () => { if (turno !== voz.turno || voz.pausado) return; voz.i++; voz.pos = 0; hablarActual(); };
-    const sig = voz.items[voz.i + 1]; if (sig && sig.v && sig.v.propia) sonidoDe(sig).catch(() => {});
+    if (it.v.b3 && !b3Baja) verB3();
+    entibiada = true; usoVoz(it.v);
+    [1, 2].forEach((k) => { const sig = voz.items[voz.i + k]; if (sig && sig.v && sig.v.propia) sonidoDe(sig).catch(() => {}); });
     voz.cargando = false; pintarReproductor();
     if (!d.url) return sigue();
     voz.inicios = d.inicios; voz.marcas = tiemposPalabras(it.txt, it.txt, d.inicios); voz.ultimoIdx = -1; voz.meta = null;
@@ -2561,6 +2589,9 @@
     let d;
     try { d = await pedirAudio(it); }
     catch (e) {
+      if (turno !== voz.turno) return;
+      const cod = codigoIA(e);
+      if (cod >= 400) { if (cod === 429 || cod === 502 || cod === 503) iaPausada(Date.now() + 36e5); return pasarADispositivo(cod < 429); }
       // Un corte de red o una demora no alcanza para dejar ElevenLabs: se reintenta una vez
       await new Promise((r) => setTimeout(r, 900));
       if (turno !== voz.turno) return;
@@ -2609,8 +2640,8 @@
     voz.raf = requestAnimationFrame(paso);
   }
   // Si ElevenLabs no responde (sin clave, sin créditos, sin conexión), se usan las voces del dispositivo
-  function pasarADispositivo() {
-    voz.iaFalla = Date.now();
+  function pasarADispositivo(soloEste) {
+    if (!soloEste) voz.iaFalla = Date.now();
     if (!VP()) aviso(t("iaNoDisp"));
     if (voz.extra) { const ex = voz.extra, k = voz.extra.partes ? voz.items[voz.i] && voz.items[voz.i].extra ? voz.items[voz.i].extra.parte : 0 : 0; if (!puedeLeer()) { detenerVoz(); return; } empezarExtra(ex.partes.slice(k), ex.btn, ex.def, "dispositivo"); return; }
     if (!puedeLeer()) { detenerVoz(); return; }
@@ -2781,7 +2812,7 @@
       $("#voz-listo").onclick = cerrarHoja;
       if ($("#voz-guia")) $("#voz-guia").onclick = () => { const n = nombresHombre(); cerrarHoja(); window.Instalar.guiaVoz(n); };
       $hoja.querySelectorAll("[data-motor]").forEach((b) => b.onclick = () => {
-        prefs.motor = b.dataset.motor; voz.iaFalla = false; guardarPrefs();
+        prefs.motor = b.dataset.motor; voz.iaFalla = false; iaPausada(0); guardarPrefs();
         const y = $hoja.scrollTop; abrirAjustesVoz(); $hoja.scrollTop = y;
         if (voz.activa) { const r = voz.ref, td = voz.todo; detenerVoz(); aviso(t("tocaEscuchar")); voz.ref = r; voz.todo = td; }
       });
@@ -4084,6 +4115,7 @@
       if (motor === "ia") items.push({ ref, extra: { tipo: extra.tipo, id: extra.id, parte: i }, lang, txt: x.txt, el: null, base: 0 });
       else { const v = vozPara(lang); if (!v) return; trozos(x.txt, v).forEach((tz) => items.push({ ref, lang, v, txt: tz.txt, base: 0, el: null })); }
     });
+    unaSola(items);
     if (!items.length) { destrabarAudio(false); faltaVoz(partes.every((x) => (x.lang || extra.lang) === "he") ? "he" : "es"); return false; }
     Object.assign(voz, { activa: true, pausado: false, todo: true, items, i: 0, pos: 0, tiempo: 0, ref: items[0].ref, motor, extra: { btn, n: items.length, partes, def: extra } });
     if (btn) btn.classList.add("sonando");
@@ -4093,9 +4125,11 @@
   function leerEnVoz(partes, btn, extra) {
     const velo = prefs.velocidad || 1;
     // Mismo reproductor que el lector: con ElevenLabs si está disponible, si no con la voz del teléfono
-    if (extra && (usarIA() || puedeLeer())) {
+    // El servidor sólo tiene audio de estos; lo demás va directo con la voz propia
+    const ia = usarIA() && extra && ["maasiot", "brajot"].includes(extra.tipo);
+    if (extra && (ia || puedeLeer())) {
       if (voz.activa && voz.extra && voz.extra.btn === btn) { detenerVoz(); return true; }
-      return empezarExtra(partes, btn, extra, usarIA() ? "ia" : "dispositivo");
+      return empezarExtra(partes, btn, extra, ia ? "ia" : "dispositivo");
     }
     if (!puedeLeer()) return false;
     const yaEste = oirBtn === btn && (oirPropia || (hayVoz && (speechSynthesis.speaking || speechSynthesis.pending)));

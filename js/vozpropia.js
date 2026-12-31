@@ -94,11 +94,12 @@
     return { url: wav(r.pcm, hz), inicios };
   }
   const bajar = (v) => pedir({ t: "bajar", id: v.base, b3: v.b3, archivo: v.archivo });
+  const preparar = (v) => pedir({ t: "preparar", id: v.base, b3: v.b3, archivo: v.archivo });
   const PACKS = VOCES.filter((v, i) => VOCES.findIndex((x) => x.base === v.base) === i), pct = (d) => Math.min(99, Math.floor(100 * d.van / (d.total || 1)));
   const guardadas = () => pedir({ t: "probar", que: PACKS.map((v) => ({ b3: v.b3, archivo: v.archivo })) }).then((d) => { const r = {}; PACKS.forEach((v, i) => { r[v.base] = d.si[i]; }); return r; });
   // El oído: compara lo grabado (16 kHz) con frases que ya se conocen
   const oidoListo = () => pedir({ t: "probar", que: [{ oido: true }] }).then((d) => d.si[0]);
   const prepararOido = () => pedir({ t: "preparar", id: "oido", oido: true });
   const oir = (pcm, ini, frases) => pedir({ t: "oir", id: "oido", oido: true, pcm, ini, frases }).then((d) => d.r);
-  window.VozPropia = { oidoListo, prepararOido, oir, hay, VOCES, PACKS, pct, etiqueta, decir, bajar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
+  window.VozPropia = { oidoListo, prepararOido, oir, hay, VOCES, PACKS, pct, etiqueta, decir, bajar, preparar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
 })();

@@ -26,11 +26,15 @@ async function traerUna(nombre, aviso) {
   try { await (await caches.open(CAJA)).put(url, new Response(b, { headers: { "content-type": /\.mjs$/.test(nombre) ? "text/javascript" : /\.wasm$/.test(nombre) ? "application/wasm" : "application/octet-stream" } })); } catch (e) { /* sin lugar o modo privado: se usa igual */ }
   return b.arrayBuffer();
 }
-// Baja lo que falte (de a uno) y avisa el avance del total
+// Baja lo que falte (de a tres) y avisa el avance del total. Si otro pedido ya está bajando un archivo, se espera ese
+const bajando = new Map();
+function traerUnico(a, aviso) { let p = bajando.get(a); if (!p) { const oy = new Set(); p = { oy, pr: traer(a, (v) => oy.forEach((f) => f(v))).finally(() => bajando.delete(a)) }; bajando.set(a, p); } p.oy.add(aviso); return p.pr; }
 async function juntar(d) {
   const lista = archivosDe(d), faltan = []; for (const a of lista) if (!(await guardado(a))) faltan.push(a);
-  const total = faltan.reduce((n, a) => n + (PESO[a] || 0), 0); let antes = 0; const sueltos = {};
-  for (const a of faltan) { const b = await traer(a, (van) => postMessage({ t: "baja", id: d.id, van: antes + van, total })); antes += PESO[a] || 0; if (!(await guardado(a))) sueltos[a] = b; }
+  const total = faltan.reduce((n, a) => n + (PESO[a] || 0), 0), sueltos = {}, van = {}, cola = faltan.slice();
+  const avisar = () => postMessage({ t: "baja", id: d.id, van: Object.values(van).reduce((x, y) => x + y, 0), total });
+  const uno = async () => { for (let a; (a = cola.shift());) { const b = await traerUnico(a, (v) => { van[a] = v; avisar(); }); if (!(await guardado(a))) sueltos[a] = b; } };
+  await Promise.all([uno(), uno(), uno()]);
   return (a) => (sueltos[a] ? Promise.resolve(sueltos[a]) : traer(a));
 }
 const OP = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
