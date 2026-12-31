@@ -101,7 +101,7 @@ Shulján Aruj HaRav|shuljan aruj harav,alter rebe,rabi shneur zalman,shneur zalm
 
 Tania|tania,tanya,likutei amarim,beinoni,benoni,alma animal,nefesh habehamit,nefesh haelokit,תניא|jasidut-tania|g:jasidut-tania.6~Las dos almas (capítulo 1),g:jasidut-tania.37~Amor al prójimo (capítulo 32),#/diario~El Tania de hoy
 Jasidut|jasidut,chassidut,chasidut,hasidut,chassidus,jasidus,jasidismo,hasidismo,filosofia jasidica,maamar,maamarim,maimer,dvar maljut,חסידות|jasidut-*|
-Jabad|jabad,chabad,habad,lubavitch,rebe,el rebe,rebbe,rebe de lubavitch,schneerson,חבד|jasidut-tania,jasidut-tora-or,jasidut-likutei-tora,jasidut-derej-mitzvoteja,jasidut-kuntres-hahitpaalut,jasidut-shaar-hayijud,shulchan-aruj-harav,sidur-jabad|#/ensenanzas~Enseñanzas,m:los-dolares-del-rebe,m:tomjei-tmimim
+Jabad|jabad,chabad,habad,lubavitch,rebe,el rebe,rebbe,rebe de lubavitch,schneerson,חבד|jasidut-tania,jasidut-tora-or,jasidut-likutei-tora,jasidut-derej-mitzvoteja,jasidut-kuntres-hahitpaalut,jasidut-shaar-hayijud,shulchan-aruj-harav,sidur-jabad|#/ensenanzas~Enseñanzas,#/diarias~Enseñanzas diarias,m:los-dolares-del-rebe,m:tomjei-tmimim
 Baal Shem Tov|baal shem tov,besht,baal shem,israel ben eliezer,maguid de mezritch,maguid,בעשט|jasidut-keter-shem-tov,jasidut-tzavaat-harivash,jasidut-shivjei-habesht,jasidut-toldot-iaakov-iosef,jasidut-maguid-devarav-leiaakov|m:la-revelacion-del-besht,m:flauta-iom-kipur,m:el-besht-y-el-lobo
 Kabalá|kabala,cabala,kabbalah,qabala,mistica,misticismo,sefirot,secretos de la tora,sod,arizal,ari hakadosh,jaim vital,rashbi,shimon bar iojai,קבלה,סוד|zohar,kabala-*|m:trece-anos-en-la-cueva,m:el-arizal-y-las-almas
 Zohar|zohar,zoar,libro del esplendor,tikunei zohar,זוהר|zohar,kabala-tikunei-zohar|
@@ -249,8 +249,8 @@ Historias|historia,historias,maase,maasiot,maises,mases,cuento,cuentos,relatos,s
 Rabí Akiva|rabi akiva,rabbi akiva,akiva,akiba|bavli-berajot|m:rabi-akiva-y-rajel,m:todo-es-para-bien,m:la-gota-y-la-piedra,g:bavli-berajot.61b~Rabí Akiva y el Shemá
 Hilel y Shamai|hilel,hillel,shamai,shammai,beit hilel,beit shamai,no hagas a otro,lo que no te gusta|mishna-40|m:en-un-solo-pie,m:hilel-en-el-techo,g:bavli-shabat.31a~Las historias de Hilel (Guemará),g:mishna-40.1~«Si yo no soy para mí…»
 Rabí Najman|rabi najman,najman,nachman,breslov,breslev,rebe najman||m:el-principe-pavo,m:el-sabio-y-el-simple
-Vort para la mesa|dvar tora,dvar torah,devar tora,vort,idea para la mesa,ensenanza,ensenanzas,ensenanza diaria,frase,frases,lección,leccion,para la mesa de shabat,idea,mensaje,discurso,palabras de tora|mishna-40|#/ensenanzas~Enseñanzas,#/maasiot~Historias para contar
-Estudio diario|jitas,chitas,hitas,estudio diario,estudio de hoy,hoy,hoy jitas,rambam diario,daily study,shiurim,shiur,חתת,diario,todos los dias,plan diario,rutina,racha,hayom yom|jasidut-tania|#/diario~Jitas y Rambam de hoy,#/ensenanzas~Enseñanza del día,#/planes~Planes de estudio
+Vort para la mesa|dvar tora,dvar torah,devar tora,vort,idea para la mesa,ensenanza,ensenanzas,ensenanza diaria,frase,frases,lección,leccion,para la mesa de shabat,idea,mensaje,discurso,palabras de tora|mishna-40|#/ensenanzas~Enseñanzas,#/diarias~Enseñanzas diarias,#/maasiot~Historias para contar
+Estudio diario|jitas,chitas,hitas,estudio diario,estudio de hoy,hoy,hoy jitas,rambam diario,daily study,shiurim,shiur,חתת,diario,todos los dias,plan diario,rutina,racha,hayom yom|jasidut-tania|#/diario~Jitas y Rambam de hoy,#/diarias~Enseñanza del día,#/planes~Planes de estudio
 Por dónde empezar|empezar,por donde empiezo,por donde empezar,principiante,basico,nuevo,start,beginner,no se nada,quiero aprender|tanaj-01,mishna-40,kitzur-shulchan-aruj,musar-mesilat-iesharim|#/diario~Un poquito por día,#/maasiot~Historias cortas,#/brajot~Las brajot de todos los días,#/planes~Armar un plan
 `;
   /* ---------- Comparar palabras ---------- */
