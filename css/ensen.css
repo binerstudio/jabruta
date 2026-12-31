@@ -1,0 +1,42 @@
+/* Enseñanzas */
+.ez-ini { padding: 20px 0 18px; border-radius: 26px; background: var(--hoja); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hilo) 70%, transparent), 0 10px 30px -18px rgba(20, 24, 20, .35); overflow: hidden; min-height: 520px; }
+.ez-ini-cab { display: flex; align-items: baseline; justify-content: space-between; padding: 0 20px 14px; }
+.ez-ini-cab h2 { margin: 0; font: 600 27px/1.1 var(--f-serif); letter-spacing: -.015em; }
+.ez-ini-cab a { font-weight: 600; font-size: 15px; color: var(--verde-vivo); padding: 8px 0; }
+.ez-hoy { position: relative; display: block; margin: 0 14px; padding: 22px 20px 20px; border-radius: 20px; background: var(--c); color: #FBF4E4; text-decoration: none; overflow: hidden; }
+.ez-hoy small { display: block; font-size: 13.5px; color: #F3DFA6; margin-bottom: 8px; }
+.ez-hoy b { display: block; font: 600 30px/1.12 var(--f-serif); letter-spacing: -.02em; text-wrap: balance; }
+.ez-hoy p { margin: 12px 0 18px; font: 400 17px/1.5 var(--f-serif); color: #F4EAD6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ez-boton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #F3DFA6; color: #231A08; font-weight: 600; font-size: 16px; }
+.ez-cats { display: flex; gap: 10px; padding: 14px 14px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 14px; } .ez-cats::-webkit-scrollbar, .ez-chips::-webkit-scrollbar { display: none; }
+.ez-cat { flex: 0 0 116px; scroll-snap-align: start; min-height: 118px; padding: 14px 12px 12px; border-radius: 18px; display: flex; flex-direction: column; justify-content: space-between; background: color-mix(in srgb, var(--c) 11%, var(--hoja)); color: var(--tinta); text-decoration: none; }
+.ez-cat i { font: 700 25px/1 "Frank Ruhl Libre", serif; color: var(--c); font-style: normal; white-space: nowrap; } .ez-cat b { font-size: 15px; line-height: 1.2; font-weight: 600; }
+.ez-pre { margin: 14px 20px 8px; font-size: 15px; color: var(--tinta-2); }
+.ez-chips { display: flex; gap: 8px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; } .ez-chips.ez-todos { flex-wrap: wrap; padding: 0; overflow: visible; height: auto; }
+.ez-chip { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 17px; border-radius: 999px; background: var(--hoja-2); box-shadow: inset 0 0 0 1px var(--hilo); color: var(--tinta); font-weight: 500; font-size: 15.5px; text-decoration: none; }
+.ez-chip:active, .ez-cat:active, .ez-fila:active { transform: scale(.98); }
+[data-tema="oscuro"] .ez-cat i, [data-tema="oscuro"] .ez-fila i { color: color-mix(in srgb, var(--c) 45%, #F3E6C4); } [data-tema="oscuro"] .ez-cat { background: color-mix(in srgb, var(--c) 32%, var(--hoja)); }
+/* Portada */
+.ez-tit { text-align: center; padding: 14px 8px 20px; } .ez-tit h1 { margin: 0; font: 600 34px/1.08 var(--f-serif); letter-spacing: -.02em; text-wrap: balance; } .ez-tit p { margin: 10px auto 18px; max-width: 34ch; color: var(--tinta-2); font-size: 16.5px; line-height: 1.45; }
+.vista > .ez-hoy { margin: 0 0 6px; } .vista .ez-pre { margin-inline: 2px; }
+.ez-lista { margin-top: 20px; border-radius: 22px; background: var(--hoja); box-shadow: 0 0 0 1px var(--hilo); overflow: hidden; }
+.ez-fila { display: flex; align-items: center; gap: 14px; padding: 13px 16px; color: var(--tinta); text-decoration: none; } .ez-fila + .ez-fila { border-top: 1px solid var(--hilo); }
+.ez-fila i { flex: 0 0 76px; font: 700 21px/1 "Frank Ruhl Libre", serif; font-style: normal; color: var(--c); text-align: center; } .ez-fila span { flex: 1; min-width: 0; } .ez-fila b { display: block; font-size: 17px; font-weight: 600; } .ez-fila small { display: block; margin-top: 2px; font-size: 14px; color: var(--tinta-2); } .ez-fila em { font-style: normal; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--tinta-3); }
+.ez-cuenta, .ez-nota { text-align: center; color: var(--tinta-3); font-size: 14.5px; margin: 18px 0 0; } .ez-nota { margin: 0 0 14px; }
+/* Tarjetas de a una */
+body.en-ens { overflow: hidden; } body.en-ens .contenido { padding-block: 0; } body.en-ens .vista > * { animation: none; }
+.ez-flujo { position: relative; height: calc(100dvh - 60px - env(safe-area-inset-top)); margin: 0 -16px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; -webkit-overflow-scrolling: touch; } .ez-flujo::-webkit-scrollbar { display: none; }
+.ez-tar { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 4px 14px calc(var(--alto-nav) + 26px + env(safe-area-inset-bottom)); }
+.ez-hoja { height: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; border-radius: 26px; background: var(--c); color: #FBF4E4; overflow: hidden; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .6); }
+.ez-hoja header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 0; color: #F3DFA6; font-size: 15px; font-weight: 500; } .ez-hoja header i { font: 500 19px/1 "Frank Ruhl Libre", serif; font-style: normal; }
+.ez-cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; padding: 16px 22px; display: flex; flex-direction: column; scrollbar-width: none; } .ez-cuerpo::before, .ez-cuerpo::after { content: ""; flex: 1; } .ez-cuerpo::-webkit-scrollbar { display: none; }
+.ez-cuerpo h2 { margin: 0 0 14px; font: 600 clamp(28px, 8.4vw, 40px)/1.08 var(--f-serif); letter-spacing: -.022em; text-wrap: balance; } .ez-cuerpo p { margin: 0; font: 400 clamp(17px, 4.75vw, 20px)/1.52 var(--f-serif); color: #F6EEDC; text-wrap: pretty; }
+.ez-hacer { margin-top: 18px; padding: 13px 16px 14px; border-radius: 16px; background: rgba(0, 0, 0, .2); font-size: 16px; line-height: 1.4; } .ez-hacer b { display: block; color: #F3DFA6; font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+.ez-hoja footer { padding: 4px 16px 16px; } .ez-fte { display: block; padding: 10px 6px 8px; font-size: 14.5px; color: #EAD9B4; text-decoration: none; } a.ez-fte { text-decoration: underline; text-decoration-color: rgba(243, 223, 166, .45); text-underline-offset: 4px; } .ez-hoja footer small { display: block; padding: 0 6px 6px; font-size: 13px; color: #E6D9BE; }
+.ez-acc { display: flex; gap: 8px; margin-top: 4px; } .ez-acc button { flex: 1; margin: 0; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .13); color: #FBF4E4; font-size: 14.5px; font-weight: 600; line-height: 1; font-family: inherit; box-shadow: none; } .ez-acc span { font: inherit; } .ez-acc svg { width: 20px; height: 20px; flex: none; } .ez-acc [aria-pressed="true"] { background: #F3DFA6; color: #5a1c18; } .ez-acc [aria-pressed="true"] path { fill: currentColor; }
+.ez-fin .ez-cuerpo { text-align: center; } .ez-fin .btn { margin: 22px auto 0; background: #F3DFA6; color: #231A08; }
+.ez-pista { position: fixed; z-index: 32; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; background: #FBF4E4; color: #1c1708; font-size: 15px; font-weight: 600; pointer-events: none; animation: ez-sube 1.8s ease-in-out infinite; white-space: nowrap; } .ez-pista svg { width: 18px; height: 18px; } @keyframes ez-sube { 50% { transform: translate(-50%, -9px); } }
+@media (prefers-reduced-motion: reduce) { .ez-pista { animation: none; } }
+@media (max-height: 640px) { .ez-cuerpo h2 { font-size: 25px; } .ez-cuerpo p { font-size: 16.5px; line-height: 1.45; } .ez-acc button { min-height: 44px; } }
+.ez-larga h2 { font-size: clamp(25px, 7.2vw, 34px); margin-bottom: 10px; } .ez-larga p { font-size: clamp(15.5px, 4.1vw, 17.5px); line-height: 1.4; } .ez-larga .ez-cuerpo { padding-block: 10px; } .ez-larga .ez-hacer { display: none; }
+@media (min-height: 860px) { .ez-larga p { font-size: 17px; line-height: 1.45; } }

@@ -168,7 +168,7 @@
      Enseñanzas diarias · Maasiot · Brajot (por ahora, sin contenido)
      ========================================================= */
   const SECC = {
-    ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, s: { es: "Un vort de la parashá, cada día", en: "A vort on the parashah, every day", he: "רעיון קצר על הפרשה, בכל יום" } },
+    ensenanzas: { img: "med-ensenanzas", t: { es: "Enseñanzas", en: "Teachings", he: "דברי תורה" }, s: { es: "Una idea en un minuto", en: "One idea in a minute", he: "רעיון אחד בדקה" } },
     tzadikim: { img: "medallon-tzadikim", t: { es: "Tzadikim", en: "Tzaddikim", he: "צדיקים" }, s: { es: "La vida de los grandes", en: "The lives of the greats", he: "חייהם של גדולי ישראל" } },
     maasiot: { img: "med-maasiot", t: { es: "Maasiot", en: "Stories", he: "סיפורי צדיקים" }, s: { es: "Historias de tzadikim", en: "Stories of tzaddikim", he: "מחז״ל ועד ימינו" } },
     hebreo: { img: "medallon-hebreo", t: { es: "Aprender hebreo", en: "Learn Hebrew", he: "לימוד ספרדית" }, s: { es: "De cero a la Guemará", en: "From zero to Gemara", he: "מאפס, צעד אחר צעד" } },
@@ -294,45 +294,19 @@
       document.querySelectorAll("[data-bjc]").forEach((x) => (x.onclick = () => { filtro = x.dataset.bjc; repintar(); }));
     }).catch(() => pantalla("brajot-vacio"));
   }
-  // Enseñanzas diarias: la del día, y las de días anteriores (las futuras no se muestran)
-  let ensen = null;
-  const cargarEnsen = () => ensen ? Promise.resolve(ensen) : fetch("data/ensenanzas.json").then((r) => r.json()).then((d) => (ensen = d.items || []));
-  const claveDia = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  function pantallaEnsen() {
-    const { esc, barra, pintar } = J(), v = SECC.ensenanzas, l = lg();
-    const fecha = (f) => { const t = new Date(f + "T12:00:00").toLocaleDateString(l === "he" ? "he-IL" : l, { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
-    cargarEnsen().then((items) => {
-      const hoy = claveDia(new Date()), pasadas = items.filter((x) => x.f <= hoy).sort((a, b) => (a.f < b.f ? 1 : -1));
-      const x = pasadas[0];
-      if (!x) return pantalla("ensenanzas-vacio");
-      barra({ titulo: L3(v.t), atras: "#/explorar" });
-      const tarjeta = (y, grande) => `<article class="en-card${grande ? " en-hoy" : ""}"><div class="en-cab"><span class="en-par">${esc(L3(y.p))}</span><span class="en-fecha">${esc(fecha(y.f))}</span></div>
-        ${acciones(btnOir([{ txt: L3(y.t), lang: l }], { tipo: "ensenanzas", id: y.f, lang: l }), btnCompartir(L3(y.p) + " · " + fecha(y.f), L3(y.t) + "\n\n" + L3(y.s), "#/ensenanzas"))}<p class="en-txt"${l === "he" ? ' dir="rtl" lang="he"' : ""}>${esc(L3(y.t))}</p><div class="en-pie"><p class="en-fuente">${esc(L3(y.s))}</p></div></article>`;
-      const anteriores = pasadas.slice(1);
-      pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p></section>
-        ${tarjeta(x, true)}
-        ${anteriores.length ? `<button class="btn sx-ant" id="en-ant" type="button">${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button><div id="en-lista" hidden>${anteriores.map((y) => tarjeta(y)).join("")}</div>` : ""}`);
-      const bt = document.getElementById("en-ant");
-      if (bt) bt.onclick = () => { const li = document.getElementById("en-lista"); li.hidden = !li.hidden; bt.textContent = li.hidden ? L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }) : L3({ es: "Ocultar días anteriores", en: "Hide previous days", he: "הסתרת ימים קודמים" }); };
-    }).catch(() => pantalla("ensenanzas-vacio"));
-  }
   function pantalla(k, sub) {
     if (k === "explorar") return window.Mundo.pantallaExplorar();
     if (k === "tzadikim") return window.Mundo.pantallaTz(sub);
     if (SECC[k] && SECC[k].nuevo) return window.Apartados[k](sub);
     if (k === "hebreo") return window.Mundo.pantallaHebreo(sub);
     if (k === "maasiot") return pantallaMaasiot(sub);
-    if (k === "ensenanzas") return pantallaEnsen();
-    if (k === "ensenanzas-vacio") k = "ensenanzas";
+    if (k === "ensenanzas") return window.Ensen.pantalla(sub);
     if (k === "brajot") return pantallaBrajot(sub);
     if (k === "brajot-vacio") k = "brajot";
     if (k === "maasiot-vacio") k = "maasiot";
     const { esc, barra, pintar } = J(), v = SECC[k];
     barra({ titulo: L3(v.t), atras: "#/explorar" });
-    const hoy = new Date().toLocaleDateString(lg() === "he" ? "he-IL" : lg(), { weekday: "long", day: "numeric", month: "long" });
-    const extra = k === "ensenanzas"
-      ? `<p class="sx-fecha">${esc(hoy)}</p><button class="btn sx-ant" disabled>${esc(L3({ es: "Ver días anteriores", en: "See previous days", he: "ימים קודמים" }))}</button>`
-      : k === "maasiot" ? `<label class="sx-buscar"><input type="search" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}" disabled></label>`
+    const extra = k === "maasiot" ? `<label class="sx-buscar"><input type="search" placeholder="${esc(L3({ es: "Buscar una historia…", en: "Search a story…", he: "חיפוש סיפור…" }))}" disabled></label>`
       : `<div class="sx-chips">${[{ es: "Comidas", en: "Food", he: "מאכלים" }, { es: "Bebidas", en: "Drinks", he: "משקאות" }, { es: "Mitzvot", en: "Mitzvot", he: "מצוות" }, { es: "Ocasiones", en: "Occasions", he: "אירועים" }].map((c) => `<span>${esc(L3(c))}</span>`).join("")}</div>`;
     pintar(`<section class="sx-cab"><img src="assets/ui/${v.img}.webp" alt="" width="353" height="360"><h1>${esc(L3(v.t))}</h1><p>${esc(L3(v.s))}</p>${extra}</section>
       <div class="sx-vacio"><img src="assets/rab/escribe.webp" alt="" width="320" height="480"><b>${esc(L3({ es: "Muy pronto", en: "Coming soon", he: "בקרוב" }))}</b><p>${esc(L3({ es: "Estamos preparando este apartado. ¡Volvé en unos días!", en: "We're preparing this section. Come back soon!", he: "אנחנו מכינים את המדור הזה. חזרו בקרוב!" }))}</p></div>`);
@@ -452,10 +426,11 @@
         ["lee", { es: "Tocás una y tenés el texto en hebreo, cómo se pronuncia, qué quiere decir y cuándo se dice.", en: "Tap one for the Hebrew text, how to say it, what it means and when.", he: "נוגעים בברכה ומקבלים את הנוסח ומתי אומרים אותה." }, ".lista"],
       ] },
     ensenanzas: {
-      foto: "saluda", t: { es: "Enseñanzas diarias", en: "Daily teachings", he: "דבר תורה יומי" }, ruta: "#/ensenanzas", listo: ".en-card",
+      foto: "saluda", t: { es: "Enseñanzas", en: "Teachings", he: "דברי תורה" }, ruta: "#/ensenanzas", listo: ".ez-lista",
       pasos: [
-        ["cuenta", { es: "Cada día, una idea corta sobre la parashá de la semana. Se lee en un minuto.", en: "A short idea on the weekly parashah, every day. One minute to read.", he: "בכל יום רעיון קצר על פרשת השבוע. דקה אחת של קריאה." }, ".en-card"],
-        ["celular", { es: "Con «Compartir» la mandás a tu familia o a un grupo.", en: "Use «Share» to send it to your family or a group.", he: "עם «שיתוף» שולחים למשפחה או לקבוצה." }, ".sx-acc"],
+        ["cuenta", { es: "Ideas cortas de la Torá, para leer en un minuto. No hace falta saber nada antes.", en: "Short Torah ideas, one minute each. No background needed.", he: "רעיונות קצרים מהתורה, דקה לכל אחד." }],
+        ["escribe", { es: "¿Cómo estás hoy? Tocá lo que necesitás y te doy una para eso.", en: "How are you today? Tap what you need.", he: "מה צריך היום? נוגעים ומקבלים." }, ".ez-chips"],
+        ["libros", { es: "O elegí un apartado. Adentro, deslizás para arriba y pasás a la siguiente.", en: "Or pick a section, and swipe up for the next one.", he: "או בוחרים מדור וגוללים לבאה." }, ".ez-lista"],
       ] },
     fiestas: {
       foto: "gracias", t: { es: "Fiestas", en: "Festivals", he: "חגים ומועדים" }, ruta: "#/fiestas", listo: ".ap-prox",
