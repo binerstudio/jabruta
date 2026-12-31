@@ -19,7 +19,7 @@ for (const f of fs.readdirSync("trad/ens").filter((x) => x.endsWith(".txt")).sor
     if (/sefaria|kehot|chabad\.org/i.test(l)) err(f, i + 1, "nombra un sitio o editorial");
     if (/[—–]/.test(x + t + h)) err(f, i + 1, "tiene raya larga: " + t);
     const k = cat + t.toLowerCase(); if (tit.has(k)) err(f, i + 1, "título repetido: " + t); tit.add(k);
-    const o = { i: hash(cat + "|" + t), m: tema, t, x, h, s }; if (ref) o.r = ref; D[cat]?.push(o);
+    const o = { i: hash(cat + "|" + t), m: tema, t, x, h, s }; if (ref && !ref.startsWith("likutei-sijot")) o.r = ref; /* Likutei Sijot no está publicado: va la fuente, sin enlace */ D[cat]?.push(o);
   });
 }
 if (mal) { console.log(mal + " errores"); process.exit(1); }
