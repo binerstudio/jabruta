@@ -115,5 +115,12 @@
   });
   window.addEventListener("hashchange", () => { if (!/^#\/ensenanzas\/./.test(location.hash)) document.body.classList.remove("en-ens"); });
   function pantalla(sub) { const h = location.hash, q = new URLSearchParams(h.split("?")[1] || ""); document.body.classList.remove("en-ens"); if (!sub) return portada(); return flujo(sub, q.get("e")).catch(falla); }
-  window.Ensen = { pantalla, htmlInicio, llenarInicio, CAT };
+  // Una de la parashá de esa semana, distinta cada día (para «Enseñanzas diarias»)
+  const pars = new Map();
+  async function delDia(t) {
+    const p = PAR[Math.floor((t - new Date(2026, 11, 27)) / 6048e5)]; if (!p) return null; await indice();
+    if (!pars.size) for (let i = 1; i <= ind.cats.parasha[1]; i++) for (const x of await tanda("parasha", i)) { const q = (/^Parashá (.+?) ·/.exec(x.s) || [])[1]; if (q) pars.set(q, (pars.get(q) || []).concat(x)); }
+    const l = (pars.get(p) || []).slice().sort((a, b) => (a.i < b.i ? -1 : 1)); return l.length ? Object.assign({ p }, l[t.getDay() % l.length]) : null;
+  }
+  window.Ensen = { delDia, pantalla, htmlInicio, llenarInicio, CAT };
 })();

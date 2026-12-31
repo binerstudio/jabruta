@@ -4019,7 +4019,7 @@
       case "obra": return pantallaObra(p[1]);
       case "leer": return pantallaLector(p[1], p[2], params);
       case "buscar": return pantallaBuscar(params.get("q") || "", params.get("cat") || "");
-      case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "fiestas": case "trivia": case "fechas": case "tiempo": case "smija": case "daf": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
+      case "diarias": case "ensenanzas": case "maasiot": case "brajot": case "tzadikim": case "hebreo": case "fiestas": case "trivia": case "fechas": case "tiempo": case "smija": case "daf": case "explorar": pintarNav("explora"); return window.Extras.pantalla(p[0], p[1] && decodeURIComponent(p[1]));
       case "mi-estudio": if (params.get("tab")) pestana = params.get("tab"); return pantallaMiEstudio();
       case "premium": reenviar("#/"); return;
       case "estadisticas": case "planes": {
@@ -4127,7 +4127,7 @@
     const velo = prefs.velocidad || 1;
     // Mismo reproductor que el lector: con ElevenLabs si está disponible, si no con la voz del teléfono
     // El servidor sólo tiene audio de estos; lo demás va directo con la voz propia
-    const ia = usarIA() && extra && ["maasiot", "brajot"].includes(extra.tipo);
+    const ia = usarIA() && extra && ["maasiot", "brajot", "ensenanzas"].includes(extra.tipo);
     if (extra && (ia || puedeLeer())) {
       if (voz.activa && voz.extra && voz.extra.btn === btn) { detenerVoz(); return true; }
       return empezarExtra(partes, btn, extra, ia ? "ia" : "dispositivo");
