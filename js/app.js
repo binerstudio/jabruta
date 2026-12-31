@@ -750,6 +750,7 @@
           ${jitasHoy}
           ${tefila}
           ${window.Extras ? window.Extras.htmlHorarios(zmanim) : ""}
+          ${window.Ensen ? window.Ensen.htmlInicio() : ""}
           <div class="tile b-ancho semana"><img class="semana-velas" src="assets/ui/velas.webp" alt="" width="1100" height="345" loading="lazy">
             <div class="semana-cab"><b>${esc(t("semana"))}</b><span>${esc(n ? t("estudiasteDias", n) : t("empezaSemana"))}</span></div>
             <div class="dias">${dias}</div>
@@ -774,7 +775,7 @@
       <section class="sec">${tarjetaDedicaciones()}</section>
       ${pieApp()}`);
     document.querySelectorAll(".dias .dia").forEach((b) => (b.onclick = () => hojaDia(b.dataset.d)));
-    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); if (window.Mundo) { window.Mundo.atarCinta(); window.Mundo.llenarDestacado(); } window.Extras.alEntrar("inicio"); }
+    if (window.Extras) { window.Extras.atarHorarios(() => { const y = scrollY; pantallaInicio(); scrollTo(0, y); }); window.Extras.atarRacha(); if (window.Ensen) window.Ensen.llenarInicio(); if (window.Mundo) { window.Mundo.atarCinta(); window.Mundo.llenarDestacado(); } window.Extras.alEntrar("inicio"); }
     const $tef = $(".tefila");
     if ($tef) $tef.querySelectorAll(".tef-flecha").forEach((b) => (b.onclick = () => {
       const i = (+$tef.dataset.i + +b.dataset.p + 3) % 3; $tef.dataset.i = i;
