@@ -64,6 +64,9 @@
     const esCom = (o) => !!o.comenta || ["shaj-yore-dea", "taz-yore-dea"].includes(o.id);
     window.OBRAS = (c.obras || []).filter((o) => !esCom(o));
     window.COMENTARIOS = (c.obras || []).filter(esCom);
+    if (window.SIDUR_LIBRO && !window.OBRAS.some((o) => o.id === "libro-sidur")) window.OBRAS.push({
+      id: "libro-sidur", categoria: "tefila", idiomaOriginal: "he", titulo: { es: "Sidur completo, para estudiar", en: "Complete Siddur for study", he: "סידור · לעיון" },
+      autor: { es: "Nusaj del Arizal (Jabad)", en: "Nusach Ari (Chabad)", he: "נוסח האריז״ל" }, secciones: window.SIDUR_LIBRO });
     // Los comentarios usan los títulos de sección de su obra base
     window.COMENTARIOS.forEach((cm) => {
       const b = window.OBRAS.find((o) => o.id === cm.comenta); if (!b) return;
@@ -173,6 +176,10 @@
   async function descargarSecciones(o, ids, alAvanzar) {
     if (!sb) throw new Error("sin-conexion");
     const todas = (o.secciones || []).map((x) => x.id), lista = ids || todas, set = new Set(lista);
+    if (o.id === "libro-sidur") {
+      let n = 0; for (const id of lista) { if (!await traerSeccion(o.id, id)) throw new Error("sin-conexion"); alAvanzar && alAvanzar(++n, lista.length); }
+      descargas[o.id] = [...new Set((descargas[o.id] || []).concat(lista))]; guardarDescargas(); return true;
+    }
     const obras = [o].concat(comentariosDe(o.id));
     let hechas = 0; const total = lista.length * obras.length;
     for (const ob of obras) {
@@ -224,8 +231,19 @@
     return segs;
   }
   // Un solo pedido por sección a la vez (si dos partes la piden juntas, comparten la respuesta)
+  // El sidur de estudio (Biblioteca): lo de todos los días sale del mismo texto del sidur, con su explicación; lo demás está en data/sidur
+  let expSidur = null;
+  async function traerLibroSidur(secId) {
+    const s = (window.SIDUR_LIBRO || []).find((x) => x.id === secId); if (!s) return null;
+    const pedir = (u) => fetch(u).then((r) => { if (!r.ok) throw 0; return r.json(); });
+    if (!s.de) { const d = await pedir("data/sidur/" + secId + ".json"); return { titulo: s.titulo, segmentos: d.segmentos }; }
+    const [b, ex] = await Promise.all([window.cargarSeccion("sidur-jabad", secId), (expSidur = expSidur || pedir("data/sidur/exp.json").catch(() => { expSidur = null; return {}; }))]);
+    const E = ex[secId] || {};
+    return { titulo: s.titulo, segmentos: b.segmentos.map((g) => { const n = String(g.ref).split(".").pop(); return Object.assign({}, g, { ref: "libro-sidur." + secId + "." + n, explicacion: E[n] ? { es: E[n] } : {} }); }) };
+  }
   function traerSeccion(obraId, secId) {
     const clave = "sec:" + obraId + "/" + secId;
+    if (obraId === "libro-sidur") return traerLibroSidur(secId).then((r) => { if (r) { revisada[clave] = Date.now(); idb.set(clave, r); } return r; }, () => null);
     if (enCamino[clave]) return enCamino[clave];
     enCamino[clave] = (async () => {
       try {
@@ -290,6 +308,7 @@
       return guardada;
     }
     if (enLinea()) { const r = await traerSeccion(obraId, secId); if (r) return r; }
+    if (obraId === "libro-sidur") return traerSeccion(obraId, secId);
     const vieja = alm.get(clave, null);
     if (vieja) return vieja;
     return cargarSeccionEstatica(obraId, secId);
@@ -1050,9 +1069,9 @@
     const [a, b] = String(o.titulo.he || nom(o.titulo)).split(/\s*[·(]\s*/);
     return { a, b: b || "", sub: prefs.idiomaApp !== "he" && o.titulo.he ? nom(o.titulo) : "" };
   }
-  // En la biblioteca, la categoría Tefilá muestra las tres tefilot (cada una abre el cartel para elegir la costumbre)
+  // En la biblioteca va el sidur completo para estudiar; el de rezar se abre desde el inicio (#/tefila/…)
   const obrasDeCat = (id) => id === "tefila"
-    ? TEF_LISTA.map(([tid, he, nm]) => ({ id: "tef-" + tid, tef: tid, categoria: "tefila", titulo: Object.assign({}, nm, { he }) })).concat(OBRAS.filter((o) => o.categoria === "tefila" && !/^sidur-/.test(o.id)))
+    ? OBRAS.filter((o) => o.categoria === "tefila" && !/^sidur-/.test(o.id)).sort((a, b) => (b.id === "libro-sidur") - (a.id === "libro-sidur"))
     : OBRAS.filter((o) => o.categoria === id);
   // La única cuenta de "libros" de la app: lo que se ve en la Biblioteca (los comentarios van dentro de su libro)
   const totalLibros = () => CATEGORIAS.reduce((n, c) => n + obrasDeCat(c.id).length, 0);
@@ -1277,6 +1296,8 @@
     }
     Object.assign(lec, { obra: o, seccion: s || { id: seccionId, titulo: d.titulo || {} }, d, q: params.get("q") || "", tefila: null });
     marcarDia();
+    // La primera vez que se abre el sidur de estudio, la explicación ya viene prendida
+    if (obraId === "libro-sidur" && !alm.get("sidurExp", 0)) { alm.set("sidurExp", 1); prefs.capas = Object.assign({}, prefs.capas, { explicacion: true, traduccion: true }); guardarPrefs(); }
     if (o) registrarLectura(o.id, seccionId, progresoDe(o.id, seccionId));
     pintarLector();
     if (o && !esJitas) { const ss = o.secciones || [], i = ss.findIndex((x) => x.id === seccionId); if (i >= 0 && ss[i + 1]) precargar(o.id, ss[i + 1].id); }

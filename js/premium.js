@@ -286,13 +286,11 @@ window.Premium = (() => {
     const t = T(), L = X().lec; if (!L || !L.obra) return "";
     const ia = puedeIA();
     return `<section class="h-sec pr-herr"><h3>${ia ? IC.chispa + esc(t.ia) : IC.impr + esc(t.imprimir.split(" ")[0])}</h3>
-      ${ia ? `<button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>` : ""}
+      ${window.Preguntas && window.Preguntas.sirve() ? `<button class="btn h-ancho" data-pr="repaso">${IC.preg}${esc(t.repasar)}</button>` : ""}
       <button class="btn h-ancho" data-pr="imprimir">${IC.impr}${esc(t.imprimir)}</button></section>`;
   }
   function botonFinCapitulo() {
-    if (!puedeIA()) return "";
-    const t = T();
-    return `<div class="pr-fin pr-fin-uno"><button class="pr-fin-btn" data-pr="repaso">${IC.preg}<span>${esc(t.repasar)}</span></button></div>`;
+    return window.Preguntas ? window.Preguntas.boton() : ""; // preguntas armadas con el propio texto: sin IA y para todos
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-pr]"); if (!b) return;
@@ -300,7 +298,7 @@ window.Premium = (() => {
     const tit = nom(L.obra.titulo) + " · " + nom(L.seccion.titulo);
     e.preventDefault(); e.stopPropagation();
     if (b.dataset.pr === "chat") chat({ obra: L.obra.id, seccion: L.seccion.id, titulo: tit });
-    else if (b.dataset.pr === "repaso") repaso(L.obra.id, L.seccion.id, tit);
+    else if (b.dataset.pr === "repaso") window.Preguntas.capitulo();
     else if (b.dataset.pr === "imprimir") imprimir();
   });
 

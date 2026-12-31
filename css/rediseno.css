@@ -2068,3 +2068,11 @@ body.en-jitas :is(.capa, .fonetica):not([dir="rtl"]) > .jit-num { margin: 0 .45e
 body.en-jitas .tef-cab + .seif .original > .jit-num + .w:not(.w-ind):not(.w-par) { font-size: 1.32em; font-weight: 700; line-height: 1; }
 body.en-jitas .capa .jit-num, body.en-jitas .fonetica .jit-num { font-size: .8em; }
 body.en-jitas .lector.tef-unico { margin-block-end: 24px; }
+
+/* ---------- Preguntas para repasar ---------- */
+.pq-ap { width: min(100%, 340px); margin: 14px auto 4px; }
+.ez-tit .pq-ap { grid-column: 1 / -1; }
+.rp-cita { margin: -4px 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--hoja-2); box-shadow: inset 3px 0 0 var(--laton-claro, #D9B566); font-size: 15.5px; line-height: 1.55; color: var(--tinta-2); }
+.rp-cita[lang="he"] { font-family: "Frank Ruhl Libre", serif; font-size: 21px; line-height: 1.6; color: var(--tinta); box-shadow: inset -3px 0 0 var(--laton-claro, #D9B566); }
+.rp-op span[lang="he"] { font-family: "Frank Ruhl Libre", serif; font-size: 18px; line-height: 1.5; flex: 1; text-align: right; }
+.rp-op span { flex: 1; line-height: 1.4; }
