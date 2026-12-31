@@ -1603,10 +1603,25 @@
       }
     });
   }
+  // El Jitas se lee con la misma página y la misma letra que el sidur
+  function decorarJitas() {
+    const es = !!(lec.obra && lec.obra.id === "jitas" && location.hash.startsWith("#/leer/jitas/"));
+    document.body.classList.toggle("en-jitas", es); if (!es) return;
+    const vista = document.querySelector("#app .vista"), lc = vista && vista.querySelector(".lector"); if (!lc) return;
+    lc.classList.add("tef-unico");
+    const s = lec.seccion || {}, he = (vista.querySelector(".lector-cab .heb-grande") || {}).textContent || "", sub = nom(s.titulo) || "";
+    lc.insertAdjacentHTML("afterbegin", `<h2 class="tef-cab" lang="he" dir="rtl">${esc(he)}<small dir="auto">${esc(sub)}</small></h2>`);
+    // El número va chiquito al empezar el versículo, como en el libro impreso
+    lc.querySelectorAll("article.seif").forEach((a) => {
+      const n = a.querySelector(".seif-num, .seif-etiqueta"), p = a.querySelector(".original, .fonetica, .capa"); if (!n || !p) return;
+      p.insertAdjacentHTML("afterbegin", `<span class="jit-num" lang="he" dir="rtl" aria-hidden="true">${esc(n.textContent.trim())}</span>`);
+    });
+    limpiarSidur(vista);
+  }
   // Pellizco: cambia el tamaño de la letra (no hace zoom de la pantalla) y el texto que estás leyendo queda en su lugar
   let pz = null, pzCuadro = 0, pzTm = 0;
   const distDedos = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-  const enSidur = () => !!lec.tefila && document.body.classList.contains("en-tefila");
+  const enSidur = () => (!!lec.tefila && document.body.classList.contains("en-tefila")) || document.body.classList.contains("en-jitas");
   function carteltam(px) {
     let c = document.getElementById("tef-tam"); if (!c) { c = document.createElement("div"); c.id = "tef-tam"; c.lang = "he"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c); }
     c.innerHTML = `<b style="font-size:${Math.round(20 + px * .5)}px">א</b><span dir="ltr">${Math.round(px / 27 * 100)}%</span>`;
@@ -1893,7 +1908,7 @@
   function pintarLector() {
     const Lb = window.Libro;
     if (!lec.tefila || !location.hash.startsWith("#/tefila/")) {
-      lec.tefila = null; document.body.classList.remove("en-tefila"); pintarLectorBase();
+      lec.tefila = null; document.body.classList.remove("en-tefila"); pintarLectorBase(); decorarJitas();
       if (Lb) Lb.montar();
       if (Lb && Lb.activo() && !(lec.obra && lec.obra.comenta)) Lb.comentarios(); else decorarComentarios();
       return;
@@ -4000,7 +4015,7 @@
     if (window.Libro) window.Libro.alRutear();
     if (voz.activa && !repintadoSilencioso && !location.hash.startsWith("#/leer/" + (lec.obra ? lec.obra.id : "") + "/" + (lec.seccion ? lec.seccion.id : ""))) detenerVoz();
     document.body.classList.toggle("inmersivo", location.hash.startsWith("#/leer/"));
-    document.body.classList.remove("en-tefila"); lec.tefila = null;
+    document.body.classList.remove("en-tefila", "en-jitas", "tef-solo"); lec.tefila = null;
     document.body.classList.remove("ocultar");
     if (lec.obs) { lec.obs.disconnect(); lec.obs = null; }
     const [ruta, qs] = (location.hash.slice(1) || "/").split("?");

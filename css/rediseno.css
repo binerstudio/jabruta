@@ -601,7 +601,7 @@ em.atras { color: #A33F34; font-style: normal; font-weight: 700; } .pl-info em, 
 @keyframes tm-gira { to { transform: rotate(360deg); } }
 
 /* Tefilot largas: el navegador sólo dibuja lo que está cerca de la pantalla */
-.en-tefila .lector .seif { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+.en-tefila .lector .seif, .en-jitas .lector .seif { content-visibility: auto; contain-intrinsic-size: auto 160px; }
 
 /* Tarjetas de costumbre con foto */
 .tm-nus { isolation: isolate; overflow: hidden; justify-content: flex-end; min-height: 92px; color: #fff; background: #3A2A18 75% 55% / cover no-repeat; box-shadow: none; }
@@ -1005,13 +1005,13 @@ button.donar2-ic { border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight
 .tef-dia .tef-chip:active { transform: scale(.96); }
 /* Sidur en compu: sin la columna del menú lateral (está oculto), el texto ocupa todo el ancho */
 @media (min-width: 1024px) {
-  body.en-tefila .marco { grid-template-columns: minmax(0, 1fr); }
-  body.en-tefila .capas-flotante { inset-inline-start: 0; }
+  body:is(.en-tefila, .en-jitas) .marco { grid-template-columns: minmax(0, 1fr); }
+  body:is(.en-tefila, .en-jitas) .capas-flotante { inset-inline-start: 0; }
 }
-@media (min-width: 900px) { body.en-tefila #b-lect { display: none; } }
+@media (min-width: 900px) { body:is(.en-tefila, .en-jitas) #b-lect { display: none; } }
 /* En el celular, el botón de lectura queda solo con el ícono para que se lea el título */
-@media (max-width: 520px) { body.en-tefila #b-lect span { display: none; } body.en-tefila #b-lect { padding-inline: 10px; } }
-@media (min-width: 1024px) { body.en-tefila .lector.tef-unico .seif, body.en-tefila .tef-cab, body.en-tefila .tef-dia { max-width: 820px; margin-inline: auto; } }
+@media (max-width: 520px) { body:is(.en-tefila, .en-jitas) #b-lect span { display: none; } body:is(.en-tefila, .en-jitas) #b-lect { padding-inline: 10px; } }
+@media (min-width: 1024px) { body:is(.en-tefila, .en-jitas) .lector.tef-unico .seif, body:is(.en-tefila, .en-jitas) .tef-cab, body:is(.en-tefila, .en-jitas) .tef-dia { max-width: 820px; margin-inline: auto; } }
 
 /* =========================================================
    PDF · librito impreso (vista previa en pantalla + impresión)
@@ -1497,42 +1497,42 @@ body.fondo-quieto { position: fixed; left: 0; right: 0; width: 100%; overflow: h
 .aviso-tr li svg { width: 22px; height: 22px; flex: none; color: var(--verde-vivo); }
 .aviso-tr-no { width: 100%; justify-content: center; }
 /* ---------- Sidur por dentro: página limpia, sin marco, para leer cómodo ---------- */
-body.en-tefila { --pg: #FFFEFB; background: var(--pg); }
-[data-papel="blanco"] body.en-tefila { --pg: #FFFFFF; } [data-papel="sepia"] body.en-tefila { --pg: #F7EBCF; } [data-papel="piedra"] body.en-tefila { --pg: #F6F5F1; }
-[data-papel="noche"] body.en-tefila, [data-tema="oscuro"] body.en-tefila { --pg: #121513; }
-body.en-tefila .ml-desliza .ml-libro, body.en-tefila .ml-desliza .ml-hojas, body.en-tefila .ml-desliza .ml-escena { padding: 0; margin: 0; background: var(--pg); border-radius: 0; box-shadow: none; }
-body.en-tefila .ml-desliza .ml-libro::before, body.en-tefila .ml-desliza .ml-libro::after, body.en-tefila .ml-hojas::before, body.en-tefila .ml-hojas::after { display: none; }
-body.en-tefila .ml-desliza .ml-hojas { touch-action: pan-y; }
-body.en-tefila .ml-desliza .ml-flujo { padding: 4px 2px 60px; }
-body.en-tefila .lector.tef-unico { --tam: var(--tam-tef, 27px); background: none; box-shadow: none; border-radius: 0; padding: 0; margin-block-end: 60px; }
+body:is(.en-tefila, .en-jitas) { --pg: #FFFEFB; background: var(--pg); }
+[data-papel="blanco"] body:is(.en-tefila, .en-jitas) { --pg: #FFFFFF; } [data-papel="sepia"] body:is(.en-tefila, .en-jitas) { --pg: #F7EBCF; } [data-papel="piedra"] body:is(.en-tefila, .en-jitas) { --pg: #F6F5F1; }
+[data-papel="noche"] body:is(.en-tefila, .en-jitas), [data-tema="oscuro"] body:is(.en-tefila, .en-jitas) { --pg: #121513; }
+body:is(.en-tefila, .en-jitas) .ml-desliza .ml-libro, body:is(.en-tefila, .en-jitas) .ml-desliza .ml-hojas, body:is(.en-tefila, .en-jitas) .ml-desliza .ml-escena { padding: 0; margin: 0; background: var(--pg); border-radius: 0; box-shadow: none; }
+body:is(.en-tefila, .en-jitas) .ml-desliza .ml-libro::before, body:is(.en-tefila, .en-jitas) .ml-desliza .ml-libro::after, body:is(.en-tefila, .en-jitas) .ml-hojas::before, body:is(.en-tefila, .en-jitas) .ml-hojas::after { display: none; }
+body:is(.en-tefila, .en-jitas) .ml-desliza .ml-hojas { touch-action: pan-y; }
+body:is(.en-tefila, .en-jitas) .ml-desliza .ml-flujo { padding: 4px 2px 60px; }
+body:is(.en-tefila, .en-jitas) .lector.tef-unico { --tam: var(--tam-tef, 27px); background: none; box-shadow: none; border-radius: 0; padding: 0; margin-block-end: 60px; }
 /* Arriba queda una sola línea: nusaj, día y en qué se lee */
-body.en-tefila .lector-cab { padding: 0; margin: 0; }
-body.en-tefila .lector-cab > :not(.idi1) { display: none; }
-body.en-tefila .tef-dia { justify-content: center; margin: 12px 0 0; }
-body.en-tefila .tef-dia .heb { font-size: 15px; }
-body.en-tefila .tef-dia p { text-align: center; }
-body.en-tefila .idi1 { margin: 10px auto 0; }
-body.en-tefila .idi1-btn { min-width: 0; padding: 4px 14px 4px 4px; gap: 9px; background: var(--hoja-2); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--hilo-2); }
-body.en-tefila .idi1-btn .idi1-ic { width: 32px; height: 32px; font-size: 12px; box-shadow: none; }
-body.en-tefila .idi1-btn .idi1-txt small { display: none; } body.en-tefila .idi1-btn .idi1-txt b { font-size: 15px; }
-body.en-tefila .idi1-btn .idi1-fl { color: var(--tinta-3); }
+body:is(.en-tefila, .en-jitas) .lector-cab { padding: 0; margin: 0; }
+body:is(.en-tefila, .en-jitas) .lector-cab > :not(.idi1) { display: none; }
+body:is(.en-tefila, .en-jitas) .tef-dia { justify-content: center; margin: 12px 0 0; }
+body:is(.en-tefila, .en-jitas) .tef-dia .heb { font-size: 15px; }
+body:is(.en-tefila, .en-jitas) .tef-dia p { text-align: center; }
+body:is(.en-tefila, .en-jitas) .idi1 { margin: 10px auto 0; }
+body:is(.en-tefila, .en-jitas) .idi1-btn { min-width: 0; padding: 4px 14px 4px 4px; gap: 9px; background: var(--hoja-2); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--hilo-2); }
+body:is(.en-tefila, .en-jitas) .idi1-btn .idi1-ic { width: 32px; height: 32px; font-size: 12px; box-shadow: none; }
+body:is(.en-tefila, .en-jitas) .idi1-btn .idi1-txt small { display: none; } body:is(.en-tefila, .en-jitas) .idi1-btn .idi1-txt b { font-size: 15px; }
+body:is(.en-tefila, .en-jitas) .idi1-btn .idi1-fl { color: var(--tinta-3); }
 /* El texto */
-body.en-tefila .tef-unico .original { font-weight: 500; line-height: 1.62; color: var(--tinta); text-align: start; text-align-last: auto; text-wrap: pretty; letter-spacing: 0; }
-html:not([data-tema="oscuro"]):not([data-papel="noche"]) body.en-tefila .tef-unico .original { color: #0E0E0C; }
-body.en-tefila .lector.tef-unico .seif { margin: 0 0 calc(var(--tam) * .55); }
-body.en-tefila .tef-unico .capa { font-size: calc(var(--tam) * .66); line-height: 1.5; margin-block: .35em 0; }
-body.en-tefila .tef-unico .w-par { font-size: .82em; font-weight: 400; color: var(--tinta-3); }
-body.en-tefila .tef-unico .w-ind { font-size: .7em; font-weight: 400; color: var(--laton-hondo, #8A6420); }
-[data-tema="oscuro"] body.en-tefila .tef-unico .w-ind { color: var(--laton-claro, #D9B566); }
-body.en-tefila .tef-cab { display: flex; align-items: center; gap: 14px; margin: calc(var(--tam) * 1.5) 0 calc(var(--tam) * .5); font-size: calc(var(--tam) * .82); line-height: 1.25; color: var(--laton-hondo, #8A6420); }
-[data-tema="oscuro"] body.en-tefila .tef-cab { color: var(--laton-claro, #D9B566); }
-body.en-tefila .tef-cab::before, body.en-tefila .tef-cab::after { content: ""; flex: 1; min-width: 18px; height: 1px; background: color-mix(in srgb, currentColor 35%, transparent); }
-body.en-tefila .tef-dia + .tef-cab { margin-top: 22px; }
-body.en-tefila .tef-cab + .seif .original > .w:first-child:not(.w-ind):not(.w-par) { font-size: 1.32em; font-weight: 700; line-height: 1; }
+body:is(.en-tefila, .en-jitas) .tef-unico .original { font-weight: 500; line-height: 1.62; color: var(--tinta); text-align: start; text-align-last: auto; text-wrap: pretty; letter-spacing: 0; }
+html:not([data-tema="oscuro"]):not([data-papel="noche"]) body:is(.en-tefila, .en-jitas) .tef-unico .original { color: #0E0E0C; }
+body:is(.en-tefila, .en-jitas) .lector.tef-unico .seif { margin: 0 0 calc(var(--tam) * .55); }
+body:is(.en-tefila, .en-jitas) .tef-unico .capa { font-size: calc(var(--tam) * .66); line-height: 1.5; margin-block: .35em 0; }
+body:is(.en-tefila, .en-jitas) .tef-unico .w-par { font-size: .82em; font-weight: 400; color: var(--tinta-3); }
+body:is(.en-tefila, .en-jitas) .tef-unico .w-ind { font-size: .7em; font-weight: 400; color: var(--laton-hondo, #8A6420); }
+[data-tema="oscuro"] body:is(.en-tefila, .en-jitas) .tef-unico .w-ind { color: var(--laton-claro, #D9B566); }
+body:is(.en-tefila, .en-jitas) .tef-cab { display: flex; align-items: center; gap: 14px; margin: calc(var(--tam) * 1.5) 0 calc(var(--tam) * .5); font-size: calc(var(--tam) * .82); line-height: 1.25; color: var(--laton-hondo, #8A6420); }
+[data-tema="oscuro"] body:is(.en-tefila, .en-jitas) .tef-cab { color: var(--laton-claro, #D9B566); }
+body:is(.en-tefila, .en-jitas) .tef-cab::before, body:is(.en-tefila, .en-jitas) .tef-cab::after { content: ""; flex: 1; min-width: 18px; height: 1px; background: color-mix(in srgb, currentColor 35%, transparent); }
+body:is(.en-tefila, .en-jitas) .tef-dia + .tef-cab { margin-top: 22px; }
+body:is(.en-tefila, .en-jitas) .tef-cab + .seif .original > .w:first-child:not(.w-ind):not(.w-par) { font-size: 1.32em; font-weight: 700; line-height: 1; }
 /* La barra: más fina, y se esconde al bajar */
-body.en-tefila #b-lect { display: none; }
-body.en-tefila .barra { background: color-mix(in srgb, var(--pg) 94%, transparent); transition: transform .28s var(--ease-out, ease); }
-body.en-tefila.tef-solo .barra { transform: translateY(calc(-100% - 4px)); }
+body:is(.en-tefila, .en-jitas) #b-lect { display: none; }
+body:is(.en-tefila, .en-jitas) .barra { background: color-mix(in srgb, var(--pg) 94%, transparent); transition: transform .28s var(--ease-out, ease); }
+body:is(.en-tefila, .en-jitas).tef-solo .barra { transform: translateY(calc(-100% - 4px)); }
 /* Letra: botones del menú y cartelito al pellizcar */
 .tef-menu-tam { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px 4px; }
 .tef-menu-tam > small { flex: 1; text-align: center; font-size: 12.5px; line-height: 1.3; color: var(--tinta-3); }
@@ -1543,15 +1543,15 @@ body.en-tefila.tef-solo .barra { transform: translateY(calc(-100% - 4px)); }
 #tef-tam { position: fixed; z-index: 900; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(.92); display: grid; place-items: center; gap: 4px; min-width: 104px; padding: 16px 20px 12px; border-radius: 24px; background: rgba(20, 26, 22, .86); color: #fff; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 #tef-tam.ver { opacity: 1; transform: translate(-50%, -50%); }
 #tef-tam b { font-family: "Frank Ruhl Libre", serif; font-weight: 500; line-height: 1.05; } #tef-tam span { font-size: 14px; font-weight: 600; opacity: .85; }
-@media (min-width: 700px) { body.en-tefila .ml-desliza .ml-flujo { max-width: 860px; margin-inline: auto; padding-inline: 24px; } }
+@media (min-width: 700px) { body:is(.en-tefila, .en-jitas) .ml-desliza .ml-flujo { max-width: 860px; margin-inline: auto; padding-inline: 24px; } }
 /* Con la barra escondida, la franja del reloj del teléfono sigue limpia */
-body.en-tefila::before { content: ""; position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--pg); }
+body:is(.en-tefila, .en-jitas)::before { content: ""; position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--pg); }
 /* Modo oscuro del sidur: letra clara aunque el papel elegido para los libros sea otro */
-[data-tema="oscuro"] body.en-tefila .ml-hojas { --tinta: #F1ECE1; --tinta-2: #D2CCBF; --tinta-3: #A39D90; --hilo: #2C322E; --hilo-2: #3A413C; --hoja: #1B201D; --hoja-2: #222824; --verde-suave: #22352B; --verde-vivo: #8FC7A5; }
-[data-tema="pergamino"] body.en-tefila { --pg: #F7EBCF; }
-html[data-papel="noche"]:not([data-tema="oscuro"]) body.en-tefila .barra, html[data-papel="noche"]:not([data-tema="oscuro"]) body.en-tefila::before { background: var(--papel); }
+[data-tema="oscuro"] body:is(.en-tefila, .en-jitas) .ml-hojas { --tinta: #F1ECE1; --tinta-2: #D2CCBF; --tinta-3: #A39D90; --hilo: #2C322E; --hilo-2: #3A413C; --hoja: #1B201D; --hoja-2: #222824; --verde-suave: #22352B; --verde-vivo: #8FC7A5; }
+[data-tema="pergamino"] body:is(.en-tefila, .en-jitas) { --pg: #F7EBCF; }
+html[data-papel="noche"]:not([data-tema="oscuro"]) body:is(.en-tefila, .en-jitas) .barra, html[data-papel="noche"]:not([data-tema="oscuro"]) body:is(.en-tefila, .en-jitas)::before { background: var(--papel); }
 /* Fonética: derecha y oscura, que es para leerla rezando */
-body.en-tefila .tef-unico .fonetica { font-style: normal; color: var(--tinta); font-size: calc(var(--tam) * .78); line-height: 1.6; }
+body:is(.en-tefila, .en-jitas) .tef-unico .fonetica { font-style: normal; color: var(--tinta); font-size: calc(var(--tam) * .78); line-height: 1.6; }
 
 /* El menú de idioma queda siempre por encima del texto y de los botones que tiene abajo */
 .lector-cab:has(.idi1) { position: relative; z-index: 40; }
@@ -1561,22 +1561,22 @@ body.en-tefila .tef-unico .fonetica { font-style: normal; color: var(--tinta); f
 body.con-volver #app::before { content: ""; display: block; height: 50px; }
 
 /* ---------- Lector: encabezado bajo, un botón por comentarista y botones fuera del renglón ---------- */
-body:not(.en-tefila) .lector-cab { padding-block: 10px 4px; }
-body:not(.en-tefila) .ml-flujo .lector-cab { padding-block: 0 8px; }
-body:not(.en-tefila) .lector-cab .heb-grande { font-size: clamp(28px, 7.6vw, 38px); margin-block-start: 2px; }
-body:not(.en-tefila) .lector-cab .eyebrow { font-size: 11px; line-height: 1.3; }
-body:not(.en-tefila) .lector-cab small { margin-block-start: 2px; }
-body:not(.en-tefila) .lector-cab .ornamento { display: none; }
-body:not(.en-tefila) .lector-acciones { margin-block-start: 8px; }
-body:not(.en-tefila) .lector-acciones .voz-todo { height: 36px; font-size: 13px; }
-body:not(.en-tefila) .ml-desliza .ml-flujo { padding-block-start: 14px; }
+body:not(.en-tefila, .en-jitas) .lector-cab { padding-block: 10px 4px; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .lector-cab { padding-block: 0 8px; }
+body:not(.en-tefila, .en-jitas) .lector-cab .heb-grande { font-size: clamp(28px, 7.6vw, 38px); margin-block-start: 2px; }
+body:not(.en-tefila, .en-jitas) .lector-cab .eyebrow { font-size: 11px; line-height: 1.3; }
+body:not(.en-tefila, .en-jitas) .lector-cab small { margin-block-start: 2px; }
+body:not(.en-tefila, .en-jitas) .lector-cab .ornamento { display: none; }
+body:not(.en-tefila, .en-jitas) .lector-acciones { margin-block-start: 8px; }
+body:not(.en-tefila, .en-jitas) .lector-acciones .voz-todo { height: 36px; font-size: 13px; }
+body:not(.en-tefila, .en-jitas) .ml-desliza .ml-flujo { padding-block-start: 14px; }
 .coment-btn { gap: 5px; }
 /* El número y los botoncitos van en su propio renglón, arriba del hebreo */
-body:not(.en-tefila) .ml-flujo .seif-cab { float: none; min-height: 0; margin: 0 0 4px; }
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-marcas { margin-right: auto; }
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-med { order: 1; margin: 0; }
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-est { order: 2; }
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-num, body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { order: 3; margin: 0 0 0 6px; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab { float: none; min-height: 0; margin: 0 0 4px; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-marcas { margin-right: auto; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-med { order: 1; margin: 0; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-est { order: 2; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-num, body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-etiqueta { order: 3; margin: 0 0 0 6px; }
 .ded-lec { margin-block: 22px 8px; }
 a.vc-n { display: inline-block; padding: 2px 10px 2px 0; }
 
@@ -1603,9 +1603,9 @@ a.vc-n { display: inline-block; padding: 2px 10px 2px 0; }
 [data-tema="oscuro"] .ml-pag .portada-btn { color: #F6F1E7; }
 
 /* Ashrei de corrido, como en el sidur impreso */
-body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) { font-size: var(--tam); margin: 0 0 calc(var(--tam) * .55); direction: rtl; text-align: start; }
-body.en-tefila .tef-parr:not(:has(.capa, .fonetica)) :is(.seif, .original-caja, .original) { display: inline; margin: 0; padding: 0; border: 0; }
-body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-child { font-size: 1.32em; font-weight: 700; line-height: 1; }
+body:is(.en-tefila, .en-jitas) .tef-parr:not(:has(.capa, .fonetica)) { font-size: var(--tam); margin: 0 0 calc(var(--tam) * .55); direction: rtl; text-align: start; }
+body:is(.en-tefila, .en-jitas) .tef-parr:not(:has(.capa, .fonetica)) :is(.seif, .original-caja, .original) { display: inline; margin: 0; padding: 0; border: 0; }
+body:is(.en-tefila, .en-jitas) .tef-cab + .tef-parr > .seif:first-child .original > .w:first-child { font-size: 1.32em; font-weight: 700; line-height: 1; }
 .pie2-canal svg { color: #1FA855; } [data-tema="oscuro"] .pie2-canal svg { color: #4CD07D; }
 
 /* Pie: contacto y redes, todo en la misma grilla */
@@ -1629,8 +1629,8 @@ body.en-tefila .tef-cab + .tef-parr > .seif:first-child .original > .w:first-chi
 .rashi-dia[dir="rtl"] { font-family: "Frank Ruhl Libre", serif; font-size: calc(var(--tam) * .82); }
 .rashi-etq { display: block; font-size: 15px; color: var(--laton); margin-block-end: 2px; }
 /* La letra de cada párrafo se tiene que ver bien en todos los libros */
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-num { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 9px; font-size: 18px; line-height: 1; opacity: 1; color: var(--laton); background: color-mix(in srgb, var(--laton-claro) 20%, transparent); }
-body:not(.en-tefila) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; padding: 5px 10px; opacity: 1; }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-num { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 7px; border-radius: 9px; font-size: 18px; line-height: 1; opacity: 1; color: var(--laton); background: color-mix(in srgb, var(--laton-claro) 20%, transparent); }
+body:not(.en-tefila, .en-jitas) .ml-flujo .seif-cab .seif-etiqueta { font-size: 15px; padding: 5px 10px; opacity: 1; }
 
 /* ---------- Barra de abajo: se achica al bajar y se agranda al subir ---------- */
 @media (max-width: 1023px) {
@@ -2055,3 +2055,16 @@ html:not([lang="he"]) .ms-hist > p.ms-enes { font-family: "Instrument Sans", san
 .ins-baja { animation: ins-baja 1.8s ease-in-out infinite; } @keyframes ins-baja { from { transform: translateY(-4px); opacity: .5; } 60% { transform: translateY(34px); opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ins-baja { animation: none; } }
 #voz-guia { width: 100%; justify-content: center; margin-top: 12px; }
+
+/* ---------- Jitas: la misma página y la misma letra que el sidur ---------- */
+body.en-jitas .lector-cab > .lector-acciones { display: flex; justify-content: center; margin: 10px 0 0; }
+body.en-jitas .lector-acciones .voz-todo { height: 38px; font-size: 14px; background: none; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--hilo-2); }
+body.en-jitas .tef-unico .seif-cab { display: none; }
+body.en-jitas .tef-cab { flex-wrap: wrap; margin-top: 22px; }
+body.en-jitas .tef-cab small { order: 3; flex-basis: 100%; font-size: 15px; font-weight: 500; color: var(--tinta-3); margin-top: -8px; }
+body.en-jitas .jit-num { font: 600 .58em/1 "Frank Ruhl Libre", serif; color: var(--laton-hondo, #8A6420); margin: 0 0 0 .45em; unicode-bidi: isolate; user-select: none; }
+body.en-jitas :is(.capa, .fonetica):not([dir="rtl"]) > .jit-num { margin: 0 .45em 0 0; }
+[data-tema="oscuro"] body.en-jitas .jit-num { color: var(--laton-claro, #D9B566); }
+body.en-jitas .tef-cab + .seif .original > .jit-num + .w:not(.w-ind):not(.w-par) { font-size: 1.32em; font-weight: 700; line-height: 1; }
+body.en-jitas .capa .jit-num, body.en-jitas .fonetica .jit-num { font-size: .8em; }
+body.en-jitas .lector.tef-unico { margin-block-end: 24px; }
