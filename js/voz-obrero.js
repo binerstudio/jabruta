@@ -26,11 +26,15 @@ async function traerUna(nombre, aviso) {
   try { await (await caches.open(CAJA)).put(url, new Response(b, { headers: { "content-type": /\.mjs$/.test(nombre) ? "text/javascript" : /\.wasm$/.test(nombre) ? "application/wasm" : "application/octet-stream" } })); } catch (e) { /* sin lugar o modo privado: se usa igual */ }
   return b.arrayBuffer();
 }
-// Baja lo que falte (de a uno) y avisa el avance del total
+// Baja lo que falte (de a tres) y avisa el avance del total. Si otro pedido ya está bajando un archivo, se espera ese
+const bajando = new Map();
+function traerUnico(a, aviso) { let p = bajando.get(a); if (!p) { const oy = new Set(); p = { oy, pr: traer(a, (v) => oy.forEach((f) => f(v))).finally(() => bajando.delete(a)) }; bajando.set(a, p); } p.oy.add(aviso); return p.pr; }
 async function juntar(d) {
   const lista = archivosDe(d), faltan = []; for (const a of lista) if (!(await guardado(a))) faltan.push(a);
-  const total = faltan.reduce((n, a) => n + (PESO[a] || 0), 0); let antes = 0; const sueltos = {};
-  for (const a of faltan) { const b = await traer(a, (van) => postMessage({ t: "baja", id: d.id, van: antes + van, total })); antes += PESO[a] || 0; if (!(await guardado(a))) sueltos[a] = b; }
+  const total = faltan.reduce((n, a) => n + (PESO[a] || 0), 0), sueltos = {}, van = {}, cola = faltan.slice();
+  const avisar = () => postMessage({ t: "baja", id: d.id, van: Object.values(van).reduce((x, y) => x + y, 0), total });
+  const uno = async () => { for (let a; (a = cola.shift());) { const b = await traerUnico(a, (v) => { van[a] = v; avisar(); }); if (!(await guardado(a))) sueltos[a] = b; } };
+  await Promise.all([uno(), uno(), uno()]);
   return (a) => (sueltos[a] ? Promise.resolve(sueltos[a]) : traer(a));
 }
 const OP = { executionProviders: ["wasm"], graphOptimizationLevel: "all" };
@@ -65,7 +69,7 @@ async function decirB3(d) {
   const T = Math.max(2, Math.ceil(seg * 44100 / 3072)), lm = F(new Float32Array(T).fill(1), [1, 1, T]);
   const te = (await b3.texto.run({ text_ids: id, style_ttl: ttl, text_mask: tm })).text_emb;
   let x = F(ruido(144 * T, N * 7919 + 1), [1, 144, T]);
-  for (let i = 0; i < d.pasos; i++) x = (await b3.forma.run({ noisy_latent: x, text_emb: te, style_ttl: ttl, latent_mask: lm, text_mask: tm, current_step: F(Float32Array.of(i), [1]), total_step: F(Float32Array.of(d.pasos), [1]), cfg_scale: F(Float32Array.of(4), [1]) })).denoised_latent;
+  for (let i = 0; i < d.pasos; i++) { await vigente(d); x = (await b3.forma.run({ noisy_latent: x, text_emb: te, style_ttl: ttl, latent_mask: lm, text_mask: tm, current_step: F(Float32Array.of(i), [1]), total_step: F(Float32Array.of(d.pasos), [1]), cfg_scale: F(Float32Array.of(4), [1]) })).denoised_latent; }
   return { a: (await b3.onda.run({ latent: x })).waveform.data, dur: new Float32Array(0) };
 }
 // Baja el soplido de la grabación en las pausas entre palabras, sin tocar la voz
@@ -109,15 +113,18 @@ async function escuchar(d) {
   }
   return r;
 }
-let cola = Promise.resolve();
+let cola = Promise.resolve(), viejos = 0;
+// Lo que quedó pedido de un audio que ya se cortó no se arma: así no demora al nuevo
+const respiro = () => new Promise((r) => setTimeout(r)), vigente = async (d) => { await respiro(); if (d.t === "decir" && d.n <= viejos) throw new Error("viejo"); };
 self.onmessage = (e) => {
   const d = e.data, mal = (err) => postMessage({ t: "error", n: d.n, e: String((err && err.message) || err) });
   if (d.t === "probar") { Promise.all(d.que.map(async (q) => (await Promise.all(archivosDe(q).map(guardado))).every(Boolean))).then((si) => postMessage({ t: "hay", n: d.n, si })).catch(mal); return; }
+  if (d.t === "olvidar") { viejos = d.hasta; return; }
   // Bajar para después no frena lo que se está escuchando
   if (d.t === "bajar") { juntar(d).then(() => postMessage({ t: "listo", n: d.n })).catch(mal); return; }
   cola = cola.then(async () => {
     try {
-      await preparar(d); if (d.t === "preparar") return postMessage({ t: "listo", n: d.n }); if (d.oido) return postMessage({ t: "oido", n: d.n, r: await escuchar(d) });
+      await vigente(d); await preparar(d); if (d.t === "preparar") return postMessage({ t: "listo", n: d.n }); if (d.oido) return postMessage({ t: "oido", n: d.n, r: await escuchar(d) });
       const { a, dur } = await (d.b3 ? decirB3(d) : decirPiper(d));
       limpiar(a, d.b3 ? 44100 : 22050);
       // Volumen parejo y con aire: ninguna frase llega al tope, así el parlante del teléfono no satura
