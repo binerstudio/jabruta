@@ -18,7 +18,7 @@
 [data-tema="oscuro"] .ez-cat i, [data-tema="oscuro"] .ez-fila i { color: color-mix(in srgb, var(--c) 45%, #F3E6C4); } [data-tema="oscuro"] .ez-cat { background: color-mix(in srgb, var(--c) 32%, var(--hoja)); }
 /* Portada */
 .ez-tit { text-align: center; padding: 14px 8px 20px; } .ez-tit h1 { margin: 0; font: 600 34px/1.08 var(--f-serif); letter-spacing: -.02em; text-wrap: balance; } .ez-tit p { margin: 10px auto 18px; max-width: 34ch; color: var(--tinta-2); font-size: 16.5px; line-height: 1.45; }
-.vista > .ez-hoy { margin: 0 0 6px; } .vista .ez-pre { margin-inline: 2px; }
+.vista > .ez-hoy { margin: 0 0 6px; } .vista > section:not(.ez-ini) > .ez-pre { margin-inline: 2px; }
 .ez-lista { margin-top: 20px; border-radius: 22px; background: var(--hoja); box-shadow: 0 0 0 1px var(--hilo); overflow: hidden; }
 .ez-fila { display: flex; align-items: center; gap: 14px; padding: 13px 16px; color: var(--tinta); text-decoration: none; } .ez-fila + .ez-fila { border-top: 1px solid var(--hilo); }
 .ez-fila i { flex: 0 0 76px; font: 700 21px/1 "Frank Ruhl Libre", serif; font-style: normal; color: var(--c); text-align: center; } .ez-fila span { flex: 1; min-width: 0; } .ez-fila b { display: block; font-size: 17px; font-weight: 600; } .ez-fila small { display: block; margin-top: 2px; font-size: 14px; color: var(--tinta-2); } .ez-fila em { font-style: normal; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--tinta-3); }
