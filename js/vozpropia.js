@@ -15,7 +15,7 @@
   [["", 1], ["-g", .9]].forEach(([s, tono]) => Object.keys(PIPER).forEach((b) => VOCES.push({ propia: true, id: b + s, base: b, archivo: PIPER[b][2], nombre: PIPER[b][0], he: PIPER[b][1], grave: !!s, tono, lenguas: ["es"], name: "Jabruta " + b + s, voiceURI: "jabruta:" + b + s })));
   const etiqueta = (v, l) => (l === "he" ? v.he : v.nombre) + (v.grave ? { es: " · grave", en: " · deep", he: " · עמוק" }[l] || " · grave" : "");
   const hay = () => typeof Worker !== "undefined" && typeof WebAssembly !== "undefined" && typeof BigInt64Array !== "undefined";
-  let obrero = null, n = 0; const espera = new Map(), oyentes = new Set(), audios = new Map();
+  let obrero = null, n = 0; const espera = new Map(), oyentes = new Set(), audios = new Map(), armando = new Set();
   function trabajador() {
     if (obrero) return obrero;
     obrero = new Worker("js/voz-obrero.js");
@@ -57,7 +57,7 @@
       let t = 0; for (let o = 0; o < txt.length; o++) { if (prim.has(o)) t = prim.get(o); inicios[o] = t; }
       return { url: wav(r.pcm, hz), inicios };
     })();
-    audios.set(k, pr); pr.catch(() => audios.delete(k));
+    audios.set(k, pr); armando.add(k); pr.then(() => armando.delete(k), () => { if (audios.get(k) === pr) { audios.delete(k); armando.delete(k); } });
     if (audios.size > 40) { const v0 = audios.keys().next().value, p0 = audios.get(v0); audios.delete(v0); p0.then((d) => { if (d.url) setTimeout(() => URL.revokeObjectURL(d.url), 60000); }).catch(() => {}); }
     return pr;
   }
@@ -94,6 +94,7 @@
     return { url: wav(r.pcm, hz), inicios };
   }
   const bajar = (v) => pedir({ t: "bajar", id: v.base, b3: v.b3, archivo: v.archivo });
+  const olvidar = () => { if (obrero && espera.size) { obrero.postMessage({ t: "olvidar", hasta: n }); armando.forEach((k) => audios.delete(k)); armando.clear(); } };
   const preparar = (v) => pedir({ t: "preparar", id: v.base, b3: v.b3, archivo: v.archivo });
   const PACKS = VOCES.filter((v, i) => VOCES.findIndex((x) => x.base === v.base) === i), pct = (d) => Math.min(99, Math.floor(100 * d.van / (d.total || 1)));
   const guardadas = () => pedir({ t: "probar", que: PACKS.map((v) => ({ b3: v.b3, archivo: v.archivo })) }).then((d) => { const r = {}; PACKS.forEach((v, i) => { r[v.base] = d.si[i]; }); return r; });
@@ -101,5 +102,5 @@
   const oidoListo = () => pedir({ t: "probar", que: [{ oido: true }] }).then((d) => d.si[0]);
   const prepararOido = () => pedir({ t: "preparar", id: "oido", oido: true });
   const oir = (pcm, ini, frases) => pedir({ t: "oir", id: "oido", oido: true, pcm, ini, frases }).then((d) => d.r);
-  window.VozPropia = { oidoListo, prepararOido, oir, hay, VOCES, PACKS, pct, etiqueta, decir, bajar, preparar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
+  window.VozPropia = { oidoListo, prepararOido, oir, hay, VOCES, PACKS, pct, etiqueta, decir, olvidar, bajar, preparar, guardadas, alBajar: (f) => { oyentes.add(f); return () => oyentes.delete(f); } };
 })();

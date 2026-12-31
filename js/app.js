@@ -2526,6 +2526,7 @@
   function pararAudio() {
     voz.turno++; clearInterval(voz.timer); cancelAnimationFrame(voz.raf);
     cortarHabla();
+    if (window.VozPropia) window.VozPropia.olvidar();
     if (audioEl) { try { audioEl.pause(); } catch (e) { /* nada */ } }
     voz.tiempo = 0; voz.cargando = false; voz.ultimoIdx = -1; voz.meta = null; voz.desdeChar = null;
   }
