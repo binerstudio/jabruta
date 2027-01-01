@@ -1,1 +1,2 @@
 musar-orjot-tzadikim.3.24: errata en la traducción: "La avergüenza es un polvo de asesinato"; el hebreo dice que avergonzar (halbanat panim) es "polvo de asesinato".
+musar-orjot-tzadikim.3.30: la frase "והיא לעמת השלמת הגוף" (continúa 3.29) es oscura; la explicación sólo cubre lo claro (quien se avergüenza sube de nivel y entiende más).
