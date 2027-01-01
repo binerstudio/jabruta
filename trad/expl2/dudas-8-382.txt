@@ -1,0 +1,7 @@
+Simanim 382 a 403. Ningún texto quedó vacío. Diferencias entre la traducción y el hebreo (la explicación sigue el hebreo):
+
+shulchan-aruj-yore-dea.402.7: la traducción dice «le quedan seis días; el séptimo, para el duelo». El hebreo (והוה ליה יום ששי שביעי לאבילות) dice que el viernes es el séptimo día del duelo.
+shulchan-aruj-yore-dea.385.1: el hebreo remite a Óraj Jaim siman פ"ג (83) y la traducción pone 89. No se menciona en la explicación.
+shulchan-aruj-yore-dea.403.8: el segundo sabio figura como ר"א y la traducción lo abre «Rabí Eliézer»; la sigla es ambigua. La explicación dice «el otro sabio».
+shulchan-aruj-yore-dea.401.4: en «אין חולצין כתף במועד ואין מברין בו אלא קרוביו של מת» no es seguro si la excepción de los parientes vale también para descubrir el hombro. Se explicó como la traducción (sólo para la comida); revisar.
+shulchan-aruj-yore-dea.402.1: el texto llama cercana a la noticia del mismo día 30, pero después dice «מיום ל' ואילך» para la lejana. Se explicó «después del día treinta».
