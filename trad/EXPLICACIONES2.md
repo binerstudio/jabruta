@@ -62,3 +62,19 @@ Que alguien que nunca estudió Guemará ni halajá diga «ah, ahora entendí».
 - **E18.** `bavli-bava-batra` --desde 160 --hasta 350
 - **E19.** `bavli-ketubot` entera
 - **E20.** `bavli-guitin` entera
+
+## Traducciones para arreglar (salieron de la revisión de E1 a E10)
+
+Al explicar, aparecieron traducciones cortadas, suavizadas o que no dicen lo que dice el hebreo. Están anotadas en `trad/expl2/dudas-*.txt`.
+
+- **C1.** Mishná, Guemará, Tehilim y musar: `dudas-1`, `dudas-2`, `dudas-3-*`, `dudas-4`, `dudas-9`, `dudas-10-*`
+- **C2.** Shulján Aruj: `dudas-5`, `dudas-6`, `dudas-7`, `dudas-8-*`
+
+Cómo se hacen:
+
+1. Leé las dudas y armá la lista completa de refs (algunas están abreviadas: «3.14» en `dudas-5` es `shulchan-aruj-oraj-jaim.3.14`). Una duda sin problema de traducción se saltea.
+2. Por cada ref, leé en la base (sólo lectura) el `original`, la `traduccion` y, si hay, el comentario del mismo lugar. Comprobá vos si el error es real: la nota puede estar equivocada.
+3. Si es real, traducí de nuevo **todo** el texto de esa ref, de principio a fin, con `trad/GUIA.md`: sin resumir, sin suavizar y sin agregar casos que no están.
+4. Escribilo en `trad/corregido/C-N/<obra>.json`: `{ "obra": "…", "es": { "<ref>": "traducción completa" }, "expl": { "<ref>": "…" } }`. En `expl` va sólo la explicación que también haya que rehacer.
+5. Anotá en `trad/corregido/C-N/descartadas.txt` las que miraste y estaban bien, con el motivo en pocas palabras.
+6. Tomado (`trad/tomado/corregir-C-N.txt`), rama `ensenanzas`, commits y push igual que los otros. No se carga solo: se revisa y se carga después.
