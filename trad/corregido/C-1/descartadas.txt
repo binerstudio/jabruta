@@ -1,0 +1,85 @@
+bavli-beitza.38b.7: traducción fiel; la nota habla de una dificultad del texto
+bavli-berajot.12b.20: traducción fiel; el original mismo dice cinco y enumera seis
+bavli-berajot.13b.25: traducción fiel; la nota es sobre la explicación
+bavli-berajot.40b.17: «quemados por el calor» coincide con Rashi; se unificó en 41a.1
+bavli-berajot.51a.9: traducción fiel; el texto mismo no aclara cuál es cuál
+bavli-berajot.51a.11: traducción fiel; el texto mismo no aclara cuál es cuál
+bavli-berajot.53a.15: traducción fiel; la nota es sobre la explicación
+bavli-berajot.53a.16: traducción fiel; sólo se rehízo la explicación, que estaba al revés de Rashi
+bavli-berajot.53a.17: traducción fiel; la nota es sobre la explicación
+bavli-berajot.53a.18: traducción fiel; la nota es sobre la explicación
+bavli-berajot.61a.23: traducción fiel; la dificultad es del versículo citado en el texto
+bavli-jaguiga.5b.20: traducción fiel; el error estaba en 5b.19
+bavli-jaguiga.12a.11: traducción fiel; el original tampoco dice quién se alegró
+bavli-jaguiga.23a.16: línea cortada en el original; traducción fiel
+bavli-jaguiga.24b.14: línea cortada en el original; traducción fiel
+bavli-makot.5b.15: la traducción sigue el hebreo; la nota es sobre qué lectura usa la explicación
+bavli-makot.5b.16: la traducción sigue el hebreo; la nota es sobre la explicación
+bavli-makot.9b.12: la traducción sigue el texto impreso; la corrección de Rashi ya está en la explicación
+bavli-makot.9b.13: la traducción sigue el texto impreso; la corrección de Rashi ya está en la explicación
+bavli-makot.12a.3: el hebreo dice «altar de Shiló»; la corrección de Rashi ya está en la explicación
+bavli-makot.15a.1: el hebreo dice רבה (Rabá) y «por Dios» es el juramento האלהים; está bien
+bavli-makot.16a.9: la duda es del inglés, no de la traducción
+bavli-makot.20a.7: el hebreo dice רבה, Rabá es correcto
+bavli-meguila.16a.23: traducción fiel; la nota es sobre la explicación
+bavli-moed-katan.27b.8: traducción fiel; la nota es sobre la explicación
+bavli-shabat.128b.24: la frase está cortada en el original; traducción fiel
+bavli-shabat.144b.3: traducción fiel; la nota es sobre la explicación
+bavli-shabat.144b.4: traducción fiel; la nota es sobre la explicación
+bavli-shabat.144b.5: traducción fiel; la nota es sobre la explicación
+bavli-shabat.144b.6: traducción fiel; la nota es sobre la explicación
+bavli-sota.4b.14: traduce bien el texto impreso; la otra versión es de Rashi
+bavli-sota.8b.9: traducción fiel al hebreo; lo distinto es el inglés
+bavli-sota.21a.11: traducción fiel; Rabá y Rava están como en el original
+bavli-sota.34a.8: traducción fiel; la nota es sobre la cuenta de los comentaristas
+bavli-sota.34a.9: traducción fiel; la nota es sobre la cuenta de los comentaristas
+bavli-sota.35b.10: traducción fiel; la nota es sobre la explicación
+bavli-sota.41a.17: traducción fiel; la nota es sobre la explicación
+bavli-sota.45a.26: línea cortada en el original («Le dijo»); traducción fiel
+bavli-sota.49a.14: traducción fiel; la nota es sobre la explicación
+bavli-taanit.15a.12: línea cortada en el original; traducción fiel
+bavli-taanit.20a.9: traducción fiel; la nota es sobre la explicación
+bavli-taanit.21b.15: traducción fiel; la frase es difícil en el original
+bavli-taanit.23a.1: traducción fiel; la nota es sobre la explicación
+mishna-27.5.5: la traducción dice lo mismo que el hebreo («no se cumplieron»); la nota es una dificultad del texto
+mishna-37.5.1: la traducción sigue el hebreo («sólo con agradecimiento»); el Bartenura lee otra versión
+mishna-37.7.4: «hoja de nogal» es lo que dice el hebreo; que es la cáscara verde lo aclara el Bartenura, y ya está en la explicación
+mishna-51.3.3: la traducción coincide con el hebreo («ambos inválidos»); la nota es sobre el Bartenura
+mishna-52.14.1: la traducción sigue al hebreo (חטיפה, arreglo o recorte); «le falta la tapa» es la otra lectura que trae el Bartenura
+mishna-52.16.6: la traducción es fiel; la nota es una dificultad de la explicación, que el texto mismo no define
+mishna-52.18.3: la traducción es fiel; la nota habla de las dos lecturas que trae el comentario
+mishna-52.28.5: la traducción sigue al hebreo («impuro»); la nota habla de otra lectura del Bartenura, ya aclarada en la explicación
+mishna-53.9.10: la traducción sigue al hebreo («impuro»); «puro» es la lectura del Bartenura, ya aclarada en la explicación
+mishna-53.14.6: la traducción es fiel; la nota habla de otra versión que comenta el Bartenura
+mishna-54.6.2: la traducción es fiel; la nota habla de otra lectura del Bartenura
+mishna-54.11.6: la traducción es fiel; la nota habla de otra lectura del Bartenura
+mishna-56.2.8: la traducción está bien; el nombre conocido es Rabí Elazar hijo de Rabí Tzadok (la base imprime אליעזר), y se corrigió en la explicación
+mishna-56.3.7: la traducción es fiel; la nota habla de cómo lo explica el Bartenura
+mishna-56.6.4: la traducción es correcta; la nota habla del Bartenura traducido
+mishna-56.7.7: la traducción es fiel al texto de la base; la nota habla de otra versión que trae el Bartenura
+mishna-57.3.2: la traducción es fiel; la nota habla de dos lecturas que trae el Bartenura
+mishna-58.1.1: la traducción es fiel; la nota sólo aclara que habla Shamai y Hilel, no sus escuelas
+mishna-58.2.1: la traducción es fiel e incluye a la ciega, como el hebreo; la nota habla del Bartenura
+mishna-58.5.4: la traducción es fiel; la nota habla del tema y del tono de la explicación
+mishna-58.5.5: la traducción es fiel; la nota habla del tema y del tono de la explicación
+mishna-58.6.1: la traducción sigue el orden del hebreo; la nota habla de la explicación del Bartenura
+mishna-58.9.4: la traducción es fiel; la nota habla de la explicación según el Bartenura
+mishna-59.2.8: la traducción es fiel; la nota habla de dos explicaciones del Bartenura
+mishna-59.2.9: la traducción es fiel; la nota habla de dos explicaciones del Bartenura
+mishna-59.6.7: la traducción es fiel; la nota habla de una duda de la explicación
+mishna-61.2.3: la traducción es fiel; la nota habla de dos lecturas del final que trae el Bartenura
+mishna-61.3.6: «mordió» es traducción válida del hebreo; la nota habla de la lectura del Bartenura
+musar-mesilat-iesharim.5.19: completa y fiel; el versículo de la nota no está en esta línea
+musar-mesilat-iesharim.5.21: «castigos» es el sentido en que el autor usa el versículo (sufrimientos, 5.22-24); el resto está bien
+musar-mesilat-iesharim.5.24: «castigos» es como lo leen los Sabios citados ahí mismo («su comienzo son sufrimientos»); el resto está bien
+musar-orjot-tzadikim.3.29: completa y fiel; la frase oscura está en la línea siguiente
+musar-orjot-tzadikim.3.30: traduce literalmente una frase oscura del original; no falta nada
+musar-orjot-tzadikim.9.63: la traducción está bien; la cita 22:3 corrige una errata del hebreo impreso
+musar-orjot-tzadikim.23.5: completa y fiel; la última frase es difícil también en el original
+musar-orjot-tzadikim.24.4: la traducción está bien; la errata de la cita es del hebreo impreso
+musar-orjot-tzadikim.24.5: la traducción está bien; la errata de la cita es del hebreo impreso
+musar-orjot-tzadikim.26.59: la traducción está bien y ya trae la cita correcta (Devarim 4:29)
+tanaj-27.68.14: la traducción dice lo que dice el hebreo; la duda es sobre el sentido de la imagen; se escribió la explicación, que estaba vacía
+tanaj-27.73.10: la traducción dice lo que dice el hebreo; la duda es de interpretación; se escribió la explicación, que estaba vacía
+tanaj-27.76.11: la traducción sigue el hebreo y una de las dos lecturas que trae Rashi; se escribió la explicación, que estaba vacía
+tanaj-27.110.3: la traducción dice lo que dice el hebreo; la duda es de interpretación; se escribió la explicación, que estaba vacía
