@@ -1,0 +1,9 @@
+mishna-41.7.5: la última frase de la traducción está mal: «todo el que comete meilá no impurifica»; el hebreo dice «todos los no aptos que hicieron meliká, su meliká es inválida, y no impurifican en la garganta». Expliqué según el hebreo.
+mishna-41.8.12: a la traducción le falta la última frase del hebreo (la sangre inválida puesta en el altar: el tzitz repara sólo la impura, no la que salió).
+mishna-41.9.1: a la traducción le falta la opinión de Rabí Shimón (el sacrificio no baja, las libaciones bajan).
+mishna-42.2.5: a la traducción le falta el final del hebreo (degolló un cordero para comer de él mañana: él es pigul y el otro apto; para comer del otro mañana: los dos aptos).
+mishna-42.7.2: a la traducción le falta el final del hebreo («para el kohen que rocía la sangre de los shelamim será», y el resto lo comen los dueños).
+mishna-42.12.4: la traducción dice «sesenta y uno pueden mezclarse, sesenta y dos no»; el hebreo dice «sesenta se mezclan y sesenta y uno no». Además falta el final (no se donan uno, dos ni cinco log de vino; sí tres, cuatro, seis y de seis en adelante).
+mishna-42.10.3: el hebreo agrega que le contestan «sí, sí, sí»; en la traducción falta (no cambia el sentido).
+mishna-43.5.2: a la traducción le faltan los dos últimos casos del hebreo: profano adentro y [después] profano afuera (el primero inválido y exento, el segundo recibe los cuarenta y es válido); consagrado adentro y afuera (el primero válido y exento, el segundo recibe los cuarenta y es inválido).
+mishna-43.12.3: la traducción dice «tomó los hijos y devolvió [la madre] al nido»; el hebreo dice que devolvió a los hijos («והחזירן לקן») y después la madre volvió sobre ellos.
