@@ -1,0 +1,30 @@
+E2: no quedó ninguna explicación vacía. Posibles errores en las traducciones o citas (no se tocó la base).
+
+Sin explicaciones vacías. Posibles errores de traducción vistos (no se tocó la base):
+musar-mesilat-iesharim.9.20 — «כמין חמר» está como «como algo jocoso»; es la expresión «como una joya», o sea, lo explicaron con una linda imagen.
+musar-mesilat-iesharim.11.5 — la traducción reemplaza el comienzo de la cita («ואת אשת רעהו לא טמא») por un agregado entre corchetes; falta «y no impurificó a la mujer de su prójimo».
+musar-mesilat-iesharim.11.66 — «הכל הקב"ה נפרע על ידי שליח» está como «Todo el Santo lo cobra…»; debería ser «Todo lo cobra el Santo por medio de un enviado, salvo el agravio».
+musar-mesilat-iesharim.5.19/5.21/5.24 (contexto) — «מוסריכם» (Ieshaiá 28:22) es «sus ataduras»; figura como «sus castigos» (los Sabios lo leen como sufrimientos).
+musar-mesilat-iesharim.11.163 — «מכניס עצמו בעבי הקורה» es un modismo (meterse en lo más difícil del asunto); está literal: «grosor de la viga».
+musar-mesilat-iesharim.13.28: "שתולה בעקבו" está traducido «se arregla el calzado»; parece ser «levanta el talón» (camina con aires de orgullo). Revisar la traducción.
+Traducción: musar-mesilat-iesharim.24.5 omite «a las mujeres» (ולנשים) en la traducción.
+Traducción: musar-mesilat-iesharim.22.40 «בשילי לי» está como «Cocinarme»; debería ser «Cocíname».
+musar-orjot-tzadikim.3.24: errata en la traducción: "La avergüenza es un polvo de asesinato"; el hebreo dice que avergonzar (halbanat panim) es "polvo de asesinato".
+musar-orjot-tzadikim.3.30: la frase "והיא לעמת השלמת הגוף" (continúa 3.29) es oscura; la explicación sólo cubre lo claro (quien se avergüenza sube de nivel y entiende más).
+musar-orjot-tzadikim (secciones 9-14): ninguna vacía. Posibles errores de traducción:
+- 14.20: la traducción dice «un caso de [relaciones prohibidas]»; el hebreo dice «הבועל ארמית – קנאים פוגעים בו» (quien tiene relaciones con una aramea, los celosos lo atacan). Suaviza y resume.
+- 12.2: «תחתוניות» está como «enfermedades intestinales»; son hemorroides.
+- 9.63: el hebreo cita «שמות רבה כב כג» y la traducción pone «22:3» (revisar la cita).
+Errores o puntos flojos de traducción vistos (obra musar-orjot-tzadikim; no quedó ninguna explicación vacía):
+- musar-orjot-tzadikim.16.5: שחל es «león», la traducción pone «leopardo» (y sigue hablando de león).
+- musar-orjot-tzadikim.23.5: la última frase («ויהדר שלא יהיה במחשבתו כלום כל זמן שלא יוציאם בפיו») no se entiende bien; la explicación no la toca.
+jasidut-tania.109.12: la traducción omite «מביאה אחת» (de una sola unión).
+jasidut-tania.119.47: errata «piguL».
+kitzur-shulchan-aruj.177.7: «אין מרגילין» está como «No se "acostumbra"»; es no desollar el animal entero desde las patas.
+kitzur-shulchan-aruj.177.11: «משום ויקטע אזנו עמו» aparece como cita de un versículo; parece ser que el perro, al tomarlo, le corte la oreja.
+kitzur-shulchan-aruj.194.9: «הברכי יוסף» está como «Berají Yosef»; es el Birkei Iosef.
+musar-orjot-tzadikim.24.4: el hebreo cita Devarim 14:15 y es 17:15 (el español está bien).
+musar-orjot-tzadikim.24.5: el hebreo cita 1:14 y es 1:17 (el español está bien).
+musar-orjot-tzadikim.26.59: el hebreo cita Devarim 29:4 y el versículo es 4:29.
+musar-orjot-tzadikim.26.45: «באותה אשה» está suavizado como «[ante la misma tentación]».
+musar-orjot-tzadikim.27.13: «כזונה» está suavizado como «[algo despreciado]».

@@ -1,3 +1,0 @@
-Errores o puntos flojos de traducción vistos (obra musar-orjot-tzadikim; no quedó ninguna explicación vacía):
-- musar-orjot-tzadikim.16.5: שחל es «león», la traducción pone «leopardo» (y sigue hablando de león).
-- musar-orjot-tzadikim.23.5: la última frase («ויהדר שלא יהיה במחשבתו כלום כל זמן שלא יוציאם בפיו») no se entiende bien; la explicación no la toca.
