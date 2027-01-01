@@ -18,3 +18,17 @@ shulchan-aruj-yore-dea.152.1 — traducción fiel; «persona importante» es igu
 shulchan-aruj-yore-dea.177.22 — traducción completa y fiel; la nota es sobre un detalle que el hebreo tampoco dice
 shulchan-aruj-yore-dea.220.22 — la traducción da el sentido correcto (ella no se beneficia de él), como el Tur; «ממנה» es errata del impreso
 shulchan-aruj-yore-dea.246.9 — traducción fiel; la nota es sólo sobre qué texto es «בפנים»
+shulchan-aruj-yore-dea.266.9 — la traducción está bien; la nota era sobre la explicación, que es correcta
+shulchan-aruj-yore-dea.267.15 — traducción fiel; la nota era sobre la explicación
+shulchan-aruj-yore-dea.267.36 — el hebreo dice «כוון לאבד» y la traducción lo dice igual
+shulchan-aruj-yore-dea.269.4 — traducción fiel; la nota era sobre la explicación
+shulchan-aruj-yore-dea.297.24 — traducción fiel: la mostaza no daña al cereal (así lo entiende el Aruj HaShulján según el Rosh)
+shulchan-aruj-yore-dea.297.49 — «אחר» es errata: el Shaj y el Aruj HaShulján leen «מין אחד», como la traducción
+shulchan-aruj-yore-dea.300.7 — traducción fiel; sólo se rehízo la explicación (padre e hijo = dos personas, según Tur y Shaj)
+shulchan-aruj-yore-dea.331.35 — «ממחין» = protestar, según Beit Iosef y Taz; la traducción está bien
+shulchan-aruj-yore-dea.333.7 — traducción literal correcta; la explicación coincide con el Shaj
+shulchan-aruj-yore-dea.353.5 — traducción correcta; la nota era de 353.4
+shulchan-aruj-yore-dea.369.1 — la traducción sigue el «[שאין]» del texto impreso
+shulchan-aruj-yore-dea.401.4 — la traducción («a los parientes») coincide con el Beit Iosef («הבראה לקרובים»)
+shulchan-aruj-yore-dea.402.1 — traducción fiel; la nota era sobre la explicación
+shulchan-aruj-yore-dea.403.8 — «ר"א» = Rabí Eliézer, así lo trae completo el Aruj HaShulján
