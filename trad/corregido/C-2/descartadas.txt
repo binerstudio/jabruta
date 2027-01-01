@@ -14,3 +14,7 @@ shulchan-aruj-oraj-jaim.626.1 — la traducción sigue el sentido pese a los par
 shulchan-aruj-oraj-jaim.690.16 — sólo diferencia de acento en «Jarbona»; traducción completa y fiel
 shulchan-aruj-oraj-jaim.691.3 — la nota era sobre la explicación; la traducción dice lo literal
 shulchan-aruj-yore-dea.47.4 — deja el término arameo «sania dibei»; traducción fiel
+shulchan-aruj-yore-dea.152.1 — traducción fiel; «persona importante» es igual de abierto en hebreo (el Tur y el Taz lo aplican al judío). Se aclaró sólo la explicación
+shulchan-aruj-yore-dea.177.22 — traducción completa y fiel; la nota es sobre un detalle que el hebreo tampoco dice
+shulchan-aruj-yore-dea.220.22 — la traducción da el sentido correcto (ella no se beneficia de él), como el Tur; «ממנה» es errata del impreso
+shulchan-aruj-yore-dea.246.9 — traducción fiel; la nota es sólo sobre qué texto es «בפנים»
