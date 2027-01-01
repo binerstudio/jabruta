@@ -1,0 +1,39 @@
+Dudas y problemas de traducción vistos en E-9 (las explicaciones siguen el hebreo; las traducciones no se tocaron).
+
+bavli-berajot.11a.11: traducción al revés: el hebreo dice «allí (el novio) está preocupado por un precepto; acá (el barco) por algo opcional»; ES dice «allí… opcional; aquí… de precepto». Se explicó según el hebreo.
+bavli-berajot.12b.20: el original dice «cinco cosas» pero enumera seis; se avisa en la explicación.
+bavli-berajot.8a.3: ES traduce «kabir» como «poderoso»; la prueba depende de leerlo como «muchos». Se aclara en la explicación.
+bavli-berajot.13b.25: el texto sólo dice que Rabí Iojanán era corpulento, no explica más; no se agregó el motivo exacto.
+bavli-berajot.18b.3: la traducción pone «profanado (jalal)»; en la prueba de la Guemará חלל se lee como «muerto, caído». La explicación sigue el hebreo.
+bavli-berajot.27b.5: לכברויי סלי se tradujo «tamizar canastas»; parece más bien azufrarlas/ahumarlas (de כברית, azufre). La explicación dice sólo «un trabajo con unas canastas».
+bavli-berajot.44b.20: la traducción dice «agua de sisín seco», pero el hebreo que tenemos dice דבש (miel), no יבש (seco); en la explicación no se detalla la lista.
+bavli-berajot.40b.17: «בושלי כמרא» está traducido «frutos quemados por el calor» en 40b, pero en 41a.1 figura como «madurados en la canasta»; conviene unificar. Las explicaciones de 40b siguen la traducción de 40b.
+bavli-berajot.55a.4-5: תולה / תלי la traducción dice «se demora» y «se esfuerza»; literalmente es «se suspende» (quedar colgado, sin apoyarse). Expliqué según el hebreo.
+bavli-berajot.61a.23: el versículo «Y fue Elkaná detrás de su esposa» no lo encuentro en el Tanaj tal cual; el texto del daf lo trae así y lo expliqué como está, sin dar fuente.
+bavli-berajot.53a.15-18: el texto dice sólo «al comienzo / al final» sin aclarar en cuál de las dos etapas se bendice; lo dejé así, sin definirlo.
+bavli-berajot.51a.9 y 51a.11: el texto no aclara de manera explícita qué baraita va con el vino y cuál con la cerveza; lo dejé sin definir.
+bavli-jaguiga.5b.19: la traducción agrega «[el maestro] envejeció… que el maestro no se moleste», pero el que iba todos los días era Rabí Iaakov; «כי קש אמר ליה לא נצטער מר» es lo que el maestro le dice a Rabí Iaakov cuando éste envejece. Se explicó según el hebreo (también 5b.20).
+bavli-jaguiga.12a.11: el hebreo no dice quién se alegró («שראה אור… שמח»); puede ser la luz misma o Hashem. La explicación dice sólo que hubo alegría.
+bavli-taanit.20a.9: el texto dice que las dos ciudades son para maldición, pero no explica por qué le hizo mal la lluvia a la primera. No se agregó el motivo.
+bavli-taanit.21b.15: la descripción de la ropa con el cuerno es difícil (כי כוסילתא); se explicó como una ropa que dejaba libre sólo el lugar de la herida, siguiendo la traducción.
+bavli-taanit.23a.1: el texto no dice por qué son justo esas dos noches; no se agregó el motivo.
+bavli-jaguiga.23a.16: línea cortada («Dijo Rav:»), vacía a propósito. Igual bavli-jaguiga.24b.14 («Jarras de vino y jarras de aceite») y bavli-taanit.15a.12 («Sucedió»).
+bavli-rosh-hashana.4a.1: «מטונך» se tradujo «por tu vida»; quiere decir «de tu propia carga», o sea, te respondo con tu mismo versículo. La explicación sigue el hebreo.
+bavli-suka.36b.3: «מטביל בה ונפיק בה» se tradujo «lo usaba y cumplía con él» (también en 36b.5); quiere decir que mojaba y comía una parte y cumplía con el resto. La explicación sigue el hebreo.
+bavli-beitza.36b.1: «במינו נצוד» quiere decir «si es de una especie que se suele cazar»; la traducción («se atrapa algo de su especie») confunde. Se explicó según el hebreo.
+bavli-beitza.39a.3: la traducción agrega «[masa]» a espesa/blanda, pero la distinción עבה/רכה es sobre la comida de la olla. Se explicó así.
+bavli-beitza.38b.7: el texto no aclara cómo la nevelá «se hace» como faenada; la explicación lo deja general.
+bavli-moed-katan.9b.8: el hebreo dice «מיניה דרב» (de Rav) y la traducción dice «Rabí». La explicación no nombra al maestro.
+bavli-moed-katan.27a.5: «חמשה אחין ומת אחד» puede ser que murió uno de los cinco o que los cinco tienen un mismo muerto; la traducción elige lo primero. La explicación dice «de duelo por un mismo muerto», que sirve para las dos.
+bavli-moed-katan.27b.8: el texto dice sólo «por el peligro», sin explicar cuál; no se agregó el motivo.
+bavli-meguila.16a.23: «שתי שכיכות»: no dice de dónde salen las dos calmas (la letra doble de שככה o dos lugares de la Meguilá). La explicación queda neutra.
+bavli-meguila.7b.21: la traducción agrega «incluidos [en la pena de azotes]»; el hebreo dice sólo «בכלל היו», y parece ser la regla general del karet.
+bavli-meguila.13a.21: la traducción suaviza; el hebreo dice «quiso probar el gusto de una virgen, lo probó; de una mujer que ya no lo era, lo probó». Se explicó según el hebreo.
+bavli-meguila.13b.7: la traducción suaviza; el hebreo dice que mostraba la sangre de nidá a los sabios, y que se levantaba del regazo de Ajashverosh, se sumergía y se sentaba en el de Mordejai. Se explicó según el hebreo.
+bavli-meguila.16a.11: la traducción dice «vasija de basura»; el hebreo es la bacinilla del baño (עציצא דבית הכסא).
+bavli-meguila.12b.3 (contexto): la traducción pone «con una condición indecorosa»; el hebreo dice «con tal de que esté desnuda».
+bavli-shabat.123b.6: ES traduce «אוכלא דקצרי» como «el hacha de los segadores»; «קצרי» en arameo suele ser «lavanderos», no segadores. Se explicó como «una herramienta de oficio», sin precisar.
+bavli-shabat.144b.3: el relleno de hoy dice que Rav Najmán permite exprimir granadas; por lo que sigue (144b.4-7) el sentido es el contrario: como alguien las exprime, cuentan como fruta de jugo y no se exprimen en Shabat. Se explicó así.
+bavli-shabat.67a.7: fórmula contra «kifá»; el texto no dice qué mal es (ES pone «llaga»). Se explicó sin precisarlo.
+bavli-shabat.128b.24: la frase queda cortada y en 129a hay dos versiones de cómo sigue; se avisa en la explicación.
+bavli-berajot.30b.23: la traducción pone como pregunta lo que es una cita afirmativa de Mishlé.
