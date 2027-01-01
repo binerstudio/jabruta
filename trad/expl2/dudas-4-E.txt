@@ -1,0 +1,27 @@
+mishna-50.2.3: la traducción saltea una frase del hebreo: «todos los portones tenían dintel (shekofot), menos la puerta Tadi, que tenía dos piedras inclinadas una sobre otra».
+mishna-50.2.5: la traducción saltea el final: los escalones «no eran rectos sino redondeados, como media era redonda».
+mishna-51.2.3: el final de la traducción no es lo que dice el hebreo. Dice «si volvió de la séptima y fue a la primera: invalida a todos»; el hebreo dice «y si voló [un ave] de entre las que deben morir hacia todas las demás, todas morirán». Explicada según el hebreo.
+mishna-51.3.3: el Bartenura traducido dice que si hizo mitad arriba y mitad abajo, la mitad es válida; la Mishná dice que ninguna. Explicada según la Mishná.
+mishna-52.2.2: la traducción de la opinión de Rabí Akiva no es la del hebreo. Dice: «de las ollas chicas hasta las tinajas de Lod, un reviít; de las de Lod hasta las de Beit Léjem, medio log; de ésas hasta los cántaros grandes, un log»; además saltea a Rabán Iojanán ben Zakai (cántaros grandes: dos log) y las jarras de la Galilea. Explicada según el hebreo.
+mishna-52.3.2: «embudo» está mal: הטפי es una jarra de aceite de boca angosta (igual en 52.2.3).
+mishna-52.4.3: el final de la traducción («el fondo del barril hecho para sentarse: Rabí Iehudá…») no está en el hebreo, que dice: «los fondos de las kurfiot y de las copas de Tzidón, aunque no se paren sin apoyo, son impuros, porque así se hicieron desde el principio». Explicada según el hebreo.
+mishna-52.5.2: al final el hebreo dice «dos hornos» (תנורין), no «dos cocinas».
+mishna-52.6.3: la traducción saltea el final: «si se quitó la del medio y se puede apoyar una caldera grande, es impura; si la devolvió, es pura; si la untó con barro, recibe impureza desde que la calienta para cocinar un huevo». Explicada según el hebreo.
+mishna-52.7.5: el final del hebreo dice que fuera de tres dedos impurifican por contacto y no por aire según Rabí Meír, y Rabí Shimón los declara puros; la traducción dice sólo «más lejos, puros».
+mishna-52.8.10: la traducción saltea el final: «si tenía una moneda (pundión) en la boca, Rabí Iosé dice: si es para su sed, es impuro». No se explicó porque el Bartenura no lo aclara.
+mishna-52.10.1: el final de la traducción («los de barro no protegen sino de sí mismos, palabras de Rabí Eliézer») no es lo que dice el hebreo: «el de barro protege sólo a la comida, a los líquidos y a los utensilios de barro», y ahí no nombra a Rabí Eliezer. Explicada según el hebreo.
+mishna-52.11.8: la traducción saltea el final: «restos de collar: lo que alcanza para el cuello de una niña; Rabí Eliezer dice: aun un solo anillo es impuro». Explicada según el hebreo.
+mishna-52.14.8: la traducción saltea el final: «y el embudo del molino (afarkas), de metal, es impuro». Explicada según el hebreo.
+mishna-52.15.1: en Rabí Iehudá la traducción saltea «y los demás utensilios [grandes] que contienen son puros, y los que no contienen, impuros; entre Rabí Meír y Rabí Iehudá sólo difiere la artesa del dueño de casa». Explicada según el hebreo.
+mishna-52.16.5: la traducción dice «funda de cuero» y «de cuero duro»; según el Bartenura son dos canastos (de sauce para higos; de espinos para barro). No se los nombra en la explicación.
+mishna-52.16.6: no queda claro si Rabí Iosé pone el guante de los que muelen habas con los impuros o con los puros; la explicación no lo define.
+mishna-52.16.7: la regla final de la traducción no es lo que dice el hebreo (Rabí Iosé: lo que sirve a los utensilios durante el trabajo y fuera de él, impuro; sólo durante el trabajo, puro). Explicada según el hebreo.
+mishna-52.17.11: la traducción saltea el final (Rabí Iojanán ben Beroka: un pan de un pundión cuando cuatro seá valen un sela).
+mishna-52.17.12: la traducción saltea el final (el taladro de la cámara es como el pundión italiano, el sela de Nerón y el agujero del yugo).
+mishna-52.17.17: la traducción corta el final: la caña es pura «hasta que le saque toda la médula».
+mishna-52.18.2: el final de la traducción («como un buey, palabras de Rabí Iehudá. Rabí Iosí: como una pared») no es lo que dice el hebreo: «en diagonal (rosh tor). Rabí Iehudá dice: si no puede sostenerse por sí sola, es pura». Explicada según el hebreo.
+mishna-52.18.3: hay dos lecturas de Rabí Iosé; explicada según la primera del Bartenura.
+mishna-52.11.4: la traducción dice «de piedra y de estiércol»; החלמא es un barro pegajoso, según el Bartenura. Explicada así.
+mishna-52.12.1: «una sola llave» es, según el Bartenura, un solo eslabón.
+mishna-52.13.5: «la aguja de albarda» es, según el Bartenura, la de coser bolsas (סקיין). Explicada así.
+mishna-52.14.1: «le falta arreglo» es, según el Bartenura, «le falta la tapa». Explicada así.
