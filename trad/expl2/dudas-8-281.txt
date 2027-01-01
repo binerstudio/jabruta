@@ -1,0 +1,10 @@
+Dudas y diferencias, Ioré Deá 281 a 297. En todas se explicó según el hebreo; no quedó ninguna explicación vacía.
+
+shulchan-aruj-yore-dea.285.2: el hebreo trae «ה' ישמר צאתי» («mi salida», en primera persona) y la traducción puso «tu salida».
+shulchan-aruj-yore-dea.293.3: las fuentes no coinciden. Hebreo: Hagahot Maimoniot פי"א y Terumat HaDeshen סי' קנ"ח (158); traducción: cap. 10 y siman 191. La explicación no cita números.
+shulchan-aruj-yore-dea.294.22: el hebreo dice «ק' ק' חלקים» (doscientas partes) y la traducción dice «cien partes». Se explicó con doscientas.
+shulchan-aruj-yore-dea.294.27: «והוא שלא יהיה עושה כדי טיפול» se entendió como que el árbol no da fruta que compense el trabajo de cuidarla y llevarla al poblado; la traducción lo entiende como que la persona no hace el esfuerzo.
+shulchan-aruj-yore-dea.295.6: en la glosa el hebreo dice «וב"ח» y la traducción pone «Beit Iosef». La explicación no cita la fuente.
+shulchan-aruj-yore-dea.296.1: «מזרעים שנגמרים ועם תבואת הכרם»; la traducción lo separa («y con el producto del viñedo»). Parece decir semillas que maduran junto con el fruto del viñedo. La explicación sólo da el ejemplo del cáñamo.
+shulchan-aruj-yore-dea.297.24: «מפני שאינם מזיקים אותה»: se entendió que la mostaza no daña al cereal (y por eso no se la pone a su lado). La traducción deja ambiguo quién no daña a quién.
+shulchan-aruj-yore-dea.297.49: el hebreo dice «אע"פ שאבותיהם מין אחר» («otra especie») y la traducción «de una especie», como si leyera «אחד». El ejemplo no cambia: decide la especie de la madre.
