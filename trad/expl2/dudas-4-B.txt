@@ -1,7 +1,0 @@
-mishna-37.4.6: la traducción agrega «[es impuro]» después de «lo suficiente para ungir un miembro pequeño»; según el Bartenura es al revés: con esa cantidad o menos es puro, y con más es impuro. La explicación no entra en ese detalle.
-mishna-37.5.1: el hebreo dice que según Beit Hilel los frutos del séptimo año se comen «sólo con agradecimiento» (אלא בטובה), pero el Bartenura lee lo contrario (está prohibido agradecer). Se explicó según el Bartenura, aclarándolo.
-mishna-37.7.4: la traducción dice «hoja de nogal»; el Bartenura explica que es la cáscara verde de la nuez. Se aclaró en la explicación.
-mishna-38.2.5: en la traducción no se entiende la pregunta final: la diferencia es entre dodeja (dicho a un varón: Israel le habla a Hashem) y dodáij (dicho a una mujer). Convendría mejorar la traducción.
-mishna-38.4.3: la traducción dice «con pago / sin pago»; el hebreo es בטובה / שלא בטובה y el Bartenura lo explica como dar o no una ganancia a los sacerdotes del ídolo.
-mishna-38.5.7: la traducción del final está al revés. El hebreo dice: el vino del recipiente desde el que se vertió está permitido, y el que cayó adentro del otro está prohibido. Se explicó según el hebreo.
-mishna-37.3.5: la traducción dice «el lugar de la piedra»; según el Bartenura, beit hapekía es el extremo por donde se agarra la honda. Se explicó así.

@@ -1,0 +1,159 @@
+mishna-33.5.2: no es duda de la explicación; la traducción «"¿Es tu burro?"» queda poco clara (חמורך הוא).
+mishna-33.7.3: el Bartenura en español sobre el sexto está confuso; expliqué sólo la idea general (diferencia chica se acepta, mayor se descuenta).
+mishna-33.8.7: a la traducción le falta el final del hebreo (נשאו הגדולים… מה שנתן להם אביהם נתן). Expliqué según el hebreo.
+mishna-33.9.8: la traducción dice «quienes lo heredarían», pero מורישיו son los parientes a quienes él hereda.
+mishna-33.10.7: a la traducción le falta el final del hebreo (el garante, y el garante de la ketubá). Expliqué según el hebreo.
+mishna-34.4.5: a la traducción le falta el final del hebreo (ושמא תאמרו מה לנו ולצרה הזאת…). Expliqué según el hebreo.
+mishna-35.2.1: a la traducción le falta el final del hebreo (נשמט הברזל מקתו… Rabí y los Sabios). Expliqué según el hebreo.
+mishna-36.6.6: la traducción dice «hasta la ventana» las dos veces; el hebreo dice הזיז (la viga que sobresale) y החלון (la ventana). Expliqué según el hebreo.
+mishna-36.8.6: la traducción de la regla (כל המשנה מחובה לחובה…) es libre y omite los casos; expliqué según el hebreo.
+mishna-36.4.6: la traducción suaviza אנס ופתה («un daño a mi hija»); el hebreo dice que la violó o la sedujo. Expliqué según el hebreo.
+mishna-36.4.7: igual que 36.4.6 («un daño a su hija»). Expliqué según el hebreo.
+mishna-37.4.6: la traducción agrega «[es impuro]» después de «lo suficiente para ungir un miembro pequeño»; según el Bartenura es al revés: con esa cantidad o menos es puro, y con más es impuro. La explicación no entra en ese detalle.
+mishna-37.5.1: el hebreo dice que según Beit Hilel los frutos del séptimo año se comen «sólo con agradecimiento» (אלא בטובה), pero el Bartenura lee lo contrario (está prohibido agradecer). Se explicó según el Bartenura, aclarándolo.
+mishna-37.7.4: la traducción dice «hoja de nogal»; el Bartenura explica que es la cáscara verde de la nuez. Se aclaró en la explicación.
+mishna-38.2.5: en la traducción no se entiende la pregunta final: la diferencia es entre dodeja (dicho a un varón: Israel le habla a Hashem) y dodáij (dicho a una mujer). Convendría mejorar la traducción.
+mishna-38.4.3: la traducción dice «con pago / sin pago»; el hebreo es בטובה / שלא בטובה y el Bartenura lo explica como dar o no una ganancia a los sacerdotes del ídolo.
+mishna-38.5.7: la traducción del final está al revés. El hebreo dice: el vino del recipiente desde el que se vertió está permitido, y el que cayó adentro del otro está prohibido. Se explicó según el hebreo.
+mishna-37.3.5: la traducción dice «el lugar de la piedra»; según el Bartenura, beit hapekía es el extremo por donde se agarra la honda. Se explicó así.
+mishna-41.7.5: la última frase de la traducción está mal: «todo el que comete meilá no impurifica»; el hebreo dice «todos los no aptos que hicieron meliká, su meliká es inválida, y no impurifican en la garganta». Expliqué según el hebreo.
+mishna-41.8.12: a la traducción le falta la última frase del hebreo (la sangre inválida puesta en el altar: el tzitz repara sólo la impura, no la que salió).
+mishna-41.9.1: a la traducción le falta la opinión de Rabí Shimón (el sacrificio no baja, las libaciones bajan).
+mishna-42.2.5: a la traducción le falta el final del hebreo (degolló un cordero para comer de él mañana: él es pigul y el otro apto; para comer del otro mañana: los dos aptos).
+mishna-42.7.2: a la traducción le falta el final del hebreo («para el kohen que rocía la sangre de los shelamim será», y el resto lo comen los dueños).
+mishna-42.12.4: la traducción dice «sesenta y uno pueden mezclarse, sesenta y dos no»; el hebreo dice «sesenta se mezclan y sesenta y uno no». Además falta el final (no se donan uno, dos ni cinco log de vino; sí tres, cuatro, seis y de seis en adelante).
+mishna-42.10.3: el hebreo agrega que le contestan «sí, sí, sí»; en la traducción falta (no cambia el sentido).
+mishna-43.5.2: a la traducción le faltan los dos últimos casos del hebreo: profano adentro y [después] profano afuera (el primero inválido y exento, el segundo recibe los cuarenta y es válido); consagrado adentro y afuera (el primero válido y exento, el segundo recibe los cuarenta y es inválido).
+mishna-43.12.3: la traducción dice «tomó los hijos y devolvió [la madre] al nido»; el hebreo dice que devolvió a los hijos («והחזירן לקן») y después la madre volvió sobre ellos.
+mishna-45.7.1	Traducción confusa: «No se calculan meses a favor del hekdesh» debería ser «No se le calculan meses al hekdesh [en su contra], pero el hekdesh sí calcula meses [a su favor]». Expliqué según el hebreo.
+mishna-45.7.5	A la traducción le falta «consagran siempre»: el hebreo dice «כהנים ולוים מקדישים לעולם וגואלין לעולם, בין לפני היובל בין לאחר היובל» (consagran siempre y redimen siempre, antes y después del iovel).
+mishna-46.3.5	A la traducción le falta el final: «Dijo Rabí Shimón: ¿cuál es la razón? Que el bejor y el maaser tienen sustento en su lugar, y todos los demás consagrados, aunque les salió un defecto, siguen en su santidad». La explicación sí lo incluye.
+mishna-47.4.1	La traducción reemplaza un caso por «[o en casos análogos de duda sobre una prohibición]». El hebreo dice: «su esposa y su hermana estaban con él en la casa, se equivocó con una de ellas y no se sabe con cuál». Conviene completarla.
+mishna-47.4.3	En la traducción «Me pregunto si Rabí Iehoshúa eximía en esto» no dice quién habla; el hebreo dice «Dijo Rabí Iehudá: me asombra…», y el Bartenura lee «Dijo Rabí Shimón». No atribuí esa frase a nadie.
+mishna-47.5.8	En lo de Rabí Iosí la traducción dice «no hay jatat que se traiga por duda, ni dos traen un jatat»; el hebreo dice «todo jatat que viene por un pecado, dos no lo traen [en común]». Expliqué según el hebreo.
+mishna-48.3.6	La traducción dice «Rabí Iosí dice: el que consagra un campo o un árbol», pero el hebreo dice Rabí Shimón. Además falta el final: la cría de animales consagrados no mama de ellos, los obreros no comen de los higos secos del Templo, ni la vaca de sus arvejas; y «donaban así para el cielo» no está en el hebreo. Expliqué según el hebreo.
+mishna-50.2.3: la traducción saltea una frase del hebreo: «todos los portones tenían dintel (shekofot), menos la puerta Tadi, que tenía dos piedras inclinadas una sobre otra».
+mishna-50.2.5: la traducción saltea el final: los escalones «no eran rectos sino redondeados, como media era redonda».
+mishna-51.2.3: el final de la traducción no es lo que dice el hebreo. Dice «si volvió de la séptima y fue a la primera: invalida a todos»; el hebreo dice «y si voló [un ave] de entre las que deben morir hacia todas las demás, todas morirán». Explicada según el hebreo.
+mishna-51.3.3: el Bartenura traducido dice que si hizo mitad arriba y mitad abajo, la mitad es válida; la Mishná dice que ninguna. Explicada según la Mishná.
+mishna-52.2.2: la traducción de la opinión de Rabí Akiva no es la del hebreo. Dice: «de las ollas chicas hasta las tinajas de Lod, un reviít; de las de Lod hasta las de Beit Léjem, medio log; de ésas hasta los cántaros grandes, un log»; además saltea a Rabán Iojanán ben Zakai (cántaros grandes: dos log) y las jarras de la Galilea. Explicada según el hebreo.
+mishna-52.3.2: «embudo» está mal: הטפי es una jarra de aceite de boca angosta (igual en 52.2.3).
+mishna-52.4.3: el final de la traducción («el fondo del barril hecho para sentarse: Rabí Iehudá…») no está en el hebreo, que dice: «los fondos de las kurfiot y de las copas de Tzidón, aunque no se paren sin apoyo, son impuros, porque así se hicieron desde el principio». Explicada según el hebreo.
+mishna-52.5.2: al final el hebreo dice «dos hornos» (תנורין), no «dos cocinas».
+mishna-52.6.3: la traducción saltea el final: «si se quitó la del medio y se puede apoyar una caldera grande, es impura; si la devolvió, es pura; si la untó con barro, recibe impureza desde que la calienta para cocinar un huevo». Explicada según el hebreo.
+mishna-52.7.5: el final del hebreo dice que fuera de tres dedos impurifican por contacto y no por aire según Rabí Meír, y Rabí Shimón los declara puros; la traducción dice sólo «más lejos, puros».
+mishna-52.8.10: la traducción saltea el final: «si tenía una moneda (pundión) en la boca, Rabí Iosé dice: si es para su sed, es impuro». No se explicó porque el Bartenura no lo aclara.
+mishna-52.10.1: el final de la traducción («los de barro no protegen sino de sí mismos, palabras de Rabí Eliézer») no es lo que dice el hebreo: «el de barro protege sólo a la comida, a los líquidos y a los utensilios de barro», y ahí no nombra a Rabí Eliezer. Explicada según el hebreo.
+mishna-52.11.8: la traducción saltea el final: «restos de collar: lo que alcanza para el cuello de una niña; Rabí Eliezer dice: aun un solo anillo es impuro». Explicada según el hebreo.
+mishna-52.14.8: la traducción saltea el final: «y el embudo del molino (afarkas), de metal, es impuro». Explicada según el hebreo.
+mishna-52.15.1: en Rabí Iehudá la traducción saltea «y los demás utensilios [grandes] que contienen son puros, y los que no contienen, impuros; entre Rabí Meír y Rabí Iehudá sólo difiere la artesa del dueño de casa». Explicada según el hebreo.
+mishna-52.16.5: la traducción dice «funda de cuero» y «de cuero duro»; según el Bartenura son dos canastos (de sauce para higos; de espinos para barro). No se los nombra en la explicación.
+mishna-52.16.6: no queda claro si Rabí Iosé pone el guante de los que muelen habas con los impuros o con los puros; la explicación no lo define.
+mishna-52.16.7: la regla final de la traducción no es lo que dice el hebreo (Rabí Iosé: lo que sirve a los utensilios durante el trabajo y fuera de él, impuro; sólo durante el trabajo, puro). Explicada según el hebreo.
+mishna-52.17.11: la traducción saltea el final (Rabí Iojanán ben Beroka: un pan de un pundión cuando cuatro seá valen un sela).
+mishna-52.17.12: la traducción saltea el final (el taladro de la cámara es como el pundión italiano, el sela de Nerón y el agujero del yugo).
+mishna-52.17.17: la traducción corta el final: la caña es pura «hasta que le saque toda la médula».
+mishna-52.18.2: el final de la traducción («como un buey, palabras de Rabí Iehudá. Rabí Iosí: como una pared») no es lo que dice el hebreo: «en diagonal (rosh tor). Rabí Iehudá dice: si no puede sostenerse por sí sola, es pura». Explicada según el hebreo.
+mishna-52.18.3: hay dos lecturas de Rabí Iosé; explicada según la primera del Bartenura.
+mishna-52.11.4: la traducción dice «de piedra y de estiércol»; החלמא es un barro pegajoso, según el Bartenura. Explicada así.
+mishna-52.12.1: «una sola llave» es, según el Bartenura, un solo eslabón.
+mishna-52.13.5: «la aguja de albarda» es, según el Bartenura, la de coser bolsas (סקיין). Explicada así.
+mishna-52.14.1: «le falta arreglo» es, según el Bartenura, «le falta la tapa». Explicada así.
+mishna-52.19.6: la traducción «y las viejas, pura» no se entiende; el hebreo dice: si se rompieron las nuevas, [la cama] es impura; si se rompieron las viejas, es pura. Expliqué según el hebreo.
+mishna-52.19.8: la traducción dice «compartimentos»; el hebreo es «beitzim» (la piel de los testículos del carnero, que forma un bolsillo). Expliqué según el hebreo y el Bartenura.
+mishna-52.19.10: «recogedor» es una canasta grande para basura (mashpélet); también en 24.9.
+mishna-52.20.2: el final de la traducción no es exacto; el hebreo dice que se les cayeron los bordes y quedó algo mínimo.
+mishna-52.22.10: falta en la traducción el final del hebreo (kankilín: con receptáculo para ropa, impura; hecha como colmena, pura).
+mishna-52.25.4: la traducción de la respuesta de Rabí Akiva («de los primeros en importancia») es confusa; el Bartenura trae dos lecturas. Expliqué sólo el argumento que es claro en las dos.
+mishna-52.26.4: falta en la traducción el final del hebreo (odres atados: puros salvo los de los árabes; opiniones de Rabí Meir y Rabí Iosí).
+mishna-52.27.9 y 27.10: la traducción dice «el impuro que la impurificó»; el hebreo dice «el zav».
+mishna-52.27.12: falta en la traducción la opinión final de Rabí Shimón (todas son puras; se mencionaron sólo por la devolución de lo perdido).
+mishna-52.28.5: el texto dice «impuro» en la lista del odre/morral, almohadón/sábana, colchón/toalla; el Bartenura lee «puro». Lo aclaré en la explicación.
+mishna-53.2.2: falta en la traducción el final del hebreo (cuchara de polvo amasado con agua: no es unión para la impureza).
+mishna-53.2.3: falta en la traducción qué taladro (Rabí Meir: el chico de los médicos; los sabios: el grande de la cámara del Templo).
+mishna-53.3.3: «pozo» es un hueco donde se junta el líquido.
+mishna-53.3.7: la traducción está cortada; faltan el caso sin abertura de un tefaj, los huecos hechos por agua o animales y la opinión de Rabí Iehudá.
+mishna-53.4.1: falta en la traducción el final (si la impureza está en ese espacio, la casa es impura).
+mishna-53.4.3: el texto dice que lo de dentro del armario es «impuro»; el Bartenura lee «puro» y el motivo que da la Mishná va con «puro». Lo aclaré en la explicación.
+mishna-53.5.6: la traducción dice «cubo liso»; es un pozo al ras del suelo, sin borde.
+mishna-53.6.1 y 6.4: la traducción dice «algo que no recibe impureza» (hebreo: «algo que tiene aliento de vida») y omite la opinión final de Rabí Iehudá en 6.4.
+mishna-53.7.1: el final de la traducción no corresponde al hebreo (hueco de un tefaj: el que toca en cualquier lugar es impuro, como tumba cerrada; los cobertizos apoyados; Rabí Iehudá los declara puros). Además, «kotel shenit»: el Bartenura lo entiende como un muro junto al mar.
+mishna-53.7.2: la traducción dice «impuro de siete» en el caso de media aceituna de cada lado; el hebreo dice «hasta la tarde». Falta también el final (tela extendida en el suelo; Rabí Iosí y Rabí Shimón).
+mishna-53.8.1: la traducción de la lista no corresponde al hebreo en varios elementos (gentil, piedra de molino, animal enfermo, persona al sol no están).
+mishna-53.8.5: el final de la traducción no corresponde: el hebreo dice «Rabí Iosí dice: la casilla que está en el barco no trae la impureza».
+mishna-53.9.10: el texto dice «impuro»; el Bartenura lee «puro» y menciona la otra versión. Expliqué las dos.
+mishna-53.9.15: falta en la traducción «excepto el lugar de su abertura».
+mishna-53.9.16: falta en la traducción el final (barril impuro, elevado, tapado o dado vuelta: todo impuro).
+mishna-53.10.2: el final de la traducción (Rabí Shimón) no corresponde al hebreo: si dos pies estaban antes que la impureza y el primero se retiró, el segundo es puro.
+mishna-53.10.5: el final de la traducción no es literal; el hebreo dice «no es impuro sino lo de abajo».
+mishna-53.10.7: el final de la traducción dice «la casa es impura»; el hebreo dice que sólo es impuro lo que está debajo de la olla.
+mishna-53.11.7: falta en la traducción el final (cuánto tarda en digerirse).
+mishna-53.12.3: la traducción lee «melón»; el Bartenura explica «bétaj» como una especie de bañera construida. Expliqué según él.
+mishna-53.12.4: la traducción es confusa; el hebreo es «sandalia de la cuna». Expliqué según el Bartenura.
+mishna-53.13.1: la traducción atribuye a Beit Shamai lo que dice Beit Hilel; Beit Shamai suma los huecos. Falta el final (Rabí Shimón).
+mishna-53.13.5 y 13.6: la traducción agrega elementos que no están en el hebreo (gato, gentil, niño, mujer, etc.) y omite en 13.6 la opinión de los sabios sobre el ladrillo y la regla final.
+mishna-53.14.5: la traducción omite el final (discusión de Rabí Eliezer y Rabí Iehoshúa).
+mishna-53.14.6: el Bartenura comenta una versión distinta («entre ellos y debajo de ellos es impuro»). Expliqué según el texto hebreo impreso.
+mishna-53.16.2: «canasta» del alfarero: el Bartenura lo entiende como la vara con la que carga las ollas. Expliqué según él.
+mishna-54.1.3: la traducción del final está mal; el hebreo dice: declarar impuro definitivo al que se vuelve todo blanco después de haber quedado libre, y dejar libre al que se vuelve todo blanco estando impuro definitivo o aislado. Expliqué según el hebreo.
+mishna-54.1.5: la traducción del final es confusa (falta que la úlcera, la quemadura o el bohak separan entre la mancha original y la expansión; y que «no queda en ninguna de las dos un gris»). Expliqué según el hebreo.
+mishna-54.2.1: los sabios dicen «a este y a aquel según el tono medio»; la traducción dice «ni esto ni aquello». Expliqué según el hebreo.
+mishna-54.5.3: falta en la traducción la última frase («Le dijeron: así como anularon las palabras de Akavia, tampoco las tuyas se sostienen»). La incluí en la explicación.
+mishna-54.6.2: el hebreo dice que si creció la carne viva es impura; el Bartenura explica «es pura». Puse las dos cosas.
+mishna-54.8.6: la traducción del final está mal; el hebreo dice: el bohak menor que una lenteja es señal de impureza al principio y no es señal de impureza al final. Expliqué según el hebreo.
+mishna-54.8.7: falta en la traducción el final («si floreció en parte, impuro; si floreció en todo, puro»). La frase de las puntas de los miembros la expliqué según el Bartenura, que avisa que el Rambam la explica distinto.
+mishna-54.10.10: falta en la traducción la opinión de Rabí Iehudá (si hay pelo entre ellas no se suman; si no, se suman). La incluí en la explicación.
+mishna-54.11.6: en el caso del parche sacado de una prenda aislada, el texto dice «volvió la llaga a la prenda, quema el parche»; el Bartenura lee «salva el parche». Puse las dos lecturas.
+mishna-54.14.10: falta en la traducción el final (si faltó aceite del log: Rabí Akiva, hasta que vierte lo completa; Rabí Shimón, hasta que lo pone). Está mencionado en la explicación.
+mishna-55.5.7: la traducción del final dice «si era firme y se sostenía por sí misma»; el hebreo dice «si era firme como para levantarse junto con ella». Expliqué según el hebreo.
+mishna-55.7.1: la traducción del final no coincide con el hebreo, que dice: «santificá para vos estas»: sólo es válida la primera; «santificá para mí estas»: todas son válidas. Expliqué según el hebreo.
+mishna-55.8.9: la traducción dice «una vez por semana»; es una vez cada siete años (shavúa), según el Bartenura. Expliqué así.
+mishna-55.10.6: la traducción del final está mal; el hebreo dice: si estaban en el suelo y los tocó, el de jatat es impuro y los de kodesh y terumá puros; si los movió, Rabí Iehoshúa impurifica y los sabios purifican. Expliqué según el hebreo.
+mishna-55.12.5: la traducción dice «por su mango»; es con el borde de su ropa (bijnafó). Expliqué según el hebreo.
+mishna-55.12.8: la traducción del final dice «Rabí Iehudá: también los de madera»; el hebreo dice Rabí Iojanán ben Nurí: también los que entran en punta (jarukot). Además el huso es, según el Bartenura, el de hilar junco, no lana.
+mishna-55.12.10: la traducción del final dice «aunque sea del lado»; el hebreo dice «aunque sea en el momento de rociar». Expliqué según el hebreo.
+mishna-56.1.3: la traducción agrega al final una opinión de Rabí Iehudá sobre las plumas que no está en el hebreo; y omite el final sobre pico y uñas.
+mishna-56.1.6: el final de la traducción no sigue el hebreo (dos huevos de primero + dos de segundo; en tres o cuatro partes = segundo; y el caso de segundo + tercero). Expliqué según el hebreo.
+mishna-56.2.1: la traducción omite el caso final (tevulat iom con manos impuras que sacude la olla: la verdura es inválida y la olla pura). Lo expliqué según el hebreo.
+mishna-56.2.8: la traducción dice «Rabí Elazar hijo de Rabí Tzadok»; el hebreo de la base dice Eliézer (רבי אליעזר). Seguí el hebreo.
+mishna-56.3.7: el hebreo dice que el burro está «entre las tumbas»; el Bartenura lo explica como parado en un lugar puro. Expliqué según la Mishná.
+mishna-56.5.8: la traducción dice «si sabe que ella come terumá»; el hebreo dice que ella sabe que él come terumá (אם מכירתו שהוא אוכל בתרומה). Expliqué según el hebreo.
+mishna-56.6.4: la traducción empieza «Entró al callejón»; correcto. En el Bartenura traducido, «duda de relación» es en realidad «duda de entrada» (ספק ביאה).
+mishna-56.7.7: el final tiene dos versiones (según el Bartenura, unos leen «con un gentil, sus utensilios son puros»). La explicación sigue el texto de la base y queda general.
+mishna-56.7.9: la razón de Rabí Elazar ben Pila explica la sospecha (Rabí Akiva), pero en la Mishná está dicha sobre las dos opiniones; lo dejé como explicación de la sospecha.
+mishna-56.8.2: la traducción dice «Si sabe que come terumá» sin sujeto; es el am haáretz quien sabe que el dueño come terumá.
+mishna-56.10.7: la traducción termina «en el cántaro, todo es puro»; el hebreo dice «todo es impuro» (במחץ הכל טמא). Expliqué según el hebreo.
+mishna-56.10.3: la traducción dice «puros para él»; el hebreo dice «para ellos» (להן). Expliqué según el hebreo.
+mishna-56.10.8: la traducción dice «tinajas redondas»; según el Bartenura son las piedras/ruedas que se ponen sobre los orujos.
+mishna-57.1.6: el final de la traducción («Se sumergen en ellas cántaros y jarras…») no está en el hebreo, que dice «son aptas para terumá y para lavarse las manos». Expliqué según el hebreo.
+mishna-57.2.10: los nombres y medidas del final de la traducción no coinciden con el hebreo (Aba Elazar ben Dolai: la plomada; Rabí Eliézer: la boca de una tinaja; Rabí Shimón: el tubo del odre; Rabí Eliézer bar Tzadok: lo que se mide con un log). Expliqué según el hebreo.
+mishna-57.3.1: el final de la traducción no sigue el hebreo: Rabí Iehoshúa valida si falta «aunque sea un kartov» (no un log), y falta la opinión de los sabios (inválida hasta que salga su contenido y algo más). Expliqué según el hebreo.
+mishna-57.3.2: la condición de Rabí Elazar ben Azariá (פקק) tiene dos lecturas en el Bartenura (interrumpir el agua / tapar); la dejé dicha en general.
+mishna-57.3.3: el diálogo final de la traducción no coincide con el hebreo («no dijeron echan sino echa» / «que cayeron tres log»). Expliqué según el hebreo.
+mishna-57.6.6: no hay Bartenura en el material para esta mishná; la expliqué con el texto de la Mishná y la regla general de la vasija de barro.
+mishna-57.7.1: la traducción omite el final del hebreo (el ejemplo: cuarenta seá menos una, cayó una seá de estas cosas y la completó).
+mishna-57.9.5: la traducción dice «sela italiano»; el hebreo dice «isar» (איסר). Además «carniceros» traduce בלוסין, que según el Bartenura significa «sucios». Expliqué según el hebreo y el Bartenura.
+mishna-57.10.1: la traducción omite el final del hebreo (tinteros comunes y el de Iosef el kohen).
+mishna-57.10.8: el final de la traducción sobre la flecha está desordenado; según el hebreo: si se ve, interpone; si no se ve, se sumerge y come su terumá.
+mishna-58.1.1: el Bartenura y la traducción dicen «Shamai/Hilel» (las personas), no «Beit»; así quedó.
+mishna-58.2.1: el hebreo de la base incluye a la ciega (והסומא); el Bartenura dice que esa palabra no va. La explicación no la nombra.
+mishna-58.5.4 y 58.5.5: tratan de efectos legales de relaciones con menores; las expliqué con lenguaje sobrio y diciendo que el menor queda exento. Conviene que un adulto las revise antes de cargarlas.
+mishna-58.6.1: «aunque es imposible» está en el hebreo antes de la opinión de Rabí Meír; según el Bartenura es la postura de los sabios.
+mishna-58.9.4: «pueden atribuírselo unas a otras» se entiende según el Bartenura (una embarazada se lo atribuye a la que no lo está); así está explicado.
+mishna-59.2.8 (y 59.2.9): la Mishná no dice para qué importa de quién es el pan; seguí la primera explicación del Bartenura (pan de gentiles). Él trae otra: pureza y diezmo.
+mishna-59.3.4, 59.3.5, 59.3.8, 59.4.10, 59.6.3: la traducción al español está cortada («…»). Expliqué según el hebreo.
+mishna-59.4.9: la traducción dice «balde basculante» y «el agua es impura»; el Bartenura explica קילון como canal, y טמאין como que prepara los frutos para la impureza. Seguí al Bartenura.
+mishna-59.5.1: la traducción dice «lo empujó por emborracharlo»; según el Bartenura es «por su borrachera» (el compañero estaba borracho).
+mishna-59.5.8: la traducción dice «cañas de las mesas de cambistas» y «madera de moldear ladrillos»; según el Bartenura son una funda de mesa y una estera que cubre ladrillos.
+mishna-59.6.3: «חוץ משל דגה מפני שהן מפקידין»: la razón es difícil en el texto; expliqué la regla sin dar la razón.
+mishna-59.6.7: no es claro si Rabí Eliezer discute sobre toda la lista o sólo sobre el final; lo dejé general.
+mishna-60.4.1, 60.4.3, 60.4.4, 60.4.6, 60.5.1, 60.5.5: la traducción está cortada («…»). Expliqué según el hebreo.
+mishna-60.4.1: «נוטלת עריבה» está en singular femenino (la nidá carga); la traducción dice «cargan».
+mishna-61.1.2, 61.2.2, 61.2.8, 61.3.1, 61.3.4: la traducción está cortada. Expliqué según el hebreo.
+mishna-61.2.3: el final (cosas machacadas con o sin líquido) tiene dos lecturas en el Bartenura; no lo expliqué.
+mishna-61.3.6: la traducción dice «mordió»; el Bartenura lee «revolvió la comida en la boca». No cambia la explicación.
+mishna-61.4.6: la traducción dice «vasijas de Ashkelón» y «tamiz»; según el Bartenura הכדומן es un colgador (o aro) con ganchos y מעבר una horquilla.
+mishna-62.1.2, 62.2.2, 62.3.2: la traducción está cortada. Expliqué según el hebreo.
+mishna-62.4.6: la traducción dice «Homero»; el Bartenura lee «Hamiram», libros de herejes. Dejé Homero, como la traducción.
+mishna-63.1.5, 63.1.6, 63.2.5, 63.3.5, 63.3.8: la traducción está cortada. Expliqué según el hebreo.
+mishna-63.3.6: la traducción dice aceitunas y uvas «caídas»; según el Bartenura פריצי son las que se endurecieron sin madurar.
