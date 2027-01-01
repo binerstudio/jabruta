@@ -1,0 +1,11 @@
+Dudas y diferencias con la traducción, Ioré Deá 244 a 263. No quedó ninguna explicación vacía. En todos los casos la explicación sigue el hebreo.
+
+Traducciones para corregir:
+- shulchan-aruj-yore-dea.253.1 (Ramá): «todo el que es rico tiene prohibido dar a sus hijos» está al revés. El hebreo (וכל מי שהוא עשיר אסור ליתן לבניו) dice que está prohibido darles tzedaká a los hijos de un rico, aunque sean adultos, si comen de la mesa de su padre. La explicación no trata ese detalle.
+- shulchan-aruj-yore-dea.249.2: «Nunca se privará la persona de dar menos de un tercio de shekel» no se entiende y puede leerse al revés. El hebreo dice que nunca debe dar menos de un tercio de shékel por año.
+- shulchan-aruj-yore-dea.253.5: «y cuando creció le reclamó» es ambiguo. El que reclama es el que lo mantuvo, y el exento es el huérfano.
+- shulchan-aruj-yore-dea.249.9: «sábanas» (סדיניהם) es la tela o manto que llevaban puesto.
+
+Lecturas a revisar:
+- shulchan-aruj-yore-dea.246.9 (glosa): ודיניו נתבארו בפנים ולא כתבן הרב. No es seguro qué texto es «adentro» (parece el Tur). La explicación no lo menciona.
+- shulchan-aruj-yore-dea.262.5: el hebreo dice למול למחרת. Se explicó como que se cuenta desde la noche y por eso la milá cae un día más tarde.
