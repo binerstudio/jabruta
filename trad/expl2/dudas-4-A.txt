@@ -1,0 +1,11 @@
+mishna-33.5.2: no es duda de la explicación; la traducción «"¿Es tu burro?"» queda poco clara (חמורך הוא).
+mishna-33.7.3: el Bartenura en español sobre el sexto está confuso; expliqué sólo la idea general (diferencia chica se acepta, mayor se descuenta).
+mishna-33.8.7: a la traducción le falta el final del hebreo (נשאו הגדולים… מה שנתן להם אביהם נתן). Expliqué según el hebreo.
+mishna-33.9.8: la traducción dice «quienes lo heredarían», pero מורישיו son los parientes a quienes él hereda.
+mishna-33.10.7: a la traducción le falta el final del hebreo (el garante, y el garante de la ketubá). Expliqué según el hebreo.
+mishna-34.4.5: a la traducción le falta el final del hebreo (ושמא תאמרו מה לנו ולצרה הזאת…). Expliqué según el hebreo.
+mishna-35.2.1: a la traducción le falta el final del hebreo (נשמט הברזל מקתו… Rabí y los Sabios). Expliqué según el hebreo.
+mishna-36.6.6: la traducción dice «hasta la ventana» las dos veces; el hebreo dice הזיז (la viga que sobresale) y החלון (la ventana). Expliqué según el hebreo.
+mishna-36.8.6: la traducción de la regla (כל המשנה מחובה לחובה…) es libre y omite los casos; expliqué según el hebreo.
+mishna-36.4.6: la traducción suaviza אנס ופתה («un daño a mi hija»); el hebreo dice que la violó o la sedujo. Expliqué según el hebreo.
+mishna-36.4.7: igual que 36.4.6 («un daño a su hija»). Expliqué según el hebreo.
