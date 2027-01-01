@@ -1,0 +1,3 @@
+bavli-sota.8b.9: la traducción dice «explicalo con hombres», igual que el hebreo impreso (תרגמה אנשים, y así Rashi), pero el inglés entiende que la primera frase habla sólo de mujeres; seguí el hebreo.
+bavli-sota.10a.6: el final del refrán (רפוקא גרידיא דובלא) la traducción lo da como «un buey»; Rashi dice una canasta de verdura y el inglés, higos. Convendría corregir la traducción.
+bavli-sota.13b.12: el hebreo tiene variantes sobre los ángeles (Mijael / Gavriel); Rashi dice que no va «vino Gavriel y lo castró». Puse «un ángel».
