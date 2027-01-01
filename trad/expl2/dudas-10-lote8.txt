@@ -1,0 +1,4 @@
+bavli-makot.2b.15: la traducción dice «Rabá» donde el hebreo dice רבא (Rava); pasa igual en 3a.4, 3b.3, 3b.6, 3b.16, 3b.17, 4a.6, 5a.4, 5a.10, 5a.12, 5a.14, 5b.2, 6a.3, 6a.7, 6a.9, 6b.6, 6b.11, 7b.4, 8a.12-16, 8b.5-7, 8b.14, 9a.6-9 y 9a.12. En las explicaciones puse Rava.
+bavli-makot.5b.15: seguí a Rashi (la pregunta vuelve a la Mishná: no hay hazamá antes de la sentencia); el inglés lo explica sobre «no se castiga por un razonamiento». Lo mismo en 5b.16.
+bavli-makot.9b.10: la traducción agrega «[el hacha]» a «se soltó»; según Rashi es la soga que se soltó de la mano.
+bavli-makot.9b.12: el texto impreso pone «amigo / enemigo» en «se cortó» y «Rebí / Sabios» en «se soltó»; Rashi dice que está cambiado y es al revés. Expliqué según Rashi y lo aclaré. Lo mismo en 9b.13.
