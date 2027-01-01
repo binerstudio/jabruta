@@ -1,0 +1,5 @@
+bavli-sota.46b.4: la traducción dice «Rabá», el hebreo dice רבא (Rava). La explicación usa Rava. Lo mismo en 47b–49a (48a.16, 48b.20, 49a.7) y en 46b.14 (רבא בר יצחק).
+bavli-sota.47a.19: el hebreo y la explicación dicen Rabí Iojanán ben Zakai; la traducción, Rabán.
+bavli-sota.47a.20: el hebreo dice «Iosí ben Iehudá de Ierushalaim»; la traducción, «Iosí ben Iojanán». La explicación no lo nombra.
+bavli-sota.49b.5: «irus»: el EN y la traducción dicen tambor de una boca; Rashi, campana con badajo. La explicación lo atribuye a Rashi. La traducción dice «canasta» por קפיזא, que es un recipiente de medir.
+bavli-sota.49a.14: «la última guerra»: Rashi dice la de la destrucción del Beit HaMikdash; el EN, la de Bar Kojba. La explicación sigue a Rashi y lo dice.
