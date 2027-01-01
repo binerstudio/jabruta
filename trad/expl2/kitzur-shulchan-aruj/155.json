@@ -1,0 +1,8 @@
+{
+ "obra": "kitzur-shulchan-aruj",
+ "seccion": "155",
+ "es": {
+  "kitzur-shulchan-aruj.155.5": "Es un ejemplo paso a paso de una mujer sin ciclo fijo. Tras cada visión espera los días en que podría repetirse: la misma fecha del mes, el mismo intervalo y el día treinta. Si una posibilidad no se cumple, se descarta, porque nunca llegó a fijarse.",
+  "kitzur-shulchan-aruj.155.6": "Ahora el ejemplo es de una mujer con ciclo fijo de veinticinco días que una vez cambia a veintiocho. El fijo no se borra con una sola vez: se sigue cuidando. Sólo si el nuevo se repite tres veces lo reemplaza; si los siguientes varían, queda sin ciclo fijo."
+ }
+}
