@@ -1,0 +1,43 @@
+E-7 · shulchan-aruj-yore-dea (ninguna explicación quedó vacía)
+
+DUDAS (la explicación está escrita de manera neutra o con la lectura indicada)
+47.4: «סניא דיבי» no está identificado en el seif; se explicó como «parte del aparato digestivo».
+152.1: «אלא אם כן הוא אדם חשוב» no aclara si el importante es el judío o el anfitrión; quedó abierto.
+177.22: no dice si la mercadería barata se valúa al ponerla en la iská o al hacer las cuentas.
+180.1: «בחול» ¿arena, o «כחול», un tinte? Se puso «tinta u otra sustancia».
+201.56: «אפילו אדומים והלבינום» se explicó como aguas que se mezclaron tanto que una tiñó a la otra.
+202.1: la identidad del «מור» está discutida en el mismo texto; se dejó sin decidir.
+220.22: dice «אסור ליהנות ממנה» (él de ella), pero el voto es que ella no se beneficie de él.
+
+TRADUCCIONES PARA CORREGIR (las explicaciones siguen el hebreo; las traducciones no se tocaron)
+Cambian el sentido:
+51.4: «פי' הארוך» es la explicación del Aruj (diccionario), no «el largo».
+101.4: «שומן הכנתא» es la grasa que rodea los intestinos, no un nombre propio.
+124.20: el caso del que tropezó y rodó (glosa) va con el permitido en beneficio, no con el prohibido.
+160.21: «ק' בדנקא» es el valor de las monedas (cien valían una danka), no el interés.
+161.8: «נושה בחבירו» es el acreedor; la traducción lo pone como deudor.
+173.11: «הפך בהם» es que se ocupó de ellas o las movió, no «revisado».
+177.10: «שהיא בשי״ן» es que cuesta trescientos, no «en el año tal».
+185.4: «עד שימות האבר» y «פירש בקשוי» están suavizados y se pierde el caso.
+187.11: «בדילוג» es el veset de salto, no «intervalos».
+188.1: «כהה» es pálido o apagado; dice «muy oscuro».
+196.4: «ביום שקודם השביעי» parece ser el día anterior a los siete (hefsek tahará).
+196.8: «la sorda que oye y no habla» se contradice: es la muda.
+201.14: «בעלי אגוז» es «con hojas de nogal», no «los que tienen nuez».
+201.15: el comienzo se lee mal; «בחפניו» es «a puñados», no «con sus puños».
+201.40: «אחר שחסרו מ' סאה» es «después de que bajó de cuarenta seá».
+201.43: «לחסמן» es «para endurecerlas», no «sellarlas».
+202.1: «מוסק״ו» es almizcle, no musgo.
+228.15: falta un «no»: «como un voto de no jugar».
+229.2: excomulgaron a diez y liberaron a uno de ellos; la traducción dice que diez excomulgaron y uno lo anuló.
+229.9: «שלא יהנה לפלוני» es no beneficiarse de fulano, no «no beneficiarlo».
+Confusas: 146.7 («בפניה», ¿en la cara del ídolo?), 166.3, 173.2, 201.54 (vertical / horizontal), 209.1, 221.8, 28.5 («בפה», de palabra).
+Nombres y siglas:
+הר״ף como «Rif» (parece Rabenu Péretz): 113.9, 115.1, 134.13, 137.1, 196.10.
+הרמ״ה como «Ramá» (parece Rabí Meir HaLevi Abulafia): 102.4, 119.7, 121.7, 135.12, 161.1.
+וע״פ: 124.23, 134.2, 142.4, 228.20 (traducido de varias formas).
+102.4 «כ״ש» es Kol Shaá · 105.7 ר״י מאיברא · 113.2 מהר״א מפראג · 141.3 «מהרא״ש» es «del Rosh» · 163.3 ת״ר · 177.11 הר״מ.
+Nun de «נתיב» leída como 50: 141.3, 145.2, 145.8, 151.1.
+Números: 113.9 (סמ״ק 323) · 129.5 (ת״ה 250) · 228.20 (siman 239) · 228.40 (siman 217).
+«הארוך» (Isur VeHeter HaAruj) figura muchas veces sólo como «Aruj».
+179.1 y 179.4: dicen «el Eterno»; la guía pide «Hashem». 113.13: errata «salo» por «saló».
