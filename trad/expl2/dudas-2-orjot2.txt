@@ -1,0 +1,4 @@
+musar-orjot-tzadikim (secciones 9-14): ninguna vacía. Posibles errores de traducción:
+- 14.20: la traducción dice «un caso de [relaciones prohibidas]»; el hebreo dice «הבועל ארמית – קנאים פוגעים בו» (quien tiene relaciones con una aramea, los celosos lo atacan). Suaviza y resume.
+- 12.2: «תחתוניות» está como «enfermedades intestinales»; son hemorroides.
+- 9.63: el hebreo cita «שמות רבה כב כג» y la traducción pone «22:3» (revisar la cita).
